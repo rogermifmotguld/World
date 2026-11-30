@@ -47,7 +47,7 @@
                         Nyfiken Resenär
                     </span>
                 </div>
-                <p class="text-[11px] text-slate-400 hidden md:block">Utforska Europa & Amerika • 26 historiska städer</p>
+                <p class="text-[11px] text-slate-400 hidden md:block">Europa & Amerika • 51 historiska städer (Franska, Amerikanska & Industriella rev.)</p>
             </div>
         </div>
 
@@ -55,7 +55,7 @@
         <div class="flex items-center gap-3 bg-slate-900/90 px-3.5 py-1.5 rounded-full border border-slate-700/80">
             <div class="text-xs">
                 <span class="text-slate-400">Städer:</span>
-                <span id="progress-text" class="font-bold text-emerald-400">0 / 26</span>
+                <span id="progress-text" class="font-bold text-emerald-400">0 / 51</span>
             </div>
             <div class="w-16 sm:w-28 h-2 bg-slate-800 rounded-full overflow-hidden">
                 <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500" style="width: 0%"></div>
@@ -90,8 +90,9 @@
             <button onclick="changeZoom(1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma in">+</button>
             <button onclick="changeZoom(-1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma ut">−</button>
             <div class="h-px bg-slate-800 my-0.5"></div>
-            <button onclick="flyToRegion('europe')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-blue-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Europa (Franska rev.)">🇫🇷</button>
-            <button onclick="flyToRegion('america')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Amerika (Amerikanska rev.)">🇺🇸</button>
+            <button onclick="flyToRegion('europe')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-blue-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Frankrike (Franska rev. 1–13)">🇫🇷</button>
+            <button onclick="flyToRegion('america')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Amerika (Amerikanska rev. 14–26)">🇺🇸</button>
+            <button onclick="flyToRegion('britain')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-amber-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Storbritannien & Sverige (Industriella rev. 27–51)">🇬🇧</button>
         </div>
 
         <!-- Region & Koordinat-indikator uppe till vänster -->
@@ -904,6 +905,458 @@
                     { label: "Gnista / Inspiration", stems: ["gnista", "inspir", "förebild"] },
                     { label: "Franska revolutionen", stems: ["franska revolutionen", "frankrike"] }
                 ]
+            },
+
+            // --- INDUSTRIELLA REVOLUTIONEN (27–51) ---
+            {
+                id: 27,
+                era: "Industriella revolutionen",
+                city: "Coalbrookdale – Industrins vagga",
+                shortName: "27. Coalbrookdale",
+                geoNote: "Shropshire, Storbritannien • Platsen där järnframställning med koks inledde industrialiseringen",
+                icon: "🏭",
+                lon: -2.4910, lat: 52.6375,
+                fact: "Under senare hälften av 1700-talet började Storbritannien genomgå en djupgående samhällsomvandling från ett traditionellt jordbrukssamhälle till ett modernt industrisamhälle med maskiner och fabriker.",
+                question: "Vad var den industriella revolutionen och var samt när inleddes den?",
+                keywords: [
+                    { label: "Från jordbrukssamhälle", stems: ["jordbruk"] },
+                    { label: "Till industrisamhälle", stems: ["industrisamhäll", "industri"] },
+                    { label: "Storbritannien (England)", stems: ["storbritannien", "england"] },
+                    { label: "Senare hälften av 1700-talet", stems: ["1700-tal"] },
+                    { label: "Maskiner & fabriker", stems: ["maskin", "fabrik", "omvandl", "övergång"] }
+                ]
+            },
+            {
+                id: 28,
+                era: "Industriella revolutionen",
+                city: "Holkham – Skiftesreformernas gods",
+                shortName: "28. Holkham",
+                geoNote: "Norfolk, England • Centrum för 1700-talets nya jordbruksmetoder och inhägnader",
+                icon: "🌾",
+                lon: 0.8065, lat: 52.9562,
+                fact: "Före 1700-talet var åkermarken uppdelad i många smala tegar. Genom skiftesreformer (enclosures) slogs åkerlapparna samman till större sammanhängande gårdar som hägnades in och brukades mer effektivt.",
+                question: "Hur förändrades jordbruket i Storbritannien under 1700-talet?",
+                keywords: [
+                    { label: "Tegar / Små åkerlappar", stems: ["teg", "åkerlapp", "uppdelad"] },
+                    { label: "Slogs samman", stems: ["slogs samman", "slå samman", "sammanhängande", "större"] },
+                    { label: "Hägnades in (Enclosures)", stems: ["hägn", "enclosure", "stängsel"] },
+                    { label: "Enskilda bönder", stems: ["enskild", "bonde", "bönder"] },
+                    { label: "Effektivare jordbruk", stems: ["effektiv", "växelbruk", "skörd"] }
+                ]
+            },
+            {
+                id: 29,
+                era: "Industriella revolutionen",
+                city: "Birmingham – Inflyttarnas stad",
+                shortName: "29. Birmingham",
+                geoNote: "West Midlands, England • Dit mängder av arbetslösa lantarbetare flyttade för fabriksjobb",
+                icon: "🏘️",
+                lon: -1.8904, lat: 52.4862,
+                fact: "När jordbruket effektiviserades behövdes färre händer på landsbygden. Småbönder och egendomslösa förlorade sin mark och allmänningarna, vilket tvingade dem in till städerna som billig arbetskraft.",
+                question: "Vilka konsekvenser fick jordbruksförändringarna för befolkningen på landsbygden?",
+                keywords: [
+                    { label: "Effektivare / Färre bönder behövdes", stems: ["färre", "effektiv", "försörj"] },
+                    { label: "Förlorade mark & allmänningar", stems: ["förlora", "allmänning", "mark", "egendomslös"] },
+                    { label: "Arbetslöshet", stems: ["arbetslös"] },
+                    { label: "Flyttade till städerna (Urbanisering)", stems: ["flytta", "städer", "stad", "urbanisering"] },
+                    { label: "Billig arbetskraft i fabrikerna", stems: ["arbetskraft", "fabrik", "billig"] }
+                ]
+            },
+            {
+                id: 30,
+                era: "Industriella revolutionen",
+                city: "Newcastle – Kolhamnen",
+                shortName: "30. Newcastle",
+                geoNote: "Nordöstra England • Rik på stenkol och med goda hamnar och floder för handel",
+                icon: "⛏️",
+                lon: -1.6178, lat: 54.9783,
+                fact: "Storbritannien hade en unik kombination av stenkol och järnmalm, kapital från världshandel och kolonier, råvaror som bomull samt goda hamnar och floder för transporter.",
+                question: "Vilka var de viktigaste orsakerna till att den industriella revolutionen började i just Storbritannien?",
+                keywords: [
+                    { label: "Stenkol & järnmalm", stems: ["stenkol", "kol", "järn", "naturtillgång"] },
+                    { label: "Kapital från handel & kolonier", stems: ["kapital", "handel", "koloni", "pengar"] },
+                    { label: "Råvaror (t.ex. bomull)", stems: ["råvar", "bomull"] },
+                    { label: "Hamnar & floder (Transporter)", stems: ["hamn", "flod", "transport", "kanal"] },
+                    { label: "Arbetskraft / Uppfinningar", stems: ["arbetskraft", "uppfinning", "fred"] }
+                ]
+            },
+            {
+                id: 31,
+                era: "Industriella revolutionen",
+                city: "Leeds – Hemvävarnas trakt",
+                shortName: "31. Leeds",
+                geoNote: "Yorkshire, England • Centrum för ylleproduktion och det gamla förlagssystemet",
+                icon: "🧶",
+                lon: -1.5491, lat: 53.8008,
+                fact: "Innan fabrikerna byggdes rådde förlagssystemet: köpmän lämnade ut ull och lin till bondefamiljer som spann och vävde hemma. Men vid sådd och skörd stod arbetet stilla och kvaliteten varierade.",
+                question: "Vad var förlagssystemet (hemindustrin) och vilka svagheter hade det för köpmännen?",
+                keywords: [
+                    { label: "Köpmän (förläggare) lämnade råvaror", stems: ["köpm", "förläggar", "ull", "råmaterial"] },
+                    { label: "Arbete i hemmen (bondefamiljer)", stems: ["hem", "bonde", "familj", "spann", "väv"] },
+                    { label: "Svårt att öka produktionen", stems: ["öka", "efterfrågan", "långsam"] },
+                    { label: "Stod stilla vid sådd & skörd", stems: ["sådd", "skörd", "stilla", "jordbruk"] },
+                    { label: "Ojämn kvalitet", stems: ["kvalitet", "ojämn"] }
+                ]
+            },
+            {
+                id: 32,
+                era: "Industriella revolutionen",
+                city: "Cromford – Världens första fabrik",
+                shortName: "32. Cromford",
+                geoNote: "Derbyshire, England • Richard Arkwrights vattendrivna bomullsspinneri från 1771",
+                icon: "⚙️",
+                lon: -1.5567, lat: 53.1092,
+                fact: "De nya spinn- och vävmaskinerna var för stora för vanliga hem och krävde vatten- eller ångkraft. I fabrikerna kunde ägarna övervaka arbetstiden, införa arbetsfördelning och öka tempot.",
+                question: "Varför började fabriker byggas och vilka var fördelarna med dem?",
+                keywords: [
+                    { label: "Stora maskiner", stems: ["maskin", "stor", "plats"] },
+                    { label: "Krävde vatten- eller ångkraft", stems: ["vattenkraft", "ångkraft", "kraft", "energi"] },
+                    { label: "Övervakning av arbetstiden", stems: ["övervak", "kontroll", "arbetstid"] },
+                    { label: "Arbetsfördelning", stems: ["arbetsfördelning", "dela upp"] },
+                    { label: "Högre tempo & kostnadseffektivt", stems: ["tempo", "effektiv", "billig", "mer"] }
+                ]
+            },
+            {
+                id: 33,
+                era: "Industriella revolutionen",
+                city: "Manchester – Cottonopolis",
+                shortName: "33. Manchester",
+                geoNote: "Nordvästra England • Världens främsta textilmetropol under 1700- och 1800-talet",
+                icon: "🧵",
+                lon: -2.2426, lat: 53.4808,
+                fact: "Efterfrågan på billiga bomullstyger var enorm. Därför var det inom textilbranschen som de första stora tekniska uppfinningarna gjordes och industrialiseringen tog fart.",
+                question: "Inom vilken bransch tog den industriella revolutionen först fart?",
+                keywords: [
+                    { label: "Textilbranschen", stems: ["textil"] },
+                    { label: "Bomull & tyg", stems: ["bomull", "tyg", "kläd", "ull"] },
+                    { label: "Spinning & vävning", stems: ["spinn", "väv", "garn", "tråd"] },
+                    { label: "Nya uppfinningar", stems: ["uppfinning", "maskin"] },
+                    { label: "Effektiviserade tillverkningen", stems: ["effektiv", "snabb", "billig"] }
+                ]
+            },
+            {
+                id: 34,
+                era: "Industriella revolutionen",
+                city: "Blackburn – Spinning Jennys hemstad",
+                shortName: "34. Blackburn",
+                geoNote: "Lancashire, England • Här uppfann James Hargreaves spinnmaskinen Spinning Jenny",
+                icon: "🎡",
+                lon: -2.4826, lat: 53.7480,
+                fact: "På 1760-talet uppfann vävaren James Hargreaves spinnmaskinen Spinning Jenny. Till skillnad från den gamla spinnrocken kunde den spinna flera trådar samtidigt (ursprungligen åtta).",
+                question: "Vad var Spinning Jenny och varför var den betydelsefull?",
+                keywords: [
+                    { label: "Spinnmaskin", stems: ["spinnmaskin", "spinna"] },
+                    { label: "James Hargreaves", stems: ["hargreaves", "james"] },
+                    { label: "1760-talet", stems: ["1760", "1764", "1765"] },
+                    { label: "Flera trådar samtidigt (åtta)", stems: ["flera tråd", "åtta", "8", "samtidigt"] },
+                    { label: "Ersatte spinnrocken", stems: ["spinnrock", "en tråd", "snabbare", "effektiv"] }
+                ]
+            },
+            {
+                id: 35,
+                era: "Industriella revolutionen",
+                city: "Redruth – Djupgruvorna i Cornwall",
+                shortName: "35. Redruth",
+                geoNote: "Cornwall, England • Gruvdistrikt där djupt grundvatten hotade att dränka gruvorna",
+                icon: "💧",
+                lon: -5.2244, lat: 50.2330,
+                fact: "När efterfrågan på stenkol och malm ökade grävdes allt djupare gruvhål. Gruvorna fylldes snabbt med grundvatten, vilket skapade ett akut behov av maskindrivna vattenpumpar.",
+                question: "Varför fanns det ett stort behov av ångmaskiner i de brittiska gruvorna?",
+                keywords: [
+                    { label: "Djupare gruvhål", stems: ["djup", "gruv"] },
+                    { label: "Ökad efterfrågan på stenkol", stems: ["stenkol", "kol", "efterfrågan"] },
+                    { label: "Fylldes med vatten", stems: ["vatten", "översväm", "fylldes"] },
+                    { label: "Pumpa upp vatten", stems: ["pump"] },
+                    { label: "Hålla gruvorna torra", stems: ["torr", "arbet"] }
+                ]
+            },
+            {
+                id: 36,
+                era: "Industriella revolutionen",
+                city: "Dartmouth – Thomas Newcomen",
+                shortName: "36. Dartmouth",
+                geoNote: "Devon, England • Födelsestad för Thomas Newcomen, uppfinnaren av 1712 års ångmaskin",
+                icon: "🚂",
+                lon: -3.5786, lat: 50.3518,
+                fact: "År 1712 byggde den brittiske smeden och uppfinnaren Thomas Newcomen den första praktiskt användbara ångmaskinen för att pumpa vatten ur kol- och tenngruvor.",
+                question: "Vem byggde den första praktiskt användbara ångmaskinen år 1712?",
+                keywords: [
+                    { label: "Thomas Newcomen", stems: ["newcomen"] },
+                    { label: "Thomas", stems: ["thomas"] },
+                    { label: "År 1712", stems: ["1712"] },
+                    { label: "Pumpa vatten", stems: ["pump", "vatten"] },
+                    { label: "Ur gruvor", stems: ["gruv"] }
+                ]
+            },
+            {
+                id: 37,
+                era: "Industriella revolutionen",
+                city: "Glasgow – James Watts verkstad",
+                shortName: "37. Glasgow",
+                geoNote: "Skottland • Universitetet där James Watt utvecklade den separata kondensorn",
+                icon: "🔧",
+                lon: -4.2518, lat: 55.8642,
+                fact: "Skotten James Watt förbättrade Newcomens maskin genom att uppfinna en separat kondensor för nedkylning av ångan. Cylindern behövde då inte kylas ner och bränsleförbrukningen minskade till en tredjedel.",
+                question: "Vilken avgörande förbättring gjorde James Watt på ångmaskinen?",
+                keywords: [
+                    { label: "Separat kondensor", stems: ["kondensor", "separat"] },
+                    { label: "Nedkylning av ångan", stems: ["kyl", "ånga"] },
+                    { label: "Cylindern hölls het", stems: ["cylinder", "het", "varm"] },
+                    { label: "Mindre bränsle (en tredjedel)", stems: ["bränsle", "tredjedel", "kol", "spar"] },
+                    { label: "Effektivare maskin", stems: ["effektiv", "kraft", "driva"] }
+                ]
+            },
+            {
+                id: 38,
+                era: "Industriella revolutionen",
+                city: "Sheffield – Stålets & ångans stad",
+                shortName: "38. Sheffield",
+                geoNote: "South Yorkshire, England • En industristad som kunde växa tack vare ångkraft i staden",
+                icon: "🏙️",
+                lon: -1.4701, lat: 53.3811,
+                fact: "Tidigare måste fabriker byggas vid strömmande vattendrag och forsar. Med Watts ångmaskin kunde fabrikerna istället placeras inne i stora städer och nära råvaror och hamnar.",
+                question: "Hur påverkade ångmaskinen fabrikernas geografiska placering?",
+                keywords: [
+                    { label: "Tidigare vid forsar / vattendrag", stems: ["fors", "vatten", "älv", "flod"] },
+                    { label: "Inte beroende av vattenkraft", stems: ["oberoende", "vattenkraft", "var som helst"] },
+                    { label: "Inne i stora städer", stems: ["städer", "stad"] },
+                    { label: "Nära råvaror & kol", stems: ["råvar", "kol", "bränsle"] },
+                    { label: "Nära hamnar & arbetskraft", stems: ["hamn", "arbetskraft", "transport"] }
+                ]
+            },
+            {
+                id: 39,
+                era: "Industriella revolutionen",
+                city: "Liverpool – Järnvägs- & ångbåtshamn",
+                shortName: "39. Liverpool",
+                geoNote: "Nordvästra England • Knutpunkt för ångfartyg och världens första intercity-järnväg",
+                icon: "🚢",
+                lon: -2.9916, lat: 53.4084,
+                fact: "När ångmaskiner monterades på vagnar och fartyg skapades ånglok och ångbåtar. Transporter blev mycket snabbare, billigare och kunde följa fasta tidtabeller oavsett vind.",
+                question: "Vilken roll spelade ångmaskinen för transportmedlens utveckling?",
+                keywords: [
+                    { label: "Ånglok & järnvägar", stems: ["ånglok", "lok", "järnväg", "tåg"] },
+                    { label: "Ångbåtar / Ångfartyg", stems: ["ångbåt", "ångfartyg", "båt", "fartyg"] },
+                    { label: "Snabbare transporter", stems: ["snabb", "transport", "kommunikation"] },
+                    { label: "Fasta tidtabeller", stems: ["tidtabell", "tid", "regelbund"] },
+                    { label: "Oberoende av vind / ström", stems: ["vind", "oberoende", "billig"] }
+                ]
+            },
+            {
+                id: 40,
+                era: "Industriella revolutionen",
+                city: "Stockton-on-Tees – Första järnvägen",
+                shortName: "40. Stockton",
+                geoNote: "County Durham, England • Ändstation för Stockton–Darlingtonbanan år 1825",
+                icon: "🛤️",
+                lon: -1.3187, lat: 54.5685,
+                fact: "År 1825 öppnades Stockton–Darlingtonbanan i nordöstra England, konstruerad av George Stephenson. Det var världens första offentliga järnväg med ånglok för både gods och passagerare.",
+                question: "När och var öppnades världens första offentliga järnväg där ånglok användes?",
+                keywords: [
+                    { label: "År 1825", stems: ["1825"] },
+                    { label: "Stockton–Darlingtonbanan", stems: ["stockton", "darlington"] },
+                    { label: "Storbritannien (England)", stems: ["storbritannien", "england"] },
+                    { label: "Ånglok (George Stephenson)", stems: ["ånglok", "stephenson", "lok"] },
+                    { label: "Första offentliga järnvägen", stems: ["offentlig", "första", "järnväg"] }
+                ]
+            },
+            {
+                id: 41,
+                era: "Industriella revolutionen",
+                city: "Salford – Arbetarklassens kvarter",
+                shortName: "41. Salford",
+                geoNote: "Greater Manchester, England • Ett av världens första stora industriarbetardistrikt",
+                icon: "👷",
+                lon: -2.2901, lat: 53.4875,
+                fact: "Industrialiseringen delade upp samhället i rika fabriksägare (borgarklassen) och en ny, snabbt växande samhällsklass av egendomslösa löntagare i fabrikerna: arbetarklassen.",
+                question: "Vad kallas den nya samhällsklass som växte fram i och med industrialiseringen?",
+                keywords: [
+                    { label: "Arbetarklassen", stems: ["arbetarklass"] },
+                    { label: "Industriarbetarklassen", stems: ["industriarbetar"] },
+                    { label: "Arbetade i fabrikerna", stems: ["fabrik", "arbetare"] },
+                    { label: "Löntagare", stems: ["lön", "egendomslös"] },
+                    { label: "Ny samhällsklass", stems: ["samhällsklass", "klass"] }
+                ]
+            },
+            {
+                id: 42,
+                era: "Industriella revolutionen",
+                city: "Oldham – Spinneriernas hårda slit",
+                shortName: "42. Oldham",
+                geoNote: "Lancashire, England • Berömt för sina stora bomullsfabriker med 14-timmars skift",
+                icon: "⏰",
+                lon: -2.1114, lat: 53.5409,
+                fact: "De tidiga industriarbetarna hade farliga arbetsplatser med oskyddade maskiner, buller och damm. Arbetsdagarna var 12–16 timmar långa sex dagar i veckan och lönerna var mycket låga.",
+                question: "Hur såg arbetsförhållandena ut för de tidiga industriarbetarna?",
+                keywords: [
+                    { label: "Farlig arbetsmiljö", stems: ["farlig", "olyck", "skad", "oskyddad"] },
+                    { label: "Långa arbetsdagar (12–16 timmar)", stems: ["12", "14", "16", "18", "lång"] },
+                    { label: "Låga löner", stems: ["låg", "lön", "fattig"] },
+                    { label: "Sex dagar i veckan", stems: ["sex dagar", "6 dagar", "vecka"] },
+                    { label: "Usla villkor / Inget skydd", stems: ["usl", "dålig", "skydd", "damm"] }
+                ]
+            },
+            {
+                id: 43,
+                era: "Industriella revolutionen",
+                city: "Bradford – Barnarbetets fabriker",
+                shortName: "43. Bradford",
+                geoNote: "West Yorkshire, England • Tusentals barn arbetade i yllefabrikerna för att familjen skulle överleva",
+                icon: "🧒",
+                lon: -1.7594, lat: 53.7960,
+                fact: "Föräldrarna tjänade för lite för att försörja familjen, så barnen måste också arbeta. Fabriksägarna anställde gärna barn eftersom de var små, smidiga kring maskinerna och fick mycket lägre lön.",
+                question: "Varför var barnarbete så utbrett i de tidiga fabrikerna?",
+                keywords: [
+                    { label: "Låga löner / Familjen måste överleva", stems: ["överlev", "försörj", "fattig", "familj"] },
+                    { label: "Lägre lön till barn", stems: ["lägre lön", "billig", "mindre betalt"] },
+                    { label: "Små & smidiga vid maskinerna", stems: ["smidig", "små", "kryp", "maskin"] },
+                    { label: "Lydiga / Lättstyrda", stems: ["lydig", "lätt"] },
+                    { label: "Ingen skolplikt", stems: ["skol", "utbildning"] }
+                ]
+            },
+            {
+                id: 44,
+                era: "Industriella revolutionen",
+                city: "Nottingham – Ludditernas uppror",
+                shortName: "44. Nottingham",
+                geoNote: "East Midlands, England • Här startade ludditerna maskinförstörelsen år 1811",
+                icon: "🔨",
+                lon: -1.1581, lat: 52.9548,
+                fact: "I början av 1800-talet protesterade engelska hantverkare – kallade ludditer – mot att de nya textilmaskinerna tog deras jobb och yrkesstolthet genom att nattetid bryta sig in och slå sönder maskinerna.",
+                question: "Vilka var ludditerna och vad protesterade de mot?",
+                keywords: [
+                    { label: "Hantverkare / Vävaren", stems: ["hantverk", "vävar"] },
+                    { label: "Slog sönder textilmaskiner", stems: ["sönder", "förstör", "kross", "maskin"] },
+                    { label: "Blev arbetslösa / Överflödiga", stems: ["arbetslös", "överflödig", "jobb"] },
+                    { label: "Förlorad yrkesstolthet", stems: ["yrkesstolthet", "stolthet", "yrke"] },
+                    { label: "Början av 1800-talet", stems: ["1800-tal", "1811"] }
+                ]
+            },
+            {
+                id: 45,
+                era: "Industriella revolutionen",
+                city: "London – East Ends slumkvarter",
+                shortName: "45. London",
+                geoNote: "England • Snabbt växande storstad med trångboddhet, smutsigt vatten och kolera",
+                icon: "🏚️",
+                lon: -0.0759, lat: 51.5155,
+                fact: "Industristäderna växte så snabbt att bostäderna inte räckte till. Arbetarfamiljer trängdes i fuktiga källare utan rent vatten eller avlopp, vilket spred sjukdomar som kolera och gav hög barnadödlighet.",
+                question: "Hur påverkades boendemiljön och hälsan i de snabbt växande industristäderna?",
+                keywords: [
+                    { label: "Trångboddhet / Dåliga hyreshus", stems: ["trång", "källare", "hyreshus", "slum"] },
+                    { label: "Brist på rent vatten", stems: ["vatten", "smuts"] },
+                    { label: "Saknade avlopp", stems: ["avlopp", "renhållning"] },
+                    { label: "Sjukdomar spreds (kolera)", stems: ["sjukdom", "kolera", "tuberkulos", "smitt"] },
+                    { label: "Hög barnadödlighet", stems: ["barnadödlighet", "dödlighet", "dog"] }
+                ]
+            },
+            {
+                id: 46,
+                era: "Industriella revolutionen",
+                city: "Rochdale – Fackföreningar & rörelse",
+                shortName: "46. Rochdale",
+                geoNote: "Greater Manchester, England • Vaggan för arbetarnas fackliga och kooperativa organisering",
+                icon: "✊",
+                lon: -2.1561, lat: 53.6097,
+                fact: "Under andra hälften av 1800-talet började arbetarna organisera sig i fackföreningar (med strejken som vapen) och bildade politiska arbetarpartier för att kräva högre löner, kortare arbetstid och rösträtt.",
+                question: "Hur organiserade sig arbetarna under senare hälften av 1800-talet för att få bättre villkor?",
+                keywords: [
+                    { label: "Fackföreningar", stems: ["fackförening", "fack"] },
+                    { label: "Politiska arbetarpartier", stems: ["arbetarparti", "parti", "politisk"] },
+                    { label: "Strejker & samarbete", stems: ["strejk", "slöt sig samman", "organiser"] },
+                    { label: "Press på fabriksägare & politiker", stems: ["press", "fabriksägare", "politiker", "krav"] },
+                    { label: "Bättre löner & arbetstider", stems: ["lön", "arbetstid", "rösträtt", "villkor"] }
+                ]
+            },
+            {
+                id: 47,
+                era: "Industriella revolutionen",
+                city: "Chicago – Kyltransporternas nav",
+                shortName: "47. Chicago",
+                geoNote: "Illinois, USA • Där kylteknik och järnvägar revolutionerade transporten av färskt kött",
+                icon: "❄️",
+                lon: -87.6298, lat: 41.8781,
+                fact: "Kombinationen av järnvägar och mekaniska kylmaskiner gjorde det möjligt att transportera färsk mjölk och kött i slutna metallkärl över långa sträckor, vilket gav stadsborna mycket bättre kost och hälsa.",
+                question: "Hur påverkade järnvägar och kylteknik matförsörjningen i städerna?",
+                keywords: [
+                    { label: "Järnvägar (snabba transporter)", stems: ["järnväg", "tåg", "transport"] },
+                    { label: "Mekaniska kylmaskiner", stems: ["kyl", "kall"] },
+                    { label: "Färsk mjölk & kött", stems: ["mjölk", "kött", "färsk"] },
+                    { label: "Slutna metallkärl", stems: ["metallkärl", "kärl", "sluten"] },
+                    { label: "Bättre matkvalitet & hälsa", stems: ["matkvalitet", "hälsa", "mat", "kost"] }
+                ]
+            },
+            {
+                id: 48,
+                era: "Industriella revolutionen",
+                city: "Bermondsey – Första konservfabriken",
+                shortName: "48. Bermondsey",
+                geoNote: "Södra London, England • Platsen där Bryan Donkin startade världens första konservburksfabrik 1812",
+                icon: "🥫",
+                lon: -0.0637, lat: 51.4979,
+                fact: "Fransmannen Nicolas Appert uppfann metoden att hetta upp mat i täta glasburkar, och engelsmannen Bryan Donkin utvecklade metallburkar 1812. Nu kunde mat förvaras och fraktas långt utan att ruttna.",
+                question: "Hur uppkom konservburken och vilken betydelse fick den?",
+                keywords: [
+                    { label: "Nicolas Appert (glasburkar)", stems: ["appert", "glasburk", "värma", "hetta"] },
+                    { label: "Bryan Donkin (metallburkar 1812)", stems: ["donkin", "metallburk", "1812", "plåt"] },
+                    { label: "Bevara maten längre", stems: ["bevara", "hållbar", "förvara"] },
+                    { label: "Utan att ruttna", stems: ["ruttna", "skämd", "förstör"] },
+                    { label: "Långa transporter & sjöresor", stems: ["transport", "lång", "resa", "mat"] }
+                ]
+            },
+            {
+                id: 49,
+                era: "Industriella revolutionen",
+                city: "Sundsvall – Sågverkens huvudstad",
+                shortName: "49. Sundsvall",
+                geoNote: "Norrland, Sverige • Centrum för den svenska sågverksindustrin omkring 1850",
+                icon: "🌲",
+                lon: 17.3069, lat: 62.3908,
+                fact: "Sveriges industrialisering började omkring 1850 – ungefär hundra år efter Storbritannien. Den första stora drivkraften var sågverksindustrin i Norrland som exporterade brädor och plankor till Europa.",
+                question: "När började industrialiseringen i Sverige och vilken industri var ledande?",
+                keywords: [
+                    { label: "Omkring år 1850", stems: ["1850", "1800-talets mitt"] },
+                    { label: "100 år efter Storbritannien", stems: ["100 år", "efter storbritannien", "senare"] },
+                    { label: "Sågverksindustrin", stems: ["sågverk"] },
+                    { label: "Norrland", stems: ["norrland", "sundsvall"] },
+                    { label: "Skog & träexport", stems: ["skog", "trä", "virke", "export"] }
+                ]
+            },
+            {
+                id: 50,
+                era: "Industriella revolutionen",
+                city: "Titusville – Oljeålderns start",
+                shortName: "50. Titusville",
+                geoNote: "Pennsylvania, USA • Här borrades den första kommersiella oljekällan år 1859",
+                icon: "⚡",
+                lon: -79.6737, lat: 41.6267,
+                fact: "Under hela 1800-talet var stenkol industrins viktigaste energikälla efter att ha ersatt ved och vattenkraft. Mot slutet av 1800-talet började även olja och elektricitet ta över som nya energikällor.",
+                question: "Vilka energikällor tog över efter trä och vatten under och efter 1800-talet?",
+                keywords: [
+                    { label: "Stenkol (1800-talet)", stems: ["stenkol", "kol"] },
+                    { label: "Olja (petroleum)", stems: ["olja", "bensin", "petroleum"] },
+                    { label: "Elektricitet", stems: ["elektricitet", "el", "kraftverk"] },
+                    { label: "Ersatte trä & vatten", stems: ["trä", "ved", "vatten", "ersatt"] },
+                    { label: "Slutet av 1800-talet", stems: ["slutet av 1800", "sekelskift", "1900"] }
+                ]
+            },
+            {
+                id: 51,
+                era: "Industriella revolutionen",
+                city: "Ruhrgebiet – Industrins miljöavtryck",
+                shortName: "51. Ruhrgebiet",
+                geoNote: "Tyskland • Europas största kol- och stålområde som symboliserar industrins klimatpåverkan",
+                icon: "🌍",
+                lon: 7.0116, lat: 51.4556,
+                fact: "Utvinningen av kol, järn och olja samt utsläppen från fabriker och fordon har lett till föroreningar av luft, jord och hav, skadat ekosystem och drivit på den globala uppvärmningen.",
+                question: "Vilka miljörelaterade följder har den industriella revolutionen medfört på lång sikt?",
+                keywords: [
+                    { label: "Föroreningar (luft, jord & hav)", stems: ["föroren", "luft", "hav", "jord", "smuts"] },
+                    { label: "Utsläpp från fabriker & bilar", stems: ["utsläpp", "koldioxid", "avgas", "fabrik", "bil"] },
+                    { label: "Utvinning av råvaror (kol & olja)", stems: ["utvinning", "råvar", "kol", "olja"] },
+                    { label: "Skadade ekosystem", stems: ["ekosystem", "natur", "djur", "växt"] },
+                    { label: "Global uppvärmning / Klimatförändringar", stems: ["global uppvärmning", "uppvärmning", "klimat", "växthus"] }
+                ]
             }
         ];
 
@@ -1103,6 +1556,11 @@
                 state.targetX = pt.x;
                 state.targetY = pt.y;
                 if (state.zoom < 4.5) state.zoom = 5.2;
+            } else if (region === 'britain') {
+                const pt = geoToWorld(-1.8, 53.5);
+                state.targetX = pt.x;
+                state.targetY = pt.y;
+                if (state.zoom < 4.5) state.zoom = 5.5;
             } else {
                 const pt = geoToWorld(-75.16, 39.95);
                 state.targetX = pt.x;
@@ -1158,10 +1616,11 @@
         // 7. MINIKARTA, RANG & UI
         // ============================================================================
         function getPlayerRank(completedCities) {
-            if (completedCities >= 26) return "👑 Historiens Mästare";
-            if (completedCities >= 18) return "🗽 Frihetskämpe";
+            if (completedCities >= 51) return "👑 Historiens Stormästare";
+            if (completedCities >= 38) return "⚙️ Industrins Pionjär";
+            if (completedCities >= 24) return "🗽 Frihetskämpe";
             if (completedCities >= 10) return "📜 Revolutionshjälte";
-            if (completedCities >= 4) return "💡 Upplysningstänkare";
+            if (completedCities >= 3) return "💡 Upplysningstänkare";
             return "🧭 Nyfiken Resenär";
         }
 
@@ -1178,7 +1637,9 @@
                         ? 'bg-amber-500 text-slate-950 border-amber-300'
                         : idx < 13
                         ? 'bg-slate-800 text-blue-300 border-blue-500/40'
-                        : 'bg-slate-800 text-red-300 border-red-500/40'
+                        : idx < 26
+                        ? 'bg-slate-800 text-red-300 border-red-500/40'
+                        : 'bg-slate-800 text-amber-300 border-amber-500/40'
                 }`;
                 dot.textContent = st.id;
                 dot.title = `${st.city} (${count}/5 nyckelord)`;
@@ -1503,13 +1964,13 @@
                     regTitle.textContent = 'Atlanten • Sjöresa';
                     regSub.textContent = `${Math.abs(playerLonLat[1]).toFixed(0)}°N, ${Math.abs(playerLonLat[0]).toFixed(0)}°V • Seglar mellan kontinenterna`;
                 } else if (playerLonLat[0] > -30) {
-                    regFlag.textContent = '🇫🇷';
-                    regTitle.textContent = 'Europa • Franska Revolutionen';
-                    regSub.textContent = 'Besök städerna 1–13 i Frankrike & Europa';
+                    regFlag.textContent = '🇪🇺';
+                    regTitle.textContent = 'Europa • Franska & Industriella rev.';
+                    regSub.textContent = 'Besök städerna 1–13 (Frankrike) & 27–51 (Storbritannien/Sverige)';
                 } else {
                     regFlag.textContent = '🇺🇸';
                     regTitle.textContent = 'Nordamerika • Amerikanska Revolutionen';
-                    regSub.textContent = 'Besök städerna 14–26 i de 13 kolonierna';
+                    regSub.textContent = 'Besök städerna 14–26 (samt Chicago & Titusville)';
                 }
             }
 
