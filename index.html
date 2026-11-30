@@ -81,12 +81,12 @@
     <main class="relative flex-1 w-full overflow-hidden bg-[#0b192c] flex flex-col">
         
         <!-- Snabbhopp / Stadslista högst upp -->
-        <div class="absolute top-2.5 left-1/2 -translate-x-1/2 z-10 w-[94%] max-w-4xl bg-slate-950/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-800/90 flex items-center gap-1.5 overflow-x-auto shadow-lg" id="minimap-container" title="Klicka på en siffra för att resa direkt till den staden">
+        <div class="absolute top-2.5 left-1/2 -translate-x-1/2 z-10 w-[94%] max-w-4xl bg-slate-950/92 px-3 py-1.5 rounded-xl border border-slate-800/90 flex items-center gap-1.5 overflow-x-auto shadow-lg" id="minimap-container" title="Klicka på en siffra för att resa direkt till den staden">
             <!-- Fylls med JS -->
         </div>
 
         <!-- Kartkontroller (Zoom & Regionhopp) till höger -->
-        <div class="absolute top-14 right-3 z-10 flex flex-col gap-1.5 bg-slate-950/85 backdrop-blur-md p-1.5 rounded-xl border border-slate-800 shadow-lg">
+        <div class="absolute top-14 right-3 z-10 flex flex-col gap-1.5 bg-slate-950/92 p-1.5 rounded-xl border border-slate-800 shadow-lg">
             <button onclick="changeZoom(1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma in">+</button>
             <button onclick="changeZoom(-1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma ut">−</button>
             <div class="h-px bg-slate-800 my-0.5"></div>
@@ -95,7 +95,7 @@
         </div>
 
         <!-- Region & Koordinat-indikator uppe till vänster -->
-        <div class="hidden sm:flex absolute top-14 left-3 z-10 items-center gap-2 bg-slate-950/80 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs shadow">
+        <div class="hidden sm:flex absolute top-14 left-3 z-10 items-center gap-2 bg-slate-950/92 px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs shadow">
             <span id="region-flag" class="text-base">🇫🇷</span>
             <div>
                 <div id="region-title" class="font-bold text-slate-200">Europa • Frankrike</div>
@@ -107,7 +107,7 @@
         <canvas id="gameCanvas" class="w-full h-full block cursor-crosshair"></canvas>
 
         <!-- Närhets-prompt när spelaren är i en stad -->
-        <div id="city-prompt" class="hidden absolute bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-10 w-[92%] max-w-md bg-slate-900/95 backdrop-blur-md border-2 border-amber-400/90 rounded-2xl p-4 shadow-2xl text-center transition-all">
+        <div id="city-prompt" class="hidden absolute bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-10 w-[92%] max-w-md bg-slate-900/95 border-2 border-amber-400/90 rounded-2xl p-4 shadow-2xl text-center transition-all">
             <div class="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400 mb-0.5">
                 <span id="prompt-era">Franska revolutionen</span>
                 <span>•</span>
@@ -303,19 +303,19 @@
         // Statisk skärmbakgrund som enbart ritas om när kameran flyttas eller zoomas!
         const bgCanvas = document.createElement('canvas');
         const bgCtx = bgCanvas.getContext('2d', { alpha: false });
-        const BG_PAD = 450; // Stor buffert runt skärmen så D3 aldrig behöver ritas om under gång!
+        const BG_PAD = 250; // Lagom buffert runt skärmen för snabb GPU-kopiering
         let bgCenterX = null;
         let bgCenterY = null;
         let lastZoom = null;
         let lastW = 0;
         let lastH = 0;
 
-        // Blixtsnabb O(1) kollisionskarta för land/hav
-        const landMaskCanvas = document.createElement('canvas');
+        // Snabb pixel-kollisionsmask (O(1)) så isOnLand() aldrig laggar
         const MASK_SCALE = 0.5;
+        const landMaskCanvas = document.createElement('canvas');
         landMaskCanvas.width = WORLD_W * MASK_SCALE;
         landMaskCanvas.height = WORLD_H * MASK_SCALE;
-        const landMaskCtx = landMaskCanvas.getContext('2d', { willReadFrequently: true });
+        const landMaskCtx = landMaskCanvas.getContext('2d');
         let landMaskData = null;
 
         function buildLandMask() {
@@ -330,8 +330,6 @@
             landMaskCtx.fill();
             landMaskCtx.restore();
             landMaskData = landMaskCtx.getImageData(0, 0, landMaskCanvas.width, landMaskCanvas.height).data;
-            // Tvinga omritning av bakgrunden
-            bgCenterX = null;
         }
 
         function renderCrispVectorBackground(W, H, cx, cy, zoom) {
@@ -341,6 +339,7 @@
                 bgCanvas.width = bufW;
                 bgCanvas.height = bufH;
             }
+
             const c = bgCtx;
             c.fillStyle = '#0c2340';
             c.fillRect(0, 0, bufW, bufH);
@@ -400,7 +399,7 @@
 
             const naLabel = geoToWorld(-98, 44);
             const euLabel = geoToWorld(14, 51);
-            c.font = `bold ${16}px Cinzel`;
+            c.font = `bold 16px Cinzel`;
             c.fillStyle = 'rgba(255, 255, 255, 0.16)';
             c.textAlign = 'center';
             c.fillText('NORDAMERIKA', naLabel.x, naLabel.y);
@@ -427,6 +426,7 @@
                 worldLandGeoJSON = topojson.feature(worldData, worldData.objects.land);
                 worldCountriesGeoJSON = topojson.feature(worldData, worldData.objects.countries);
                 buildLandMask();
+                bgCenterX = null; // Tvinga ny bakgrundsritning när kartdatan laddats
             })
             .catch(err => console.warn("Kunde inte ladda kartdata:", err));
 
@@ -911,6 +911,23 @@
             const pos = geoToWorld(st.lon, st.lat);
             return { ...st, x: pos.x, y: pos.y, labelW: st.shortName.length * 5.6 + 10 };
         });
+
+        // Förrendera stadsikoner (emojis) till små sprites så fillText inte körs i 60 FPS
+        const iconSpriteCache = {};
+        function getIconSprite(emoji) {
+            if (iconSpriteCache[emoji]) return iconSpriteCache[emoji];
+            const sp = document.createElement('canvas');
+            sp.width = 32;
+            sp.height = 32;
+            const sctx = sp.getContext('2d');
+            sctx.font = '16px sans-serif';
+            sctx.textAlign = 'center';
+            sctx.textBaseline = 'middle';
+            sctx.fillText(emoji, 16, 17);
+            iconSpriteCache[emoji] = sp;
+            return sp;
+        }
+        STATIONS.forEach(st => getIconSprite(st.icon));
 
         // ============================================================================
         // 3. STILBUTIKENS SORTIMENT
@@ -1422,13 +1439,19 @@
             c.restore();
         }
 
-        function updateAndDraw() {
+        let lastFrameTime = performance.now();
+        let lastRegionState = '';
+
+        function updateAndDraw(now) {
+            const dt = Math.min(2.5, Math.max(0.5, (now - lastFrameTime) / 16.667));
+            lastFrameTime = now;
+
             const W = canvas.width;
             const H = canvas.height;
 
             const onLandNow = isOnLand(state.playerX, state.playerY);
-            const baseSpeed = onLandNow ? 5.2 : 8.5;
-            const speed = baseSpeed / Math.pow(state.zoom, 0.72);
+            const baseSpeed = onLandNow ? 5.6 : 9.0;
+            const speed = (baseSpeed / Math.pow(state.zoom, 0.72)) * dt;
             let dx = 0;
             let dy = 0;
 
@@ -1461,40 +1484,42 @@
                 }
             }
 
-            state.walkFrame = moving ? state.walkFrame + 0.35 : 0;
+            state.walkFrame = moving ? state.walkFrame + 0.35 * dt : 0;
 
-            camX += (state.playerX - camX) * 0.18;
-            camY += (state.playerY - camY) * 0.18;
+            const camLerp = 1 - Math.pow(0.82, dt);
+            camX += (state.playerX - camX) * camLerp;
+            camY += (state.playerY - camY) * camLerp;
 
             const onLand = isOnLand(state.playerX, state.playerY);
             const playerLonLat = projection.invert([state.playerX, state.playerY]) || [0, 0];
-            const regFlag = document.getElementById('region-flag');
-            const regTitle = document.getElementById('region-title');
-            const regSub = document.getElementById('region-sub');
-            if (!onLand) {
-                regFlag.textContent = '⛵';
-                regTitle.textContent = 'Atlanten • Sjöresa';
-                regSub.textContent = `${Math.abs(playerLonLat[1]).toFixed(1)}°N, ${Math.abs(playerLonLat[0]).toFixed(1)}°V • Seglar mellan kontinenterna`;
-            } else if (playerLonLat[0] > -30) {
-                regFlag.textContent = '🇫🇷';
-                regTitle.textContent = 'Europa • Franska Revolutionen';
-                regSub.textContent = 'Besök städerna 1–13 i Frankrike & Europa';
-            } else {
-                regFlag.textContent = '🇺🇸';
-                regTitle.textContent = 'Nordamerika • Amerikanska Revolutionen';
-                regSub.textContent = 'Besök städerna 14–26 i de 13 kolonierna';
+            const regionKey = !onLand ? `sea_${playerLonLat[1].toFixed(0)}_${playerLonLat[0].toFixed(0)}` : playerLonLat[0] > -30 ? 'eu' : 'na';
+            if (regionKey !== lastRegionState) {
+                lastRegionState = regionKey;
+                const regFlag = document.getElementById('region-flag');
+                const regTitle = document.getElementById('region-title');
+                const regSub = document.getElementById('region-sub');
+                if (!onLand) {
+                    regFlag.textContent = '⛵';
+                    regTitle.textContent = 'Atlanten • Sjöresa';
+                    regSub.textContent = `${Math.abs(playerLonLat[1]).toFixed(0)}°N, ${Math.abs(playerLonLat[0]).toFixed(0)}°V • Seglar mellan kontinenterna`;
+                } else if (playerLonLat[0] > -30) {
+                    regFlag.textContent = '🇫🇷';
+                    regTitle.textContent = 'Europa • Franska Revolutionen';
+                    regSub.textContent = 'Besök städerna 1–13 i Frankrike & Europa';
+                } else {
+                    regFlag.textContent = '🇺🇸';
+                    regTitle.textContent = 'Nordamerika • Amerikanska Revolutionen';
+                    regSub.textContent = 'Besök städerna 14–26 i de 13 kolonierna';
+                }
             }
-
-            ctx.fillStyle = '#09192f';
-            ctx.fillRect(0, 0, W, H);
 
             // Rita endast om vektor-bakgrunden när spelaren närmar sig kanten av bufferten eller zoomar!
             const pixelShiftX = bgCenterX === null ? Infinity : Math.abs(camX - bgCenterX) * state.zoom;
             const pixelShiftY = bgCenterY === null ? Infinity : Math.abs(camY - bgCenterY) * state.zoom;
             const needRedrawBg =
                 bgCenterX === null ||
-                pixelShiftX > BG_PAD * 0.75 ||
-                pixelShiftY > BG_PAD * 0.75 ||
+                pixelShiftX > BG_PAD * 0.8 ||
+                pixelShiftY > BG_PAD * 0.8 ||
                 Math.abs(state.zoom - lastZoom) > 0.001 ||
                 W !== lastW ||
                 H !== lastH;
@@ -1508,9 +1533,9 @@
                 lastH = H;
             }
 
-            // Panorera den färdigritade bakgrunden med GPU:n (0% CPU-belastning under gång!)
-            const offsetX = Math.round((bgCenterX - camX) * state.zoom - BG_PAD);
-            const offsetY = Math.round((bgCenterY - camY) * state.zoom - BG_PAD);
+            // Panorera den färdigritade bakgrunden med GPU:n
+            const offsetX = (bgCenterX - camX) * state.zoom - BG_PAD;
+            const offsetY = (bgCenterY - camY) * state.zoom - BG_PAD;
             ctx.drawImage(bgCanvas, offsetX, offsetY);
 
             if (!worldLandGeoJSON) {
@@ -1537,7 +1562,7 @@
 
             const nearestIdx = getNearestStationIndex(16);
 
-            // Rita alla synliga städer i skarpa skärmkoordinater (försvinner aldrig!)
+            // Rita alla synliga städer i skarpa skärmkoordinater
             STATIONS.forEach((st, idx) => {
                 const sx = toScreenX(st.x);
                 const sy = toScreenY(st.y);
@@ -1562,13 +1587,13 @@
                 ctx.fill();
                 ctx.stroke();
 
-                ctx.font = '14px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(st.icon, sx, sy + 0.5);
+                const sprite = getIconSprite(st.icon);
+                ctx.drawImage(sprite, sx - 16, sy - 16);
 
                 if (isNear || state.zoom > 2.2) {
                     ctx.font = isNear ? 'bold 12px Inter' : '600 11px Inter';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
                     const boxW = st.labelW * 1.15;
                     ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
                     ctx.fillRect(sx - boxW / 2, sy - 33, boxW, 15);
@@ -1589,7 +1614,7 @@
             if (onLand) {
                 drawCharacter(ctx, px, py, 0.65, state.facing, state.walkFrame, state.equipped);
             } else {
-                drawShip(ctx, px, py, state.facing, state.walkFrame || performance.now() * 0.005);
+                drawShip(ctx, px, py, state.facing, state.walkFrame || now * 0.005);
             }
 
             const promptEl = document.getElementById('city-prompt');
@@ -1870,7 +1895,8 @@
 
         window.onload = function () {
             updateTopUI();
-            updateAndDraw();
+            lastFrameTime = performance.now();
+            requestAnimationFrame(updateAndDraw);
         };
     </script>
 </body>
