@@ -303,8 +303,9 @@
         // Statisk skärmbakgrund som enbart ritas om när kameran flyttas eller zoomas!
         const bgCanvas = document.createElement('canvas');
         const bgCtx = bgCanvas.getContext('2d', { alpha: false });
-        let lastCamX = null;
-        let lastCamY = null;
+        const BG_PAD = 450; // Stor buffert runt skärmen så D3 aldrig behöver ritas om under gång!
+        let bgCenterX = null;
+        let bgCenterY = null;
         let lastZoom = null;
         let lastW = 0;
         let lastH = 0;
@@ -330,26 +331,28 @@
             landMaskCtx.restore();
             landMaskData = landMaskCtx.getImageData(0, 0, landMaskCanvas.width, landMaskCanvas.height).data;
             // Tvinga omritning av bakgrunden
-            lastCamX = null;
+            bgCenterX = null;
         }
 
         function renderCrispVectorBackground(W, H, cx, cy, zoom) {
-            if (bgCanvas.width !== W || bgCanvas.height !== H) {
-                bgCanvas.width = W;
-                bgCanvas.height = H;
+            const bufW = W + BG_PAD * 2;
+            const bufH = H + BG_PAD * 2;
+            if (bgCanvas.width !== bufW || bgCanvas.height !== bufH) {
+                bgCanvas.width = bufW;
+                bgCanvas.height = bufH;
             }
             const c = bgCtx;
             c.fillStyle = '#0c2340';
-            c.fillRect(0, 0, W, H);
+            c.fillRect(0, 0, bufW, bufH);
 
             c.save();
-            c.translate(W / 2, H / 2);
+            c.translate(bufW / 2, bufH / 2);
             c.scale(zoom, zoom);
             c.translate(-cx, -cy);
 
-            // Klipp vektorritningen till exakt det område som syns på skärmen (blixtsnabbt!)
-            const halfW = (W / 2) / zoom + 20;
-            const halfH = (H / 2) / zoom + 20;
+            // Klipp vektorritningen till buffertområdet runt skärmen
+            const halfW = (bufW / 2) / zoom + 20;
+            const halfH = (bufH / 2) / zoom + 20;
             const clipProjection = d3.geoEquirectangular()
                 .scale(WORLD_W / (2 * Math.PI))
                 .translate([WORLD_W / 2, WORLD_H / 2 + 60])
@@ -418,7 +421,7 @@
             c.restore();
         }
 
-        fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json')
+        fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
             .then(r => r.json())
             .then(worldData => {
                 worldLandGeoJSON = topojson.feature(worldData, worldData.objects.land);
@@ -1485,26 +1488,30 @@
             ctx.fillStyle = '#09192f';
             ctx.fillRect(0, 0, W, H);
 
-            // Rita om vektor-bakgrunden ENDAST när kameran eller zoomen har flyttats
-            const camMoved =
-                lastCamX === null ||
-                Math.abs(camX - lastCamX) > 0.05 ||
-                Math.abs(camY - lastCamY) > 0.05 ||
+            // Rita endast om vektor-bakgrunden när spelaren närmar sig kanten av bufferten eller zoomar!
+            const pixelShiftX = bgCenterX === null ? Infinity : Math.abs(camX - bgCenterX) * state.zoom;
+            const pixelShiftY = bgCenterY === null ? Infinity : Math.abs(camY - bgCenterY) * state.zoom;
+            const needRedrawBg =
+                bgCenterX === null ||
+                pixelShiftX > BG_PAD * 0.75 ||
+                pixelShiftY > BG_PAD * 0.75 ||
                 Math.abs(state.zoom - lastZoom) > 0.001 ||
                 W !== lastW ||
                 H !== lastH;
 
-            if (camMoved) {
+            if (needRedrawBg) {
                 renderCrispVectorBackground(W, H, camX, camY, state.zoom);
-                lastCamX = camX;
-                lastCamY = camY;
+                bgCenterX = camX;
+                bgCenterY = camY;
                 lastZoom = state.zoom;
                 lastW = W;
                 lastH = H;
             }
 
-            // Klistra in den knivskarpa bakgrunden i 1 enda operation (60 FPS!)
-            ctx.drawImage(bgCanvas, 0, 0);
+            // Panorera den färdigritade bakgrunden med GPU:n (0% CPU-belastning under gång!)
+            const offsetX = Math.round((bgCenterX - camX) * state.zoom - BG_PAD);
+            const offsetY = Math.round((bgCenterY - camY) * state.zoom - BG_PAD);
+            ctx.drawImage(bgCanvas, offsetX, offsetY);
 
             if (!worldLandGeoJSON) {
                 ctx.fillStyle = '#94a3b8';
