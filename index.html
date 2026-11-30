@@ -300,13 +300,14 @@
         let worldLandGeoJSON = null;
         let worldCountriesGeoJSON = null;
 
-        // Förrenderad offscreen-canvas (4800 x 2400 px) för 60 FPS utan lagg
-        const mapCacheCanvas = document.createElement('canvas');
-        const CACHE_SCALE = 1.5;
-        mapCacheCanvas.width = WORLD_W * CACHE_SCALE;
-        mapCacheCanvas.height = WORLD_H * CACHE_SCALE;
-        const mapCacheCtx = mapCacheCanvas.getContext('2d', { alpha: false });
-        let isMapCached = false;
+        // Statisk skärmbakgrund som enbart ritas om när kameran flyttas eller zoomas!
+        const bgCanvas = document.createElement('canvas');
+        const bgCtx = bgCanvas.getContext('2d', { alpha: false });
+        let lastCamX = null;
+        let lastCamY = null;
+        let lastZoom = null;
+        let lastW = 0;
+        let lastH = 0;
 
         // Blixtsnabb O(1) kollisionskarta för land/hav
         const landMaskCanvas = document.createElement('canvas');
@@ -316,82 +317,105 @@
         const landMaskCtx = landMaskCanvas.getContext('2d', { willReadFrequently: true });
         let landMaskData = null;
 
-        function buildMapCache() {
-            const c = mapCacheCtx;
+        function buildLandMask() {
+            if (!worldLandGeoJSON) return;
+            landMaskCtx.fillStyle = '#000000';
+            landMaskCtx.fillRect(0, 0, landMaskCanvas.width, landMaskCanvas.height);
+            landMaskCtx.save();
+            landMaskCtx.scale(MASK_SCALE, MASK_SCALE);
+            landMaskCtx.fillStyle = '#ffffff';
+            landMaskCtx.beginPath();
+            geoGenerator.context(landMaskCtx)(worldLandGeoJSON);
+            landMaskCtx.fill();
+            landMaskCtx.restore();
+            landMaskData = landMaskCtx.getImageData(0, 0, landMaskCanvas.width, landMaskCanvas.height).data;
+            // Tvinga omritning av bakgrunden
+            lastCamX = null;
+        }
+
+        function renderCrispVectorBackground(W, H, cx, cy, zoom) {
+            if (bgCanvas.width !== W || bgCanvas.height !== H) {
+                bgCanvas.width = W;
+                bgCanvas.height = H;
+            }
+            const c = bgCtx;
+            c.fillStyle = '#0c2340';
+            c.fillRect(0, 0, W, H);
+
             c.save();
-            c.scale(CACHE_SCALE, CACHE_SCALE);
+            c.translate(W / 2, H / 2);
+            c.scale(zoom, zoom);
+            c.translate(-cx, -cy);
 
-            const seaGrad = c.createRadialGradient(WORLD_W * 0.45, WORLD_H * 0.4, 150, WORLD_W * 0.45, WORLD_H * 0.4, 1800);
-            seaGrad.addColorStop(0, '#13355c');
-            seaGrad.addColorStop(1, '#081629');
-            c.fillStyle = seaGrad;
-            c.fillRect(0, 0, WORLD_W, WORLD_H);
+            // Klipp vektorritningen till exakt det område som syns på skärmen (blixtsnabbt!)
+            const halfW = (W / 2) / zoom + 20;
+            const halfH = (H / 2) / zoom + 20;
+            const clipProjection = d3.geoEquirectangular()
+                .scale(WORLD_W / (2 * Math.PI))
+                .translate([WORLD_W / 2, WORLD_H / 2 + 60])
+                .clipExtent([[cx - halfW, cy - halfH], [cx + halfW, cy + halfH]]);
+            const clippedGeo = d3.geoPath().projection(clipProjection);
 
-            c.strokeStyle = 'rgba(148, 163, 184, 0.12)';
-            c.lineWidth = 0.45;
+            // Gradnät
+            c.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+            c.lineWidth = 0.7 / zoom;
             c.beginPath();
-            geoGenerator.context(c)(d3.geoGraticule10());
+            clippedGeo.context(c)(d3.geoGraticule10());
             c.stroke();
 
             if (worldLandGeoJSON) {
+                // Landmassor i knivskarp vektor
                 c.fillStyle = '#244235';
                 c.beginPath();
-                geoGenerator.context(c)(worldLandGeoJSON);
+                clippedGeo.context(c)(worldLandGeoJSON);
                 c.fill();
 
-                landMaskCtx.fillStyle = '#000000';
-                landMaskCtx.fillRect(0, 0, landMaskCanvas.width, landMaskCanvas.height);
-                landMaskCtx.save();
-                landMaskCtx.scale(MASK_SCALE, MASK_SCALE);
-                landMaskCtx.fillStyle = '#ffffff';
-                landMaskCtx.beginPath();
-                geoGenerator.context(landMaskCtx)(worldLandGeoJSON);
-                landMaskCtx.fill();
-                landMaskCtx.restore();
-                landMaskData = landMaskCtx.getImageData(0, 0, landMaskCanvas.width, landMaskCanvas.height).data;
-
+                // Landsgränser
                 if (worldCountriesGeoJSON) {
-                    c.strokeStyle = 'rgba(110, 168, 142, 0.32)';
-                    c.lineWidth = 0.35;
+                    c.strokeStyle = 'rgba(110, 168, 142, 0.38)';
+                    c.lineWidth = 0.6 / zoom;
                     c.beginPath();
-                    geoGenerator.context(c)(worldCountriesGeoJSON);
+                    clippedGeo.context(c)(worldCountriesGeoJSON);
                     c.stroke();
                 }
 
-                c.strokeStyle = '#477a63';
-                c.lineWidth = 0.65;
+                // Kustlinjer
+                c.strokeStyle = '#528c72';
+                c.lineWidth = 1.1 / zoom;
                 c.beginPath();
-                geoGenerator.context(c)(worldLandGeoJSON);
+                clippedGeo.context(c)(worldLandGeoJSON);
                 c.stroke();
             }
 
+            // Kompassros & Kontinentnamn
             const atlanticCenter = geoToWorld(-38, 36);
-            const compX = atlanticCenter.x, compY = atlanticCenter.y;
-            c.strokeStyle = 'rgba(251, 191, 36, 0.28)';
-            c.lineWidth = 1.0;
+            c.strokeStyle = 'rgba(251, 191, 36, 0.25)';
+            c.lineWidth = 1.0 / zoom;
             c.beginPath();
-            c.arc(compX, compY, 42, 0, Math.PI * 2);
+            c.arc(atlanticCenter.x, atlanticCenter.y, 42, 0, Math.PI * 2);
             c.stroke();
-            c.font = 'bold 9px Cinzel';
-            c.fillStyle = 'rgba(251, 191, 36, 0.45)';
-            c.textAlign = 'center';
-            c.fillText('N', compX, compY - 47);
-            c.fillText('S', compX, compY + 54);
-            c.fillText('V', compX - 50, compY + 3);
-            c.fillText('Ö', compX + 50, compY + 3);
-            c.font = 'italic 11px Cinzel';
-            c.fillText('ATLANTEN', compX, compY + 72);
 
             const naLabel = geoToWorld(-98, 44);
             const euLabel = geoToWorld(14, 51);
-            c.font = 'bold 16px Cinzel';
+            c.font = `bold ${16}px Cinzel`;
             c.fillStyle = 'rgba(255, 255, 255, 0.16)';
             c.textAlign = 'center';
             c.fillText('NORDAMERIKA', naLabel.x, naLabel.y);
             c.fillText('EUROPA', euLabel.x, euLabel.y);
 
+            // Historiska rutter mellan städerna
+            c.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+            c.lineWidth = 1.5 / zoom;
+            c.setLineDash([5 / zoom, 5 / zoom]);
+            c.beginPath();
+            STATIONS.forEach((st, idx) => {
+                if (idx === 0) c.moveTo(st.x, st.y);
+                else c.lineTo(st.x, st.y);
+            });
+            c.stroke();
+            c.setLineDash([]);
+
             c.restore();
-            isMapCached = true;
         }
 
         fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json')
@@ -399,7 +423,7 @@
             .then(worldData => {
                 worldLandGeoJSON = topojson.feature(worldData, worldData.objects.land);
                 worldCountriesGeoJSON = topojson.feature(worldData, worldData.objects.countries);
-                buildMapCache();
+                buildLandMask();
             })
             .catch(err => console.warn("Kunde inte ladda kartdata:", err));
 
@@ -882,7 +906,7 @@
 
         const STATIONS = STATIONS_RAW.map(st => {
             const pos = geoToWorld(st.lon, st.lat);
-            return { ...st, x: pos.x, y: pos.y };
+            return { ...st, x: pos.x, y: pos.y, labelW: st.shortName.length * 5.6 + 10 };
         });
 
         // ============================================================================
@@ -1399,7 +1423,9 @@
             const W = canvas.width;
             const H = canvas.height;
 
-            const speed = 2.8 / Math.pow(state.zoom, 0.72);
+            const onLandNow = isOnLand(state.playerX, state.playerY);
+            const baseSpeed = onLandNow ? 5.2 : 8.5;
+            const speed = baseSpeed / Math.pow(state.zoom, 0.72);
             let dx = 0;
             let dy = 0;
 
@@ -1432,10 +1458,10 @@
                 }
             }
 
-            state.walkFrame = moving ? state.walkFrame + 0.25 : 0;
+            state.walkFrame = moving ? state.walkFrame + 0.35 : 0;
 
-            camX += (state.playerX - camX) * 0.14;
-            camY += (state.playerY - camY) * 0.14;
+            camX += (state.playerX - camX) * 0.18;
+            camY += (state.playerY - camY) * 0.18;
 
             const onLand = isOnLand(state.playerX, state.playerY);
             const playerLonLat = projection.invert([state.playerX, state.playerY]) || [0, 0];
@@ -1459,118 +1485,105 @@
             ctx.fillStyle = '#09192f';
             ctx.fillRect(0, 0, W, H);
 
-            ctx.save();
-            ctx.translate(W / 2, H / 2);
-            ctx.scale(state.zoom, state.zoom);
-            ctx.translate(-camX, -camY);
+            // Rita om vektor-bakgrunden ENDAST när kameran eller zoomen har flyttats
+            const camMoved =
+                lastCamX === null ||
+                Math.abs(camX - lastCamX) > 0.05 ||
+                Math.abs(camY - lastCamY) > 0.05 ||
+                Math.abs(state.zoom - lastZoom) > 0.001 ||
+                W !== lastW ||
+                H !== lastH;
 
-            if (isMapCached) {
-                const viewW = W / state.zoom;
-                const viewH = H / state.zoom;
-                const sx = Math.max(0, (camX - viewW / 2) * CACHE_SCALE);
-                const sy = Math.max(0, (camY - viewH / 2) * CACHE_SCALE);
-                const sw = Math.min(mapCacheCanvas.width - sx, viewW * CACHE_SCALE);
-                const sh = Math.min(mapCacheCanvas.height - sy, viewH * CACHE_SCALE);
+            if (camMoved) {
+                renderCrispVectorBackground(W, H, camX, camY, state.zoom);
+                lastCamX = camX;
+                lastCamY = camY;
+                lastZoom = state.zoom;
+                lastW = W;
+                lastH = H;
+            }
 
-                if (sw > 0 && sh > 0) {
-                    ctx.drawImage(
-                        mapCacheCanvas,
-                        sx, sy, sw, sh,
-                        sx / CACHE_SCALE, sy / CACHE_SCALE, sw / CACHE_SCALE, sh / CACHE_SCALE
-                    );
-                }
-            } else {
+            // Klistra in den knivskarpa bakgrunden i 1 enda operation (60 FPS!)
+            ctx.drawImage(bgCanvas, 0, 0);
+
+            if (!worldLandGeoJSON) {
                 ctx.fillStyle = '#94a3b8';
                 ctx.font = '16px Inter';
                 ctx.textAlign = 'center';
-                ctx.fillText('Laddar världskartan...', camX, camY);
+                ctx.fillText('Laddar högupplöst världskarta...', W / 2, H / 2);
             }
 
-            // Historiska rutter mellan städerna
-            ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
-            ctx.lineWidth = 1.3 / Math.sqrt(state.zoom);
-            ctx.setLineDash([4, 4]);
-            ctx.beginPath();
-            STATIONS.forEach((st, idx) => {
-                if (idx === 0) ctx.moveTo(st.x, st.y);
-                else ctx.lineTo(st.x, st.y);
-            });
-            ctx.stroke();
-            ctx.setLineDash([]);
+            // Hjälpfunktion för att räkna ut skärmkoordinater för objekt
+            const toScreenX = (wx) => (wx - camX) * state.zoom + W / 2;
+            const toScreenY = (wy) => (wy - camY) * state.zoom + H / 2;
 
+            // Målpunkt när eleven klickat på kartan
             if (state.targetX !== null && state.targetY !== null) {
-                ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
-                ctx.lineWidth = 1.4 / Math.sqrt(state.zoom);
+                const tx = toScreenX(state.targetX);
+                const ty = toScreenY(state.targetY);
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.9)';
+                ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.arc(state.targetX, state.targetY, 6 / Math.sqrt(state.zoom), 0, Math.PI * 2);
+                ctx.arc(tx, ty, 10, 0, Math.PI * 2);
                 ctx.stroke();
             }
 
             const nearestIdx = getNearestStationIndex(16);
-            const uiScale = 1 / Math.pow(state.zoom, 0.78);
 
+            // Rita alla synliga städer i skarpa skärmkoordinater (försvinner aldrig!)
             STATIONS.forEach((st, idx) => {
+                const sx = toScreenX(st.x);
+                const sy = toScreenY(st.y);
+
+                if (sx < -60 || sx > W + 60 || sy < -60 || sy > H + 60) return;
+
                 const foundCount = state.stationProgress[idx].foundIndices.length;
                 const isNear = idx === nearestIdx;
-
-                ctx.save();
-                ctx.translate(st.x, st.y);
-                ctx.scale(uiScale, uiScale);
 
                 if (isNear) {
                     ctx.fillStyle = 'rgba(251, 191, 36, 0.28)';
                     ctx.beginPath();
-                    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+                    ctx.arc(sx, sy, 26, 0, Math.PI * 2);
                     ctx.fill();
                 }
 
                 ctx.fillStyle = foundCount === 5 ? '#064e3b' : isNear ? '#1e293b' : '#0f172a';
                 ctx.strokeStyle = foundCount === 5 ? '#10b981' : isNear ? '#fbbf24' : '#cbd5e1';
-                ctx.lineWidth = isNear ? 2.5 : 1.5;
+                ctx.lineWidth = isNear ? 3 : 2;
                 ctx.beginPath();
-                ctx.arc(0, 0, 12, 0, Math.PI * 2);
+                ctx.arc(sx, sy, 15, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.stroke();
 
-                ctx.font = '12px sans-serif';
+                ctx.font = '14px sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(st.icon, 0, 0.5);
+                ctx.fillText(st.icon, sx, sy + 0.5);
 
-                if (isNear || state.zoom > 3.2) {
-                    ctx.font = isNear ? 'bold 10px Inter' : '600 9px Inter';
-                    const labelWidth = ctx.measureText(st.shortName).width + 8;
-                    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-                    ctx.beginPath();
-                    ctx.roundRect(-labelWidth / 2, -25, labelWidth, 12, 4);
-                    ctx.fill();
+                if (isNear || state.zoom > 2.2) {
+                    ctx.font = isNear ? 'bold 12px Inter' : '600 11px Inter';
+                    const boxW = st.labelW * 1.15;
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                    ctx.fillRect(sx - boxW / 2, sy - 33, boxW, 15);
 
                     ctx.fillStyle = isNear ? '#fde047' : foundCount === 5 ? '#6ee7b7' : '#f1f5f9';
-                    ctx.fillText(st.shortName, 0, -19);
+                    ctx.fillText(st.shortName, sx, sy - 25.5);
                 }
 
                 for (let k = 0; k < 5; k++) {
                     ctx.fillStyle = k < foundCount ? '#10b981' : '#334155';
-                    ctx.beginPath();
-                    ctx.arc(-8 + k * 4, 16, 1.6, 0, Math.PI * 2);
-                    ctx.fill();
+                    ctx.fillRect(sx - 10 + k * 5 - 1.5, sy + 19, 3.5, 3.5);
                 }
-
-                ctx.restore();
             });
 
-            const charScale = 0.42 / Math.pow(state.zoom, 0.68);
+            // Rita spelarens figur (eller segelskepp till havs) i skärmkoordinater
+            const px = toScreenX(state.playerX);
+            const py = toScreenY(state.playerY);
             if (onLand) {
-                drawCharacter(ctx, state.playerX, state.playerY, charScale, state.facing, state.walkFrame, state.equipped);
+                drawCharacter(ctx, px, py, 0.65, state.facing, state.walkFrame, state.equipped);
             } else {
-                ctx.save();
-                ctx.translate(state.playerX, state.playerY);
-                ctx.scale(charScale * 1.3, charScale * 1.3);
-                drawShip(ctx, 0, 0, state.facing, state.walkFrame || performance.now() * 0.005);
-                ctx.restore();
+                drawShip(ctx, px, py, state.facing, state.walkFrame || performance.now() * 0.005);
             }
-
-            ctx.restore();
 
             const promptEl = document.getElementById('city-prompt');
             if (nearestIdx !== null) {
