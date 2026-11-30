@@ -87,8 +87,8 @@
 
         <!-- Kartkontroller (Zoom & Regionhopp) till höger -->
         <div class="absolute top-14 right-3 z-10 flex flex-col gap-1.5 bg-slate-950/85 backdrop-blur-md p-1.5 rounded-xl border border-slate-800 shadow-lg">
-            <button onclick="changeZoom(0.18)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma in">+</button>
-            <button onclick="changeZoom(-0.18)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma ut">−</button>
+            <button onclick="changeZoom(1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma in">+</button>
+            <button onclick="changeZoom(-1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma ut">−</button>
             <div class="h-px bg-slate-800 my-0.5"></div>
             <button onclick="flyToRegion('europe')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-blue-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Europa (Franska rev.)">🇫🇷</button>
             <button onclick="flyToRegion('america')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Amerika (Amerikanska rev.)">🇺🇸</button>
@@ -282,94 +282,184 @@
     <script>
         // ============================================================================
         // 1. VERKLIG GEOGRAFISK VÄRLDSKARTA (D3-GEO + WORLD-ATLAS TOPOJSON)
-        //    Världens yta: 3200 x 1600 px (Equirectangular projektion)
         // ============================================================================
         const WORLD_W = 3200;
         const WORLD_H = 1600;
 
-        // Geografisk projektion som översätter riktiga [longitud, latitud] till [x, y]
         const projection = d3.geoEquirectangular()
             .scale(WORLD_W / (2 * Math.PI))
             .translate([WORLD_W / 2, WORLD_H / 2 + 60]);
 
         const geoGenerator = d3.geoPath().projection(projection);
 
-        let worldLandGeoJSON = null;
-        let worldCountriesGeoJSON = null;
-
-        // Ladda riktig världskarta i hög upplösning (50m) så att kustlinjer är skarpa vid hög zoom
-        Promise.all([
-            fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json').then(r => r.json())
-        ]).then(([worldData]) => {
-            worldLandGeoJSON = topojson.feature(worldData, worldData.objects.land);
-            worldCountriesGeoJSON = topojson.feature(worldData, worldData.objects.countries);
-        }).catch(err => {
-            console.warn("Kunde inte ladda extern kartdata, använder reservkarta:", err);
-        });
-
-        // Hjälpfunktion för att placera ut städer med deras RIKTIGA [longitud, latitud]
         function geoToWorld(lon, lat) {
             const pt = projection([lon, lat]);
             return { x: pt[0], y: pt[1] };
         }
 
+        let worldLandGeoJSON = null;
+        let worldCountriesGeoJSON = null;
+
+        // Förrenderad offscreen-canvas (4800 x 2400 px) för 60 FPS utan lagg
+        const mapCacheCanvas = document.createElement('canvas');
+        const CACHE_SCALE = 1.5;
+        mapCacheCanvas.width = WORLD_W * CACHE_SCALE;
+        mapCacheCanvas.height = WORLD_H * CACHE_SCALE;
+        const mapCacheCtx = mapCacheCanvas.getContext('2d', { alpha: false });
+        let isMapCached = false;
+
+        // Blixtsnabb O(1) kollisionskarta för land/hav
+        const landMaskCanvas = document.createElement('canvas');
+        const MASK_SCALE = 0.5;
+        landMaskCanvas.width = WORLD_W * MASK_SCALE;
+        landMaskCanvas.height = WORLD_H * MASK_SCALE;
+        const landMaskCtx = landMaskCanvas.getContext('2d', { willReadFrequently: true });
+        let landMaskData = null;
+
+        function buildMapCache() {
+            const c = mapCacheCtx;
+            c.save();
+            c.scale(CACHE_SCALE, CACHE_SCALE);
+
+            const seaGrad = c.createRadialGradient(WORLD_W * 0.45, WORLD_H * 0.4, 150, WORLD_W * 0.45, WORLD_H * 0.4, 1800);
+            seaGrad.addColorStop(0, '#13355c');
+            seaGrad.addColorStop(1, '#081629');
+            c.fillStyle = seaGrad;
+            c.fillRect(0, 0, WORLD_W, WORLD_H);
+
+            c.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+            c.lineWidth = 0.45;
+            c.beginPath();
+            geoGenerator.context(c)(d3.geoGraticule10());
+            c.stroke();
+
+            if (worldLandGeoJSON) {
+                c.fillStyle = '#244235';
+                c.beginPath();
+                geoGenerator.context(c)(worldLandGeoJSON);
+                c.fill();
+
+                landMaskCtx.fillStyle = '#000000';
+                landMaskCtx.fillRect(0, 0, landMaskCanvas.width, landMaskCanvas.height);
+                landMaskCtx.save();
+                landMaskCtx.scale(MASK_SCALE, MASK_SCALE);
+                landMaskCtx.fillStyle = '#ffffff';
+                landMaskCtx.beginPath();
+                geoGenerator.context(landMaskCtx)(worldLandGeoJSON);
+                landMaskCtx.fill();
+                landMaskCtx.restore();
+                landMaskData = landMaskCtx.getImageData(0, 0, landMaskCanvas.width, landMaskCanvas.height).data;
+
+                if (worldCountriesGeoJSON) {
+                    c.strokeStyle = 'rgba(110, 168, 142, 0.32)';
+                    c.lineWidth = 0.35;
+                    c.beginPath();
+                    geoGenerator.context(c)(worldCountriesGeoJSON);
+                    c.stroke();
+                }
+
+                c.strokeStyle = '#477a63';
+                c.lineWidth = 0.65;
+                c.beginPath();
+                geoGenerator.context(c)(worldLandGeoJSON);
+                c.stroke();
+            }
+
+            const atlanticCenter = geoToWorld(-38, 36);
+            const compX = atlanticCenter.x, compY = atlanticCenter.y;
+            c.strokeStyle = 'rgba(251, 191, 36, 0.28)';
+            c.lineWidth = 1.0;
+            c.beginPath();
+            c.arc(compX, compY, 42, 0, Math.PI * 2);
+            c.stroke();
+            c.font = 'bold 9px Cinzel';
+            c.fillStyle = 'rgba(251, 191, 36, 0.45)';
+            c.textAlign = 'center';
+            c.fillText('N', compX, compY - 47);
+            c.fillText('S', compX, compY + 54);
+            c.fillText('V', compX - 50, compY + 3);
+            c.fillText('Ö', compX + 50, compY + 3);
+            c.font = 'italic 11px Cinzel';
+            c.fillText('ATLANTEN', compX, compY + 72);
+
+            const naLabel = geoToWorld(-98, 44);
+            const euLabel = geoToWorld(14, 51);
+            c.font = 'bold 16px Cinzel';
+            c.fillStyle = 'rgba(255, 255, 255, 0.16)';
+            c.textAlign = 'center';
+            c.fillText('NORDAMERIKA', naLabel.x, naLabel.y);
+            c.fillText('EUROPA', euLabel.x, euLabel.y);
+
+            c.restore();
+            isMapCached = true;
+        }
+
+        fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json')
+            .then(r => r.json())
+            .then(worldData => {
+                worldLandGeoJSON = topojson.feature(worldData, worldData.objects.land);
+                worldCountriesGeoJSON = topojson.feature(worldData, worldData.objects.countries);
+                buildMapCache();
+            })
+            .catch(err => console.warn("Kunde inte ladda kartdata:", err));
+
         // ============================================================================
-        // 2. ALLA 26 HISTORISKA STÄDER MED VERKLIGA [LONGITUD, LATITUD]-KOORDINATER
+        // 2. ALLA 26 HISTORISKA STÄDER MED VERKLIG GEOGRAFISK ANKNYTNING
         // ============================================================================
-        const RAW_STATIONS = [
-            // --- DEL 1: FRANSKA REVOLUTIONEN (EUROPA) ---
+        const STATIONS_RAW = [
+            // --- FRANSKA REVOLUTIONEN (1–13) ---
             {
                 id: 1,
                 era: "Franska revolutionen",
-                city: "Versailles (Kungliga slottet)",
+                city: "Versailles – Kungliga slottet",
                 shortName: "1. Versailles",
-                geoNote: "Frankrike • Kungamakten & hovets säte",
-                lon: 2.12, lat: 48.80,
+                geoNote: "Frankrike • Kungamakten och adeln samlades vid slottet utanför Paris",
                 icon: "👑",
+                lon: 2.1204, lat: 48.8049,
                 fact: "I 1700-talets Frankrike var befolkningen uppdelad i tre stånd. De två första stånden (adeln och prästerskapet) ägde merparten av jorden och var i stort sett befriade från skatt, medan det tredje ståndet (bönder och borgare, som utgjorde 98 % av befolkningen) bar nästan hela skattebördan.",
                 question: "Hur var det franska ståndssamhället uppbyggt före 1789, och varför skapade skattesystemet ett så starkt missnöje hos det tredje ståndet?",
                 keywords: [
-                    { label: "Tre stånd", stems: ["tre stånd", "ståndssamhälle", "stånden"] },
-                    { label: "Adeln", stems: ["adel", "adeln", "adels"] },
-                    { label: "Prästerskapet", stems: ["präst", "prästerskap", "kyrkan"] },
-                    { label: "Tredje ståndet (98%)", stems: ["tredje stånd", "bönder", "borgare", "98"] },
-                    { label: "Skattebörda / Skattefrihet", stems: ["skatt", "skatter", "skattefri", "skattebörda"] }
+                    { label: "Tre stånd", stems: ["tre stånd", "ståndssamhäll", "stånden"] },
+                    { label: "Adeln", stems: ["adel"] },
+                    { label: "Prästerskapet", stems: ["präst"] },
+                    { label: "Tredje ståndet (98 %)", stems: ["tredje stånd", "bönder", "borgare", "98"] },
+                    { label: "Skattebördan / Skattefrihet", stems: ["skatt"] }
                 ]
             },
             {
                 id: 2,
                 era: "Franska revolutionen",
-                city: "Orléans & Loiredalen",
-                shortName: "2. Orléans",
-                geoNote: "Frankrike • Jordbruksbygd drabbad av missväxt",
-                lon: 1.90, lat: 47.90,
-                icon: "🌾",
+                city: "Brest – Flottbasen",
+                shortName: "2. Brest",
+                geoNote: "Bretagne, Frankrike • Hamnen där den dyra krigsflottan utrustades",
+                icon: "⚓",
+                lon: -4.4861, lat: 48.3904,
                 fact: "Frankrikes deltagande i dyra krig som sjuårskriget och det amerikanska frihetskriget tömde statskassan. Samtidigt drabbades landet av svår missväxt 1788, vilket fick brödpriserna att stiga kraftigt och orsakade svält bland befolkningen.",
                 question: "Vilka ekonomiska faktorer och naturhändelser bidrog till att den franska staten hamnade i en akut kris i slutet av 1780-talet?",
                 keywords: [
-                    { label: "Dyra krig", stems: ["krig", "sjuårskrig", "frihetskrig"] },
-                    { label: "Tom statskassa / Skulder", stems: ["statskassa", "skuld", "ekonomi", "bankrutt", "pengar"] },
-                    { label: "Missväxt (1788)", stems: ["missväxt", "skörd", "väder", "1788"] },
-                    { label: "Höga brödpriser", stems: ["bröd", "spannmål", "pris"] },
-                    { label: "Svält", stems: ["svält", "hungersnöd", "hunger"] }
+                    { label: "Dyra krig", stems: ["krig", "frihetskrig", "sjuårskrig"] },
+                    { label: "Statskassan tömdes", stems: ["statskass", "skuld", "ekonom", "pengar"] },
+                    { label: "Missväxt (1788)", stems: ["missväxt", "skörd", "väder"] },
+                    { label: "Höga brödpriser", stems: ["bröd", "pris", "mat"] },
+                    { label: "Svält", stems: ["svält", "hung"] }
                 ]
             },
             {
                 id: 3,
                 era: "Franska revolutionen",
-                city: "Ferney (Voltaires hem)",
+                city: "Ferney – Voltaires hem",
                 shortName: "3. Ferney",
-                geoNote: "Gränsen Frankrike/Schweiz • Upplysningens centrum",
-                lon: 6.11, lat: 46.25,
+                geoNote: "Gränsen mellan Frankrike och Schweiz • Centrum för upplysningsfilosoferna",
                 icon: "💡",
+                lon: 6.1083, lat: 46.2558,
                 fact: "Under 1700-talet spreds upplysningens tankar om människans grundläggande rättigheter, maktfördelning och kritik mot kungligt envälde och kyrkans makt.",
                 question: "På vilket sätt påverkade upplysningsfilosofernas idéer fransmännens syn på kungamakten och samhällets orättvisor?",
                 keywords: [
-                    { label: "Upplysningen / Filosofer", stems: ["upplysning", "filosof", "förnuft", "voltaire", "montesquieu"] },
-                    { label: "Mänskliga rättigheter", stems: ["rättighet", "frihet", "jämlik"] },
-                    { label: "Maktfördelning", stems: ["maktfördelning", "maktdelning", "dela makten"] },
-                    { label: "Kritik mot envälde", stems: ["envälde", "kungamakt", "kungen", "absolut"] },
-                    { label: "Kritik mot kyrkan", stems: ["kyrka", "religion", "präster"] }
+                    { label: "Rättigheter", stems: ["rättighet"] },
+                    { label: "Maktfördelning", stems: ["maktfördelning", "dela makt", "maktdelning"] },
+                    { label: "Kritik mot envälde", stems: ["enväld", "kritik", "ifrågasätt"] },
+                    { label: "Kyrkans makt", stems: ["kyrka", "kyrkans", "religion"] },
+                    { label: "Förnuft / Jämlikhet", stems: ["förnuft", "jämlik", "upplysning"] }
                 ]
             },
             {
@@ -377,89 +467,89 @@
                 era: "Franska revolutionen",
                 city: "Bollhuset i Versailles",
                 shortName: "4. Bollhuset",
-                geoNote: "Frankrike • Här bildades Nationalförsamlingen 1789",
-                lon: 1.40, lat: 49.44,
+                geoNote: "Versailles, Frankrike • Platsen för Bollhuseden och Nationalförsamlingen",
                 icon: "🏛️",
+                lon: 2.1235, lat: 48.8011,
                 fact: "Våren 1789 sammankallade kung Ludvig XVI generalständerna för att lösa krisen. När det tredje ståndet vägrades rättvis rösträtt bröt de sig loss och utropade sig till landets Nationalförsamling.",
                 question: "Varför bröt sig det tredje ståndet ur generalständerna 1789, och vad var målet med bildandet av Nationalförsamlingen?",
                 keywords: [
-                    { label: "Generalständerna", stems: ["generalständer", "möte", "sammankalla"] },
-                    { label: "Ludvig XVI", stems: ["ludvig", "kung"] },
-                    { label: "Rösträtt", stems: ["rösträtt", "rösta", "orättvis"] },
+                    { label: "Generalständerna", stems: ["generalständ"] },
+                    { label: "Rösträtt / Orättvis röstning", stems: ["rösträtt", "rösta", "röstning", "orättvis"] },
+                    { label: "Bröt sig loss", stems: ["bröt sig", "lämnade", "bollhuset"] },
                     { label: "Nationalförsamlingen", stems: ["nationalförsamling"] },
-                    { label: "Ny grundlag / Repr. folket", stems: ["grundlag", "representera", "folket", "makten"] }
+                    { label: "Ny grundlag / Folkets styre", stems: ["grundlag", "författning", "representera folket", "makt"] }
                 ]
             },
             {
                 id: 5,
                 era: "Franska revolutionen",
                 city: "Paris – Bastiljen",
-                shortName: "5. Paris (Bastiljen)",
-                geoNote: "Frankrikes huvudstad • Stormades 14 juli 1789",
-                lon: 2.36, lat: 48.85,
+                shortName: "5. Bastiljen",
+                geoNote: "Östra Paris, Frankrike • Den kungliga fästningen som stormades 14 juli 1789",
                 icon: "🏰",
+                lon: 2.3691, lat: 48.8532,
                 fact: "Den 14 juli 1789 stormade befolkningen i Paris den medeltida fästningen Bastiljen i jakt på vapen och som en protest mot kungligt förtryck. Händelsen blev symbolen för revolutionens början och är idag Frankrikes nationaldag.",
                 question: "Varför stormades fästningen Bastiljen den 14 juli 1789, och vilken symbolisk betydelse har händelsen fått?",
                 keywords: [
-                    { label: "14 juli 1789", stems: ["14 juli", "juli", "1789"] },
-                    { label: "Vapen / Krut", stems: ["vapen", "krut", "ammunition"] },
-                    { label: "Kungligt förtryck", stems: ["förtryck", "fängelse", "tyranni", "kungen"] },
-                    { label: "Revolutionens början", stems: ["symbol", "början", "start", "revolution"] },
-                    { label: "Nationaldag", stems: ["nationaldag", "helgdag"] }
+                    { label: "Vapen & krut", stems: ["vapen", "krut", "ammunition"] },
+                    { label: "Protest mot förtryck", stems: ["förtryck", "protest", "kung"] },
+                    { label: "Symbol för revolutionen", stems: ["symbol", "början", "start"] },
+                    { label: "14 juli 1789", stems: ["14 juli", "1789"] },
+                    { label: "Nationaldag", stems: ["nationaldag"] }
                 ]
             },
             {
                 id: 6,
                 era: "Franska revolutionen",
-                city: "Paris – Konstituerande församlingen",
-                shortName: "6. Paris (Deklarationen)",
-                geoNote: "Paris • Rättighetsförklaringen antogs augusti 1789",
-                lon: 3.10, lat: 49.25,
+                city: "Paris – Manège-salen",
+                shortName: "6. Manège-salen",
+                geoNote: "Centrala Paris, Frankrike • Där rättighetsförklaringen antogs i augusti 1789",
                 icon: "📜",
+                lon: 2.3266, lat: 48.8656,
                 fact: "I augusti 1789 antog Nationalförsamlingen en historisk deklaration som slog fast att alla människor föds fria och lika inför lagen, samt att makten utgår från folket.",
                 question: "Vilka var de viktigaste principerna i Deklarationen om människans och medborgarens rättigheter från 1789?",
                 keywords: [
-                    { label: "Föds fria", stems: ["fri", "fria", "frihet"] },
-                    { label: "Lika inför lagen", stems: ["lika", "jämlik", "lag", "lagen"] },
-                    { label: "Makten från folket", stems: ["folket", "folksuveränitet", "demokrati"] },
-                    { label: "Yttrandefrihet / Rättigheter", stems: ["yttrandefrihet", "rättighet", "äganderätt"] },
-                    { label: "Deklaration (1789)", stems: ["deklaration", "1789", "nationalförsamling"] }
+                    { label: "Föds fria", stems: ["fri", "frihet"] },
+                    { label: "Lika inför lagen", stems: ["lika", "lag", "jämlik"] },
+                    { label: "Makten utgår från folket", stems: ["folket", "folksuveränitet"] },
+                    { label: "Yttrandefrihet", stems: ["yttrandefrihet", "åsikt"] },
+                    { label: "Äganderätt / Rättigheter", stems: ["äganderätt", "rättighet"] }
                 ]
             },
             {
                 id: 7,
                 era: "Franska revolutionen",
-                city: "Sèvres (Kvinnotåget)",
+                city: "Sèvres – Vägen till Versailles",
                 shortName: "7. Sèvres",
-                geoNote: "Mellan Paris och Versailles • Oktober 1789",
-                lon: 0.50, lat: 48.20,
+                geoNote: "Mellan Paris och Versailles • Kvinnotågets marschväg i oktober 1789",
                 icon: "🥖",
+                lon: 2.2116, lat: 48.8235,
                 fact: "I oktober 1789 tågade omkring 6 000 kvinnor från Paris till slottet i Versailles för att protestera mot höga brödpriser och tvinga kungafamiljen att flytta till Paris.",
                 question: "Varför genomfördes kvinnotåget till Versailles i oktober 1789, och vad blev resultatet av protesten?",
                 keywords: [
-                    { label: "Kvinnor (6 000)", stems: ["kvinnor", "kvinnotåg", "6 000", "6000"] },
-                    { label: "Brödpriser / Matbrist", stems: ["bröd", "mat", "svält", "pris"] },
-                    { label: "Versailles", stems: ["versailles", "slott"] },
-                    { label: "Kungafamiljen", stems: ["kung", "kungafamilj", "drottning"] },
-                    { label: "Flytta till Paris", stems: ["paris", "flytta", "tvinga"] }
+                    { label: "Höga brödpriser / Matbrist", stems: ["bröd", "mat", "svält", "pris"] },
+                    { label: "6 000 kvinnor", stems: ["kvinnor", "6 000", "6000"] },
+                    { label: "Tågade till Versailles", stems: ["versailles", "tågade", "marsch"] },
+                    { label: "Kungafamiljen flyttade", stems: ["flytta", "tvinga", "fång"] },
+                    { label: "Till Paris (Tuilerierna)", stems: ["paris", "tuilerier"] }
                 ]
             },
             {
                 id: 8,
                 era: "Franska revolutionen",
-                city: "Bordeaux & Adelsgodsen",
-                shortName: "8. Bordeaux",
-                geoNote: "Sydvästra Frankrike • Feodala privilegier avskaffades",
-                lon: -0.58, lat: 44.84,
+                city: "Lyon – Borgerskapets stad",
+                shortName: "8. Lyon",
+                geoNote: "Sydöstra Frankrike • Där borgerskapet gynnades när ståndsprivilegierna föll",
                 icon: "⚖️",
+                lon: 4.8357, lat: 45.7640,
                 fact: "Under revolutionens första år upplöstes det gamla ståndssamhället. Adeln och prästerskapet förlorade sina feodala rättigheter, skattefrihet och monopol på höga ämbeten.",
                 question: "Vad hände med adelns och prästernas särskilda privilegier under franska revolutionen?",
                 keywords: [
-                    { label: "Avskaffades / Upplöstes", stems: ["avskaffa", "upplös", "förlora", "bort", "slut"] },
-                    { label: "Feodala rättigheter", stems: ["feodal", "jord", "rättighet"] },
-                    { label: "Skattefrihet försvann", stems: ["skatt", "skattefri", "betala"] },
-                    { label: "Ämbeten / Monopol", stems: ["ämbete", "monopol", "poster", "makt"] },
-                    { label: "Ståndssamhället upplöst", stems: ["stånd", "privilegier", "jämlik"] }
+                    { label: "Avskaffades / Upplöstes", stems: ["avskaffa", "upplös", "försvann", "bort"] },
+                    { label: "Feodala rättigheter", stems: ["feodal", "rättighet"] },
+                    { label: "Skattefriheten försvann", stems: ["skatt"] },
+                    { label: "Monopol på ämbeten", stems: ["ämbet", "monopol", "poster", "jobb"] },
+                    { label: "Ståndssamhället upphörde", stems: ["stånd", "privileg"] }
                 ]
             },
             {
@@ -467,422 +557,441 @@
                 era: "Franska revolutionen",
                 city: "Varennes & Revolutionsplatsen",
                 shortName: "9. Varennes",
-                geoNote: "Östra Frankrike • Kungafamiljen greps under flyktförsök",
-                lon: 5.03, lat: 49.12,
-                icon: "🪓",
+                geoNote: "Nordöstra Frankrike • Här greps kungafamiljen under sitt flyktförsök",
+                icon: "⚔️",
+                lon: 5.0361, lat: 49.1278,
                 fact: "Efter att kungen försökt fly från landet fängslades kungafamiljen 1792 och monarkin avskaffades. Både kung Ludvig XVI och drottning Marie Antoinette avrättades i giljotinen 1793.",
                 question: "Varför avrättades kung Ludvig XVI och drottning Marie Antoinette 1793, och vilken statsform fick Frankrike därefter?",
                 keywords: [
-                    { label: "Flyktförsök / Förräderi", stems: ["fly", "förräderi", "fängsla", "svek"] },
-                    { label: "Ludvig XVI & Marie Antoinette", stems: ["ludvig", "marie antoinette", "kungapar"] },
-                    { label: "Giljotinen (1793)", stems: ["giljotin", "avrätta", "halshugg", "1793"] },
-                    { label: "Monarkin avskaffades", stems: ["monarki", "kungadöme", "avskaffa"] },
+                    { label: "Flyktförsök / Förräderi", stems: ["fly", "förräd", "fängsla"] },
+                    { label: "Monarkin avskaffades", stems: ["monarki", "avskaffa"] },
+                    { label: "Giljotinen (1793)", stems: ["giljotin", "1793", "avrätta"] },
+                    { label: "Ludvig XVI & Marie Antoinette", stems: ["ludvig", "marie"] },
                     { label: "Republik", stems: ["republik"] }
                 ]
             },
             {
                 id: 10,
                 era: "Franska revolutionen",
-                city: "Lyon & Konventet",
-                shortName: "10. Lyon (Skräckväldet)",
-                geoNote: "Frankrike • Hårt drabbat under Skräckväldet 1793–1794",
-                lon: 4.83, lat: 45.76,
+                city: "Arras – Robespierres hemstad",
+                shortName: "10. Arras",
+                geoNote: "Norra Frankrike • Maximilien de Robespierres födelsestad",
                 icon: "🩸",
+                lon: 2.7775, lat: 50.2910,
                 fact: "Under ledning av Maximilien de Robespierre och välfärdsutskottet gick revolutionen in i en blodig fas där tusentals avrättades i giljotinen som misstänkta motståndare till revolutionen.",
                 question: "Vad var Skräckväldet, vem var dess främsta ledare, och hur avslutades denna period?",
                 keywords: [
-                    { label: "Robespierre", stems: ["robespierre"] },
-                    { label: "Välfärdsutskottet", stems: ["välfärdsutskott", "diktatur"] },
-                    { label: "Tusentals avrättades", stems: ["tusentals", "avrätta", "giljotin", "blodig", "många"] },
-                    { label: "Misstänkta motståndare", stems: ["motståndare", "fiender", "misstänkt"] },
-                    { label: "Robespierre avrättades", stems: ["själv", "greps", "slut", "1794"] }
+                    { label: "Maximilien de Robespierre", stems: ["robespierre"] },
+                    { label: "Välfärdsutskottet", stems: ["välfärdsutskott"] },
+                    { label: "Avrättningar i giljotinen", stems: ["giljotin", "avrätta", "tusentals", "blodig"] },
+                    { label: "Misstänkta motståndare", stems: ["misstänkt", "motståndare", "fiend"] },
+                    { label: "Robespierre avrättades själv", stems: ["själv", "avslut", "greps", "1794"] }
                 ]
             },
             {
                 id: 11,
                 era: "Franska revolutionen",
-                city: "Montauban (Olympe de Gouges)",
+                city: "Montauban – Olympe de Gouges",
                 shortName: "11. Montauban",
-                geoNote: "Södra Frankrike • Olympe de Gouges hemstad",
-                lon: 1.35, lat: 44.01,
-                icon: "♀️",
+                geoNote: "Södra Frankrike • Födelseplats för kvinnorättskämpen Olympe de Gouges",
+                icon: "👩",
+                lon: 1.3529, lat: 44.0221,
                 fact: "Under revolutionen stärktes kvinnornas ställning genom bland annat lika arvsrätt och rätt att ansöka om skilsmässa, även om allmän rösträtt för kvinnor dröjde ända till 1944.",
                 question: "På vilka sätt förändrades kvinnors rättigheter under franska revolutionen, och vilka rättigheter saknade de fortfarande?",
                 keywords: [
-                    { label: "Lika arvsrätt", stems: ["arv", "arvsrätt"] },
-                    { label: "Skilsmässa", stems: ["skilsmässa", "skilja"] },
+                    { label: "Lika arvsrätt", stems: ["arv"] },
+                    { label: "Rätt till skilsmässa", stems: ["skilsmäss"] },
                     { label: "Saknade rösträtt", stems: ["rösträtt", "rösta"] },
-                    { label: "Politiska rättigheter", stems: ["politik", "politisk", "styra", "makt"] },
-                    { label: "1944", stems: ["1944", "länge", "dröjde"] }
+                    { label: "Dröjde till 1944", stems: ["1944"] },
+                    { label: "Politiska rättigheter", stems: ["politisk", "ämbet", "medborgar"] }
                 ]
             },
             {
                 id: 12,
                 era: "Franska revolutionen",
-                city: "Ajaccio / Paris (Napoleon)",
-                shortName: "12. Napoleon (1799)",
-                geoNote: "Frankrike • Napoleons statskupp & Code Napoléon",
-                lon: 2.80, lat: 47.00,
+                city: "Saint-Cloud – Napoleons kupp",
+                shortName: "12. Saint-Cloud",
+                geoNote: "Utanför Paris • Slottet där Napoleon genomförde statskuppen 1799",
                 icon: "🎖️",
+                lon: 2.2192, lat: 48.8439,
                 fact: "Generalen Napoleon Bonaparte tog makten genom en statskupp 1799, vilket avslutade revolutionen. År 1804 införde han lagboken Code Napoléon som gjorde alla män lika inför lagen.",
                 question: "Hur tog Napoleon Bonaparte makten i Frankrike 1799, och vad innebar lagboken Code Napoléon?",
                 keywords: [
-                    { label: "General Napoleon", stems: ["napoleon", "bonaparte", "general"] },
                     { label: "Statskupp (1799)", stems: ["statskupp", "kupp", "1799"] },
-                    { label: "Avslutade revolutionen", stems: ["avsluta", "slut", "kejsare"] },
-                    { label: "Code Napoléon", stems: ["code", "lagbok", "lagar"] },
-                    { label: "Män lika inför lagen", stems: ["lika inför lagen", "män", "rättssäkerhet"] }
+                    { label: "Avslutade revolutionen", stems: ["avsluta", "slut", "general"] },
+                    { label: "Code Napoléon (1804)", stems: ["code", "lagbok", "1804"] },
+                    { label: "Män lika inför lagen", stems: ["lika inför lag", "män", "lag"] },
+                    { label: "Äganderätt / Religionsfrihet", stems: ["äganderätt", "religionsfrihet", "rättssäkerhet"] }
                 ]
             },
             {
                 id: 13,
                 era: "Franska revolutionen",
-                city: "Bryssel & Rhenlandet",
-                shortName: "13. Bryssel & Europa",
-                geoNote: "Norra Europa • Revolutionens idéer spreds över kontinenten",
-                lon: 4.35, lat: 50.85,
+                city: "Waterloo – Europas vändpunkt",
+                shortName: "13. Waterloo",
+                geoNote: "Belgien • Slutet på Napoleonkrigen som spred revolutionens idéer i Europa",
                 icon: "🌍",
+                lon: 4.4124, lat: 50.6800,
                 fact: "Franska revolutionen avskaffade det feodala ståndssamhället och spred idéer om demokrati och mänskliga rättigheter. Med Napoleons arméer spreds även idén om att folket utgör en nation, vilket födde den moderna nationalismen.",
                 question: "Vilka var de viktigaste långsiktiga konsekvenserna av franska revolutionen för Frankrike och övriga Europa?",
                 keywords: [
-                    { label: "Feodalismen avskaffades", stems: ["feodal", "ståndssamhälle", "avskaffa"] },
-                    { label: "Demokrati", stems: ["demokrati", "folkstyre"] },
-                    { label: "Mänskliga rättigheter", stems: ["rättighet", "frihet", "jämlik"] },
-                    { label: "Nationalism", stems: ["nationalism", "nation", "nationalkänsla"] },
-                    { label: "Spreds i Europa", stems: ["europa", "armé", "världen", "spred"] }
+                    { label: "Ståndssamhället avskaffades", stems: ["stånd", "feodal"] },
+                    { label: "Demokrati", stems: ["demokrati"] },
+                    { label: "Mänskliga rättigheter", stems: ["rättighet"] },
+                    { label: "Nationalismen föddes", stems: ["nationalism", "nation"] },
+                    { label: "Spred sig i Europa", stems: ["europa", "napoleon", "spred"] }
                 ]
             },
 
-            // --- DEL 2: AMERIKANSKA REVOLUTIONEN (NORDAMERIKA) ---
+            // --- AMERIKANSKA REVOLUTIONEN (14–26) ---
             {
                 id: 14,
                 era: "Amerikanska revolutionen",
-                city: "New York (Hamnen)",
-                shortName: "14. New York",
-                geoNote: "Nordamerika • Viktig hamn för brittiska tullar & handel",
-                lon: -74.00, lat: 40.71,
-                icon: "🚢",
+                city: "Halifax – Brittisk kolonialhamn",
+                shortName: "14. Halifax",
+                geoNote: "Nordamerikas östkust • Brittiskt fäste för tullkontroll och handel i kolonierna",
+                icon: "💷",
+                lon: -63.5752, lat: 44.6488,
                 fact: "Efter det kostsamma sjuårskriget (1756–1763) behövde Storbritannien pengar och beslöt att införa nya skatter och tullar i de 13 nordamerikanska kolonierna.",
                 question: "Varför beslutade den brittiska regeringen att införa nya skatter och handelsregler i de amerikanska kolonierna efter sjuårskriget?",
                 keywords: [
                     { label: "Sjuårskriget", stems: ["sjuårskrig", "krig"] },
-                    { label: "Krigsskulder / Pengabrist", stems: ["kostsam", "skuld", "pengar", "betala", "ekonomi"] },
-                    { label: "Storbritannien", stems: ["storbritannien", "brittisk", "england"] },
-                    { label: "Skatter & Tullar", stems: ["skatt", "tull", "handelsregler"] },
-                    { label: "13 kolonierna", stems: ["koloni", "13", "amerika"] }
+                    { label: "Kostsamt / Krigsskulder", stems: ["kostsam", "dyr", "skuld", "ekonom"] },
+                    { label: "Behövde pengar", stems: ["pengar", "statskass", "betala"] },
+                    { label: "Nya skatter & tullar", stems: ["skatt", "tull"] },
+                    { label: "13 kolonierna", stems: ["koloni", "13"] }
                 ]
             },
             {
                 id: 15,
                 era: "Amerikanska revolutionen",
-                city: "Williamsburg (Virginia)",
-                shortName: "15. Williamsburg",
-                geoNote: "Virginia • Protesterna mot Stämpelskatten startade här",
-                lon: -76.70, lat: 37.27,
+                city: "New York – Stamp Act-kongressen",
+                shortName: "15. New York",
+                geoNote: "New York • Här möttes kolonisterna för att protestera mot stämpelskatten",
                 icon: "🗣️",
+                lon: -74.0060, lat: 40.7128,
                 fact: "Kolonisterna blev rasande över lagar som stämpelskatten (The Stamp Act 1765) eftersom de saknade egna representanter i det brittiska parlamentet.",
                 question: "Vad innebar kolonisternas berömda slagord ”Ingen beskattning utan representation” (No taxation without representation)?",
                 keywords: [
-                    { label: "Stämpelskatten", stems: ["stämpel", "lagar", "skatt"] },
-                    { label: "Saknade representanter", stems: ["representant", "representation", "rösträtt", "inflytande"] },
-                    { label: "Brittiska parlamentet", stems: ["parlament", "london", "regering"] },
-                    { label: "Kolonisterna vägrade", stems: ["kolonist", "protest", "vägra", "orättvis"] },
-                    { label: "Rätt att bestämma", stems: ["bestämma", "besluta", "själva"] }
+                    { label: "Saknade representanter", stems: ["representant", "representation", "rösträtt"] },
+                    { label: "Brittiska parlamentet", stems: ["parlament", "london", "storbritannien"] },
+                    { label: "Stämpelskatten (Stamp Act)", stems: ["stämpel", "stamp", "skatt"] },
+                    { label: "Inget inflytande", stems: ["inflytande", "bestämma", "säga till"] },
+                    { label: "Orättvis beskattning", stems: ["orättvis", "olaglig", "vägra"] }
                 ]
             },
             {
                 id: 16,
                 era: "Amerikanska revolutionen",
-                city: "Boston (Hamnen)",
+                city: "Boston – Hamnen",
                 shortName: "16. Boston",
-                geoNote: "Massachusetts • Platsen för Boston Tea Party 1773",
-                lon: -71.05, lat: 42.36,
+                geoNote: "Massachusetts • Hamnen där te-lasten kastades överbord 1773",
                 icon: "🫖",
+                lon: -71.0589, lat: 42.3601,
                 fact: "År 1773 bordade förklädda kolonister brittiska tefartyg i Bostons hamn och vräkte lasten överbord i protest mot tullar och skatter. Händelsen trappade upp konflikten kraftigt.",
                 question: "Vad inträffade under Boston Tea Party 1773, och varför utlöste händelsen en direkt militär konflikt med Storbritannien?",
                 keywords: [
-                    { label: "Te / Tefartyg", stems: ["te", "fartyg", "skepp", "last"] },
-                    { label: "Bostons hamn (1773)", stems: ["boston", "hamn", "1773", "havet", "överbord"] },
+                    { label: "Förklädda kolonister", stems: ["förklädd", "kolonist"] },
+                    { label: "Te vräktes överbord", stems: ["te", "överbord", "last", "fartyg", "hamn"] },
                     { label: "Protest mot tullar", stems: ["protest", "tull", "skatt"] },
-                    { label: "Hårda straff", stems: ["straff", "stängde", "hård", "hämnd"] },
-                    { label: "Upptrappning / Konflikt", stems: ["konflikt", "trappa upp", "militär", "krig"] }
+                    { label: "Brittiska strafflagar", stems: ["straff", "stängde", "hård"] },
+                    { label: "Upptrappad konflikt", stems: ["trappa", "konflikt", "militär", "krig"] }
                 ]
             },
             {
                 id: 17,
                 era: "Amerikanska revolutionen",
-                city: "Lexington & Concord",
+                city: "Lexington & Bunker Hill",
                 shortName: "17. Lexington",
-                geoNote: "Utanför Boston • Frihetskrigets första skott 1775",
-                lon: -72.50, lat: 42.90,
-                icon: "⚔️",
+                geoNote: "Utanför Boston • Platsen för de första skotten våren 1775",
+                icon: "💥",
+                lon: -71.2245, lat: 42.4473,
                 fact: "Våren 1775 föll de första skotten i Lexington och slaget vid Bunker Hill ägde rum. Kolonisterna organiserade en gemensam armé för att slåss mot britterna.",
                 question: "Hur bröt det amerikanska frihetskriget ut 1775, och vilka var de första stora militära sammandrabbningarna?",
                 keywords: [
-                    { label: "1775", stems: ["1775", "våren"] },
-                    { label: "Lexington", stems: ["lexington", "första skott"] },
+                    { label: "Våren 1775", stems: ["1775"] },
+                    { label: "Första skotten i Lexington", stems: ["lexington", "skott"] },
                     { label: "Bunker Hill", stems: ["bunker hill"] },
-                    { label: "Gemensam armé", stems: ["armé", "kontinental", "milis", "soldat"] },
-                    { label: "Strid mot britterna", stems: ["britt", "storbritannien", "strid", "slag"] }
+                    { label: "Gemensam armé", stems: ["armé", "kontinental"] },
+                    { label: "Strid mot britterna", stems: ["britt", "slåss", "strid"] }
                 ]
             },
             {
                 id: 18,
                 era: "Amerikanska revolutionen",
-                city: "Philadelphia (Independence Hall)",
+                city: "Philadelphia – Independence Hall",
                 shortName: "18. Philadelphia",
-                geoNote: "Pennsylvania • Självständighetsförklaringen 4 juli 1776",
-                lon: -75.16, lat: 39.95,
+                geoNote: "Pennsylvania • Där självständighetsförklaringen skrevs under 4 juli 1776",
                 icon: "🗽",
+                lon: -75.1652, lat: 39.9526,
                 fact: "Den 4 juli 1776 antog den kontinentala kongressen i Philadelphia självständighetsförklaringen (Declaration of Independence), författad av Thomas Jefferson, där kolonierna förklarade sig fria från Storbritannien.",
                 question: "Vad innebär den amerikanska självständighetsförklaringen från den 4 juli 1776, och vem var dess huvudförfattare?",
                 keywords: [
-                    { label: "4 juli 1776", stems: ["4 juli", "juli", "1776"] },
-                    { label: "Thomas Jefferson", stems: ["jefferson", "thomas"] },
-                    { label: "Fria från Storbritannien", stems: ["fri", "självständig", "bryta", "storbritannien"] },
-                    { label: "Kontinentala kongressen", stems: ["kongress", "philadelphia"] },
-                    { label: "Egen nation / USA", stems: ["nation", "stat", "usa", "kolonier"] }
+                    { label: "4 juli 1776", stems: ["4 juli", "1776"] },
+                    { label: "Thomas Jefferson", stems: ["jefferson"] },
+                    { label: "Fria från Storbritannien", stems: ["fria", "självständig", "storbritannien", "bröt"] },
+                    { label: "Kontinentala kongressen", stems: ["kongress"] },
+                    { label: "Egen stat (USA)", stems: ["usa", "egen stat", "nation"] }
                 ]
             },
             {
                 id: 19,
                 era: "Amerikanska revolutionen",
-                city: "Monticello (Jeffersons hem)",
+                city: "Monticello – Jeffersons gods",
                 shortName: "19. Monticello",
-                geoNote: "Virginia • Där Thomas Jefferson skrev om Lockes idéer",
-                lon: -78.45, lat: 38.01,
-                icon: "✒️",
+                geoNote: "Virginia • Thomas Jeffersons hem där upplysningens idéer formulerades",
+                icon: "📚",
+                lon: -78.4532, lat: 38.0103,
                 fact: "Dokumentet var starkt präglat av engelska upplysningsfilosofer som John Locke och slog fast att alla människor har oförytterliga rättigheter samt att styret kräver de styrdas samtycke.",
                 question: "Vilka upplysningsidéer präglar den amerikanska självständighetsförklaringen och synen på medborgarnas rättigheter?",
                 keywords: [
-                    { label: "John Locke", stems: ["locke", "john", "filosof"] },
-                    { label: "Oförytterliga rättigheter", stems: ["oförytterlig", "rättighet", "naturlig"] },
-                    { label: "Liv, frihet & lycka", stems: ["liv", "frihet", "lycka"] },
-                    { label: "De styrdas samtycke", stems: ["samtycke", "folket", "välja"] },
-                    { label: "Rätt till uppror", stems: ["uppror", "avsätta", "byta", "tyranni"] }
+                    { label: "John Locke", stems: ["locke"] },
+                    { label: "Oförytterliga rättigheter", stems: ["rättighet", "liv", "frihet", "lycka"] },
+                    { label: "Alla människor lika", stems: ["lika", "jämlik"] },
+                    { label: "De styrdas samtycke", stems: ["samtycke", "folket", "folksuveränitet"] },
+                    { label: "Rätt att avsätta tyranner", stems: ["avsätta", "byta", "revolt", "uppror"] }
                 ]
             },
             {
                 id: 20,
                 era: "Amerikanska revolutionen",
-                city: "Mount Vernon",
+                city: "Mount Vernon – Washingtons hem",
                 shortName: "20. Mount Vernon",
-                geoNote: "Virginia • George Washingtons gods",
-                lon: -77.08, lat: 38.70,
-                icon: "🎖️",
+                geoNote: "Virginia • Överbefälhavaren och förste presidenten George Washingtons gods",
+                icon: "⭐",
+                lon: -77.0861, lat: 38.7079,
                 fact: "George Washington utsågs till överbefälhavare för kontinentalarmén under frihetskriget och ledde kolonisterna till seger, och blev senare USA:s förste president.",
                 question: "Vilken roll spelade George Washington under och efter det amerikanska frihetskriget?",
                 keywords: [
-                    { label: "George Washington", stems: ["washington", "george"] },
-                    { label: "Överbefälhavare", stems: ["överbefälhavare", "general", "ledare", "befälhavare"] },
-                    { label: "Kontinentalarmén", stems: ["armé", "trupper", "soldat"] },
-                    { label: "Ledde till seger", stems: ["seger", "vann", "besegra"] },
-                    { label: "Förste president", stems: ["president", "förste", "första"] }
+                    { label: "Överbefälhavare", stems: ["överbefälhavare", "general", "ledare"] },
+                    { label: "Kontinentalarmén", stems: ["armé", "trupp"] },
+                    { label: "Ledde till seger", stems: ["seger", "vann"] },
+                    { label: "USA:s förste president", stems: ["president", "förste", "första"] },
+                    { label: "Enade nationen", stems: ["ena", "grundlag", "bygga"] }
                 ]
             },
             {
                 id: 21,
                 era: "Amerikanska revolutionen",
-                city: "Saratoga",
+                city: "Saratoga – Vändpunkten",
                 shortName: "21. Saratoga",
-                geoNote: "Delstaten New York • Segern 1777 fick Frankrike att gå med",
-                lon: -73.78, lat: 43.08,
-                icon: "🤝",
+                geoNote: "Delstaten New York • Segern 1777 som fick Frankrike att gå in i kriget",
+                icon: "🚢",
+                lon: -73.7846, lat: 43.0831,
                 fact: "Efter den amerikanska segern vid Saratoga 1777 gick Frankrike (och senare Spanien och Nederländerna) in i kriget med militärt och ekonomiskt stöd till amerikanerna.",
                 question: "Varför valde Frankrike att stödja de amerikanska kolonisterna militärt och ekonomiskt, och vilken betydelse fick det för krigets utgång?",
                 keywords: [
-                    { label: "Saratoga (1777)", stems: ["saratoga", "1777", "seger"] },
-                    { label: "Frankrike (Spanien/Nederl.)", stems: ["frankrike", "fransk", "spanien", "nederländ"] },
-                    { label: "Försvaga Storbritannien", stems: ["försvaga", "rival", "fiende", "hämnd", "storbritannien"] },
-                    { label: "Militärt & ekonomiskt stöd", stems: ["militär", "ekonomisk", "vapen", "pengar", "flotta", "soldat"] },
-                    { label: "Avgörande för segern", stems: ["avgörande", "vinna", "seger", "hjälp"] }
+                    { label: "Segern vid Saratoga (1777)", stems: ["saratoga", "1777"] },
+                    { label: "Försvaga ärkefienden Storbritannien", stems: ["storbritannien", "fiend", "hämnd", "försvaga"] },
+                    { label: "Militärt & ekonomiskt stöd", stems: ["militär", "ekonom", "pengar", "flotta", "vapen"] },
+                    { label: "Spanien & Nederländerna", stems: ["spanien", "nederländ"] },
+                    { label: "Avgörande för segern", stems: ["avgörande", "vann", "seger"] }
                 ]
             },
             {
                 id: 22,
                 era: "Amerikanska revolutionen",
-                city: "Yorktown",
+                city: "Yorktown – Slutstriden",
                 shortName: "22. Yorktown",
-                geoNote: "Virginias kust • Avgörande brittisk kapitulation 1781",
-                lon: -76.50, lat: 37.23,
+                geoNote: "Virginias kust • Här kapitulerade den brittiska armén 1781",
                 icon: "🕊️",
+                lon: -76.5097, lat: 37.2388,
                 fact: "År 1781 kapitulerade den brittiska armén vid Yorktown och vid fredsslutet i Paris 1783 erkände Storbritannien slutgiltigt USA som en självständig stat.",
                 question: "Hur avslutades det amerikanska frihetskriget, och vad kom man överens om vid freden 1783?",
                 keywords: [
-                    { label: "Yorktown (1781)", stems: ["yorktown", "1781"] },
-                    { label: "Kapitulation", stems: ["kapitulera", "gav upp", "besegrad"] },
-                    { label: "Freden i Paris (1783)", stems: ["paris", "1783", "fred"] },
-                    { label: "Erkände USA", stems: ["erkänna", "erkände", "usa"] },
-                    { label: "Självständig stat", stems: ["självständig", "fri", "land", "stat"] }
+                    { label: "Kapitulationen vid Yorktown (1781)", stems: ["yorktown", "kapituler", "1781"] },
+                    { label: "Freden i Paris", stems: ["paris", "fred"] },
+                    { label: "År 1783", stems: ["1783"] },
+                    { label: "Erkände USA", stems: ["erkän", "usa"] },
+                    { label: "Självständig stat", stems: ["självständig", "fri"] }
                 ]
             },
             {
                 id: 23,
                 era: "Amerikanska revolutionen",
-                city: "Washington D.C.",
+                city: "Washington D.C. – Kapitolium",
                 shortName: "23. Washington D.C.",
-                geoNote: "USA:s huvudstad • Säte för president, kongress & domstol",
-                lon: -77.03, lat: 38.90,
+                geoNote: "USA:s huvudstad • Sätena för presidenten, kongressen och Högsta domstolen",
                 icon: "🏛️",
+                lon: -77.0369, lat: 38.9072,
                 fact: "År 1787 skapades USA:s gemensamma grundlag som trädde i kraft 1789. Den skapade en republik utan kung och adel där makten delades mellan presidenten, kongressen och Högsta domstolen.",
                 question: "Hur delades den politiska makten upp enligt USA:s grundlag från 1787, och hur skilde sig det nya statsskicket från de europeiska monarkierna?",
                 keywords: [
-                    { label: "Presidenten (verkställande)", stems: ["president"] },
-                    { label: "Kongressen (lagstiftande)", stems: ["kongress", "parlament"] },
-                    { label: "Högsta domstolen (dömande)", stems: ["domstol", "dömande"] },
-                    { label: "Republik", stems: ["republik", "maktdelning"] },
-                    { label: "Utan kung och adel", stems: ["kung", "adel", "monarki", "utan"] }
+                    { label: "Presidenten (styrande)", stems: ["president"] },
+                    { label: "Kongressen (lagstiftande)", stems: ["kongress"] },
+                    { label: "Högsta domstolen (dömande)", stems: ["domstol"] },
+                    { label: "Maktdelningsprincipen", stems: ["maktdelning", "maktfördelning", "delades"] },
+                    { label: "Republik utan kung & adel", stems: ["republik", "utan kung", "adel", "monarki"] }
                 ]
             },
             {
                 id: 24,
                 era: "Amerikanska revolutionen",
-                city: "Federal Hall (New York)",
-                shortName: "24. Federal Hall",
-                geoNote: "New York • Platsen där Bill of Rights antogs",
-                lon: -74.60, lat: 41.40,
+                city: "Annapolis – Rättigheternas stad",
+                shortName: "24. Annapolis",
+                geoNote: "Maryland • Tidig huvudstad under ratificeringen av grundlagen och Bill of Rights",
                 icon: "📋",
+                lon: -76.4922, lat: 38.9784,
                 fact: "År 1791 kompletterades grundlagen med tio tillägg (Bill of Rights) som garanterade medborgarna grundläggande friheter som yttrandefrihet, religionsfrihet och tryckfrihet.",
                 question: "Vad är Bill of Rights från 1791, och vilka fri- och rättigheter skyddas i dessa grundlagstillägg?",
                 keywords: [
-                    { label: "Tio tillägg (1791)", stems: ["tio", "10", "tillägg", "1791", "grundlag"] },
-                    { label: "Yttrandefrihet", stems: ["yttrandefrihet", "tala"] },
-                    { label: "Religionsfrihet", stems: ["religionsfrihet", "religion", "tro"] },
-                    { label: "Tryckfrihet", stems: ["tryckfrihet", "press", "skriva"] },
-                    { label: "Skyddar medborgarna", stems: ["medborgare", "skydd", "frihet", "rättighet"] }
+                    { label: "Tio grundlagstillägg (1791)", stems: ["tillägg", "tio", "10", "1791", "grundlag"] },
+                    { label: "Yttrandefrihet", stems: ["yttrandefrihet"] },
+                    { label: "Religionsfrihet", stems: ["religionsfrihet"] },
+                    { label: "Tryckfrihet", stems: ["tryckfrihet"] },
+                    { label: "Skydd för medborgarna", stems: ["skydd", "medborgar", "rättighet"] }
                 ]
             },
             {
                 id: 25,
                 era: "Amerikanska revolutionen",
-                city: "Charleston (Sydstaterna)",
+                city: "Charleston – Sydstaternas hamn",
                 shortName: "25. Charleston",
-                geoNote: "South Carolina • Plantageekonomi & slaveriets fäste",
-                lon: -79.93, lat: 32.77,
+                geoNote: "South Carolina • Centrum för plantageekonomin där slaveriet behölls",
                 icon: "⛓️",
+                lon: -79.9311, lat: 32.7765,
                 fact: "Trots självständighetsförklaringens ord om alla människors lika värde behölls slaveriet i södern, vilket skapade en djup konflikt mellan nord- och sydstaterna som senare ledde till inbördeskriget 1861.",
                 question: "Hur hanterades frågan om slaveriet under den amerikanska revolutionen, och varför var revolutionen ofullbordad för många människor?",
                 keywords: [
-                    { label: "Slaveriet behölls", stems: ["slaveri", "slavar", "behöll", "kvar"] },
-                    { label: "Sydstaterna / Södern", stems: ["söder", "sydstat", "plantage"] },
-                    { label: "Alla människors lika värde", stems: ["lika värde", "jämlik", "dubbelmoral", "motsättning"] },
-                    { label: "Konflikt nord och syd", stems: ["nord", "konflikt", "inbördeskrig", "1861"] },
-                    { label: "Kvinnor & Urfolk saknade rätt", stems: ["kvinnor", "urfolk", "indian", "ofullbordad", "frihet"] }
+                    { label: "Slaveriet behölls", stems: ["slaveri", "behölls", "kvar", "slav"] },
+                    { label: "Sydstaterna vs Nordstaterna", stems: ["söder", "syd", "nord"] },
+                    { label: "Motsättning / Dubbelmoral", stems: ["motsättning", "trots", "lika värde", "ofullbordad"] },
+                    { label: "Kvinnor & urfolk saknade rättigheter", stems: ["kvinnor", "urfolk", "indian", "rösträtt"] },
+                    { label: "Inbördeskriget (1861)", stems: ["inbördeskrig", "1861"] }
                 ]
             },
             {
                 id: 26,
                 era: "Amerikanska revolutionen",
-                city: "Brest & Atlantrutten",
-                shortName: "26. Brest (Atlanten)",
-                geoNote: "Hamnstad i Frankrike • Länken mellan revolutionerna",
-                lon: -4.48, lat: 48.39,
+                city: "Bordeaux – Atlantens bro",
+                shortName: "26. Bordeaux",
+                geoNote: "Frankrikes atlantkust • Hamnen dit idéer och soldater återvände från Amerika",
                 icon: "🔥",
+                lon: -0.5792, lat: 44.8378,
                 fact: "Den amerikanska revolutionen visade för omvärlden att ett folk kunde frigöra sig från en stormakt och skapa en fungerande republik utan kung eller adelsstyre. Händelsen fungerade som en gnista till den franska revolutionen.",
                 question: "På vilket sätt inspirerade den amerikanska revolutionen frihetsrörelser i andra länder, särskilt den franska revolutionen?",
                 keywords: [
-                    { label: "Frigöra sig från stormakt", stems: ["frigöra", "stormakt", "koloni", "befrielse"] },
-                    { label: "Republik utan kung", stems: ["republik", "kung", "adel", "demokrati"] },
-                    { label: "Upplysningen i praktiken", stems: ["upplysning", "praktik", "möjligt", "bevis"] },
-                    { label: "Inspirerade Franska rev.", stems: ["franska", "frankrike", "gnista", "inspirera"] },
-                    { label: "Franska soldater & skulder", stems: ["soldat", "skuld", "ekonomi", "lafayette", "frihetsrörelse"] }
+                    { label: "Frigöra sig från stormakt", stems: ["frigör", "fri", "stormakt", "koloni"] },
+                    { label: "Fungerande republik", stems: ["republik", "utan kung"] },
+                    { label: "Upplysningens idéer i praktiken", stems: ["praktik", "verklighet", "upplysning"] },
+                    { label: "Gnista / Inspiration", stems: ["gnista", "inspir", "förebild"] },
+                    { label: "Franska revolutionen", stems: ["franska revolutionen", "frankrike"] }
                 ]
             }
         ];
 
-        // Beräkna exakta kartkoordinater (x, y) för alla 26 städer
-        const STATIONS = RAW_STATIONS.map(st => {
+        const STATIONS = STATIONS_RAW.map(st => {
             const pos = geoToWorld(st.lon, st.lat);
             return { ...st, x: pos.x, y: pos.y };
         });
 
         // ============================================================================
-        // 3. BUTIKSVAROR
+        // 3. STILBUTIKENS SORTIMENT
         // ============================================================================
         const SHOP_ITEMS = [
-            { id: 'hat_none', cat: 'hat', name: 'Barhuvad resenär', price: 0, icon: '🧑', desc: 'Enkel och redo för äventyr.' },
-            { id: 'hat_tricorn', cat: 'hat', name: 'Trehörnig hatt', price: 30, icon: '🏴‍☠️', desc: 'Klassisk 1700-talshatt buren i både Paris och Boston.' },
-            { id: 'hat_phrygian', cat: 'hat', name: 'Röd frihetsmössa', price: 50, icon: '🔴', desc: 'Symbolen för frihet under franska revolutionen!' },
-            { id: 'hat_wig', cat: 'hat', name: 'Pudrad 1700-talsperuk', price: 70, icon: '🦱', desc: 'Som en äkta upplysningsfilosof eller statsman.' },
-            { id: 'hat_napoleon', cat: 'hat', name: 'Napoleons Bikorn', price: 120, icon: '🎖️', desc: 'Den ikoniska tvåhorniga generalshatten.' },
-            { id: 'hat_crown', cat: 'hat', name: 'Frihetens Lagerkrans', price: 180, icon: '🌿', desc: 'Gyllene lagerkrans för mästare i historia.' },
+            { id: 'hat_none', cat: 'hat', name: 'Barhuvad', price: 0, icon: '🧑', desc: 'Fri vind i håret på resan.' },
+            { id: 'hat_tricorn', cat: 'hat', name: 'Trehörnig hatt', price: 30, icon: '🎩', desc: 'Klassisk 1700-talshatt buren av både Washington och borgare.' },
+            { id: 'hat_phrygian', cat: 'hat', name: 'Jakobinmössa', price: 50, icon: '🧢', desc: 'Röd frihetsmössa med trikolorens kokard!' },
+            { id: 'hat_wig', cat: 'hat', name: 'Pudrad peruk', price: 70, icon: '👨‍⚖️', desc: 'Ståtlig peruk från upplysningstiden och Versailles.' },
+            { id: 'hat_napoleon', cat: 'hat', name: 'Napoleons bikorn', price: 110, icon: '🎖️', desc: 'Den berömda tvåhörniga fältherrehatten.' },
+            { id: 'hat_crown', cat: 'hat', name: 'Lagerkrans i guld', price: 150, icon: '👑', desc: 'För den som behärskar hela världshistorien.' },
 
-            { id: 'out_default', cat: 'outfit', name: 'Enkel Resrock', price: 0, icon: '🧥', color: '#475569', accent: '#94a3b8', desc: 'Slitstark rock för långa resor.' },
-            { id: 'out_patriot', cat: 'outfit', name: 'Kontinentaluniform', price: 60, icon: '🔵', color: '#1e3a8a', accent: '#f59e0b', desc: 'Mörkblå rock med guldknappar likt Washingtons armé.' },
-            { id: 'out_sansculotte', cat: 'outfit', name: 'Revolutionsjacka', price: 60, icon: '🇫🇷', color: '#b91c1c', accent: '#3b82f6', desc: 'Trikolorens färger för frihet, jämlikhet och broderskap.' },
-            { id: 'out_noble', cat: 'outfit', name: 'Sammetsrock i Guld', price: 110, icon: '✨', color: '#6d28d9', accent: '#fbbf24', desc: 'Lyxig dräkt från slottet i Versailles.' },
-            { id: 'out_general', cat: 'outfit', name: 'Överbefälhavarens Prakt', price: 160, icon: '⭐', color: '#0f172a', accent: '#ef4444', desc: 'Respektingivande uniform med ordensband.' },
+            { id: 'out_traveler', cat: 'outfit', name: 'Resenärens rock', price: 0, icon: '🧥', color: '#475569', accent: '#94a3b8', desc: 'Enkel och slitstark resedräkt.' },
+            { id: 'out_patriot', cat: 'outfit', name: 'Kontinentaluniform', price: 60, icon: '🇺🇸', color: '#1e3a8a', accent: '#f59e0b', desc: 'Mörkblå rock med guldslag från frihetskriget.' },
+            { id: 'out_sansculotte', cat: 'outfit', name: 'Trikolorens väst', price: 80, icon: '🇫🇷', color: '#1d4ed8', accent: '#ef4444', desc: 'Revolutionsfärger i blått, vitt och rött.' },
+            { id: 'out_noble', cat: 'outfit', name: 'Sammetsrock', price: 100, icon: '🟣', color: '#581c87', accent: '#fbbf24', desc: 'Lyxig rock med guldknappar.' },
+            { id: 'out_general', cat: 'outfit', name: 'Fältmarskalk', price: 140, icon: '⚔️', color: '#0f172a', accent: '#ef4444', desc: 'Svart paraduniform med rött ordensband.' },
 
-            { id: 'acc_none', cat: 'acc', name: 'Inga tillbehör', price: 0, icon: '✋', desc: 'Fria händer.' },
-            { id: 'acc_quill', cat: 'acc', name: 'Fjäderpenna & Pergament', price: 40, icon: '🪶', desc: 'För att skriva självständighetsförklaringar.' },
-            { id: 'acc_spyglass', cat: 'acc', name: 'Mässingskikare', price: 65, icon: '🔭', desc: 'Spana ut över Atlanten mot nya städer.' },
-            { id: 'acc_flag', cat: 'acc', name: 'Frihetsfana', price: 95, icon: '🚩', desc: 'Vaja med revolutionens fana vart du än går!' },
-            { id: 'acc_torch', cat: 'acc', name: 'Upplysningens Fackla', price: 140, icon: '🔥', desc: 'Lyser upp vägen med förnuftets låga.' },
+            { id: 'acc_none', cat: 'acc', name: 'Ingen accessoar', price: 0, icon: '✋', desc: 'Händerna fria.' },
+            { id: 'acc_quill', cat: 'acc', name: 'Fjäderpenna', price: 40, icon: '🪶', desc: 'Perfekt för att författa rättighetsförklaringar.' },
+            { id: 'acc_spyglass', cat: 'acc', name: 'Mässingskikare', price: 65, icon: '🔭', desc: 'Spana efter nya horisonter över Atlanten.' },
+            { id: 'acc_flag', cat: 'acc', name: 'Revolutionsfana', price: 95, icon: '🚩', desc: 'Bär frihetens banér genom världen.' },
+            { id: 'acc_torch', cat: 'acc', name: 'Frihetsfacklan', price: 130, icon: '🔥', desc: 'Upplysningens eviga låga i din hand!' },
 
-            { id: 'pet_none', cat: 'pet', name: 'Ingen följeslagare', price: 0, icon: '➖', desc: 'Vandrar ensam.' },
-            { id: 'pet_rooster', cat: 'pet', name: 'Gallisk Tupp', price: 80, icon: '🐓', desc: 'Frankrikes stolta symbol följer troget efter.' },
-            { id: 'pet_eagle', cat: 'pet', name: 'Vithövdad Havsörn', price: 130, icon: '🦅', desc: 'Amerikas frihetssymbol svävar vid din sida.' },
-            { id: 'pet_owl', cat: 'pet', name: 'Upplysningens Uggla', price: 170, icon: '🦉', desc: 'Visdomens fågel som kan all historia.' }
+            { id: 'pet_none', cat: 'pet', name: 'Ingen följeslagare', price: 0, icon: '❌', desc: 'Res ensam.' },
+            { id: 'pet_rooster', cat: 'pet', name: 'Gallisk tupp', price: 75, icon: '🐓', desc: 'Frankrikes stolta symbol trippar vid din sida.' },
+            { id: 'pet_eagle', cat: 'pet', name: 'Vithövdad havsörn', price: 110, icon: '🦅', desc: 'USA:s nationalsymbol svävar bredvid dig.' },
+            { id: 'pet_owl', cat: 'pet', name: 'Visdomens uggla', price: 145, icon: '🦉', desc: 'En trogen vän för sanna historievetare.' }
         ];
 
         // ============================================================================
-        // 4. SPELTILLSTÅND (2D POSITION, ZOOM & FRAMSTEG)
+        // 4. SPELTILLSTÅND & SPARANDE
         // ============================================================================
+        const SAVE_KEY = 'revolutionsresan_v4_save';
+        const startPos = geoToWorld(2.1204, 48.8049);
+
         let state = {
             coins: 0,
-            playerX: STATIONS[0].x,
-            playerY: STATIONS[0].y + 8,
+            playerX: startPos.x,
+            playerY: startPos.y,
             targetX: null,
             targetY: null,
+            zoom: 5.2,
             facing: 1,
             walkFrame: 0,
-            zoom: 4.5,
-            stationProgress: STATIONS.map(() => ({
-                answerText: "",
-                foundIndices: []
-            })),
-            ownedItems: ['hat_none', 'out_default', 'acc_none', 'pet_none'],
+            activeStationIndex: null,
+            currentShopCat: 'hat',
+            ownedItems: ['hat_none', 'out_traveler', 'acc_none', 'pet_none'],
             equipped: {
                 hat: 'hat_none',
-                outfit: 'out_default',
+                outfit: 'out_traveler',
                 acc: 'acc_none',
                 pet: 'pet_none'
             },
-            activeStationIndex: null,
-            currentShopCat: 'hat'
+            stationProgress: STATIONS.map(() => ({
+                foundIndices: [],
+                answerText: ''
+            }))
         };
 
-        try {
-            const saved = localStorage.getItem('revolutionsresan_world_v3');
-            if (saved) {
-                const parsed = JSON.parse(saved);
-                if (parsed && Array.isArray(parsed.stationProgress) && parsed.stationProgress.length === STATIONS.length) {
-                    state = { ...state, ...parsed, targetX: null, targetY: null, activeStationIndex: null };
+        function loadGame() {
+            try {
+                const raw = localStorage.getItem(SAVE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state.coins = parsed.coins ?? 0;
+                    state.playerX = parsed.playerX ?? startPos.x;
+                    state.playerY = parsed.playerY ?? startPos.y;
+                    state.zoom = parsed.zoom ?? 5.2;
+                    state.ownedItems = parsed.ownedItems ?? state.ownedItems;
+                    state.equipped = { ...state.equipped, ...(parsed.equipped || {}) };
+                    if (Array.isArray(parsed.stationProgress) && parsed.stationProgress.length === STATIONS.length) {
+                        state.stationProgress = parsed.stationProgress;
+                    }
                 }
+            } catch (e) {
+                console.warn('Kunde inte läsa sparat spel:', e);
             }
-        } catch (e) {}
+        }
 
         function saveGame() {
             try {
-                localStorage.setItem('revolutionsresan_world_v3', JSON.stringify({
+                localStorage.setItem(SAVE_KEY, JSON.stringify({
                     coins: state.coins,
                     playerX: state.playerX,
                     playerY: state.playerY,
-                    stationProgress: state.stationProgress,
+                    zoom: state.zoom,
                     ownedItems: state.ownedItems,
-                    equipped: state.equipped
+                    equipped: state.equipped,
+                    stationProgress: state.stationProgress
                 }));
-            } catch (e) {}
+            } catch (e) {
+                console.warn('Kunde inte spara spel:', e);
+            }
         }
 
+        loadGame();
+
         // ============================================================================
-        // 5. GEOMETRIHJÄLPARE (KOLLA OM SPELAREN ÄR PÅ LAND ELLER TILL HAVS)
+        // 5. GEOMETRIHJÄLPARE (BLIXTSNABB O(1) PIXELKOLL FÖR LAND ELLER HAV)
         // ============================================================================
         function isOnLand(x, y) {
-            if (!worldLandGeoJSON) return true;
-            const lonLat = projection.invert([x, y]);
-            if (!lonLat || isNaN(lonLat[0]) || isNaN(lonLat[1])) return false;
-            return d3.geoContains(worldLandGeoJSON, lonLat);
+            if (!landMaskData) return true;
+            const mx = Math.floor(x * MASK_SCALE);
+            const my = Math.floor(y * MASK_SCALE);
+            if (mx < 0 || my < 0 || mx >= landMaskCanvas.width || my >= landMaskCanvas.height) return false;
+            const idx = (my * landMaskCanvas.width + mx) * 4;
+            return landMaskData[idx] > 128;
         }
 
         // ============================================================================
@@ -901,7 +1010,7 @@
             if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { keys.down = true; state.targetX = null; }
 
             if (e.key === 'Enter' || e.key === ' ') {
-                const nearIdx = getNearestStationIndex(45);
+                const nearIdx = getNearestStationIndex(20);
                 if (nearIdx !== null) openQuestionModal();
             }
         });
@@ -913,7 +1022,6 @@
             if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = false;
         });
 
-        // Mobil D-Pad
         const bindDpad = (id, dir) => {
             const el = document.getElementById(id);
             if (!el) return;
@@ -931,12 +1039,11 @@
         bindDpad('btn-right', 'right');
 
         const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { alpha: false });
         let camX = state.playerX;
         let camY = state.playerY;
 
         function changeZoom(delta) {
-            // Tillåt zoom från världsvy (0.45) ända in till lokal stadsnivå (14.0)
             const factor = delta > 0 ? 1.3 : 1 / 1.3;
             state.zoom = Math.max(0.45, Math.min(14.0, state.zoom * factor));
         }
@@ -948,19 +1055,18 @@
 
         function flyToRegion(region) {
             if (region === 'europe') {
-                const pt = geoToWorld(2.35, 48.85); // Paris
+                const pt = geoToWorld(2.35, 48.85);
                 state.targetX = pt.x;
                 state.targetY = pt.y;
-                if (state.zoom < 4.5) state.zoom = 5.0;
+                if (state.zoom < 4.5) state.zoom = 5.2;
             } else {
-                const pt = geoToWorld(-75.16, 39.95); // Philadelphia
+                const pt = geoToWorld(-75.16, 39.95);
                 state.targetX = pt.x;
                 state.targetY = pt.y;
-                if (state.zoom < 4.5) state.zoom = 5.0;
+                if (state.zoom < 4.5) state.zoom = 5.2;
             }
         }
 
-        // Klicka på kartan för att gå/segla dit (eller klicka direkt på en stad)
         canvas.addEventListener('click', (e) => {
             const rect = canvas.getBoundingClientRect();
             const screenX = e.clientX - rect.left;
@@ -969,10 +1075,8 @@
             const worldX = (screenX - canvas.width / 2) / state.zoom + camX;
             const worldY = (screenY - canvas.height / 2) / state.zoom + camY;
 
-            // Klickradie i världskoordinater anpassad efter aktuell zoomnivå
             const clickRadius = 15 / Math.pow(state.zoom, 0.85);
 
-            // Kolla om spelaren klickade nära en stad (välj den närmaste om flera är nära)
             let clickedCity = null;
             let bestClickDist = clickRadius;
             STATIONS.forEach(st => {
@@ -993,7 +1097,6 @@
         });
 
         function getNearestStationIndex(baseThreshold = 16) {
-            // Krymp aktiveringsradien vid hög zoom så att närliggande städer inte överlappar
             const threshold = baseThreshold / Math.pow(Math.max(1, state.zoom), 0.75);
             let bestIdx = null;
             let bestDist = threshold;
@@ -1076,14 +1179,12 @@
             const tilt = Math.sin(bobPhase * 0.7) * 0.08;
             c.rotate(tilt);
 
-            // Vågor under skeppet
             c.strokeStyle = 'rgba(125, 211, 252, 0.7)';
             c.lineWidth = 2;
             c.beginPath();
             c.arc(0, 8, 22, 0.1 * Math.PI, 0.9 * Math.PI);
             c.stroke();
 
-            // Skrov
             c.fillStyle = '#78350f';
             c.beginPath();
             c.moveTo(-24, -4);
@@ -1096,7 +1197,6 @@
             c.lineWidth = 1.5;
             c.stroke();
 
-            // Mast
             c.strokeStyle = '#fde68a';
             c.lineWidth = 2.5;
             c.beginPath();
@@ -1104,7 +1204,6 @@
             c.lineTo(0, -38);
             c.stroke();
 
-            // Segel
             c.fillStyle = '#f8fafc';
             c.beginPath();
             c.moveTo(2, -35);
@@ -1127,13 +1226,11 @@
             const coatColor = outfitObj.color || '#475569';
             const accentColor = outfitObj.accent || '#94a3b8';
 
-            // Skugga
             c.fillStyle = 'rgba(0,0,0,0.4)';
             c.beginPath();
             c.ellipse(0, 0, 20, 6, 0, 0, Math.PI * 2);
             c.fill();
 
-            // Ben
             c.strokeStyle = '#0f172a';
             c.lineWidth = 6.5;
             c.lineCap = 'round';
@@ -1146,7 +1243,6 @@
             c.lineTo(4 + legSwing, -3);
             c.stroke();
 
-            // Rock
             c.fillStyle = coatColor;
             c.beginPath();
             c.moveTo(-13, -52 - bob);
@@ -1159,7 +1255,6 @@
             c.lineWidth = 2;
             c.stroke();
 
-            // Knappar
             c.fillStyle = accentColor;
             c.beginPath();
             c.arc(4, -42 - bob, 2, 0, Math.PI * 2);
@@ -1176,13 +1271,11 @@
                 c.stroke();
             }
 
-            // Huvud
             c.fillStyle = '#fed7aa';
             c.beginPath();
             c.arc(0, -64 - bob, 12, 0, Math.PI * 2);
             c.fill();
 
-            // Öga & Leende
             c.fillStyle = '#0f172a';
             c.beginPath();
             c.arc(4.5, -66 - bob, 2, 0, Math.PI * 2);
@@ -1193,7 +1286,6 @@
             c.arc(3.5, -61 - bob, 3.5, 0.1, Math.PI * 0.8);
             c.stroke();
 
-            // HUVUDBONADER
             const hat = equipped.hat;
             if (hat === 'hat_tricorn') {
                 c.fillStyle = '#1e293b';
@@ -1249,7 +1341,6 @@
                 c.stroke();
             }
 
-            // ACCESSOARER
             const acc = equipped.acc;
             if (acc === 'acc_quill') {
                 c.strokeStyle = '#f8fafc';
@@ -1291,7 +1382,6 @@
                 c.fill();
             }
 
-            // FÖLJESLAGARE
             const pet = equipped.pet;
             if (pet !== 'pet_none') {
                 const petHover = Math.sin(walkPhase * 0.8) * 3.5;
@@ -1309,7 +1399,6 @@
             const W = canvas.width;
             const H = canvas.height;
 
-            // 1. Rörelse i 2D (anpassad efter zoomnivån så det känns naturligt både in- och utzoomat)
             const speed = 2.8 / Math.pow(state.zoom, 0.72);
             let dx = 0;
             let dy = 0;
@@ -1326,7 +1415,7 @@
                 state.playerY = Math.max(60, Math.min(WORLD_H - 60, state.playerY + (dy / len) * speed));
                 if (dx !== 0) state.facing = Math.sign(dx);
                 moving = true;
-                } else if (state.targetX !== null && state.targetY !== null) {
+            } else if (state.targetX !== null && state.targetY !== null) {
                 const diffX = state.targetX - state.playerX;
                 const diffY = state.targetY - state.playerY;
                 const dist = Math.hypot(diffX, diffY);
@@ -1345,11 +1434,9 @@
 
             state.walkFrame = moving ? state.walkFrame + 0.25 : 0;
 
-            // 2. Kamera följer spelaren mjukt
             camX += (state.playerX - camX) * 0.14;
             camY += (state.playerY - camY) * 0.14;
 
-            // 3. Uppdatera regionindikatorn (baserat på verklig longitud/latitud)
             const onLand = isOnLand(state.playerX, state.playerY);
             const playerLonLat = projection.invert([state.playerX, state.playerY]) || [0, 0];
             const regFlag = document.getElementById('region-flag');
@@ -1369,7 +1456,6 @@
                 regSub.textContent = 'Besök städerna 14–26 i de 13 kolonierna';
             }
 
-            // 4. Rita havsbakgrund + kartrutnät (latitud/longitud)
             ctx.fillStyle = '#09192f';
             ctx.fillRect(0, 0, W, H);
 
@@ -1378,78 +1464,29 @@
             ctx.scale(state.zoom, state.zoom);
             ctx.translate(-camX, -camY);
 
-            // Havsgradering
-            const seaGrad = ctx.createRadialGradient(WORLD_W * 0.45, WORLD_H * 0.4, 150, WORLD_W * 0.45, WORLD_H * 0.4, 1800);
-            seaGrad.addColorStop(0, '#13355c');
-            seaGrad.addColorStop(1, '#081629');
-            ctx.fillStyle = seaGrad;
-            ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+            if (isMapCached) {
+                const viewW = W / state.zoom;
+                const viewH = H / state.zoom;
+                const sx = Math.max(0, (camX - viewW / 2) * CACHE_SCALE);
+                const sy = Math.max(0, (camY - viewH / 2) * CACHE_SCALE);
+                const sw = Math.min(mapCacheCanvas.width - sx, viewW * CACHE_SCALE);
+                const sh = Math.min(mapCacheCanvas.height - sy, viewH * CACHE_SCALE);
 
-            // Verkliga geografiska gradnät (Graticule: var 15:e bredd- och längdgrad)
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.10)';
-            ctx.lineWidth = 0.8 / Math.sqrt(state.zoom);
-            ctx.beginPath();
-            geoGenerator.context(ctx)(d3.geoGraticule10());
-            ctx.stroke();
-
-            // 5. Rita den RIKTIGA världskartan (alla kontinenter & landsgränser)
-            if (worldLandGeoJSON) {
-                // Kontinenternas landmassa
-                ctx.fillStyle = '#244235';
-                ctx.beginPath();
-                geoGenerator.context(ctx)(worldLandGeoJSON);
-                ctx.fill();
-
-                // Landsgränser
-                if (worldCountriesGeoJSON) {
-                    ctx.strokeStyle = 'rgba(110, 168, 142, 0.25)';
-                    ctx.lineWidth = 0.7 / Math.sqrt(state.zoom);
-                    ctx.beginPath();
-                    geoGenerator.context(ctx)(worldCountriesGeoJSON);
-                    ctx.stroke();
+                if (sw > 0 && sh > 0) {
+                    ctx.drawImage(
+                        mapCacheCanvas,
+                        sx, sy, sw, sh,
+                        sx / CACHE_SCALE, sy / CACHE_SCALE, sw / CACHE_SCALE, sh / CACHE_SCALE
+                    );
                 }
-
-                // Tydlig kustlinje
-                ctx.strokeStyle = '#477a63';
-                ctx.lineWidth = 1.4 / Math.sqrt(state.zoom);
-                ctx.beginPath();
-                geoGenerator.context(ctx)(worldLandGeoJSON);
-                ctx.stroke();
             } else {
                 ctx.fillStyle = '#94a3b8';
                 ctx.font = '16px Inter';
                 ctx.textAlign = 'center';
-                ctx.fillText('Laddar världskartan...', WORLD_W * 0.45, WORLD_H * 0.4);
+                ctx.fillText('Laddar världskartan...', camX, camY);
             }
 
-            // Kompassros i Atlanten (mellan Nordamerika och Europa)
-            const atlanticCenter = geoToWorld(-38, 36);
-            const compX = atlanticCenter.x, compY = atlanticCenter.y;
-            ctx.strokeStyle = 'rgba(251, 191, 36, 0.28)';
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            ctx.arc(compX, compY, 42, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.font = 'bold 9px Cinzel';
-            ctx.fillStyle = 'rgba(251, 191, 36, 0.45)';
-            ctx.textAlign = 'center';
-            ctx.fillText('N', compX, compY - 47);
-            ctx.fillText('S', compX, compY + 54);
-            ctx.fillText('V', compX - 50, compY + 3);
-            ctx.fillText('Ö', compX + 50, compY + 3);
-            ctx.font = 'italic 11px Cinzel';
-            ctx.fillText('ATLANTEN', compX, compY + 72);
-
-            // Kontinent-etiketter
-            const naLabel = geoToWorld(-98, 44);
-            const euLabel = geoToWorld(14, 51);
-            ctx.font = 'bold 16px Cinzel';
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-            ctx.textAlign = 'center';
-            ctx.fillText('NORDAMERIKA', naLabel.x, naLabel.y);
-            ctx.fillText('EUROPA', euLabel.x, euLabel.y);
-
-            // 6. Rita streckade historiska rutter mellan städerna
+            // Historiska rutter mellan städerna
             ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
             ctx.lineWidth = 1.3 / Math.sqrt(state.zoom);
             ctx.setLineDash([4, 4]);
@@ -1461,7 +1498,6 @@
             ctx.stroke();
             ctx.setLineDash([]);
 
-            // Rita målmarkör om spelaren klickat på kartan
             if (state.targetX !== null && state.targetY !== null) {
                 ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
                 ctx.lineWidth = 1.4 / Math.sqrt(state.zoom);
@@ -1470,7 +1506,6 @@
                 ctx.stroke();
             }
 
-            // 7. Rita alla 26 historiska städer (skalningsanpassade så de inte överlappar vid inzoomning)
             const nearestIdx = getNearestStationIndex(16);
             const uiScale = 1 / Math.pow(state.zoom, 0.78);
 
@@ -1482,7 +1517,6 @@
                 ctx.translate(st.x, st.y);
                 ctx.scale(uiScale, uiScale);
 
-                // Glödande aura runt staden spelaren står i
                 if (isNear) {
                     ctx.fillStyle = 'rgba(251, 191, 36, 0.28)';
                     ctx.beginPath();
@@ -1490,7 +1524,6 @@
                     ctx.fill();
                 }
 
-                // Stadsmarkör
                 ctx.fillStyle = foundCount === 5 ? '#064e3b' : isNear ? '#1e293b' : '#0f172a';
                 ctx.strokeStyle = foundCount === 5 ? '#10b981' : isNear ? '#fbbf24' : '#cbd5e1';
                 ctx.lineWidth = isNear ? 2.5 : 1.5;
@@ -1499,13 +1532,11 @@
                 ctx.fill();
                 ctx.stroke();
 
-                // Stadsikon
                 ctx.font = '12px sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText(st.icon, 0, 0.5);
 
-                // Stadsetikett (visas alltid för närliggande stad, eller när man zoomat in ordentligt)
                 if (isNear || state.zoom > 3.2) {
                     ctx.font = isNear ? 'bold 10px Inter' : '600 9px Inter';
                     const labelWidth = ctx.measureText(st.shortName).width + 8;
@@ -1518,7 +1549,6 @@
                     ctx.fillText(st.shortName, 0, -19);
                 }
 
-                // 5 små framstegsprickar under staden
                 for (let k = 0; k < 5; k++) {
                     ctx.fillStyle = k < foundCount ? '#10b981' : '#334155';
                     ctx.beginPath();
@@ -1529,7 +1559,6 @@
                 ctx.restore();
             });
 
-            // 8. Rita spelaren (som utforskare på land, och segelskepp över Atlanten!)
             const charScale = 0.42 / Math.pow(state.zoom, 0.68);
             if (onLand) {
                 drawCharacter(ctx, state.playerX, state.playerY, charScale, state.facing, state.walkFrame, state.equipped);
@@ -1543,7 +1572,6 @@
 
             ctx.restore();
 
-            // 9. Visa/dölj stadsprompten
             const promptEl = document.getElementById('city-prompt');
             if (nearestIdx !== null) {
                 const st = STATIONS[nearestIdx];
