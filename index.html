@@ -1,25 +1,1829 @@
 <!DOCTYPE html>
 <html lang="sv">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Den Försvunna Diamanten</title>
-  <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revolutionsresan – Historisk Världskarta</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://unpkg.com/topojson-client@3"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            user-select: none;
+        }
+        .font-historic {
+            font-family: 'Cinzel', serif;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+    </style>
 </head>
-<body>
-  <h1>Den Försvunna Diamanten</h1>
+<body class="bg-slate-950 text-slate-100 h-screen flex flex-col justify-between overflow-hidden">
 
-  <div id="game-board"></div>
+    <!-- TOPPBAR: Titel, Historisk Rang, Framsteg, Poäng & Butik -->
+    <header class="bg-slate-950/95 border-b border-amber-500/30 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 z-20 shadow-xl">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 via-orange-600 to-red-800 flex items-center justify-center text-xl shadow-inner border border-amber-300/40">
+                🧭
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="font-historic text-base sm:text-xl font-bold text-amber-400 tracking-wide leading-tight">
+                        Revolutionsresan
+                    </h1>
+                    <span id="player-rank-badge" class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                        Nyfiken Resenär
+                    </span>
+                </div>
+                <p class="text-[11px] text-slate-400 hidden md:block">Utforska Europa & Amerika • 26 historiska städer</p>
+            </div>
+        </div>
 
-  <div id="controls">
-    <button onclick="rollDice()">🎲 Slå tärning</button>
-    <p id="dice-result">Resultat: -</p>
-  </div>
+        <!-- Framstegsmätare -->
+        <div class="flex items-center gap-3 bg-slate-900/90 px-3.5 py-1.5 rounded-full border border-slate-700/80">
+            <div class="text-xs">
+                <span class="text-slate-400">Städer:</span>
+                <span id="progress-text" class="font-bold text-emerald-400">0 / 26</span>
+            </div>
+            <div class="w-16 sm:w-28 h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
 
-  <div id="player-info">
-    <p>Spelare är på ruta <span id="player-position">0</span> av 24</p>
-  </div>
+        <!-- Poäng & Butik -->
+        <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-1.5 bg-amber-950/70 border border-amber-500/40 px-3 py-1.5 rounded-xl shadow">
+                <span class="text-base sm:text-lg">🪙</span>
+                <span id="coin-display" class="font-bold text-amber-300 text-sm sm:text-base">0</span>
+                <span class="text-[11px] text-amber-200/70 hidden lg:inline">poäng</span>
+            </div>
 
-  <script src="script.js"></script>
+            <button onclick="openShop()" class="flex items-center gap-1.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 active:scale-95 transition text-white font-semibold px-3.5 py-1.5 sm:py-2 rounded-xl shadow-lg border border-indigo-400/30 text-xs sm:text-sm cursor-pointer">
+                <span>🎩</span>
+                <span>Stilbutik</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- HUVUDYTA: 2D Världskarta -->
+    <main class="relative flex-1 w-full overflow-hidden bg-[#0b192c] flex flex-col">
+        
+        <!-- Snabbhopp / Stadslista högst upp -->
+        <div class="absolute top-2.5 left-1/2 -translate-x-1/2 z-10 w-[94%] max-w-4xl bg-slate-950/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-800/90 flex items-center gap-1.5 overflow-x-auto shadow-lg" id="minimap-container" title="Klicka på en siffra för att resa direkt till den staden">
+            <!-- Fylls med JS -->
+        </div>
+
+        <!-- Kartkontroller (Zoom & Regionhopp) till höger -->
+        <div class="absolute top-14 right-3 z-10 flex flex-col gap-1.5 bg-slate-950/85 backdrop-blur-md p-1.5 rounded-xl border border-slate-800 shadow-lg">
+            <button onclick="changeZoom(0.18)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma in">+</button>
+            <button onclick="changeZoom(-0.18)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma ut">−</button>
+            <div class="h-px bg-slate-800 my-0.5"></div>
+            <button onclick="flyToRegion('europe')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-blue-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Europa (Franska rev.)">🇫🇷</button>
+            <button onclick="flyToRegion('america')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Amerika (Amerikanska rev.)">🇺🇸</button>
+        </div>
+
+        <!-- Region & Koordinat-indikator uppe till vänster -->
+        <div class="hidden sm:flex absolute top-14 left-3 z-10 items-center gap-2 bg-slate-950/80 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs shadow">
+            <span id="region-flag" class="text-base">🇫🇷</span>
+            <div>
+                <div id="region-title" class="font-bold text-slate-200">Europa • Frankrike</div>
+                <div id="region-sub" class="text-[10px] text-slate-400">Klicka på kartan eller styr med piltangenter</div>
+            </div>
+        </div>
+
+        <!-- Spelcanvas (Världskarta) -->
+        <canvas id="gameCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+        <!-- Närhets-prompt när spelaren är i en stad -->
+        <div id="city-prompt" class="hidden absolute bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-10 w-[92%] max-w-md bg-slate-900/95 backdrop-blur-md border-2 border-amber-400/90 rounded-2xl p-4 shadow-2xl text-center transition-all">
+            <div class="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400 mb-0.5">
+                <span id="prompt-era">Franska revolutionen</span>
+                <span>•</span>
+                <span id="prompt-geo">Frankrike</span>
+            </div>
+            <h2 class="font-historic text-lg sm:text-xl font-bold text-white mb-1" id="prompt-title">Versailles</h2>
+            <p class="text-xs text-slate-300 mb-3" id="prompt-status">0 / 5 nyckelord hittade</p>
+            <button onclick="openQuestionModal()" class="w-full py-2.5 px-5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-bold rounded-xl shadow-lg transition transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                <span>📜</span>
+                <span id="prompt-btn-text">Utforska händelsen & svara</span>
+            </button>
+        </div>
+
+        <!-- D-Pad / Styrkontroller för mobil & surfplatta nere till vänster -->
+        <div class="sm:hidden absolute bottom-3 left-3 z-10 grid grid-cols-3 gap-1 bg-slate-950/80 p-1.5 rounded-2xl border border-slate-800">
+            <div></div>
+            <button id="btn-up" class="w-10 h-10 rounded-xl bg-slate-800 active:bg-amber-500 active:text-slate-950 flex items-center justify-center font-bold">▲</button>
+            <div></div>
+            <button id="btn-left" class="w-10 h-10 rounded-xl bg-slate-800 active:bg-amber-500 active:text-slate-950 flex items-center justify-center font-bold">◀</button>
+            <button id="btn-down" class="w-10 h-10 rounded-xl bg-slate-800 active:bg-amber-500 active:text-slate-950 flex items-center justify-center font-bold">▼</button>
+            <button id="btn-right" class="w-10 h-10 rounded-xl bg-slate-800 active:bg-amber-500 active:text-slate-950 flex items-center justify-center font-bold">▶</button>
+        </div>
+    </main>
+
+    <!-- MODAL 1: FRÅGA & FAKTA -->
+    <div id="question-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]">
+            
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-slate-950 to-slate-900 px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <span id="modal-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        Stad 1 / 26
+                    </span>
+                    <div>
+                        <h3 id="modal-city-title" class="font-historic text-base sm:text-lg font-bold text-white leading-tight">
+                            Versailles
+                        </h3>
+                        <p id="modal-city-connection" class="text-[11px] text-amber-300/80">
+                            Geografisk koppling
+                        </p>
+                    </div>
+                </div>
+                <button onclick="closeQuestionModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-5 overflow-y-auto space-y-4">
+                
+                <!-- Bakgrundsfakta -->
+                <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+                            📖 Historisk bakgrund
+                        </span>
+                        <button onclick="toggleFact()" id="toggle-fact-btn" class="text-xs text-slate-400 hover:text-white underline cursor-pointer">
+                            Dölj fakta
+                        </button>
+                    </div>
+                    <p id="modal-fact-text" class="text-sm text-slate-200 leading-relaxed">
+                        Faktatext...
+                    </p>
+                </div>
+
+                <!-- Frågan -->
+                <div class="bg-amber-950/30 border border-amber-500/30 rounded-xl p-4">
+                    <div class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">
+                        ❓ Uppgift (Inkludera 5 nyckelord i ditt svar)
+                    </div>
+                    <p id="modal-question-text" class="text-base font-semibold text-white leading-snug">
+                        Frågetext...
+                    </p>
+                </div>
+
+                <!-- Svarsruta -->
+                <div>
+                    <label for="answer-input" class="block text-xs font-medium text-slate-300 mb-1.5">
+                        Skriv ditt svar i rutan (10 poäng per nyckelord + 10 bonuspoäng vid full pott!):
+                    </label>
+                    <textarea id="answer-input" rows="4" placeholder="Skriv ett utförligt historiskt svar här..." class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 rounded-xl p-3.5 text-sm text-white placeholder-slate-500 outline-none transition"></textarea>
+                </div>
+
+                <!-- Resultat & Nyckelords-indikatorer -->
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                            Nyckelord (5 st)
+                        </span>
+                        <span id="modal-keyword-score" class="text-xs font-bold text-emerald-400">
+                            0 / 5 hittade (0 p)
+                        </span>
+                    </div>
+                    <div id="keywords-list" class="flex flex-wrap gap-2"></div>
+                    <div id="feedback-banner" class="hidden mt-3 p-2.5 rounded-lg text-xs font-medium"></div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="bg-slate-950 px-5 py-3.5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <button onclick="showHint()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300 border border-slate-700 transition cursor-pointer">
+                    💡 Ledtråd
+                </button>
+                <div class="flex items-center gap-2.5">
+                    <button onclick="closeQuestionModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium text-slate-300 transition cursor-pointer">
+                        Tillbaka till kartan
+                    </button>
+                    <button onclick="evaluateAnswer()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-bold text-sm shadow-lg transition transform active:scale-95 cursor-pointer">
+                        Rätta mitt svar ✓
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: STILBUTIKEN -->
+    <div id="shop-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]">
+            
+            <div class="bg-gradient-to-r from-indigo-950 to-slate-900 px-5 py-4 border-b border-indigo-500/30 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">🎩</span>
+                    <div>
+                        <h3 class="font-historic text-lg font-bold text-white">Historiska Stilbutiken</h3>
+                        <p class="text-xs text-indigo-300">Köp kläder, hattar, accessoarer & följeslagare!</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="bg-slate-950/90 border border-amber-500/40 px-3 py-1 rounded-xl flex items-center gap-1.5">
+                        <span>🪙</span>
+                        <span id="shop-coin-display" class="font-bold text-amber-300">0</span>
+                    </div>
+                    <button onclick="closeShop()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold cursor-pointer">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 flex flex-col items-center justify-between">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Din Utforskare</div>
+                    <canvas id="previewCanvas" width="160" height="200" class="my-2 rounded-xl bg-gradient-to-b from-slate-800/50 to-slate-900 border border-slate-800"></canvas>
+                    <div class="w-full space-y-1.5 text-xs text-slate-300 bg-slate-900 p-2.5 rounded-xl border border-slate-800">
+                        <div class="flex justify-between"><span>Huvudbonad:</span> <span id="eq-hat" class="font-semibold text-amber-300">Ingen</span></div>
+                        <div class="flex justify-between"><span>Dräkt:</span> <span id="eq-outfit" class="font-semibold text-sky-300">Resenär</span></div>
+                        <div class="flex justify-between"><span>Accessoar:</span> <span id="eq-acc" class="font-semibold text-emerald-300">Ingen</span></div>
+                        <div class="flex justify-between"><span>Följeslagare:</span> <span id="eq-pet" class="font-semibold text-pink-300">Ingen</span></div>
+                    </div>
+                </div>
+
+                <div class="md:col-span-2 space-y-4">
+                    <div class="flex flex-wrap gap-2" id="shop-tabs">
+                        <button onclick="setShopCategory('hat')" class="shop-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer" data-cat="hat">🎩 Hattar & Peruker</button>
+                        <button onclick="setShopCategory('outfit')" class="shop-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer" data-cat="outfit">🧥 Kläder & Uniformer</button>
+                        <button onclick="setShopCategory('acc')" class="shop-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer" data-cat="acc">🗡️ Accessoarer</button>
+                        <button onclick="setShopCategory('pet')" class="shop-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer" data-cat="pet">🦅 Följeslagare</button>
+                    </div>
+                    <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+
+            <div class="bg-slate-950 px-5 py-3 border-t border-slate-800 flex justify-between items-center">
+                <span id="shop-msg" class="text-xs text-emerald-400 font-medium"></span>
+                <button onclick="closeShop()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition cursor-pointer">
+                    Klar & Fortsätt resan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================================
+        // 1. VERKLIG GEOGRAFISK VÄRLDSKARTA (D3-GEO + WORLD-ATLAS TOPOJSON)
+        //    Världens yta: 3200 x 1600 px (Equirectangular projektion)
+        // ============================================================================
+        const WORLD_W = 3200;
+        const WORLD_H = 1600;
+
+        // Geografisk projektion som översätter riktiga [longitud, latitud] till [x, y]
+        const projection = d3.geoEquirectangular()
+            .scale(WORLD_W / (2 * Math.PI))
+            .translate([WORLD_W / 2, WORLD_H / 2 + 60]);
+
+        const geoGenerator = d3.geoPath().projection(projection);
+
+        let worldLandGeoJSON = null;
+        let worldCountriesGeoJSON = null;
+
+        // Ladda riktig världskarta i hög upplösning (50m) så att kustlinjer är skarpa vid hög zoom
+        Promise.all([
+            fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json').then(r => r.json())
+        ]).then(([worldData]) => {
+            worldLandGeoJSON = topojson.feature(worldData, worldData.objects.land);
+            worldCountriesGeoJSON = topojson.feature(worldData, worldData.objects.countries);
+        }).catch(err => {
+            console.warn("Kunde inte ladda extern kartdata, använder reservkarta:", err);
+        });
+
+        // Hjälpfunktion för att placera ut städer med deras RIKTIGA [longitud, latitud]
+        function geoToWorld(lon, lat) {
+            const pt = projection([lon, lat]);
+            return { x: pt[0], y: pt[1] };
+        }
+
+        // ============================================================================
+        // 2. ALLA 26 HISTORISKA STÄDER MED VERKLIGA [LONGITUD, LATITUD]-KOORDINATER
+        // ============================================================================
+        const RAW_STATIONS = [
+            // --- DEL 1: FRANSKA REVOLUTIONEN (EUROPA) ---
+            {
+                id: 1,
+                era: "Franska revolutionen",
+                city: "Versailles (Kungliga slottet)",
+                shortName: "1. Versailles",
+                geoNote: "Frankrike • Kungamakten & hovets säte",
+                lon: 2.12, lat: 48.80,
+                icon: "👑",
+                fact: "I 1700-talets Frankrike var befolkningen uppdelad i tre stånd. De två första stånden (adeln och prästerskapet) ägde merparten av jorden och var i stort sett befriade från skatt, medan det tredje ståndet (bönder och borgare, som utgjorde 98 % av befolkningen) bar nästan hela skattebördan.",
+                question: "Hur var det franska ståndssamhället uppbyggt före 1789, och varför skapade skattesystemet ett så starkt missnöje hos det tredje ståndet?",
+                keywords: [
+                    { label: "Tre stånd", stems: ["tre stånd", "ståndssamhälle", "stånden"] },
+                    { label: "Adeln", stems: ["adel", "adeln", "adels"] },
+                    { label: "Prästerskapet", stems: ["präst", "prästerskap", "kyrkan"] },
+                    { label: "Tredje ståndet (98%)", stems: ["tredje stånd", "bönder", "borgare", "98"] },
+                    { label: "Skattebörda / Skattefrihet", stems: ["skatt", "skatter", "skattefri", "skattebörda"] }
+                ]
+            },
+            {
+                id: 2,
+                era: "Franska revolutionen",
+                city: "Orléans & Loiredalen",
+                shortName: "2. Orléans",
+                geoNote: "Frankrike • Jordbruksbygd drabbad av missväxt",
+                lon: 1.90, lat: 47.90,
+                icon: "🌾",
+                fact: "Frankrikes deltagande i dyra krig som sjuårskriget och det amerikanska frihetskriget tömde statskassan. Samtidigt drabbades landet av svår missväxt 1788, vilket fick brödpriserna att stiga kraftigt och orsakade svält bland befolkningen.",
+                question: "Vilka ekonomiska faktorer och naturhändelser bidrog till att den franska staten hamnade i en akut kris i slutet av 1780-talet?",
+                keywords: [
+                    { label: "Dyra krig", stems: ["krig", "sjuårskrig", "frihetskrig"] },
+                    { label: "Tom statskassa / Skulder", stems: ["statskassa", "skuld", "ekonomi", "bankrutt", "pengar"] },
+                    { label: "Missväxt (1788)", stems: ["missväxt", "skörd", "väder", "1788"] },
+                    { label: "Höga brödpriser", stems: ["bröd", "spannmål", "pris"] },
+                    { label: "Svält", stems: ["svält", "hungersnöd", "hunger"] }
+                ]
+            },
+            {
+                id: 3,
+                era: "Franska revolutionen",
+                city: "Ferney (Voltaires hem)",
+                shortName: "3. Ferney",
+                geoNote: "Gränsen Frankrike/Schweiz • Upplysningens centrum",
+                lon: 6.11, lat: 46.25,
+                icon: "💡",
+                fact: "Under 1700-talet spreds upplysningens tankar om människans grundläggande rättigheter, maktfördelning och kritik mot kungligt envälde och kyrkans makt.",
+                question: "På vilket sätt påverkade upplysningsfilosofernas idéer fransmännens syn på kungamakten och samhällets orättvisor?",
+                keywords: [
+                    { label: "Upplysningen / Filosofer", stems: ["upplysning", "filosof", "förnuft", "voltaire", "montesquieu"] },
+                    { label: "Mänskliga rättigheter", stems: ["rättighet", "frihet", "jämlik"] },
+                    { label: "Maktfördelning", stems: ["maktfördelning", "maktdelning", "dela makten"] },
+                    { label: "Kritik mot envälde", stems: ["envälde", "kungamakt", "kungen", "absolut"] },
+                    { label: "Kritik mot kyrkan", stems: ["kyrka", "religion", "präster"] }
+                ]
+            },
+            {
+                id: 4,
+                era: "Franska revolutionen",
+                city: "Bollhuset i Versailles",
+                shortName: "4. Bollhuset",
+                geoNote: "Frankrike • Här bildades Nationalförsamlingen 1789",
+                lon: 1.40, lat: 49.44,
+                icon: "🏛️",
+                fact: "Våren 1789 sammankallade kung Ludvig XVI generalständerna för att lösa krisen. När det tredje ståndet vägrades rättvis rösträtt bröt de sig loss och utropade sig till landets Nationalförsamling.",
+                question: "Varför bröt sig det tredje ståndet ur generalständerna 1789, och vad var målet med bildandet av Nationalförsamlingen?",
+                keywords: [
+                    { label: "Generalständerna", stems: ["generalständer", "möte", "sammankalla"] },
+                    { label: "Ludvig XVI", stems: ["ludvig", "kung"] },
+                    { label: "Rösträtt", stems: ["rösträtt", "rösta", "orättvis"] },
+                    { label: "Nationalförsamlingen", stems: ["nationalförsamling"] },
+                    { label: "Ny grundlag / Repr. folket", stems: ["grundlag", "representera", "folket", "makten"] }
+                ]
+            },
+            {
+                id: 5,
+                era: "Franska revolutionen",
+                city: "Paris – Bastiljen",
+                shortName: "5. Paris (Bastiljen)",
+                geoNote: "Frankrikes huvudstad • Stormades 14 juli 1789",
+                lon: 2.36, lat: 48.85,
+                icon: "🏰",
+                fact: "Den 14 juli 1789 stormade befolkningen i Paris den medeltida fästningen Bastiljen i jakt på vapen och som en protest mot kungligt förtryck. Händelsen blev symbolen för revolutionens början och är idag Frankrikes nationaldag.",
+                question: "Varför stormades fästningen Bastiljen den 14 juli 1789, och vilken symbolisk betydelse har händelsen fått?",
+                keywords: [
+                    { label: "14 juli 1789", stems: ["14 juli", "juli", "1789"] },
+                    { label: "Vapen / Krut", stems: ["vapen", "krut", "ammunition"] },
+                    { label: "Kungligt förtryck", stems: ["förtryck", "fängelse", "tyranni", "kungen"] },
+                    { label: "Revolutionens början", stems: ["symbol", "början", "start", "revolution"] },
+                    { label: "Nationaldag", stems: ["nationaldag", "helgdag"] }
+                ]
+            },
+            {
+                id: 6,
+                era: "Franska revolutionen",
+                city: "Paris – Konstituerande församlingen",
+                shortName: "6. Paris (Deklarationen)",
+                geoNote: "Paris • Rättighetsförklaringen antogs augusti 1789",
+                lon: 3.10, lat: 49.25,
+                icon: "📜",
+                fact: "I augusti 1789 antog Nationalförsamlingen en historisk deklaration som slog fast att alla människor föds fria och lika inför lagen, samt att makten utgår från folket.",
+                question: "Vilka var de viktigaste principerna i Deklarationen om människans och medborgarens rättigheter från 1789?",
+                keywords: [
+                    { label: "Föds fria", stems: ["fri", "fria", "frihet"] },
+                    { label: "Lika inför lagen", stems: ["lika", "jämlik", "lag", "lagen"] },
+                    { label: "Makten från folket", stems: ["folket", "folksuveränitet", "demokrati"] },
+                    { label: "Yttrandefrihet / Rättigheter", stems: ["yttrandefrihet", "rättighet", "äganderätt"] },
+                    { label: "Deklaration (1789)", stems: ["deklaration", "1789", "nationalförsamling"] }
+                ]
+            },
+            {
+                id: 7,
+                era: "Franska revolutionen",
+                city: "Sèvres (Kvinnotåget)",
+                shortName: "7. Sèvres",
+                geoNote: "Mellan Paris och Versailles • Oktober 1789",
+                lon: 0.50, lat: 48.20,
+                icon: "🥖",
+                fact: "I oktober 1789 tågade omkring 6 000 kvinnor från Paris till slottet i Versailles för att protestera mot höga brödpriser och tvinga kungafamiljen att flytta till Paris.",
+                question: "Varför genomfördes kvinnotåget till Versailles i oktober 1789, och vad blev resultatet av protesten?",
+                keywords: [
+                    { label: "Kvinnor (6 000)", stems: ["kvinnor", "kvinnotåg", "6 000", "6000"] },
+                    { label: "Brödpriser / Matbrist", stems: ["bröd", "mat", "svält", "pris"] },
+                    { label: "Versailles", stems: ["versailles", "slott"] },
+                    { label: "Kungafamiljen", stems: ["kung", "kungafamilj", "drottning"] },
+                    { label: "Flytta till Paris", stems: ["paris", "flytta", "tvinga"] }
+                ]
+            },
+            {
+                id: 8,
+                era: "Franska revolutionen",
+                city: "Bordeaux & Adelsgodsen",
+                shortName: "8. Bordeaux",
+                geoNote: "Sydvästra Frankrike • Feodala privilegier avskaffades",
+                lon: -0.58, lat: 44.84,
+                icon: "⚖️",
+                fact: "Under revolutionens första år upplöstes det gamla ståndssamhället. Adeln och prästerskapet förlorade sina feodala rättigheter, skattefrihet och monopol på höga ämbeten.",
+                question: "Vad hände med adelns och prästernas särskilda privilegier under franska revolutionen?",
+                keywords: [
+                    { label: "Avskaffades / Upplöstes", stems: ["avskaffa", "upplös", "förlora", "bort", "slut"] },
+                    { label: "Feodala rättigheter", stems: ["feodal", "jord", "rättighet"] },
+                    { label: "Skattefrihet försvann", stems: ["skatt", "skattefri", "betala"] },
+                    { label: "Ämbeten / Monopol", stems: ["ämbete", "monopol", "poster", "makt"] },
+                    { label: "Ståndssamhället upplöst", stems: ["stånd", "privilegier", "jämlik"] }
+                ]
+            },
+            {
+                id: 9,
+                era: "Franska revolutionen",
+                city: "Varennes & Revolutionsplatsen",
+                shortName: "9. Varennes",
+                geoNote: "Östra Frankrike • Kungafamiljen greps under flyktförsök",
+                lon: 5.03, lat: 49.12,
+                icon: "🪓",
+                fact: "Efter att kungen försökt fly från landet fängslades kungafamiljen 1792 och monarkin avskaffades. Både kung Ludvig XVI och drottning Marie Antoinette avrättades i giljotinen 1793.",
+                question: "Varför avrättades kung Ludvig XVI och drottning Marie Antoinette 1793, och vilken statsform fick Frankrike därefter?",
+                keywords: [
+                    { label: "Flyktförsök / Förräderi", stems: ["fly", "förräderi", "fängsla", "svek"] },
+                    { label: "Ludvig XVI & Marie Antoinette", stems: ["ludvig", "marie antoinette", "kungapar"] },
+                    { label: "Giljotinen (1793)", stems: ["giljotin", "avrätta", "halshugg", "1793"] },
+                    { label: "Monarkin avskaffades", stems: ["monarki", "kungadöme", "avskaffa"] },
+                    { label: "Republik", stems: ["republik"] }
+                ]
+            },
+            {
+                id: 10,
+                era: "Franska revolutionen",
+                city: "Lyon & Konventet",
+                shortName: "10. Lyon (Skräckväldet)",
+                geoNote: "Frankrike • Hårt drabbat under Skräckväldet 1793–1794",
+                lon: 4.83, lat: 45.76,
+                icon: "🩸",
+                fact: "Under ledning av Maximilien de Robespierre och välfärdsutskottet gick revolutionen in i en blodig fas där tusentals avrättades i giljotinen som misstänkta motståndare till revolutionen.",
+                question: "Vad var Skräckväldet, vem var dess främsta ledare, och hur avslutades denna period?",
+                keywords: [
+                    { label: "Robespierre", stems: ["robespierre"] },
+                    { label: "Välfärdsutskottet", stems: ["välfärdsutskott", "diktatur"] },
+                    { label: "Tusentals avrättades", stems: ["tusentals", "avrätta", "giljotin", "blodig", "många"] },
+                    { label: "Misstänkta motståndare", stems: ["motståndare", "fiender", "misstänkt"] },
+                    { label: "Robespierre avrättades", stems: ["själv", "greps", "slut", "1794"] }
+                ]
+            },
+            {
+                id: 11,
+                era: "Franska revolutionen",
+                city: "Montauban (Olympe de Gouges)",
+                shortName: "11. Montauban",
+                geoNote: "Södra Frankrike • Olympe de Gouges hemstad",
+                lon: 1.35, lat: 44.01,
+                icon: "♀️",
+                fact: "Under revolutionen stärktes kvinnornas ställning genom bland annat lika arvsrätt och rätt att ansöka om skilsmässa, även om allmän rösträtt för kvinnor dröjde ända till 1944.",
+                question: "På vilka sätt förändrades kvinnors rättigheter under franska revolutionen, och vilka rättigheter saknade de fortfarande?",
+                keywords: [
+                    { label: "Lika arvsrätt", stems: ["arv", "arvsrätt"] },
+                    { label: "Skilsmässa", stems: ["skilsmässa", "skilja"] },
+                    { label: "Saknade rösträtt", stems: ["rösträtt", "rösta"] },
+                    { label: "Politiska rättigheter", stems: ["politik", "politisk", "styra", "makt"] },
+                    { label: "1944", stems: ["1944", "länge", "dröjde"] }
+                ]
+            },
+            {
+                id: 12,
+                era: "Franska revolutionen",
+                city: "Ajaccio / Paris (Napoleon)",
+                shortName: "12. Napoleon (1799)",
+                geoNote: "Frankrike • Napoleons statskupp & Code Napoléon",
+                lon: 2.80, lat: 47.00,
+                icon: "🎖️",
+                fact: "Generalen Napoleon Bonaparte tog makten genom en statskupp 1799, vilket avslutade revolutionen. År 1804 införde han lagboken Code Napoléon som gjorde alla män lika inför lagen.",
+                question: "Hur tog Napoleon Bonaparte makten i Frankrike 1799, och vad innebar lagboken Code Napoléon?",
+                keywords: [
+                    { label: "General Napoleon", stems: ["napoleon", "bonaparte", "general"] },
+                    { label: "Statskupp (1799)", stems: ["statskupp", "kupp", "1799"] },
+                    { label: "Avslutade revolutionen", stems: ["avsluta", "slut", "kejsare"] },
+                    { label: "Code Napoléon", stems: ["code", "lagbok", "lagar"] },
+                    { label: "Män lika inför lagen", stems: ["lika inför lagen", "män", "rättssäkerhet"] }
+                ]
+            },
+            {
+                id: 13,
+                era: "Franska revolutionen",
+                city: "Bryssel & Rhenlandet",
+                shortName: "13. Bryssel & Europa",
+                geoNote: "Norra Europa • Revolutionens idéer spreds över kontinenten",
+                lon: 4.35, lat: 50.85,
+                icon: "🌍",
+                fact: "Franska revolutionen avskaffade det feodala ståndssamhället och spred idéer om demokrati och mänskliga rättigheter. Med Napoleons arméer spreds även idén om att folket utgör en nation, vilket födde den moderna nationalismen.",
+                question: "Vilka var de viktigaste långsiktiga konsekvenserna av franska revolutionen för Frankrike och övriga Europa?",
+                keywords: [
+                    { label: "Feodalismen avskaffades", stems: ["feodal", "ståndssamhälle", "avskaffa"] },
+                    { label: "Demokrati", stems: ["demokrati", "folkstyre"] },
+                    { label: "Mänskliga rättigheter", stems: ["rättighet", "frihet", "jämlik"] },
+                    { label: "Nationalism", stems: ["nationalism", "nation", "nationalkänsla"] },
+                    { label: "Spreds i Europa", stems: ["europa", "armé", "världen", "spred"] }
+                ]
+            },
+
+            // --- DEL 2: AMERIKANSKA REVOLUTIONEN (NORDAMERIKA) ---
+            {
+                id: 14,
+                era: "Amerikanska revolutionen",
+                city: "New York (Hamnen)",
+                shortName: "14. New York",
+                geoNote: "Nordamerika • Viktig hamn för brittiska tullar & handel",
+                lon: -74.00, lat: 40.71,
+                icon: "🚢",
+                fact: "Efter det kostsamma sjuårskriget (1756–1763) behövde Storbritannien pengar och beslöt att införa nya skatter och tullar i de 13 nordamerikanska kolonierna.",
+                question: "Varför beslutade den brittiska regeringen att införa nya skatter och handelsregler i de amerikanska kolonierna efter sjuårskriget?",
+                keywords: [
+                    { label: "Sjuårskriget", stems: ["sjuårskrig", "krig"] },
+                    { label: "Krigsskulder / Pengabrist", stems: ["kostsam", "skuld", "pengar", "betala", "ekonomi"] },
+                    { label: "Storbritannien", stems: ["storbritannien", "brittisk", "england"] },
+                    { label: "Skatter & Tullar", stems: ["skatt", "tull", "handelsregler"] },
+                    { label: "13 kolonierna", stems: ["koloni", "13", "amerika"] }
+                ]
+            },
+            {
+                id: 15,
+                era: "Amerikanska revolutionen",
+                city: "Williamsburg (Virginia)",
+                shortName: "15. Williamsburg",
+                geoNote: "Virginia • Protesterna mot Stämpelskatten startade här",
+                lon: -76.70, lat: 37.27,
+                icon: "🗣️",
+                fact: "Kolonisterna blev rasande över lagar som stämpelskatten (The Stamp Act 1765) eftersom de saknade egna representanter i det brittiska parlamentet.",
+                question: "Vad innebar kolonisternas berömda slagord ”Ingen beskattning utan representation” (No taxation without representation)?",
+                keywords: [
+                    { label: "Stämpelskatten", stems: ["stämpel", "lagar", "skatt"] },
+                    { label: "Saknade representanter", stems: ["representant", "representation", "rösträtt", "inflytande"] },
+                    { label: "Brittiska parlamentet", stems: ["parlament", "london", "regering"] },
+                    { label: "Kolonisterna vägrade", stems: ["kolonist", "protest", "vägra", "orättvis"] },
+                    { label: "Rätt att bestämma", stems: ["bestämma", "besluta", "själva"] }
+                ]
+            },
+            {
+                id: 16,
+                era: "Amerikanska revolutionen",
+                city: "Boston (Hamnen)",
+                shortName: "16. Boston",
+                geoNote: "Massachusetts • Platsen för Boston Tea Party 1773",
+                lon: -71.05, lat: 42.36,
+                icon: "🫖",
+                fact: "År 1773 bordade förklädda kolonister brittiska tefartyg i Bostons hamn och vräkte lasten överbord i protest mot tullar och skatter. Händelsen trappade upp konflikten kraftigt.",
+                question: "Vad inträffade under Boston Tea Party 1773, och varför utlöste händelsen en direkt militär konflikt med Storbritannien?",
+                keywords: [
+                    { label: "Te / Tefartyg", stems: ["te", "fartyg", "skepp", "last"] },
+                    { label: "Bostons hamn (1773)", stems: ["boston", "hamn", "1773", "havet", "överbord"] },
+                    { label: "Protest mot tullar", stems: ["protest", "tull", "skatt"] },
+                    { label: "Hårda straff", stems: ["straff", "stängde", "hård", "hämnd"] },
+                    { label: "Upptrappning / Konflikt", stems: ["konflikt", "trappa upp", "militär", "krig"] }
+                ]
+            },
+            {
+                id: 17,
+                era: "Amerikanska revolutionen",
+                city: "Lexington & Concord",
+                shortName: "17. Lexington",
+                geoNote: "Utanför Boston • Frihetskrigets första skott 1775",
+                lon: -72.50, lat: 42.90,
+                icon: "⚔️",
+                fact: "Våren 1775 föll de första skotten i Lexington och slaget vid Bunker Hill ägde rum. Kolonisterna organiserade en gemensam armé för att slåss mot britterna.",
+                question: "Hur bröt det amerikanska frihetskriget ut 1775, och vilka var de första stora militära sammandrabbningarna?",
+                keywords: [
+                    { label: "1775", stems: ["1775", "våren"] },
+                    { label: "Lexington", stems: ["lexington", "första skott"] },
+                    { label: "Bunker Hill", stems: ["bunker hill"] },
+                    { label: "Gemensam armé", stems: ["armé", "kontinental", "milis", "soldat"] },
+                    { label: "Strid mot britterna", stems: ["britt", "storbritannien", "strid", "slag"] }
+                ]
+            },
+            {
+                id: 18,
+                era: "Amerikanska revolutionen",
+                city: "Philadelphia (Independence Hall)",
+                shortName: "18. Philadelphia",
+                geoNote: "Pennsylvania • Självständighetsförklaringen 4 juli 1776",
+                lon: -75.16, lat: 39.95,
+                icon: "🗽",
+                fact: "Den 4 juli 1776 antog den kontinentala kongressen i Philadelphia självständighetsförklaringen (Declaration of Independence), författad av Thomas Jefferson, där kolonierna förklarade sig fria från Storbritannien.",
+                question: "Vad innebär den amerikanska självständighetsförklaringen från den 4 juli 1776, och vem var dess huvudförfattare?",
+                keywords: [
+                    { label: "4 juli 1776", stems: ["4 juli", "juli", "1776"] },
+                    { label: "Thomas Jefferson", stems: ["jefferson", "thomas"] },
+                    { label: "Fria från Storbritannien", stems: ["fri", "självständig", "bryta", "storbritannien"] },
+                    { label: "Kontinentala kongressen", stems: ["kongress", "philadelphia"] },
+                    { label: "Egen nation / USA", stems: ["nation", "stat", "usa", "kolonier"] }
+                ]
+            },
+            {
+                id: 19,
+                era: "Amerikanska revolutionen",
+                city: "Monticello (Jeffersons hem)",
+                shortName: "19. Monticello",
+                geoNote: "Virginia • Där Thomas Jefferson skrev om Lockes idéer",
+                lon: -78.45, lat: 38.01,
+                icon: "✒️",
+                fact: "Dokumentet var starkt präglat av engelska upplysningsfilosofer som John Locke och slog fast att alla människor har oförytterliga rättigheter samt att styret kräver de styrdas samtycke.",
+                question: "Vilka upplysningsidéer präglar den amerikanska självständighetsförklaringen och synen på medborgarnas rättigheter?",
+                keywords: [
+                    { label: "John Locke", stems: ["locke", "john", "filosof"] },
+                    { label: "Oförytterliga rättigheter", stems: ["oförytterlig", "rättighet", "naturlig"] },
+                    { label: "Liv, frihet & lycka", stems: ["liv", "frihet", "lycka"] },
+                    { label: "De styrdas samtycke", stems: ["samtycke", "folket", "välja"] },
+                    { label: "Rätt till uppror", stems: ["uppror", "avsätta", "byta", "tyranni"] }
+                ]
+            },
+            {
+                id: 20,
+                era: "Amerikanska revolutionen",
+                city: "Mount Vernon",
+                shortName: "20. Mount Vernon",
+                geoNote: "Virginia • George Washingtons gods",
+                lon: -77.08, lat: 38.70,
+                icon: "🎖️",
+                fact: "George Washington utsågs till överbefälhavare för kontinentalarmén under frihetskriget och ledde kolonisterna till seger, och blev senare USA:s förste president.",
+                question: "Vilken roll spelade George Washington under och efter det amerikanska frihetskriget?",
+                keywords: [
+                    { label: "George Washington", stems: ["washington", "george"] },
+                    { label: "Överbefälhavare", stems: ["överbefälhavare", "general", "ledare", "befälhavare"] },
+                    { label: "Kontinentalarmén", stems: ["armé", "trupper", "soldat"] },
+                    { label: "Ledde till seger", stems: ["seger", "vann", "besegra"] },
+                    { label: "Förste president", stems: ["president", "förste", "första"] }
+                ]
+            },
+            {
+                id: 21,
+                era: "Amerikanska revolutionen",
+                city: "Saratoga",
+                shortName: "21. Saratoga",
+                geoNote: "Delstaten New York • Segern 1777 fick Frankrike att gå med",
+                lon: -73.78, lat: 43.08,
+                icon: "🤝",
+                fact: "Efter den amerikanska segern vid Saratoga 1777 gick Frankrike (och senare Spanien och Nederländerna) in i kriget med militärt och ekonomiskt stöd till amerikanerna.",
+                question: "Varför valde Frankrike att stödja de amerikanska kolonisterna militärt och ekonomiskt, och vilken betydelse fick det för krigets utgång?",
+                keywords: [
+                    { label: "Saratoga (1777)", stems: ["saratoga", "1777", "seger"] },
+                    { label: "Frankrike (Spanien/Nederl.)", stems: ["frankrike", "fransk", "spanien", "nederländ"] },
+                    { label: "Försvaga Storbritannien", stems: ["försvaga", "rival", "fiende", "hämnd", "storbritannien"] },
+                    { label: "Militärt & ekonomiskt stöd", stems: ["militär", "ekonomisk", "vapen", "pengar", "flotta", "soldat"] },
+                    { label: "Avgörande för segern", stems: ["avgörande", "vinna", "seger", "hjälp"] }
+                ]
+            },
+            {
+                id: 22,
+                era: "Amerikanska revolutionen",
+                city: "Yorktown",
+                shortName: "22. Yorktown",
+                geoNote: "Virginias kust • Avgörande brittisk kapitulation 1781",
+                lon: -76.50, lat: 37.23,
+                icon: "🕊️",
+                fact: "År 1781 kapitulerade den brittiska armén vid Yorktown och vid fredsslutet i Paris 1783 erkände Storbritannien slutgiltigt USA som en självständig stat.",
+                question: "Hur avslutades det amerikanska frihetskriget, och vad kom man överens om vid freden 1783?",
+                keywords: [
+                    { label: "Yorktown (1781)", stems: ["yorktown", "1781"] },
+                    { label: "Kapitulation", stems: ["kapitulera", "gav upp", "besegrad"] },
+                    { label: "Freden i Paris (1783)", stems: ["paris", "1783", "fred"] },
+                    { label: "Erkände USA", stems: ["erkänna", "erkände", "usa"] },
+                    { label: "Självständig stat", stems: ["självständig", "fri", "land", "stat"] }
+                ]
+            },
+            {
+                id: 23,
+                era: "Amerikanska revolutionen",
+                city: "Washington D.C.",
+                shortName: "23. Washington D.C.",
+                geoNote: "USA:s huvudstad • Säte för president, kongress & domstol",
+                lon: -77.03, lat: 38.90,
+                icon: "🏛️",
+                fact: "År 1787 skapades USA:s gemensamma grundlag som trädde i kraft 1789. Den skapade en republik utan kung och adel där makten delades mellan presidenten, kongressen och Högsta domstolen.",
+                question: "Hur delades den politiska makten upp enligt USA:s grundlag från 1787, och hur skilde sig det nya statsskicket från de europeiska monarkierna?",
+                keywords: [
+                    { label: "Presidenten (verkställande)", stems: ["president"] },
+                    { label: "Kongressen (lagstiftande)", stems: ["kongress", "parlament"] },
+                    { label: "Högsta domstolen (dömande)", stems: ["domstol", "dömande"] },
+                    { label: "Republik", stems: ["republik", "maktdelning"] },
+                    { label: "Utan kung och adel", stems: ["kung", "adel", "monarki", "utan"] }
+                ]
+            },
+            {
+                id: 24,
+                era: "Amerikanska revolutionen",
+                city: "Federal Hall (New York)",
+                shortName: "24. Federal Hall",
+                geoNote: "New York • Platsen där Bill of Rights antogs",
+                lon: -74.60, lat: 41.40,
+                icon: "📋",
+                fact: "År 1791 kompletterades grundlagen med tio tillägg (Bill of Rights) som garanterade medborgarna grundläggande friheter som yttrandefrihet, religionsfrihet och tryckfrihet.",
+                question: "Vad är Bill of Rights från 1791, och vilka fri- och rättigheter skyddas i dessa grundlagstillägg?",
+                keywords: [
+                    { label: "Tio tillägg (1791)", stems: ["tio", "10", "tillägg", "1791", "grundlag"] },
+                    { label: "Yttrandefrihet", stems: ["yttrandefrihet", "tala"] },
+                    { label: "Religionsfrihet", stems: ["religionsfrihet", "religion", "tro"] },
+                    { label: "Tryckfrihet", stems: ["tryckfrihet", "press", "skriva"] },
+                    { label: "Skyddar medborgarna", stems: ["medborgare", "skydd", "frihet", "rättighet"] }
+                ]
+            },
+            {
+                id: 25,
+                era: "Amerikanska revolutionen",
+                city: "Charleston (Sydstaterna)",
+                shortName: "25. Charleston",
+                geoNote: "South Carolina • Plantageekonomi & slaveriets fäste",
+                lon: -79.93, lat: 32.77,
+                icon: "⛓️",
+                fact: "Trots självständighetsförklaringens ord om alla människors lika värde behölls slaveriet i södern, vilket skapade en djup konflikt mellan nord- och sydstaterna som senare ledde till inbördeskriget 1861.",
+                question: "Hur hanterades frågan om slaveriet under den amerikanska revolutionen, och varför var revolutionen ofullbordad för många människor?",
+                keywords: [
+                    { label: "Slaveriet behölls", stems: ["slaveri", "slavar", "behöll", "kvar"] },
+                    { label: "Sydstaterna / Södern", stems: ["söder", "sydstat", "plantage"] },
+                    { label: "Alla människors lika värde", stems: ["lika värde", "jämlik", "dubbelmoral", "motsättning"] },
+                    { label: "Konflikt nord och syd", stems: ["nord", "konflikt", "inbördeskrig", "1861"] },
+                    { label: "Kvinnor & Urfolk saknade rätt", stems: ["kvinnor", "urfolk", "indian", "ofullbordad", "frihet"] }
+                ]
+            },
+            {
+                id: 26,
+                era: "Amerikanska revolutionen",
+                city: "Brest & Atlantrutten",
+                shortName: "26. Brest (Atlanten)",
+                geoNote: "Hamnstad i Frankrike • Länken mellan revolutionerna",
+                lon: -4.48, lat: 48.39,
+                icon: "🔥",
+                fact: "Den amerikanska revolutionen visade för omvärlden att ett folk kunde frigöra sig från en stormakt och skapa en fungerande republik utan kung eller adelsstyre. Händelsen fungerade som en gnista till den franska revolutionen.",
+                question: "På vilket sätt inspirerade den amerikanska revolutionen frihetsrörelser i andra länder, särskilt den franska revolutionen?",
+                keywords: [
+                    { label: "Frigöra sig från stormakt", stems: ["frigöra", "stormakt", "koloni", "befrielse"] },
+                    { label: "Republik utan kung", stems: ["republik", "kung", "adel", "demokrati"] },
+                    { label: "Upplysningen i praktiken", stems: ["upplysning", "praktik", "möjligt", "bevis"] },
+                    { label: "Inspirerade Franska rev.", stems: ["franska", "frankrike", "gnista", "inspirera"] },
+                    { label: "Franska soldater & skulder", stems: ["soldat", "skuld", "ekonomi", "lafayette", "frihetsrörelse"] }
+                ]
+            }
+        ];
+
+        // Beräkna exakta kartkoordinater (x, y) för alla 26 städer
+        const STATIONS = RAW_STATIONS.map(st => {
+            const pos = geoToWorld(st.lon, st.lat);
+            return { ...st, x: pos.x, y: pos.y };
+        });
+
+        // ============================================================================
+        // 3. BUTIKSVAROR
+        // ============================================================================
+        const SHOP_ITEMS = [
+            { id: 'hat_none', cat: 'hat', name: 'Barhuvad resenär', price: 0, icon: '🧑', desc: 'Enkel och redo för äventyr.' },
+            { id: 'hat_tricorn', cat: 'hat', name: 'Trehörnig hatt', price: 30, icon: '🏴‍☠️', desc: 'Klassisk 1700-talshatt buren i både Paris och Boston.' },
+            { id: 'hat_phrygian', cat: 'hat', name: 'Röd frihetsmössa', price: 50, icon: '🔴', desc: 'Symbolen för frihet under franska revolutionen!' },
+            { id: 'hat_wig', cat: 'hat', name: 'Pudrad 1700-talsperuk', price: 70, icon: '🦱', desc: 'Som en äkta upplysningsfilosof eller statsman.' },
+            { id: 'hat_napoleon', cat: 'hat', name: 'Napoleons Bikorn', price: 120, icon: '🎖️', desc: 'Den ikoniska tvåhorniga generalshatten.' },
+            { id: 'hat_crown', cat: 'hat', name: 'Frihetens Lagerkrans', price: 180, icon: '🌿', desc: 'Gyllene lagerkrans för mästare i historia.' },
+
+            { id: 'out_default', cat: 'outfit', name: 'Enkel Resrock', price: 0, icon: '🧥', color: '#475569', accent: '#94a3b8', desc: 'Slitstark rock för långa resor.' },
+            { id: 'out_patriot', cat: 'outfit', name: 'Kontinentaluniform', price: 60, icon: '🔵', color: '#1e3a8a', accent: '#f59e0b', desc: 'Mörkblå rock med guldknappar likt Washingtons armé.' },
+            { id: 'out_sansculotte', cat: 'outfit', name: 'Revolutionsjacka', price: 60, icon: '🇫🇷', color: '#b91c1c', accent: '#3b82f6', desc: 'Trikolorens färger för frihet, jämlikhet och broderskap.' },
+            { id: 'out_noble', cat: 'outfit', name: 'Sammetsrock i Guld', price: 110, icon: '✨', color: '#6d28d9', accent: '#fbbf24', desc: 'Lyxig dräkt från slottet i Versailles.' },
+            { id: 'out_general', cat: 'outfit', name: 'Överbefälhavarens Prakt', price: 160, icon: '⭐', color: '#0f172a', accent: '#ef4444', desc: 'Respektingivande uniform med ordensband.' },
+
+            { id: 'acc_none', cat: 'acc', name: 'Inga tillbehör', price: 0, icon: '✋', desc: 'Fria händer.' },
+            { id: 'acc_quill', cat: 'acc', name: 'Fjäderpenna & Pergament', price: 40, icon: '🪶', desc: 'För att skriva självständighetsförklaringar.' },
+            { id: 'acc_spyglass', cat: 'acc', name: 'Mässingskikare', price: 65, icon: '🔭', desc: 'Spana ut över Atlanten mot nya städer.' },
+            { id: 'acc_flag', cat: 'acc', name: 'Frihetsfana', price: 95, icon: '🚩', desc: 'Vaja med revolutionens fana vart du än går!' },
+            { id: 'acc_torch', cat: 'acc', name: 'Upplysningens Fackla', price: 140, icon: '🔥', desc: 'Lyser upp vägen med förnuftets låga.' },
+
+            { id: 'pet_none', cat: 'pet', name: 'Ingen följeslagare', price: 0, icon: '➖', desc: 'Vandrar ensam.' },
+            { id: 'pet_rooster', cat: 'pet', name: 'Gallisk Tupp', price: 80, icon: '🐓', desc: 'Frankrikes stolta symbol följer troget efter.' },
+            { id: 'pet_eagle', cat: 'pet', name: 'Vithövdad Havsörn', price: 130, icon: '🦅', desc: 'Amerikas frihetssymbol svävar vid din sida.' },
+            { id: 'pet_owl', cat: 'pet', name: 'Upplysningens Uggla', price: 170, icon: '🦉', desc: 'Visdomens fågel som kan all historia.' }
+        ];
+
+        // ============================================================================
+        // 4. SPELTILLSTÅND (2D POSITION, ZOOM & FRAMSTEG)
+        // ============================================================================
+        let state = {
+            coins: 0,
+            playerX: STATIONS[0].x,
+            playerY: STATIONS[0].y + 8,
+            targetX: null,
+            targetY: null,
+            facing: 1,
+            walkFrame: 0,
+            zoom: 4.5,
+            stationProgress: STATIONS.map(() => ({
+                answerText: "",
+                foundIndices: []
+            })),
+            ownedItems: ['hat_none', 'out_default', 'acc_none', 'pet_none'],
+            equipped: {
+                hat: 'hat_none',
+                outfit: 'out_default',
+                acc: 'acc_none',
+                pet: 'pet_none'
+            },
+            activeStationIndex: null,
+            currentShopCat: 'hat'
+        };
+
+        try {
+            const saved = localStorage.getItem('revolutionsresan_world_v3');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (parsed && Array.isArray(parsed.stationProgress) && parsed.stationProgress.length === STATIONS.length) {
+                    state = { ...state, ...parsed, targetX: null, targetY: null, activeStationIndex: null };
+                }
+            }
+        } catch (e) {}
+
+        function saveGame() {
+            try {
+                localStorage.setItem('revolutionsresan_world_v3', JSON.stringify({
+                    coins: state.coins,
+                    playerX: state.playerX,
+                    playerY: state.playerY,
+                    stationProgress: state.stationProgress,
+                    ownedItems: state.ownedItems,
+                    equipped: state.equipped
+                }));
+            } catch (e) {}
+        }
+
+        // ============================================================================
+        // 5. GEOMETRIHJÄLPARE (KOLLA OM SPELAREN ÄR PÅ LAND ELLER TILL HAVS)
+        // ============================================================================
+        function isOnLand(x, y) {
+            if (!worldLandGeoJSON) return true;
+            const lonLat = projection.invert([x, y]);
+            if (!lonLat || isNaN(lonLat[0]) || isNaN(lonLat[1])) return false;
+            return d3.geoContains(worldLandGeoJSON, lonLat);
+        }
+
+        // ============================================================================
+        // 6. INPUT, ZOOM & KAMERA
+        // ============================================================================
+        const keys = { up: false, down: false, left: false, right: false };
+
+        window.addEventListener('keydown', (e) => {
+            if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') return;
+            if (!document.getElementById('question-modal').classList.contains('hidden')) return;
+            if (!document.getElementById('shop-modal').classList.contains('hidden')) return;
+
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { keys.left = true; state.targetX = null; }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { keys.right = true; state.targetX = null; }
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { keys.up = true; state.targetX = null; }
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { keys.down = true; state.targetX = null; }
+
+            if (e.key === 'Enter' || e.key === ' ') {
+                const nearIdx = getNearestStationIndex(45);
+                if (nearIdx !== null) openQuestionModal();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.up = false;
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = false;
+        });
+
+        // Mobil D-Pad
+        const bindDpad = (id, dir) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const start = (e) => { e.preventDefault(); keys[dir] = true; state.targetX = null; };
+            const end = (e) => { e.preventDefault(); keys[dir] = false; };
+            el.addEventListener('touchstart', start, { passive: false });
+            el.addEventListener('touchend', end);
+            el.addEventListener('mousedown', start);
+            el.addEventListener('mouseup', end);
+            el.addEventListener('mouseleave', end);
+        };
+        bindDpad('btn-up', 'up');
+        bindDpad('btn-down', 'down');
+        bindDpad('btn-left', 'left');
+        bindDpad('btn-right', 'right');
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let camX = state.playerX;
+        let camY = state.playerY;
+
+        function changeZoom(delta) {
+            // Tillåt zoom från världsvy (0.45) ända in till lokal stadsnivå (14.0)
+            const factor = delta > 0 ? 1.3 : 1 / 1.3;
+            state.zoom = Math.max(0.45, Math.min(14.0, state.zoom * factor));
+        }
+
+        canvas.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            changeZoom(e.deltaY < 0 ? 1 : -1);
+        }, { passive: false });
+
+        function flyToRegion(region) {
+            if (region === 'europe') {
+                const pt = geoToWorld(2.35, 48.85); // Paris
+                state.targetX = pt.x;
+                state.targetY = pt.y;
+                if (state.zoom < 4.5) state.zoom = 5.0;
+            } else {
+                const pt = geoToWorld(-75.16, 39.95); // Philadelphia
+                state.targetX = pt.x;
+                state.targetY = pt.y;
+                if (state.zoom < 4.5) state.zoom = 5.0;
+            }
+        }
+
+        // Klicka på kartan för att gå/segla dit (eller klicka direkt på en stad)
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const screenX = e.clientX - rect.left;
+            const screenY = e.clientY - rect.top;
+
+            const worldX = (screenX - canvas.width / 2) / state.zoom + camX;
+            const worldY = (screenY - canvas.height / 2) / state.zoom + camY;
+
+            // Klickradie i världskoordinater anpassad efter aktuell zoomnivå
+            const clickRadius = 15 / Math.pow(state.zoom, 0.85);
+
+            // Kolla om spelaren klickade nära en stad (välj den närmaste om flera är nära)
+            let clickedCity = null;
+            let bestClickDist = clickRadius;
+            STATIONS.forEach(st => {
+                const d = Math.hypot(worldX - st.x, worldY - st.y);
+                if (d < bestClickDist) {
+                    bestClickDist = d;
+                    clickedCity = st;
+                }
+            });
+
+            if (clickedCity) {
+                state.targetX = clickedCity.x;
+                state.targetY = clickedCity.y + (2.5 / Math.pow(state.zoom, 0.4));
+            } else {
+                state.targetX = Math.max(40, Math.min(WORLD_W - 40, worldX));
+                state.targetY = Math.max(60, Math.min(WORLD_H - 60, worldY));
+            }
+        });
+
+        function getNearestStationIndex(baseThreshold = 16) {
+            // Krymp aktiveringsradien vid hög zoom så att närliggande städer inte överlappar
+            const threshold = baseThreshold / Math.pow(Math.max(1, state.zoom), 0.75);
+            let bestIdx = null;
+            let bestDist = threshold;
+            STATIONS.forEach((st, idx) => {
+                const dist = Math.hypot(state.playerX - st.x, state.playerY - st.y);
+                if (dist <= bestDist) {
+                    bestDist = dist;
+                    bestIdx = idx;
+                }
+            });
+            return bestIdx;
+        }
+
+        // ============================================================================
+        // 7. MINIKARTA, RANG & UI
+        // ============================================================================
+        function getPlayerRank(completedCities) {
+            if (completedCities >= 26) return "👑 Historiens Mästare";
+            if (completedCities >= 18) return "🗽 Frihetskämpe";
+            if (completedCities >= 10) return "📜 Revolutionshjälte";
+            if (completedCities >= 4) return "💡 Upplysningstänkare";
+            return "🧭 Nyfiken Resenär";
+        }
+
+        function renderMinimap() {
+            const container = document.getElementById('minimap-container');
+            container.innerHTML = '';
+            STATIONS.forEach((st, idx) => {
+                const count = state.stationProgress[idx].foundIndices.length;
+                const dot = document.createElement('button');
+                dot.className = `flex-shrink-0 w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center transition transform hover:scale-110 cursor-pointer border ${
+                    count === 5
+                        ? 'bg-emerald-500 text-slate-950 border-emerald-300'
+                        : count > 0
+                        ? 'bg-amber-500 text-slate-950 border-amber-300'
+                        : idx < 13
+                        ? 'bg-slate-800 text-blue-300 border-blue-500/40'
+                        : 'bg-slate-800 text-red-300 border-red-500/40'
+                }`;
+                dot.textContent = st.id;
+                dot.title = `${st.city} (${count}/5 nyckelord)`;
+                dot.onclick = () => {
+                    state.targetX = st.x;
+                    state.targetY = st.y + (2.5 / Math.pow(state.zoom, 0.4));
+                    if (state.zoom < 4.5) state.zoom = 5.5;
+                };
+                container.appendChild(dot);
+            });
+        }
+
+        function updateTopUI() {
+            document.getElementById('coin-display').textContent = state.coins;
+            document.getElementById('shop-coin-display').textContent = state.coins;
+
+            const completedCount = state.stationProgress.filter(p => p.foundIndices.length === 5).length;
+            const totalKeywordsFound = state.stationProgress.reduce((acc, p) => acc + p.foundIndices.length, 0);
+            const maxKeywords = STATIONS.length * 5;
+
+            document.getElementById('progress-text').textContent = `${completedCount} / ${STATIONS.length}`;
+            document.getElementById('progress-bar').style.width = `${(totalKeywordsFound / maxKeywords) * 100}%`;
+            document.getElementById('player-rank-badge').textContent = getPlayerRank(completedCount);
+            renderMinimap();
+        }
+
+        // ============================================================================
+        // 8. RITA KARAKTÄR (ELLER SEGELSKEPP TILL HAVS) & VÄRLDSKARTAN
+        // ============================================================================
+        function resizeCanvas() {
+            const parent = canvas.parentElement;
+            canvas.width = parent.clientWidth;
+            canvas.height = parent.clientHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function drawShip(c, x, y, facing, bobPhase) {
+            c.save();
+            c.translate(x, y);
+            c.scale(facing, 1);
+            const tilt = Math.sin(bobPhase * 0.7) * 0.08;
+            c.rotate(tilt);
+
+            // Vågor under skeppet
+            c.strokeStyle = 'rgba(125, 211, 252, 0.7)';
+            c.lineWidth = 2;
+            c.beginPath();
+            c.arc(0, 8, 22, 0.1 * Math.PI, 0.9 * Math.PI);
+            c.stroke();
+
+            // Skrov
+            c.fillStyle = '#78350f';
+            c.beginPath();
+            c.moveTo(-24, -4);
+            c.lineTo(26, -4);
+            c.lineTo(18, 10);
+            c.lineTo(-18, 10);
+            c.closePath();
+            c.fill();
+            c.strokeStyle = '#fbbf24';
+            c.lineWidth = 1.5;
+            c.stroke();
+
+            // Mast
+            c.strokeStyle = '#fde68a';
+            c.lineWidth = 2.5;
+            c.beginPath();
+            c.moveTo(0, -4);
+            c.lineTo(0, -38);
+            c.stroke();
+
+            // Segel
+            c.fillStyle = '#f8fafc';
+            c.beginPath();
+            c.moveTo(2, -35);
+            c.quadraticCurveTo(22, -20, 2, -8);
+            c.closePath();
+            c.fill();
+
+            c.restore();
+        }
+
+        function drawCharacter(c, x, y, scale, facing, walkPhase, equipped) {
+            c.save();
+            c.translate(x, y);
+            c.scale(scale * facing, scale);
+
+            const bob = Math.abs(Math.sin(walkPhase)) * 4;
+            const legSwing = Math.sin(walkPhase) * 9;
+
+            const outfitObj = SHOP_ITEMS.find(i => i.id === equipped.outfit) || SHOP_ITEMS[6];
+            const coatColor = outfitObj.color || '#475569';
+            const accentColor = outfitObj.accent || '#94a3b8';
+
+            // Skugga
+            c.fillStyle = 'rgba(0,0,0,0.4)';
+            c.beginPath();
+            c.ellipse(0, 0, 20, 6, 0, 0, Math.PI * 2);
+            c.fill();
+
+            // Ben
+            c.strokeStyle = '#0f172a';
+            c.lineWidth = 6.5;
+            c.lineCap = 'round';
+            c.beginPath();
+            c.moveTo(-4, -24 - bob);
+            c.lineTo(-4 - legSwing, -3);
+            c.stroke();
+            c.beginPath();
+            c.moveTo(4, -24 - bob);
+            c.lineTo(4 + legSwing, -3);
+            c.stroke();
+
+            // Rock
+            c.fillStyle = coatColor;
+            c.beginPath();
+            c.moveTo(-13, -52 - bob);
+            c.lineTo(13, -52 - bob);
+            c.lineTo(17, -20 - bob);
+            c.lineTo(-17, -20 - bob);
+            c.closePath();
+            c.fill();
+            c.strokeStyle = accentColor;
+            c.lineWidth = 2;
+            c.stroke();
+
+            // Knappar
+            c.fillStyle = accentColor;
+            c.beginPath();
+            c.arc(4, -42 - bob, 2, 0, Math.PI * 2);
+            c.arc(4, -34 - bob, 2, 0, Math.PI * 2);
+            c.arc(4, -26 - bob, 2, 0, Math.PI * 2);
+            c.fill();
+
+            if (equipped.outfit === 'out_general') {
+                c.strokeStyle = '#ef4444';
+                c.lineWidth = 3.5;
+                c.beginPath();
+                c.moveTo(-10, -50 - bob);
+                c.lineTo(11, -26 - bob);
+                c.stroke();
+            }
+
+            // Huvud
+            c.fillStyle = '#fed7aa';
+            c.beginPath();
+            c.arc(0, -64 - bob, 12, 0, Math.PI * 2);
+            c.fill();
+
+            // Öga & Leende
+            c.fillStyle = '#0f172a';
+            c.beginPath();
+            c.arc(4.5, -66 - bob, 2, 0, Math.PI * 2);
+            c.fill();
+            c.strokeStyle = '#9a3412';
+            c.lineWidth = 1.5;
+            c.beginPath();
+            c.arc(3.5, -61 - bob, 3.5, 0.1, Math.PI * 0.8);
+            c.stroke();
+
+            // HUVUDBONADER
+            const hat = equipped.hat;
+            if (hat === 'hat_tricorn') {
+                c.fillStyle = '#1e293b';
+                c.beginPath();
+                c.moveTo(-20, -72 - bob);
+                c.lineTo(20, -72 - bob);
+                c.lineTo(9, -85 - bob);
+                c.lineTo(-9, -85 - bob);
+                c.closePath();
+                c.fill();
+                c.strokeStyle = '#fbbf24';
+                c.lineWidth = 1.8;
+                c.stroke();
+            } else if (hat === 'hat_phrygian') {
+                c.fillStyle = '#dc2626';
+                c.beginPath();
+                c.moveTo(-12, -72 - bob);
+                c.quadraticCurveTo(-4, -92 - bob, 13, -86 - bob);
+                c.quadraticCurveTo(5, -77 - bob, 12, -72 - bob);
+                c.closePath();
+                c.fill();
+                c.fillStyle = '#2563eb';
+                c.beginPath();
+                c.arc(3.5, -76 - bob, 3, 0, Math.PI * 2);
+                c.fill();
+            } else if (hat === 'hat_wig') {
+                c.fillStyle = '#f1f5f9';
+                c.beginPath();
+                c.arc(-3, -68 - bob, 13, Math.PI * 0.7, Math.PI * 2.1);
+                c.fill();
+                c.beginPath();
+                c.arc(-11, -62 - bob, 5.5, 0, Math.PI * 2);
+                c.arc(-10, -54 - bob, 4.5, 0, Math.PI * 2);
+                c.fill();
+            } else if (hat === 'hat_napoleon') {
+                c.fillStyle = '#0f172a';
+                c.beginPath();
+                c.moveTo(-22, -71 - bob);
+                c.quadraticCurveTo(0, -92 - bob, 22, -71 - bob);
+                c.lineTo(15, -68 - bob);
+                c.lineTo(-15, -68 - bob);
+                c.closePath();
+                c.fill();
+                c.fillStyle = '#ef4444';
+                c.beginPath();
+                c.arc(2, -78 - bob, 3, 0, Math.PI * 2);
+                c.fill();
+            } else if (hat === 'hat_crown') {
+                c.strokeStyle = '#fbbf24';
+                c.lineWidth = 3;
+                c.beginPath();
+                c.arc(0, -68 - bob, 12, Math.PI * 1.1, Math.PI * 1.9);
+                c.stroke();
+            }
+
+            // ACCESSOARER
+            const acc = equipped.acc;
+            if (acc === 'acc_quill') {
+                c.strokeStyle = '#f8fafc';
+                c.lineWidth = 2.2;
+                c.beginPath();
+                c.moveTo(11, -36 - bob);
+                c.lineTo(22, -52 - bob);
+                c.stroke();
+            } else if (acc === 'acc_spyglass') {
+                c.fillStyle = '#d97706';
+                c.fillRect(9, -42 - bob, 16, 4.5);
+            } else if (acc === 'acc_flag') {
+                c.strokeStyle = '#cbd5e1';
+                c.lineWidth = 2;
+                c.beginPath();
+                c.moveTo(13, -20 - bob);
+                c.lineTo(13, -78 - bob);
+                c.stroke();
+                c.fillStyle = '#2563eb';
+                c.fillRect(13, -78 - bob, 7, 13);
+                c.fillStyle = '#ffffff';
+                c.fillRect(20, -78 - bob, 7, 13);
+                c.fillStyle = '#dc2626';
+                c.fillRect(27, -78 - bob, 7, 13);
+            } else if (acc === 'acc_torch') {
+                c.strokeStyle = '#92400e';
+                c.lineWidth = 3;
+                c.beginPath();
+                c.moveTo(12, -32 - bob);
+                c.lineTo(17, -52 - bob);
+                c.stroke();
+                c.fillStyle = '#f97316';
+                c.beginPath();
+                c.arc(18, -56 - bob, 5.5, 0, Math.PI * 2);
+                c.fill();
+                c.fillStyle = '#fde047';
+                c.beginPath();
+                c.arc(18, -55 - bob, 2.5, 0, Math.PI * 2);
+                c.fill();
+            }
+
+            // FÖLJESLAGARE
+            const pet = equipped.pet;
+            if (pet !== 'pet_none') {
+                const petHover = Math.sin(walkPhase * 0.8) * 3.5;
+                c.font = '22px sans-serif';
+                c.textAlign = 'center';
+                const petEmoji = pet === 'pet_rooster' ? '🐓' : pet === 'pet_eagle' ? '🦅' : '🦉';
+                const petY = pet === 'pet_rooster' ? -10 : -50 + petHover;
+                c.fillText(petEmoji, -30, petY);
+            }
+
+            c.restore();
+        }
+
+        function updateAndDraw() {
+            const W = canvas.width;
+            const H = canvas.height;
+
+            // 1. Rörelse i 2D (anpassad efter zoomnivån så det känns naturligt både in- och utzoomat)
+            const speed = 2.8 / Math.pow(state.zoom, 0.72);
+            let dx = 0;
+            let dy = 0;
+
+            if (keys.left) dx -= 1;
+            if (keys.right) dx += 1;
+            if (keys.up) dy -= 1;
+            if (keys.down) dy += 1;
+
+            let moving = false;
+            if (dx !== 0 || dy !== 0) {
+                const len = Math.hypot(dx, dy);
+                state.playerX = Math.max(40, Math.min(WORLD_W - 40, state.playerX + (dx / len) * speed));
+                state.playerY = Math.max(60, Math.min(WORLD_H - 60, state.playerY + (dy / len) * speed));
+                if (dx !== 0) state.facing = Math.sign(dx);
+                moving = true;
+                } else if (state.targetX !== null && state.targetY !== null) {
+                const diffX = state.targetX - state.playerX;
+                const diffY = state.targetY - state.playerY;
+                const dist = Math.hypot(diffX, diffY);
+                if (dist > speed * 0.8) {
+                    state.playerX += (diffX / dist) * speed;
+                    state.playerY += (diffY / dist) * speed;
+                    if (Math.abs(diffX) > 0.1) state.facing = Math.sign(diffX);
+                    moving = true;
+                } else {
+                    state.playerX = state.targetX;
+                    state.playerY = state.targetY;
+                    state.targetX = null;
+                    state.targetY = null;
+                }
+            }
+
+            state.walkFrame = moving ? state.walkFrame + 0.25 : 0;
+
+            // 2. Kamera följer spelaren mjukt
+            camX += (state.playerX - camX) * 0.14;
+            camY += (state.playerY - camY) * 0.14;
+
+            // 3. Uppdatera regionindikatorn (baserat på verklig longitud/latitud)
+            const onLand = isOnLand(state.playerX, state.playerY);
+            const playerLonLat = projection.invert([state.playerX, state.playerY]) || [0, 0];
+            const regFlag = document.getElementById('region-flag');
+            const regTitle = document.getElementById('region-title');
+            const regSub = document.getElementById('region-sub');
+            if (!onLand) {
+                regFlag.textContent = '⛵';
+                regTitle.textContent = 'Atlanten • Sjöresa';
+                regSub.textContent = `${Math.abs(playerLonLat[1]).toFixed(1)}°N, ${Math.abs(playerLonLat[0]).toFixed(1)}°V • Seglar mellan kontinenterna`;
+            } else if (playerLonLat[0] > -30) {
+                regFlag.textContent = '🇫🇷';
+                regTitle.textContent = 'Europa • Franska Revolutionen';
+                regSub.textContent = 'Besök städerna 1–13 i Frankrike & Europa';
+            } else {
+                regFlag.textContent = '🇺🇸';
+                regTitle.textContent = 'Nordamerika • Amerikanska Revolutionen';
+                regSub.textContent = 'Besök städerna 14–26 i de 13 kolonierna';
+            }
+
+            // 4. Rita havsbakgrund + kartrutnät (latitud/longitud)
+            ctx.fillStyle = '#09192f';
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.save();
+            ctx.translate(W / 2, H / 2);
+            ctx.scale(state.zoom, state.zoom);
+            ctx.translate(-camX, -camY);
+
+            // Havsgradering
+            const seaGrad = ctx.createRadialGradient(WORLD_W * 0.45, WORLD_H * 0.4, 150, WORLD_W * 0.45, WORLD_H * 0.4, 1800);
+            seaGrad.addColorStop(0, '#13355c');
+            seaGrad.addColorStop(1, '#081629');
+            ctx.fillStyle = seaGrad;
+            ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+            // Verkliga geografiska gradnät (Graticule: var 15:e bredd- och längdgrad)
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.10)';
+            ctx.lineWidth = 0.8 / Math.sqrt(state.zoom);
+            ctx.beginPath();
+            geoGenerator.context(ctx)(d3.geoGraticule10());
+            ctx.stroke();
+
+            // 5. Rita den RIKTIGA världskartan (alla kontinenter & landsgränser)
+            if (worldLandGeoJSON) {
+                // Kontinenternas landmassa
+                ctx.fillStyle = '#244235';
+                ctx.beginPath();
+                geoGenerator.context(ctx)(worldLandGeoJSON);
+                ctx.fill();
+
+                // Landsgränser
+                if (worldCountriesGeoJSON) {
+                    ctx.strokeStyle = 'rgba(110, 168, 142, 0.25)';
+                    ctx.lineWidth = 0.7 / Math.sqrt(state.zoom);
+                    ctx.beginPath();
+                    geoGenerator.context(ctx)(worldCountriesGeoJSON);
+                    ctx.stroke();
+                }
+
+                // Tydlig kustlinje
+                ctx.strokeStyle = '#477a63';
+                ctx.lineWidth = 1.4 / Math.sqrt(state.zoom);
+                ctx.beginPath();
+                geoGenerator.context(ctx)(worldLandGeoJSON);
+                ctx.stroke();
+            } else {
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '16px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText('Laddar världskartan...', WORLD_W * 0.45, WORLD_H * 0.4);
+            }
+
+            // Kompassros i Atlanten (mellan Nordamerika och Europa)
+            const atlanticCenter = geoToWorld(-38, 36);
+            const compX = atlanticCenter.x, compY = atlanticCenter.y;
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.28)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(compX, compY, 42, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.font = 'bold 9px Cinzel';
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.45)';
+            ctx.textAlign = 'center';
+            ctx.fillText('N', compX, compY - 47);
+            ctx.fillText('S', compX, compY + 54);
+            ctx.fillText('V', compX - 50, compY + 3);
+            ctx.fillText('Ö', compX + 50, compY + 3);
+            ctx.font = 'italic 11px Cinzel';
+            ctx.fillText('ATLANTEN', compX, compY + 72);
+
+            // Kontinent-etiketter
+            const naLabel = geoToWorld(-98, 44);
+            const euLabel = geoToWorld(14, 51);
+            ctx.font = 'bold 16px Cinzel';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+            ctx.textAlign = 'center';
+            ctx.fillText('NORDAMERIKA', naLabel.x, naLabel.y);
+            ctx.fillText('EUROPA', euLabel.x, euLabel.y);
+
+            // 6. Rita streckade historiska rutter mellan städerna
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+            ctx.lineWidth = 1.3 / Math.sqrt(state.zoom);
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            STATIONS.forEach((st, idx) => {
+                if (idx === 0) ctx.moveTo(st.x, st.y);
+                else ctx.lineTo(st.x, st.y);
+            });
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Rita målmarkör om spelaren klickat på kartan
+            if (state.targetX !== null && state.targetY !== null) {
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+                ctx.lineWidth = 1.4 / Math.sqrt(state.zoom);
+                ctx.beginPath();
+                ctx.arc(state.targetX, state.targetY, 6 / Math.sqrt(state.zoom), 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // 7. Rita alla 26 historiska städer (skalningsanpassade så de inte överlappar vid inzoomning)
+            const nearestIdx = getNearestStationIndex(16);
+            const uiScale = 1 / Math.pow(state.zoom, 0.78);
+
+            STATIONS.forEach((st, idx) => {
+                const foundCount = state.stationProgress[idx].foundIndices.length;
+                const isNear = idx === nearestIdx;
+
+                ctx.save();
+                ctx.translate(st.x, st.y);
+                ctx.scale(uiScale, uiScale);
+
+                // Glödande aura runt staden spelaren står i
+                if (isNear) {
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.28)';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Stadsmarkör
+                ctx.fillStyle = foundCount === 5 ? '#064e3b' : isNear ? '#1e293b' : '#0f172a';
+                ctx.strokeStyle = foundCount === 5 ? '#10b981' : isNear ? '#fbbf24' : '#cbd5e1';
+                ctx.lineWidth = isNear ? 2.5 : 1.5;
+                ctx.beginPath();
+                ctx.arc(0, 0, 12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Stadsikon
+                ctx.font = '12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(st.icon, 0, 0.5);
+
+                // Stadsetikett (visas alltid för närliggande stad, eller när man zoomat in ordentligt)
+                if (isNear || state.zoom > 3.2) {
+                    ctx.font = isNear ? 'bold 10px Inter' : '600 9px Inter';
+                    const labelWidth = ctx.measureText(st.shortName).width + 8;
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                    ctx.beginPath();
+                    ctx.roundRect(-labelWidth / 2, -25, labelWidth, 12, 4);
+                    ctx.fill();
+
+                    ctx.fillStyle = isNear ? '#fde047' : foundCount === 5 ? '#6ee7b7' : '#f1f5f9';
+                    ctx.fillText(st.shortName, 0, -19);
+                }
+
+                // 5 små framstegsprickar under staden
+                for (let k = 0; k < 5; k++) {
+                    ctx.fillStyle = k < foundCount ? '#10b981' : '#334155';
+                    ctx.beginPath();
+                    ctx.arc(-8 + k * 4, 16, 1.6, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            });
+
+            // 8. Rita spelaren (som utforskare på land, och segelskepp över Atlanten!)
+            const charScale = 0.42 / Math.pow(state.zoom, 0.68);
+            if (onLand) {
+                drawCharacter(ctx, state.playerX, state.playerY, charScale, state.facing, state.walkFrame, state.equipped);
+            } else {
+                ctx.save();
+                ctx.translate(state.playerX, state.playerY);
+                ctx.scale(charScale * 1.3, charScale * 1.3);
+                drawShip(ctx, 0, 0, state.facing, state.walkFrame || performance.now() * 0.005);
+                ctx.restore();
+            }
+
+            ctx.restore();
+
+            // 9. Visa/dölj stadsprompten
+            const promptEl = document.getElementById('city-prompt');
+            if (nearestIdx !== null) {
+                const st = STATIONS[nearestIdx];
+                const count = state.stationProgress[nearestIdx].foundIndices.length;
+                document.getElementById('prompt-era').textContent = st.era;
+                document.getElementById('prompt-geo').textContent = st.geoNote.split('•')[0].trim();
+                document.getElementById('prompt-title').textContent = `${st.id}. ${st.city}`;
+                document.getElementById('prompt-status').textContent =
+                    count === 5
+                        ? '✅ Alla 5 nyckelord hittade! (60/60 poäng inkl. bonus)'
+                        : `⭐ ${count} av 5 nyckelord hittade (${count * 10} p)`;
+                document.getElementById('prompt-btn-text').textContent =
+                    count === 5 ? 'Visa fråga & ditt svar' : 'Öppna stadens fråga';
+                promptEl.classList.remove('hidden');
+            } else {
+                promptEl.classList.add('hidden');
+            }
+
+            requestAnimationFrame(updateAndDraw);
+        }
+
+        // ============================================================================
+        // 9. FRÅGEMODAL & NYCKELORDSRÄTTNING
+        // ============================================================================
+        let factVisible = true;
+
+        function toggleFact() {
+            factVisible = !factVisible;
+            const factEl = document.getElementById('modal-fact-text');
+            const btn = document.getElementById('toggle-fact-btn');
+            factEl.classList.toggle('hidden', !factVisible);
+            btn.textContent = factVisible ? 'Dölj fakta' : 'Visa fakta';
+        }
+
+        function openQuestionModal() {
+            const idx = getNearestStationIndex(20);
+            if (idx === null) return;
+            state.activeStationIndex = idx;
+
+            const st = STATIONS[idx];
+            const prog = state.stationProgress[idx];
+
+            document.getElementById('modal-badge').textContent = `Stad ${st.id} / ${STATIONS.length}`;
+            document.getElementById('modal-city-title').textContent = st.city;
+            document.getElementById('modal-city-connection').textContent = `📍 ${st.geoNote}`;
+            document.getElementById('modal-fact-text').textContent = st.fact;
+            document.getElementById('modal-question-text').textContent = st.question;
+            document.getElementById('answer-input').value = prog.answerText;
+            document.getElementById('feedback-banner').classList.add('hidden');
+
+            renderKeywordPills(idx);
+            document.getElementById('question-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('answer-input').focus(), 100);
+        }
+
+        function closeQuestionModal() {
+            document.getElementById('question-modal').classList.add('hidden');
+            state.activeStationIndex = null;
+        }
+
+        function renderKeywordPills(idx) {
+            const st = STATIONS[idx];
+            const prog = state.stationProgress[idx];
+            const container = document.getElementById('keywords-list');
+            container.innerHTML = '';
+
+            st.keywords.forEach((kw, kIdx) => {
+                const isFound = prog.foundIndices.includes(kIdx);
+                const pill = document.createElement('div');
+                pill.className = isFound
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 flex items-center gap-1.5'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-500 border border-slate-800 flex items-center gap-1.5';
+                pill.innerHTML = isFound
+                    ? `<span>✓</span> <span>${kw.label} (+10p)</span>`
+                    : `<span>🔒</span> <span>Nyckelord #${kIdx + 1}</span>`;
+                container.appendChild(pill);
+            });
+
+            const count = prog.foundIndices.length;
+            const bonus = count === 5 ? 10 : 0;
+            document.getElementById('modal-keyword-score').textContent = `${count} / 5 hittade (${count * 10 + bonus} p)`;
+        }
+
+        function evaluateAnswer() {
+            const idx = state.activeStationIndex;
+            if (idx === null) return;
+
+            const st = STATIONS[idx];
+            const prog = state.stationProgress[idx];
+            const rawText = document.getElementById('answer-input').value;
+            const lowerText = rawText.toLowerCase();
+
+            prog.answerText = rawText;
+
+            const prevCount = prog.foundIndices.length;
+            let newlyFoundCount = 0;
+
+            st.keywords.forEach((kw, kIdx) => {
+                if (!prog.foundIndices.includes(kIdx)) {
+                    const matched = kw.stems.some(stem => lowerText.includes(stem.toLowerCase()));
+                    if (matched) {
+                        prog.foundIndices.push(kIdx);
+                        newlyFoundCount++;
+                    }
+                }
+            });
+
+            const feedback = document.getElementById('feedback-banner');
+            feedback.classList.remove('hidden', 'bg-emerald-950', 'text-emerald-300', 'border-emerald-500/40', 'bg-amber-950', 'text-amber-300', 'border-amber-500/40');
+
+            if (newlyFoundCount > 0) {
+                let earned = newlyFoundCount * 10;
+                let bonusText = '';
+                if (prevCount < 5 && prog.foundIndices.length === 5) {
+                    earned += 10;
+                    bonusText = ' (+10 poäng i full-pott-bonus!)';
+                }
+                state.coins += earned;
+                feedback.classList.add('bg-emerald-950', 'text-emerald-300', 'border', 'border-emerald-500/40');
+                feedback.textContent = `🎉 Snyggt! Du hittade ${newlyFoundCount} nya nyckelord och tjänade +${earned} poäng${bonusText}`;
+            } else if (prog.foundIndices.length === 5) {
+                feedback.classList.add('bg-emerald-950', 'text-emerald-300', 'border', 'border-emerald-500/40');
+                feedback.textContent = `🌟 Du har redan klarat alla 5 nyckelord i ${st.city}!`;
+            } else {
+                feedback.classList.add('bg-amber-950', 'text-amber-300', 'border', 'border-amber-500/40');
+                feedback.textContent = `🤔 Inga nya nyckelord hittades ännu. Läs den historiska bakgrunden och försök utveckla ditt svar!`;
+            }
+
+            renderKeywordPills(idx);
+            updateTopUI();
+            saveGame();
+        }
+
+        function showHint() {
+            const idx = state.activeStationIndex;
+            if (idx === null) return;
+            const st = STATIONS[idx];
+            const prog = state.stationProgress[idx];
+
+            const missingIdx = [0, 1, 2, 3, 4].find(i => !prog.foundIndices.includes(i));
+            const feedback = document.getElementById('feedback-banner');
+            feedback.classList.remove('hidden', 'bg-emerald-950', 'text-emerald-300');
+            feedback.classList.add('bg-amber-950', 'text-amber-300', 'border', 'border-amber-500/40');
+
+            if (missingIdx === undefined) {
+                feedback.textContent = '✨ Du har redan klarat alla nyckelord här!';
+            } else {
+                const label = st.keywords[missingIdx].label;
+                feedback.textContent = `💡 Ledtråd för nyckelord #${missingIdx + 1}: Börjar på "${label.slice(0, 3)}..."`;
+            }
+        }
+
+        // ============================================================================
+        // 10. STILBUTIK
+        // ============================================================================
+        function openShop() {
+            document.getElementById('shop-msg').textContent = '';
+            document.getElementById('shop-modal').classList.remove('hidden');
+            updateTopUI();
+            renderShopItems();
+            drawShopPreview();
+        }
+
+        function closeShop() {
+            document.getElementById('shop-modal').classList.add('hidden');
+        }
+
+        function setShopCategory(cat) {
+            state.currentShopCat = cat;
+            document.querySelectorAll('.shop-tab').forEach(btn => {
+                btn.className = btn.dataset.cat === cat
+                    ? 'shop-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer'
+                    : 'shop-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer';
+            });
+            renderShopItems();
+        }
+
+        function renderShopItems() {
+            const grid = document.getElementById('shop-items-grid');
+            grid.innerHTML = '';
+
+            const items = SHOP_ITEMS.filter(i => i.cat === state.currentShopCat);
+            items.forEach(item => {
+                const owned = state.ownedItems.includes(item.id);
+                const equipped = state.equipped[item.cat] === item.id;
+
+                const card = document.createElement('div');
+                card.className = `p-3.5 rounded-xl border flex flex-col justify-between gap-2 transition ${
+                    equipped
+                        ? 'bg-indigo-950/60 border-indigo-400'
+                        : 'bg-slate-950/70 border-slate-800 hover:border-slate-700'
+                }`;
+
+                let btnHtml = '';
+                if (equipped) {
+                    btnHtml = `<span class="w-full py-1.5 text-center rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-bold border border-indigo-400/30">✓ Utrustad</span>`;
+                } else if (owned) {
+                    btnHtml = `<button onclick="equipItem('${item.id}')" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition cursor-pointer">Ta på / Använd</button>`;
+                } else {
+                    const canAfford = state.coins >= item.price;
+                    btnHtml = `<button onclick="buyItem('${item.id}')" class="w-full py-1.5 rounded-lg ${
+                        canAfford
+                            ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer'
+                            : 'bg-slate-800/60 text-slate-500 cursor-not-allowed'
+                    } text-xs transition">Köp för 🪙 ${item.price}</button>`;
+                }
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-2xl">${item.icon}</span>
+                            ${owned ? '<span class="text-[10px] uppercase font-bold text-emerald-400">Ägd</span>' : `<span class="text-xs font-bold text-amber-300">🪙 ${item.price}</span>`}
+                        </div>
+                        <div class="font-bold text-sm text-white">${item.name}</div>
+                        <p class="text-xs text-slate-400 mt-0.5 leading-snug">${item.desc}</p>
+                    </div>
+                    <div class="mt-2">${btnHtml}</div>
+                `;
+                grid.appendChild(card);
+            });
+
+            const getName = (id) => (SHOP_ITEMS.find(i => i.id === id) || {}).name || 'Ingen';
+            document.getElementById('eq-hat').textContent = getName(state.equipped.hat);
+            document.getElementById('eq-outfit').textContent = getName(state.equipped.outfit);
+            document.getElementById('eq-acc').textContent = getName(state.equipped.acc);
+            document.getElementById('eq-pet').textContent = getName(state.equipped.pet);
+        }
+
+        function buyItem(itemId) {
+            const item = SHOP_ITEMS.find(i => i.id === itemId);
+            if (!item || state.ownedItems.includes(itemId)) return;
+
+            const msgEl = document.getElementById('shop-msg');
+            if (state.coins < item.price) {
+                msgEl.className = 'text-xs text-amber-400 font-medium';
+                msgEl.textContent = 'Du behöver fler poäng! Res till fler städer och svara på frågor.';
+                return;
+            }
+
+            state.coins -= item.price;
+            state.ownedItems.push(item.id);
+            state.equipped[item.cat] = item.id;
+
+            msgEl.className = 'text-xs text-emerald-400 font-medium';
+            msgEl.textContent = `✨ Du köpte och tog på dig: ${item.name}!`;
+
+            updateTopUI();
+            renderShopItems();
+            drawShopPreview();
+            saveGame();
+        }
+
+        function equipItem(itemId) {
+            const item = SHOP_ITEMS.find(i => i.id === itemId);
+            if (!item || !state.ownedItems.includes(itemId)) return;
+            state.equipped[item.cat] = item.id;
+            renderShopItems();
+            drawShopPreview();
+            saveGame();
+        }
+
+        function drawShopPreview() {
+            const pCanvas = document.getElementById('previewCanvas');
+            const pCtx = pCanvas.getContext('2d');
+            pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+
+            pCtx.strokeStyle = '#334155';
+            pCtx.lineWidth = 2;
+            pCtx.beginPath();
+            pCtx.moveTo(20, 175);
+            pCtx.lineTo(140, 175);
+            pCtx.stroke();
+
+            drawCharacter(pCtx, 85, 172, 1.5, 1, 0, state.equipped);
+        }
+
+        window.onload = function () {
+            updateTopUI();
+            updateAndDraw();
+        };
+    </script>
 </body>
 </html>
