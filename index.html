@@ -473,7 +473,7 @@
             mctx.save();
             mctx.scale(MASK_SCALE, MASK_SCALE);
             mctx.fillStyle = '#ffffff';
-            CONTINENTS_POLY.forEach(poly => {
+            SMOOTH_CONTINENTS_POLY.forEach(poly => {
                 mctx.beginPath();
                 poly.forEach((pt, idx) => {
                     const p = geoToWorld(pt[0], pt[1]);
@@ -486,6 +486,25 @@
             mctx.restore();
             landMaskData = mctx.getImageData(0, 0, landMaskCanvas.width, landMaskCanvas.height).data;
         }
+
+        // Chaikin's corner-cutting algoritm som gör kontinenternas kustlinjer mjuka och naturliga utan kantiga hörn
+        function smoothPolygon(points, iterations = 2) {
+            let pts = points.slice(0, -1); // ta bort duplicerad slutpunkt under utjämning
+            for (let it = 0; it < iterations; it++) {
+                const next = [];
+                for (let i = 0; i < pts.length; i++) {
+                    const p0 = pts[i];
+                    const p1 = pts[(i + 1) % pts.length];
+                    next.push([p0[0] * 0.75 + p1[0] * 0.25, p0[1] * 0.75 + p1[1] * 0.25]);
+                    next.push([p0[0] * 0.25 + p1[0] * 0.75, p0[1] * 0.25 + p1[1] * 0.75]);
+                }
+                pts = next;
+            }
+            pts.push(pts[0]);
+            return pts;
+        }
+
+        const SMOOTH_CONTINENTS_POLY = CONTINENTS_POLY.map(poly => smoothPolygon(poly, 2));
         buildLandMask();
 
         function renderCrispVectorBackground(W, H, centerX, centerY, zoom) {
@@ -496,10 +515,13 @@
                 bgCanvas.height = bh;
             }
 
+            bgCtx.imageSmoothingEnabled = true;
+            bgCtx.imageSmoothingQuality = 'high';
+
             const oceanGrad = bgCtx.createLinearGradient(0, 0, 0, bh);
-            oceanGrad.addColorStop(0, '#091526');
-            oceanGrad.addColorStop(0.5, '#0e2442');
-            oceanGrad.addColorStop(1, '#081220');
+            oceanGrad.addColorStop(0, '#071324');
+            oceanGrad.addColorStop(0.5, '#0d223f');
+            oceanGrad.addColorStop(1, '#06101e');
             bgCtx.fillStyle = oceanGrad;
             bgCtx.fillRect(0, 0, bw, bh);
 
@@ -508,7 +530,7 @@
             bgCtx.scale(zoom, zoom);
 
             // Latitud- och longitudlinjer
-            bgCtx.strokeStyle = 'rgba(125, 211, 252, 0.08)';
+            bgCtx.strokeStyle = 'rgba(125, 211, 252, 0.07)';
             bgCtx.lineWidth = 1 / zoom;
             bgCtx.beginPath();
             for (let lon = -180; lon <= 180; lon += 15) {
@@ -525,11 +547,27 @@
             }
             bgCtx.stroke();
 
-            // Rita kontinenter
-            bgCtx.fillStyle = '#1e3a2f';
+            // Mjuk kustglöd / grunt hav runt kontinenterna
+            bgCtx.lineJoin = 'round';
+            bgCtx.lineCap = 'round';
+            bgCtx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+            bgCtx.lineWidth = 12 / zoom;
+            SMOOTH_CONTINENTS_POLY.forEach(poly => {
+                bgCtx.beginPath();
+                poly.forEach((pt, idx) => {
+                    const p = geoToWorld(pt[0], pt[1]);
+                    if (idx === 0) bgCtx.moveTo(p.x, p.y);
+                    else bgCtx.lineTo(p.x, p.y);
+                });
+                bgCtx.closePath();
+                bgCtx.stroke();
+            });
+
+            // Rita mjuka kontinenter med djup och skarp kustlinje
+            bgCtx.fillStyle = '#19352b';
             bgCtx.strokeStyle = '#34d399';
-            bgCtx.lineWidth = 1.4 / zoom;
-            CONTINENTS_POLY.forEach(poly => {
+            bgCtx.lineWidth = 1.6 / zoom;
+            SMOOTH_CONTINENTS_POLY.forEach(poly => {
                 bgCtx.beginPath();
                 poly.forEach((pt, idx) => {
                     const p = geoToWorld(pt[0], pt[1]);
@@ -839,8 +877,9 @@
         function resizeCanvas() {
             const parent = document.getElementById('map-container') || canvas.parentElement;
             const rect = parent ? parent.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight - 64 };
-            const w = Math.max(300, Math.floor(rect.width || window.innerWidth || 800));
-            const h = Math.max(300, Math.floor(rect.height || (window.innerHeight - 64) || 500));
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = Math.max(300, Math.floor((rect.width || window.innerWidth || 800) * dpr));
+            const h = Math.max(300, Math.floor((rect.height || (window.innerHeight - 64) || 500) * dpr));
             if (canvas.width !== w || canvas.height !== h) {
                 canvas.width = w;
                 canvas.height = h;
@@ -1301,7 +1340,7 @@
             const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
             lastFrameTime = now;
 
-            const speed = 155 / Math.sqrt(state.zoom);
+            const speed = 68 / Math.sqrt(state.zoom);
             let dx = 0, dy = 0;
 
             if (keys['ArrowLeft'] || keys['a'] || keys['A']) dx -= 1;
@@ -1317,7 +1356,7 @@
                 state.playerX += (dx / len) * speed * dt;
                 state.playerY += (dy / len) * speed * dt;
                 if (dx !== 0) state.facing = dx > 0 ? 1 : -1;
-                state.walkCycle += dt * 8;
+                state.walkCycle += dt * 6.5;
             } else if (state.targetX !== null && state.targetY !== null) {
                 const tdx = state.targetX - state.playerX;
                 const tdy = state.targetY - state.playerY;
@@ -1327,7 +1366,7 @@
                     state.playerX += (tdx / dist) * step;
                     state.playerY += (tdy / dist) * step;
                     if (Math.abs(tdx) > 0.2) state.facing = tdx > 0 ? 1 : -1;
-                    state.walkCycle += dt * 8;
+                    state.walkCycle += dt * 6.5;
                 } else {
                     state.playerX = state.targetX;
                     state.playerY = state.targetY;
@@ -1413,6 +1452,8 @@
             }
 
             ctx.clearRect(0, 0, W, H);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
             const drawX = W / 2 - (bgCanvas.width / 2) + (bgCenterX - state.playerX) * zoom;
             const drawY = H / 2 - (bgCanvas.height / 2) + (bgCenterY - state.playerY) * zoom;
             ctx.drawImage(bgCanvas, drawX, drawY);
@@ -1943,7 +1984,7 @@
             loadGame();
             resizeCanvas();
             const sub = document.getElementById('version-subtitle');
-            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v3.8)`;
+            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v3.9)`;
             updateTopUI();
             const lbl = document.getElementById('zoom-level-label');
             if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
