@@ -47,7 +47,7 @@
                         Nyfiken Resenär
                     </span>
                 </div>
-                <p id="version-subtitle" class="text-[11px] text-slate-400 hidden md:block">Världskarta • 130 historiska städer (v2.9)</p>
+                <p id="version-subtitle" class="text-[11px] text-slate-400 hidden md:block">Världskarta • 130 historiska städer (v3.0)</p>
             </div>
         </div>
 
@@ -110,16 +110,16 @@
         </div>
 
         <!-- Region & Koordinat-indikator uppe till vänster -->
-        <div class="hidden sm:flex absolute top-14 left-3 z-10 items-center gap-2 bg-slate-950/92 px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs shadow">
+        <div class="hidden sm:flex absolute top-14 left-3 z-10 pointer-events-none items-center gap-2 bg-slate-950/92 px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs shadow">
             <span id="region-flag" class="text-base">🇫🇷</span>
             <div>
                 <div id="region-title" class="font-bold text-slate-200">Europa • Frankrike</div>
-                <div id="region-sub" class="text-[10px] text-slate-400">Klicka på kartan eller styr med piltangenter</div>
+                <div id="region-sub" class="text-[10px] text-slate-400">Klicka på en stad för att svara eller på kartan för att resa</div>
             </div>
         </div>
 
         <!-- Spelcanvas (Världskarta) -->
-        <canvas id="gameCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+        <canvas id="gameCanvas" class="w-full h-full block cursor-pointer"></canvas>
 
         <!-- Närhets-prompt när spelaren är i en stad -->
         <div id="city-prompt" class="hidden absolute bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-10 w-[92%] max-w-md bg-slate-900/95 border-2 border-amber-400/90 rounded-2xl p-4 shadow-2xl text-center transition-all">
@@ -953,41 +953,52 @@
             const worldX = state.playerX + (clickScreenX - canvas.width / 2) / state.zoom;
             const worldY = state.playerY + (clickScreenY - canvas.height / 2) / state.zoom;
 
-            // Kolla först om man klickade på en samlingsbubbla (kluster)
-            const clusterHitRadius = 26 / state.zoom;
+            // 1. Kolla om man klickade på en samlingsbubbla (kluster)
+            const clusterHitRadius = 28 / state.zoom;
+            let bestCluster = null;
+            let bestClusterDist = clusterHitRadius;
             for (let i = 0; i < renderedClusters.length; i++) {
                 const cl = renderedClusters[i];
-                if (Math.hypot(worldX - cl.x, worldY - cl.y) <= clusterHitRadius) {
-                    state.playerX = cl.x;
-                    state.playerY = cl.y;
-                    state.targetX = null;
-                    state.targetY = null;
-                    state.zoom = Math.min(250.0, +(state.zoom * 2.1).toFixed(2));
-                    const lbl = document.getElementById('zoom-level-label');
-                    if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
-                    saveGame();
-                    return;
+                const d = Math.hypot(worldX - cl.x, worldY - cl.y);
+                if (d <= bestClusterDist) {
+                    bestClusterDist = d;
+                    bestCluster = cl;
                 }
             }
+            if (bestCluster) {
+                state.playerX = bestCluster.x;
+                state.playerY = bestCluster.y;
+                state.targetX = null;
+                state.targetY = null;
+                state.zoom = Math.min(250.0, +(state.zoom * 2.2).toFixed(2));
+                const lbl = document.getElementById('zoom-level-label');
+                if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
+                saveGame();
+                return;
+            }
 
-            const clickHitRadius = 22 / state.zoom;
+            // 2. Kolla om man klickade på en synlig stad (välj närmaste träff)
+            const clickHitRadius = 26 / state.zoom;
             let clickedStation = null;
+            let bestStationDist = clickHitRadius;
             for (let i = 0; i < STATIONS.length; i++) {
                 if (!isStationVisibleInFilter(STATIONS[i])) continue;
                 const dist = Math.hypot(worldX - STATIONS[i].x, worldY - STATIONS[i].y);
-                if (dist <= clickHitRadius) {
+                if (dist <= bestStationDist) {
+                    bestStationDist = dist;
                     clickedStation = STATIONS[i];
-                    break;
                 }
             }
 
             if (clickedStation) {
-                state.targetX = clickedStation.x;
-                state.targetY = clickedStation.y;
-                if (Math.hypot(state.playerX - clickedStation.x, state.playerY - clickedStation.y) <= clickHitRadius) {
-                    activeStationIndex = clickedStation.id - 1;
-                    openQuestionModal();
-                }
+                state.playerX = clickedStation.x;
+                state.playerY = clickedStation.y;
+                state.targetX = null;
+                state.targetY = null;
+                activeStationIndex = clickedStation.id - 1;
+                updateCityPrompt();
+                openQuestionModal();
+                saveGame();
             } else {
                 state.targetX = Math.max(40, Math.min(WORLD_W - 40, worldX));
                 state.targetY = Math.max(40, Math.min(WORLD_H - 40, worldY));
@@ -1663,7 +1674,7 @@
             loadGame();
             resizeCanvas();
             const sub = document.getElementById('version-subtitle');
-            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v2.9)`;
+            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v3.0)`;
             updateTopUI();
             const lbl = document.getElementById('zoom-level-label');
             if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
