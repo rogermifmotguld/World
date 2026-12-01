@@ -992,9 +992,9 @@
 
             ctx.fillStyle = coatColor;
             ctx.strokeStyle = trimColor;
-            ctx.lineWidth = 1.4;
+            ctx.lineWidth = 1.6;
             ctx.beginPath();
-            ctx.roundRect(-7, -25, 14, 15, 4);
+            ctx.rect(-7, -25, 14, 15);
             ctx.fill();
             ctx.stroke();
 
@@ -1166,17 +1166,27 @@
             }
 
             if (clickedStation) {
-                state.playerX = clickedStation.x;
-                state.playerY = clickedStation.y;
-                state.targetX = null;
-                state.targetY = null;
-                activeStationIndex = clickedStation.id - 1;
-                updateCityPrompt();
-                openQuestionModal();
+                const distFromPlayer = Math.hypot(state.playerX - clickedStation.x, state.playerY - clickedStation.y);
+                const arriveRadius = 22 / state.zoom;
+                if (distFromPlayer <= arriveRadius) {
+                    // Redan framme vid staden -> öppna frågan direkt
+                    state.targetX = null;
+                    state.targetY = null;
+                    state.targetStationId = null;
+                    activeStationIndex = clickedStation.id - 1;
+                    updateCityPrompt();
+                    openQuestionModal();
+                } else {
+                    // Gå/segla hela vägen till staden och öppna frågan vid ankomst
+                    state.targetX = clickedStation.x;
+                    state.targetY = clickedStation.y;
+                    state.targetStationId = clickedStation.id;
+                }
                 saveGame();
             } else {
                 state.targetX = Math.max(40, Math.min(WORLD_W - 40, worldX));
                 state.targetY = Math.max(40, Math.min(WORLD_H - 40, worldY));
+                state.targetStationId = null;
             }
         }
 
@@ -1291,7 +1301,7 @@
             const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
             lastFrameTime = now;
 
-            const speed = 115 / Math.sqrt(state.zoom);
+            const speed = 155 / Math.sqrt(state.zoom);
             let dx = 0, dy = 0;
 
             if (keys['ArrowLeft'] || keys['a'] || keys['A']) dx -= 1;
@@ -1302,25 +1312,38 @@
             if (dx !== 0 || dy !== 0) {
                 state.targetX = null;
                 state.targetY = null;
+                state.targetStationId = null;
                 const len = Math.hypot(dx, dy);
                 state.playerX += (dx / len) * speed * dt;
                 state.playerY += (dy / len) * speed * dt;
                 if (dx !== 0) state.facing = dx > 0 ? 1 : -1;
-                state.walkCycle += dt * 7;
+                state.walkCycle += dt * 8;
             } else if (state.targetX !== null && state.targetY !== null) {
                 const tdx = state.targetX - state.playerX;
                 const tdy = state.targetY - state.playerY;
                 const dist = Math.hypot(tdx, tdy);
-                if (dist > 3) {
-                    state.playerX += (tdx / dist) * speed * dt;
-                    state.playerY += (tdy / dist) * speed * dt;
-                    if (Math.abs(tdx) > 1) state.facing = tdx > 0 ? 1 : -1;
-                    state.walkCycle += dt * 7;
+                const step = speed * dt;
+                if (dist > step) {
+                    state.playerX += (tdx / dist) * step;
+                    state.playerY += (tdy / dist) * step;
+                    if (Math.abs(tdx) > 0.2) state.facing = tdx > 0 ? 1 : -1;
+                    state.walkCycle += dt * 8;
                 } else {
                     state.playerX = state.targetX;
                     state.playerY = state.targetY;
+                    const arrivedId = state.targetStationId;
                     state.targetX = null;
                     state.targetY = null;
+                    state.targetStationId = null;
+                    saveGame();
+                    if (arrivedId) {
+                        const idx = STATIONS.findIndex(s => s.id === arrivedId);
+                        if (idx !== -1) {
+                            activeStationIndex = idx;
+                            updateCityPrompt();
+                            openQuestionModal();
+                        }
+                    }
                 }
             }
 
@@ -1573,9 +1596,9 @@
             }
 
             if (onLand) {
-                drawCharacter(ctx, state.playerX, state.playerY, 0.95 / zoom, state.facing, state.walkCycle, state.equipped);
+                drawCharacter(ctx, state.playerX, state.playerY, 1.45 / zoom, state.facing, state.walkCycle, state.equipped);
             } else {
-                drawShip(ctx, state.playerX, state.playerY, 0.95 / zoom, state.facing);
+                drawShip(ctx, state.playerX, state.playerY, 1.45 / zoom, state.facing);
             }
 
             ctx.restore();
@@ -1920,7 +1943,7 @@
             loadGame();
             resizeCanvas();
             const sub = document.getElementById('version-subtitle');
-            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v3.6)`;
+            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v3.8)`;
             updateTopUI();
             const lbl = document.getElementById('zoom-level-label');
             if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
