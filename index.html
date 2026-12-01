@@ -2309,7 +2309,7 @@
         // ============================================================================
         // 4. SPELTILLSTÅND & SPARANDE
         // ============================================================================
-        const SAVE_KEY = 'revolutionsresan_v7_save';
+        const SAVE_KEY = 'revolutionsresan_v8_save';
         const startPos = geoToWorld(2.1204, 48.8049);
 
         let state = {
@@ -2338,7 +2338,7 @@
 
         function loadGame() {
             try {
-                const raw = localStorage.getItem(SAVE_KEY);
+                const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem('revolutionsresan_v7_save');
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     state.coins = parsed.coins ?? 0;
@@ -2347,8 +2347,12 @@
                     state.zoom = parsed.zoom ?? 5.2;
                     state.ownedItems = parsed.ownedItems ?? state.ownedItems;
                     state.equipped = { ...state.equipped, ...(parsed.equipped || {}) };
-                    if (Array.isArray(parsed.stationProgress) && parsed.stationProgress.length === STATIONS.length) {
-                        state.stationProgress = parsed.stationProgress;
+                    if (Array.isArray(parsed.stationProgress)) {
+                        parsed.stationProgress.forEach((item, i) => {
+                            if (i < state.stationProgress.length && item) {
+                                state.stationProgress[i] = item;
+                            }
+                        });
                     }
                 }
             } catch (e) {
