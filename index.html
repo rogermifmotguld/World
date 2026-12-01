@@ -5,14 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Revolutionsresan – Historisk Världskarta</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://d3js.org/d3.v7.min.js"></script>
-    <script src="https://unpkg.com/topojson-client@3"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
             overflow: hidden;
             user-select: none;
+            background-color: #020617;
+            color: #f8fafc;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        main {
+            position: relative;
+            flex: 1 1 auto;
+            width: 100%;
+            min-height: 400px;
+            overflow: hidden;
+        }
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
         }
         .font-historic {
             font-family: 'Cinzel', serif;
@@ -76,17 +93,17 @@
     </header>
 
     <!-- HUVUDYTA: 2D Världskarta -->
-    <main class="relative flex-1 w-full overflow-hidden bg-[#0b192c] flex flex-col">
+    <main id="map-container" class="relative flex-1 w-full overflow-hidden bg-[#0b192c] flex flex-col">
         
         <!-- Ren & kompakt epok- och stadsväljare högst upp -->
-        <div class="absolute top-2.5 left-1/2 -translate-x-1/2 z-10 w-[95%] max-w-3xl bg-slate-950/92 px-3 py-1.5 rounded-xl border border-slate-800/90 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+        <div class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 w-[95%] max-w-3xl bg-slate-950/92 px-3 py-1.5 rounded-xl border border-slate-800/90 flex flex-wrap items-center justify-between gap-2 shadow-lg">
             <div class="flex items-center gap-1 flex-wrap">
-                <button onclick="setEraFilter('all')" class="era-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 cursor-pointer" data-era="all">Alla (130)</button>
-                <button onclick="setEraFilter('rev')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-blue-300 hover:bg-slate-700 cursor-pointer" data-era="rev">1–26 Rev.</button>
-                <button onclick="setEraFilter('ind')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-amber-300 hover:bg-slate-700 cursor-pointer" data-era="ind">27–51 Ind.</button>
-                <button onclick="setEraFilter('slav')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-purple-300 hover:bg-slate-700 cursor-pointer" data-era="slav">52–75 Slav.</button>
-                <button onclick="setEraFilter('imp')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-teal-300 hover:bg-slate-700 cursor-pointer" data-era="imp">76–100 Imp.</button>
-                <button onclick="setEraFilter('ww1')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-rose-300 hover:bg-slate-700 cursor-pointer" data-era="ww1">101–130 VK1</button>
+                <button type="button" onclick="setEraFilter('all')" class="era-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 cursor-pointer" data-era="all">Alla (130)</button>
+                <button type="button" onclick="setEraFilter('rev')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-blue-300 hover:bg-slate-700 cursor-pointer" data-era="rev">1–26 Rev.</button>
+                <button type="button" onclick="setEraFilter('ind')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-amber-300 hover:bg-slate-700 cursor-pointer" data-era="ind">27–51 Ind.</button>
+                <button type="button" onclick="setEraFilter('slav')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-purple-300 hover:bg-slate-700 cursor-pointer" data-era="slav">52–75 Slav.</button>
+                <button type="button" onclick="setEraFilter('imp')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-teal-300 hover:bg-slate-700 cursor-pointer" data-era="imp">76–100 Imp.</button>
+                <button type="button" onclick="setEraFilter('ww1')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-rose-300 hover:bg-slate-700 cursor-pointer" data-era="ww1">101–130 VK1</button>
             </div>
             <select id="station-select" onchange="if(this.value) jumpToStation(Number(this.value))" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1 outline-none focus:border-amber-400 max-w-[190px] sm:max-w-[230px] cursor-pointer">
                 <option value="">📍 Snabbhoppa till stad...</option>
@@ -94,35 +111,35 @@
         </div>
 
         <!-- Kartkontroller (Zoom & Regionhopp) till höger -->
-        <div class="absolute top-14 right-3 z-10 flex flex-col gap-1.5 bg-slate-950/92 p-1.5 rounded-xl border border-slate-800 shadow-lg items-center">
-            <button onclick="changeZoom(1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma in">+</button>
+        <div class="absolute top-14 right-3 z-20 flex flex-col gap-1.5 bg-slate-950/92 p-1.5 rounded-xl border border-slate-800 shadow-lg items-center">
+            <button type="button" onclick="changeZoom(1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma in">+</button>
             <span id="zoom-level-label" class="text-[10px] font-bold text-amber-300 select-none">5.2x</span>
-            <button onclick="changeZoom(-1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma ut">−</button>
+            <button type="button" onclick="changeZoom(-1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma ut">−</button>
             <div class="h-px w-full bg-slate-800 my-0.5"></div>
-            <button onclick="flyToRegion('europe')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-blue-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Frankrike (Franska rev. 1–13)">🇫🇷</button>
-            <button onclick="flyToRegion('america')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Amerika (Amerikanska rev. 14–26)">🇺🇸</button>
-            <button onclick="flyToRegion('britain')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-amber-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Storbritannien & Sverige (Industriella rev. 27–51)">🇬🇧</button>
-            <button onclick="flyToRegion('africa')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-purple-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Västafrika & Karibien (Triangelhandeln & Slaveriet 52–75)">🌍</button>
-            <button onclick="flyToRegion('civilrights')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-emerald-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till USA:s sydstater (Medborgarrättsrörelsen 70–73)">✊</button>
-            <button onclick="flyToRegion('southafrica')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-orange-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Södra Afrika (Boerkriget, Rhodes & Apartheid 87–92)">🦁</button>
-            <button onclick="flyToRegion('empire')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-teal-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Suez, Indien & Australien (Imperialismen 76–100)">🌏</button>
-            <button onclick="flyToRegion('ww1')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Centraleuropa & Balkan (Första världskriget 101–130)">🪖</button>
+            <button type="button" onclick="flyToRegion('europe')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-blue-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Frankrike (Franska rev. 1–13)">🇫🇷</button>
+            <button type="button" onclick="flyToRegion('america')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Amerika (Amerikanska rev. 14–26)">🇺🇸</button>
+            <button type="button" onclick="flyToRegion('britain')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-amber-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Storbritannien & Sverige (Industriella rev. 27–51)">🇬🇧</button>
+            <button type="button" onclick="flyToRegion('africa')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-purple-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Västafrika & Karibien (Triangelhandeln & Slaveriet 52–75)">🌍</button>
+            <button type="button" onclick="flyToRegion('civilrights')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-emerald-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till USA:s sydstater (Medborgarrättsrörelsen 70–73)">✊</button>
+            <button type="button" onclick="flyToRegion('southafrica')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-orange-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Södra Afrika (Boerkriget, Rhodes & Apartheid 87–92)">🦁</button>
+            <button type="button" onclick="flyToRegion('empire')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-teal-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Suez, Indien & Australien (Imperialismen 76–100)">🌏</button>
+            <button type="button" onclick="flyToRegion('ww1')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Centraleuropa & Balkan (Första världskriget 101–130)">🪖</button>
         </div>
 
         <!-- Region & Koordinat-indikator uppe till vänster -->
-        <div class="hidden sm:flex absolute top-14 left-3 z-10 pointer-events-none items-center gap-2 bg-slate-950/92 px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs shadow">
+        <div class="hidden sm:flex absolute top-14 left-3 z-20 pointer-events-none items-center gap-2 bg-slate-950/92 px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs shadow">
             <span id="region-flag" class="text-base">🇫🇷</span>
             <div>
                 <div id="region-title" class="font-bold text-slate-200">Europa • Frankrike</div>
-                <div id="region-sub" class="text-[10px] text-slate-400">Klicka på en stad för att svara eller på kartan för att resa</div>
+                <div id="region-sub" class="text-[10px] text-slate-400">Klicka på en stad eller dra/scrolla på kartan</div>
             </div>
         </div>
 
         <!-- Spelcanvas (Världskarta) -->
-        <canvas id="gameCanvas" class="w-full h-full block cursor-pointer"></canvas>
+        <canvas id="gameCanvas" class="w-full h-full block cursor-grab"></canvas>
 
         <!-- Närhets-prompt när spelaren är i en stad -->
-        <div id="city-prompt" class="hidden absolute bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-10 w-[92%] max-w-md bg-slate-900/95 border-2 border-amber-400/90 rounded-2xl p-4 shadow-2xl text-center transition-all">
+        <div id="city-prompt" class="hidden absolute bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-md bg-slate-900/95 border-2 border-amber-400/90 rounded-2xl p-4 shadow-2xl text-center transition-all">
             <div class="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400 mb-0.5">
                 <span id="prompt-era">Franska revolutionen</span>
                 <span>•</span>
@@ -286,23 +303,38 @@
 
     <script>
         // ============================================================================
-        // 1. VÄRLDSKARTA & GEOGRAFISK PROJEKTION (MED OFFLINE-FALLBACK)
+        // 1. VÄRLDSKARTA & GEOGRAFISK PROJEKTION (100% INBYGGD – INGA EXTERNA KRAV)
         // ============================================================================
         const WORLD_W = 2400;
         const WORLD_H = 1600;
         const BG_PAD = 240;
 
-        const hasD3 = typeof window.d3 !== 'undefined';
-        const projection = hasD3
-            ? d3.geoMercator().scale(370).center([10, 22]).translate([WORLD_W / 2, WORLD_H / 2 + 60])
-            : null;
+        // Inbyggda förenklade kontinenter i [lon, lat]-koordinater så kartan ALLTID ritas
+        // även utan internet eller om externa CDN-script blockeras
+        const CONTINENTS_POLY = [
+            // Nordamerika
+            [[-168,66],[-140,70],[-95,72],[-78,63],[-64,45],[-75,38],[-81,25],[-97,26],[-88,18],[-84,10],[-79,9],[-92,15],[-105,20],[-117,32],[-124,48],[-138,59],[-168,66]],
+            // Grönland
+            [[-55,60],[-43,60],[-20,70],[-22,82],[-60,81],[-72,76],[-55,60]],
+            // Sydamerika
+            [[-78,9],[-62,10],[-50,0],[-35,-6],[-38,-15],[-48,-28],[-58,-38],[-68,-54],[-74,-52],[-71,-30],[-71,-18],[-81,-5],[-78,9]],
+            // Storbritannien & Irland
+            [[-6,50],[1.8,51.2],[1.5,52.8],[-1.5,55],[-3,58.6],[-5.5,57.5],[-4.8,54.5],[-5.2,51.8],[-6,50]],
+            [[-10.2,51.8],[-6.2,52.2],[-6,54.8],[-9.5,54.5],[-10.2,51.8]],
+            // Kontinentala Europa & Skandinavien
+            [[-9,37],[-9,43],[-1.5,43.5],[-4.5,48.3],[2,51],[5,53.5],[8.5,54],[9.5,57],[11,54.5],[15,54.5],[20,55],[24,59.5],[28,60.5],[21,63.5],[24,65.8],[19,63.5],[17.5,60.5],[18,59],[15.5,56.2],[13,55.5],[11,58],[10.5,59.8],[5.5,59],[5.2,62],[11,65],[16,69],[28,71],[42,67],[58,69],[60,55],[48,46],[39,45],[29,41],[26,40],[23,37],[20,40],[14,45.5],[16,41],[18,40],[15.5,38],[12.5,41.8],[9,44],[5,43.3],[3,42.5],[-2,36.8],[-9,37]],
+            // Afrika & Madagaskar
+            [[-6,35.8],[10,37],[11,33],[25,31.5],[32.5,31.2],[43,11.5],[51,11.8],[40,-4],[40,-15],[35,-24],[31,-30],[18.5,-34.4],[15,-27],[12,-16],[12,-5],[9,4],[2,6],[-8,4.5],[-17,14.7],[-17,21],[-10,29],[-6,35.8]],
+            [[44,-25],[47,-25],[50,-13],[46,-16],[44,-25]],
+            // Asien (Mellanöstern, Indien, Sydostasien, Kina, Japan, Sibirien)
+            [[27,41],[36,36.5],[35,31.5],[33,28],[43,13],[55,17],[59,22.5],[48,30],[52,27],[62,25],[70,22],[73,19],[77.5,8.2],[80.5,13],[88.5,22.5],[93,20],[98,16],[103,1.5],[105,9],[109,12],[107,21],[114,22.5],[121.5,31],[118,39],[124,40],[129,35],[129,42],[135,44],[141,53],[160,60],[178,66],[140,73],[105,77],[70,73],[60,69],[60,55],[48,46],[39,45],[27,41]],
+            [[131,32],[136,34],[140,36],[141,41],[145,44],[140,43],[137,37],[131,32]],
+            // Australien & Nya Zeeland
+            [[114,-22],[122,-18],[131,-12],[136,-12],[142,-11],[146,-19],[153,-28],[150,-37],[141,-38.5],[136,-35],[130,-32],[115,-34],[114,-22]],
+            [[167,-46],[174,-41],[178,-37],[173,-35],[174,-41],[167,-46]]
+        ];
 
         function geoToWorld(lon, lat) {
-            if (projection) {
-                const pt = projection([lon, lat]);
-                if (pt && !isNaN(pt[0]) && !isNaN(pt[1])) return { x: pt[0], y: pt[1] };
-            }
-            // Fallback Mercator om D3 blockeras av skolnät/brandvägg
             const scale = 370;
             const rad = Math.PI / 180;
             const x = (lon - 10) * rad * scale + WORLD_W / 2;
@@ -314,10 +346,6 @@
         }
 
         function worldToGeo(wx, wy) {
-            if (projection && projection.invert) {
-                const inv = projection.invert([wx, wy]);
-                if (inv && !isNaN(inv[0]) && !isNaN(inv[1])) return inv;
-            }
             const scale = 370;
             const rad = Math.PI / 180;
             const lon = ((wx - WORLD_W / 2) / scale) / rad + 10;
@@ -327,7 +355,6 @@
             return [lon, lat];
         }
 
-        let worldLandGeoJSON = null;
         let bgCanvas = document.createElement('canvas');
         let bgCtx = bgCanvas.getContext('2d');
         let bgCenterX = null;
@@ -343,20 +370,26 @@
         let landMaskData = null;
 
         function buildLandMask() {
-            if (!worldLandGeoJSON || !hasD3 || !projection) return;
             const mctx = landMaskCanvas.getContext('2d');
             mctx.fillStyle = '#000000';
             mctx.fillRect(0, 0, landMaskCanvas.width, landMaskCanvas.height);
             mctx.save();
             mctx.scale(MASK_SCALE, MASK_SCALE);
-            const pathGen = d3.geoPath(projection, mctx);
             mctx.fillStyle = '#ffffff';
-            mctx.beginPath();
-            pathGen(worldLandGeoJSON);
-            mctx.fill();
+            CONTINENTS_POLY.forEach(poly => {
+                mctx.beginPath();
+                poly.forEach((pt, idx) => {
+                    const p = geoToWorld(pt[0], pt[1]);
+                    if (idx === 0) mctx.moveTo(p.x, p.y);
+                    else mctx.lineTo(p.x, p.y);
+                });
+                mctx.closePath();
+                mctx.fill();
+            });
             mctx.restore();
             landMaskData = mctx.getImageData(0, 0, landMaskCanvas.width, landMaskCanvas.height).data;
         }
+        buildLandMask();
 
         function renderCrispVectorBackground(W, H, centerX, centerY, zoom) {
             const bw = Math.max(100, Math.floor(W + BG_PAD * 2));
@@ -377,57 +410,41 @@
             bgCtx.translate(bw / 2 - centerX * zoom, bh / 2 - centerY * zoom);
             bgCtx.scale(zoom, zoom);
 
-            if (hasD3 && projection) {
-                bgCtx.strokeStyle = 'rgba(125, 211, 252, 0.08)';
-                bgCtx.lineWidth = 1 / zoom;
-                const gridPath = d3.geoPath(projection, bgCtx);
-                bgCtx.beginPath();
-                gridPath(d3.geoGraticule10());
-                bgCtx.stroke();
-
-                if (worldLandGeoJSON) {
-                    const clipMinX = centerX - (bw / 2) / zoom - 40;
-                    const clipMaxX = centerX + (bw / 2) / zoom + 40;
-                    const clipMinY = centerY - (bh / 2) / zoom - 40;
-                    const clipMaxY = centerY + (bh / 2) / zoom + 40;
-
-                    const clippedTransform = d3.geoTransform({
-                        point: function(x, y) { this.stream.point(x, y); }
-                    });
-                    const clipStream = d3.geoClipExtent()
-                        .extent([[clipMinX, clipMinY], [clipMaxX, clipMaxY]]);
-
-                    const fastProjection = {
-                        stream: function(s) {
-                            return projection.stream(clipStream.stream(clippedTransform.stream(s)));
-                        }
-                    };
-
-                    const landPath = d3.geoPath(fastProjection, bgCtx);
-
-                    bgCtx.fillStyle = '#1e3a2f';
-                    bgCtx.beginPath();
-                    landPath(worldLandGeoJSON);
-                    bgCtx.fill();
-
-                    bgCtx.strokeStyle = '#34d399';
-                    bgCtx.lineWidth = 1.4 / zoom;
-                    bgCtx.stroke();
-                }
+            // Latitud- och longitudlinjer
+            bgCtx.strokeStyle = 'rgba(125, 211, 252, 0.08)';
+            bgCtx.lineWidth = 1 / zoom;
+            bgCtx.beginPath();
+            for (let lon = -180; lon <= 180; lon += 15) {
+                const p1 = geoToWorld(lon, -75);
+                const p2 = geoToWorld(lon, 80);
+                bgCtx.moveTo(p1.x, p1.y);
+                bgCtx.lineTo(p2.x, p2.y);
             }
+            for (let lat = -60; lat <= 75; lat += 15) {
+                const p1 = geoToWorld(-180, lat);
+                const p2 = geoToWorld(180, lat);
+                bgCtx.moveTo(p1.x, p1.y);
+                bgCtx.lineTo(p2.x, p2.y);
+            }
+            bgCtx.stroke();
+
+            // Rita kontinenter
+            bgCtx.fillStyle = '#1e3a2f';
+            bgCtx.strokeStyle = '#34d399';
+            bgCtx.lineWidth = 1.4 / zoom;
+            CONTINENTS_POLY.forEach(poly => {
+                bgCtx.beginPath();
+                poly.forEach((pt, idx) => {
+                    const p = geoToWorld(pt[0], pt[1]);
+                    if (idx === 0) bgCtx.moveTo(p.x, p.y);
+                    else bgCtx.lineTo(p.x, p.y);
+                });
+                bgCtx.closePath();
+                bgCtx.fill();
+                bgCtx.stroke();
+            });
 
             bgCtx.restore();
-        }
-
-        if (hasD3 && typeof window.topojson !== 'undefined') {
-            fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
-                .then(r => r.json())
-                .then(topo => {
-                    worldLandGeoJSON = topojson.feature(topo, topo.objects.countries);
-                    buildLandMask();
-                    bgCenterX = null;
-                })
-                .catch(err => console.warn('Kunde inte hämta kartdata:', err));
         }
 
         // ============================================================================
@@ -628,9 +645,9 @@
         // ============================================================================
         // 4. SPELTILLSTÅND & LAGRING
         // ============================================================================
-        const SAVE_KEY = 'revolutionsresan_v14_save';
+        const SAVE_KEY = 'revolutionsresan_v15_save';
         const LEGACY_KEYS = [
-            'revolutionsresan_v13_save',
+            'revolutionsresan_v14_save', 'revolutionsresan_v13_save',
             'revolutionsresan_v12_save', 'revolutionsresan_v11_save',
             'revolutionsresan_v10_save', 'revolutionsresan_v9_save',
             'revolutionsresan_v8_save', 'revolutionsresan_v7_save',
@@ -723,11 +740,10 @@
         const ctx = canvas.getContext('2d');
 
         function resizeCanvas() {
-            const parent = canvas.parentElement;
-            if (!parent) return;
-            const rect = parent.getBoundingClientRect();
-            const w = Math.max(300, Math.floor(rect.width || window.innerWidth));
-            const h = Math.max(300, Math.floor(rect.height || (window.innerHeight - 64)));
+            const parent = document.getElementById('map-container') || canvas.parentElement;
+            const rect = parent ? parent.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight - 64 };
+            const w = Math.max(300, Math.floor(rect.width || window.innerWidth || 800));
+            const h = Math.max(300, Math.floor(rect.height || (window.innerHeight - 64) || 500));
             if (canvas.width !== w || canvas.height !== h) {
                 canvas.width = w;
                 canvas.height = h;
@@ -735,13 +751,28 @@
             }
         }
         window.addEventListener('resize', resizeCanvas);
+        if (typeof ResizeObserver !== 'undefined') {
+            const ro = new ResizeObserver(() => resizeCanvas());
+            const mc = document.getElementById('map-container');
+            if (mc) ro.observe(mc);
+        }
 
-        function changeZoom(dir) {
-            if (dir > 0) {
-                state.zoom = Math.min(250.0, +(state.zoom * 1.38).toFixed(2));
-            } else {
-                state.zoom = Math.max(1.0, +(state.zoom / 1.38).toFixed(2));
+        function changeZoom(dir, focusScreenX = null, focusScreenY = null) {
+            const oldZoom = state.zoom;
+            const newZoom = dir > 0
+                ? Math.min(250.0, +(oldZoom * 1.38).toFixed(2))
+                : Math.max(1.0, +(oldZoom / 1.38).toFixed(2));
+            if (newZoom === oldZoom) return;
+
+            if (focusScreenX !== null && focusScreenY !== null && canvas.width > 0 && canvas.height > 0) {
+                const worldX = state.playerX + (focusScreenX - canvas.width / 2) / oldZoom;
+                const worldY = state.playerY + (focusScreenY - canvas.height / 2) / oldZoom;
+                state.playerX = worldX - (focusScreenX - canvas.width / 2) / newZoom;
+                state.playerY = worldY - (focusScreenY - canvas.height / 2) / newZoom;
+                sanitizeCoords();
             }
+
+            state.zoom = newZoom;
             bgCenterX = null;
             const lbl = document.getElementById('zoom-level-label');
             if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
@@ -960,11 +991,11 @@
         }
 
         // ============================================================================
-        // 6. KONTROLLER & RÖRELSE PÅ KARTAN
+        // 6. KONTROLLER & RÖRELSE PÅ KARTAN (POINTER / DRAG / ZOOM / KLICK)
         // ============================================================================
         const keys = {};
         window.addEventListener('keydown', (e) => {
-            if (document.activeElement.tagName === 'TEXTAREA') return;
+            if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') return;
             keys[e.key] = true;
             if (e.key === 'Enter' && activeStationIndex !== null && document.getElementById('question-modal').classList.contains('hidden')) {
                 openQuestionModal();
@@ -988,19 +1019,19 @@
             btn.addEventListener('mouseleave', () => setDir(false));
         });
 
-        canvas.addEventListener('click', (e) => {
+        function handleMapTap(clientX, clientY) {
             resizeCanvas();
             const rect = canvas.getBoundingClientRect();
             const scaleX = canvas.width / (rect.width || canvas.width);
             const scaleY = canvas.height / (rect.height || canvas.height);
-            const clickScreenX = (e.clientX - rect.left) * scaleX;
-            const clickScreenY = (e.clientY - rect.top) * scaleY;
+            const clickScreenX = (clientX - rect.left) * scaleX;
+            const clickScreenY = (clientY - rect.top) * scaleY;
 
             const worldX = state.playerX + (clickScreenX - canvas.width / 2) / state.zoom;
             const worldY = state.playerY + (clickScreenY - canvas.height / 2) / state.zoom;
 
             // 1. Kolla om man klickade på en samlingsbubbla (kluster)
-            const clusterHitRadius = 32 / state.zoom;
+            const clusterHitRadius = 34 / state.zoom;
             let bestCluster = null;
             let bestClusterDist = clusterHitRadius;
             for (let i = 0; i < renderedClusters.length; i++) {
@@ -1024,8 +1055,8 @@
                 return;
             }
 
-            // 2. Kolla om man klickade på en synlig stad (välj närmaste träff)
-            const clickHitRadius = 30 / state.zoom;
+            // 2. Kolla om man klickade på en synlig stad
+            const clickHitRadius = 32 / state.zoom;
             let clickedStation = null;
             let bestStationDist = clickHitRadius;
             for (let i = 0; i < STATIONS.length; i++) {
@@ -1050,11 +1081,73 @@
                 state.targetX = Math.max(40, Math.min(WORLD_W - 40, worldX));
                 state.targetY = Math.max(40, Math.min(WORLD_H - 40, worldY));
             }
+        }
+
+        let isDraggingMap = false;
+        let dragMoved = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let dragStartWorldX = 0;
+        let dragStartWorldY = 0;
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
+            isDraggingMap = true;
+            dragMoved = false;
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+            dragStartWorldX = state.playerX;
+            dragStartWorldY = state.playerY;
+            canvas.style.cursor = 'grabbing';
+            if (canvas.setPointerCapture) {
+                try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+            }
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!isDraggingMap) return;
+            const dx = e.clientX - dragStartX;
+            const dy = e.clientY - dragStartY;
+            if (Math.hypot(dx, dy) > 6) {
+                dragMoved = true;
+                state.targetX = null;
+                state.targetY = null;
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / (rect.width || canvas.width);
+                const scaleY = canvas.height / (rect.height || canvas.height);
+                state.playerX = dragStartWorldX - (dx * scaleX) / state.zoom;
+                state.playerY = dragStartWorldY - (dy * scaleY) / state.zoom;
+                sanitizeCoords();
+            }
+        });
+
+        canvas.addEventListener('pointerup', (e) => {
+            if (!isDraggingMap) return;
+            isDraggingMap = false;
+            canvas.style.cursor = 'grab';
+            if (canvas.releasePointerCapture) {
+                try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+            }
+            if (!dragMoved) {
+                handleMapTap(e.clientX, e.clientY);
+            } else {
+                saveGame();
+            }
+        });
+
+        canvas.addEventListener('pointercancel', () => {
+            isDraggingMap = false;
+            canvas.style.cursor = 'grab';
         });
 
         canvas.addEventListener('wheel', (e) => {
             e.preventDefault();
-            changeZoom(e.deltaY < 0 ? 1 : -1);
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / (rect.width || canvas.width);
+            const scaleY = canvas.height / (rect.height || canvas.height);
+            const fx = (e.clientX - rect.left) * scaleX;
+            const fy = (e.clientY - rect.top) * scaleY;
+            changeZoom(e.deltaY < 0 ? 1 : -1, fx, fy);
         }, { passive: false });
 
         function jumpToStation(stationId) {
@@ -1730,7 +1823,7 @@
             loadGame();
             resizeCanvas();
             const sub = document.getElementById('version-subtitle');
-            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v3.2)`;
+            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v3.4)`;
             updateTopUI();
             const lbl = document.getElementById('zoom-level-label');
             if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
