@@ -47,7 +47,7 @@
                         Nyfiken Resenär
                     </span>
                 </div>
-                <p id="version-subtitle" class="text-[11px] text-slate-400 hidden md:block">Världskarta • 100 historiska städer (v2.1)</p>
+                <p id="version-subtitle" class="text-[11px] text-slate-400 hidden md:block">Världskarta • 130 historiska städer (v2.2)</p>
             </div>
         </div>
 
@@ -55,20 +55,42 @@
         <div class="flex items-center gap-3 bg-slate-900/90 px-3.5 py-1.5 rounded-full border border-slate-700/80">
             <div class="text-xs">
                 <span class="text-slate-400">Städer:</span>
-                <span id="progress-text" class="font-bold text-emerald-400">0 / 100</span>
+                <span id="progress-text" class="font-bold text-emerald-400">0 / 130</span>
             </div>
             <div class="w-16 sm:w-28 h-2 bg-slate-800 rounded-full overflow-hidden">
                 <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500" style="width: 0%"></div>
             </div>
         </div>
-
-        <!-- Poäng & Butik -->
-        <div class="flex items-center gap-2.5">
-            <div class="flex items-center gap-1.5 bg-amber-950/70 border border-amber-500/40 px-3 py-1.5 rounded-xl shadow">
-                <span class="text-base sm:text-lg">🪙</span>
-                <span id="coin-display" class="font-bold text-amber-300 text-sm sm:text-base">0</span>
-                <span class="text-[11px] text-amber-200/70 hidden lg:inline">poäng</span>
+        <!-- Snabbhopp / Stadslista högst upp med epok-filter så alla 130 städer syns tydligt -->
+        <div class="absolute top-2.5 left-1/2 -translate-x-1/2 z-10 w-[95%] max-w-5xl bg-slate-950/92 px-3 py-1.5 rounded-xl border border-slate-800/90 flex items-center gap-1.5 shadow-lg">
+            <div class="flex items-center gap-1 flex-shrink-0 border-r border-slate-800 pr-2 mr-1">
+                <button onclick="setEraFilter('all')" class="era-filter-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500 text-slate-950 cursor-pointer" data-era="all">Alla (130)</button>
+                <button onclick="setEraFilter('rev')" class="era-filter-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-blue-300 hover:bg-slate-700 cursor-pointer" data-era="rev">1–26</button>
+                <button onclick="setEraFilter('ind')" class="era-filter-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-amber-300 hover:bg-slate-700 cursor-pointer" data-era="ind">27–51</button>
+                <button onclick="setEraFilter('slav')" class="era-filter-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-purple-300 hover:bg-slate-700 cursor-pointer" data-era="slav">52–75</button>
+                <button onclick="setEraFilter('imp')" class="era-filter-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-teal-300 hover:bg-slate-700 cursor-pointer" data-era="imp">76–100</button>
+                <button onclick="setEraFilter('ww1')" class="era-filter-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-rose-300 hover:bg-slate-700 cursor-pointer" data-era="ww1">101–130</button>
             </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto flex-1 py-0.5" id="minimap-container" title="Klicka på en siffra för att resa direkt till den staden">
+                <!-- Fylls med JS -->
+            </div>
+        </div>
+
+        <!-- Kartkontroller (Zoom & Regionhopp) till höger -->
+        <div class="absolute top-14 right-3 z-10 flex flex-col gap-1.5 bg-slate-950/92 p-1.5 rounded-xl border border-slate-800 shadow-lg items-center">
+            <button onclick="changeZoom(1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma in">+</button>
+            <span id="zoom-level-label" class="text-[10px] font-bold text-amber-300 select-none">5.2x</span>
+            <button onclick="changeZoom(-1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma ut">−</button>
+            <div class="h-px w-full bg-slate-800 my-0.5"></div>
+            <button onclick="flyToRegion('europe')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-blue-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Frankrike (Franska rev. 1–13)">🇫🇷</button>
+            <button onclick="flyToRegion('america')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Amerika (Amerikanska rev. 14–26)">🇺🇸</button>
+            <button onclick="flyToRegion('britain')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-amber-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Storbritannien & Sverige (Industriella rev. 27–51)">🇬🇧</button>
+            <button onclick="flyToRegion('africa')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-purple-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Västafrika & Karibien (Triangelhandeln & Slaveriet 52–75)">🌍</button>
+            <button onclick="flyToRegion('civilrights')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-emerald-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till USA:s sydstater (Medborgarrättsrörelsen 70–73)">✊</button>
+            <button onclick="flyToRegion('southafrica')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-orange-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Södra Afrika (Boerkriget, Rhodes & Apartheid 87–92)">🦁</button>
+            <button onclick="flyToRegion('empire')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-teal-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Suez, Indien & Australien (Imperialismen 76–100)">🌏</button>
+            <button onclick="flyToRegion('ww1')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Centraleuropa & Balkan (Första världskriget 101–130)">🪖</button>
+        </div>
 
             <button onclick="openShop()" class="flex items-center gap-1.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 active:scale-95 transition text-white font-semibold px-3.5 py-1.5 sm:py-2 rounded-xl shadow-lg border border-indigo-400/30 text-xs sm:text-sm cursor-pointer">
                 <span>🎩</span>
@@ -155,7 +177,7 @@
             <div class="bg-gradient-to-r from-slate-950 to-slate-900 px-5 py-4 border-b border-slate-800 flex items-center justify-between">
                 <div class="flex items-center gap-2.5 flex-wrap">
                     <span id="modal-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                        Stad 1 / 100
+                        Stad 1 / 130
                     </span>
                     <div>
                         <h3 id="modal-city-title" class="font-historic text-base sm:text-lg font-bold text-white leading-tight">
@@ -296,126 +318,7 @@
 
     <script>
         // ============================================================================
-        // 1. VÄRLDSPROJEKTION (D3 NATURAL EARTH) & VEKTOR-KARTMOTOR
-        // ============================================================================
-        const WORLD_W = 3200;
-        const WORLD_H = 1600;
-
-        const projection = d3.geoNaturalEarth1()
-            .scale(530)
-            .translate([WORLD_W / 2, WORLD_H / 2 + 60]);
-
-        function geoToWorld(lon, lat) {
-            const pt = projection([lon, lat]);
-            return { x: pt[0], y: pt[1] };
-        }
-
-        let worldLandGeoJSON = null;
-        let worldCountriesGeoJSON = null;
-
-        // Snabb offscreen-mask för O(1)-koll om spelaren står på land eller till havs
-        const MASK_SCALE = 0.25;
-        const landMaskCanvas = document.createElement('canvas');
-        landMaskCanvas.width = Math.floor(WORLD_W * MASK_SCALE);
-        landMaskCanvas.height = Math.floor(WORLD_H * MASK_SCALE);
-        const landMaskCtx = landMaskCanvas.getContext('2d', { willReadFrequently: true });
-        let landMaskData = null;
-
-        function buildLandMask() {
-            if (!worldLandGeoJSON) return;
-            landMaskCtx.fillStyle = '#000000';
-            landMaskCtx.fillRect(0, 0, landMaskCanvas.width, landMaskCanvas.height);
-            landMaskCtx.save();
-            landMaskCtx.scale(MASK_SCALE, MASK_SCALE);
-            const maskPath = d3.geoPath(projection, landMaskCtx);
-            landMaskCtx.fillStyle = '#ffffff';
-            landMaskCtx.beginPath();
-            maskPath(worldLandGeoJSON);
-            landMaskCtx.fill();
-            landMaskCtx.restore();
-            landMaskData = landMaskCtx.getImageData(0, 0, landMaskCanvas.width, landMaskCanvas.height).data;
-        }
-
-        // Cachad vektor-bakgrund för skarp kartvisning i 60 FPS i alla zoomlägen
-        const bgCanvas = document.createElement('canvas');
-        const bgCtx = bgCanvas.getContext('2d', { alpha: false });
-        const BG_PAD = 250;
-        let bgCenterX = null;
-        let bgCenterY = null;
-        let lastZoom = -1;
-        let lastW = -1;
-        let lastH = -1;
-
-        function renderCrispVectorBackground(W, H, cx, cy, zoom) {
-            const bw = W + BG_PAD * 2;
-            const bh = H + BG_PAD * 2;
-            if (bgCanvas.width !== bw || bgCanvas.height !== bh) {
-                bgCanvas.width = bw;
-                bgCanvas.height = bh;
-            }
-            const c = bgCtx;
-
-            c.fillStyle = '#0c233c';
-            c.fillRect(0, 0, bw, bh);
-
-            const graticule = d3.geoGraticule10();
-            const screenTransform = d3.geoTransform({
-                point: function (lon, lat) {
-                    const p = projection([lon, lat]);
-                    if (!p) return;
-                    const sx = (p[0] - cx) * zoom + bw / 2;
-                    const sy = (p[1] - cy) * zoom + bh / 2;
-                    this.stream.point(sx, sy);
-                }
-            });
-
-            const clippedStream = {
-                stream: (s) => screenTransform.stream(d3.geoClipExtent().extent([[-50, -50], [bw + 50, bh + 50]]).stream(s))
-            };
-            const path = d3.geoPath(clippedStream, c);
-
-            // Gradnät
-            c.strokeStyle = 'rgba(56, 189, 248, 0.14)';
-            c.lineWidth = 1;
-            c.beginPath();
-            path(graticule);
-            c.stroke();
-
-            // Kontinenter & Länder
-            if (worldLandGeoJSON) {
-                c.fillStyle = '#1e3a2f';
-                c.beginPath();
-                path(worldLandGeoJSON);
-                c.fill();
-
-                if (worldCountriesGeoJSON) {
-                    c.strokeStyle = 'rgba(134, 239, 172, 0.35)';
-                    c.lineWidth = Math.min(1.5, Math.max(0.6, zoom * 0.25));
-                    c.beginPath();
-                    path(worldCountriesGeoJSON);
-                    c.stroke();
-                }
-
-                c.strokeStyle = '#34d399';
-                c.lineWidth = Math.min(2.2, Math.max(0.9, zoom * 0.35));
-                c.beginPath();
-                path(worldLandGeoJSON);
-                c.stroke();
-            }
-        }
-
-        fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
-            .then(r => r.json())
-            .then(worldData => {
-                worldLandGeoJSON = topojson.feature(worldData, worldData.objects.land);
-                worldCountriesGeoJSON = topojson.feature(worldData, worldData.objects.countries);
-                buildLandMask();
-                bgCenterX = null;
-            })
-            .catch(err => console.warn("Kunde inte ladda kartdata:", err));
-
-        // ============================================================================
-        // 2. ALLA 100 HISTORISKA STÄDER MED VERKLIG GEOGRAFISK ANKNYTNING
+        // 2. ALLA 130 HISTORISKA STÄDER MED VERKLIG GEOGRAFISK ANKNYTNING
         // ============================================================================
         const ERAS = [
             "Franska revolutionen",
@@ -424,7 +327,8 @@
             "Triangelhandeln & Slaveriet",
             "Medborgarrättsrörelsen",
             "Avkoloniseringen",
-            "Imperialismen & Kolonialismen"
+            "Imperialismen & Kolonialismen",
+            "Första världskriget & Nationalismen"
         ];
 
         const STATIONS_PACKED = [
@@ -527,7 +431,37 @@
             [97,6,"Nairobi – Kolonial infrastruktur","97. Nairobi","Kenya • Stad som växte fram längs den brittiska järnvägen mellan kusten och inlandet","🏗️",36.8219,-1.2921,"Kolonialismen förde med sig utbyggnad av hamnar, vägar, järnvägar, elnät samt skolor och sjukvårdsinrättningar, även om dessa främst anlades för att underlätta kolonialmakternas egen handel och administration.","Vilka infrastrukturella följder förde kolonialismen med sig i kolonierna?",[["Hamnar, vägar & järnvägar",["hamn","väg","järnväg","infrastruktur"]],["Elnät",["elnät","el","elektricitet"]],["Skolor & sjukvård",["skol","sjukvård","sjukhus","utbildning"]],["Underlätta kolonialmakternas handel",["handel","export","råvar"]],["Och administration / kontroll",["administration","styre","kontroll"]]]],
             [98,6,"Kew (London) – Västerländska arkiv","98. Kew Arkiv","Storbritannien • Nationalarkivet där kolonialmakternas rapporter, brev och tidningar bevarades","📚",-0.2870,51.4816,"Historieskrivningen har länge varit ensidig och dominerats av kolonisatörerna eftersom det var de som skrev rapporterna, breven, romanerna och tidningsartiklarna som bevarades i de västerländska arkiven.","Varför har koloniernas historieskrivning länge varit ensidig?",[["Dominerats av kolonisatörerna",["kolonisatör","europé","västerländsk","ensidig"]],["Rapporter & brev",["rapport","brev","dokument"]],["Romaner & tidningsartiklar",["roman","tidning","bok","skrev"]],["Bevarades i västerländska arkiv",["arkiv","bevarad"]],["Koloniserade folks perspektiv saknades",["perspektiv","röst","saknad","muntlig"]]]],
             [99,6,"Dar es Salaam – De koloniserades röster","99. Dar es Salaam","Tanzania • Här ledde Julius Nyerere kampen och dokumenterade det afrikanska perspektivet","🗣️",39.2083,-6.7924,"Först under 1900-talet började utbildade infödda tjänstemän, författare och politiska ledare (som Mahatma Gandhi, Julius Nyerere och Mao Zedong) dokumentera sina egna erfarenheter och perspektiv.","När och hur började de koloniserade folkens egna röster dokumenteras och höras?",[["Under 1900-talet",["1900-tal"]],["Utbildade infödda tjänstemän & författare",["utbildad","tjänstem","författar","intellektuell"]],["Politiska ledare",["politisk","ledare"]],["Gandhi, Nyerere & Mao Zedong",["gandhi","nyerere","mao"]],["Dokumentera egna erfarenheter & perspektiv",["erfarenhet","perspektiv","dokumenter","röst"]]]],
-            [100,6,"New Delhi (1947) – Imperiernas avveckling","100. Imperiernas slut","Indien & Asien • Efter andra världskriget blev kolonierna för dyra och frigörelsekampen vann","🕊️",77.2295,28.6129,"Under mitten av 1900-talet avvecklades de flesta europeiska kolonialväldena eftersom det blev för dyrt och ekonomiskt obärsamt för moderländerna att upprätthålla imperierna efter världskrigen, samtidigt som de koloniserade folken bedrev en allt starkare frigörelsekamp.","Varför avvecklades de flesta europeiska kolonialväldena under mitten av 1900-talet?",[["För dyrt / Ekonomiskt obärsamt",["dyr","obärsam","ekonom","kostnad"]],["Efter världskrigen (försvagade moderländer)",["världskrig","försvagad","moderland"]],["Starkare frigörelsekamp",["frigörelsekamp","motstånd","självständighet"]],["Mitten av 1900-talet",["1900-tal","1940","1950","1960"]],["Avkolonisering",["avkoloniser","avveckl","upplöst"]]]]
+            [100,6,"New Delhi (1947) – Imperiernas avveckling","100. Imperiernas slut","Indien & Asien • Efter andra världskriget blev kolonierna för dyra och frigörelsekampen vann","🕊️",77.2295,28.6129,"Under mitten av 1900-talet avvecklades de flesta europeiska kolonialväldena eftersom det blev för dyrt och ekonomiskt obärsamt för moderländerna att upprätthålla imperierna efter världskrigen, samtidigt som de koloniserade folken bedrev en allt starkare frigörelsekamp.","Varför avvecklades de flesta europeiska kolonialväldena under mitten av 1900-talet?",[["För dyrt / Ekonomiskt obärsamt",["dyr","obärsam","ekonom","kostnad"]],["Efter världskrigen (försvagade moderländer)",["världskrig","försvagad","moderland"]],["Starkare frigörelsekamp",["frigörelsekamp","motstånd","självständighet"]],["Mitten av 1900-talet",["1900-tal","1940","1950","1960"]],["Avkolonisering",["avkoloniser","avveckl","upplöst"]]]],
+            [101,7,"Wien – Dubbelmonarkin Österrike-Ungern","101. Wien","Österrike • Kejsare Frans Josefs huvudstad i dubbelmonarkin tillsammans med Budapest och Prag","👑",16.3738,48.2082,"Dubbelmonarkin var en personalunion mellan kejsardömet Österrike och kungariket Ungern (1867–1918). Kejsare Frans Josef härskade över ett mångkulturellt centraleuropeiskt rike med tre stora kulturella centra: Wien, Budapest och Prag.","Vad var Dubbelmonarkin Österrike-Ungern och vilka var de tre stora kulturella centra som kejsare Frans Josef härskade över?",[["Personalunion Österrike & Ungern (1867–1918)",["personalunion","österrike","ungern","1867","1918"]],["Kejsare Frans Josef",["frans josef","kejsare"]],["Wien",["wien"]],["Budapest",["budapest"]],["Prag",["prag"]]]],
+            [102,7,"Budapest – Nationalismens dubbla ansikte","102. Budapest","Ungern • Här blomstrade kulturen men spänningarna mellan riket och slaviska folk växte","🎭",19.0402,47.4979,"Inom Österrike-Ungern stärkte nationalismen folkslagens stolthet, språk och kultur (positiv kraft), men skapade samtidigt djup splittring och polarisering mellan slaviska folk och de styrande tysk-ungerska intressena (negativ kraft), vilket ledde till rikets kollaps.","Hur kunde nationalismen vara både en positiv och en negativ kraft inom dubbelmonarkin Österrike-Ungern?",[["Positiv: Stolthet, kultur & språk",["stolthet","kultur","språk","uppblomstring"]],["Positiv: Strävan efter frihet",["frihet","positiv"]],["Negativ: Inre splittring & polarisering",["splittring","polarisering","negativ","destruktiv"]],["Slaviska folk vs tysk-ungerska intressen",["slavisk","tysk","ungersk"]],["Ledde till rikets kollaps",["kollaps","underminer","föll"]]]],
+            [103,7,"Liège – Schlieffenplanen genom Belgien","103. Liège","Belgien • Fästningsstaden där Tyskland marscherade in i det neutrala Belgien 1914","🗺️",5.5797,50.6326,"Schlieffenplanen var Tysklands krigsplan för att undvika ett tvåfrontskrig genom att snabbt besegra Frankrike på sex veckor innan Ryssland hann mobilisera. Huvudstöten gick genom det neutrala Belgien för att runda de franska gränsbefästningarna och inta Paris.","Vad innebar Schlieffenplanen och vilket land var det tänkt att Tyskland skulle anfalla igenom för att nå Frankrike?",[["Undvika tvåfrontskrig (Frankrike & Ryssland)",["tvåfrontskrig","frankrike","ryssland"]],["Snabbt besegra Frankrike (ca 6 veckor)",["sex veckor","6 veckor","snabbt"]],["Ryssland mobiliserar långsammare",["mobiliser","långsam"]],["Runda franska gränsbefästningar & inta Paris",["runda","befästning","paris"]],["Genom det neutrala Belgien",["belgien","neutral"]]]],
+            [104,7,"Meaux – Slaget vid Marne 1914","104. Slaget vid Marne","Nordost om Paris, Frankrike • Där den tyska offensiven stoppades i september 1914","🛑",2.8883,48.9603,"Slaget vid Marne i september 1914 stoppade den tyska arméns framryckning strax utanför Paris och krossade Schlieffenplanen. Tyskarna tvingades retirera till floden Aisne och gräva ner sig, vilket inledde ett fyraårigt skyttegravskrig.","Vilka konsekvenser fick slaget vid Marne för den tyska arméns framfart i Frankrike under krigets inledning?",[["Stoppade den tyska offensiven (september 1914)",["stoppade","offensiv","1914","paris"]],["Krossade Schlieffenplanen",["schlieffen","krossa","snabb seger"]],["Retirera till floden Aisne",["retirer","aisne","gräva ner"]],["Slutet på det rörliga kriget",["rörlig","slut"]],["Början på fyraårigt skyttegravskrig",["skyttegrav","fyraår","4 år"]]]],
+            [105,7,"Nanteuil-le-Haudouin – Marnes taxibilar","105. Marnes taxibilar","Utanför Paris • Hit körde 600 parisiska taxibilar 6 000 soldater i skytteltrafik","🚕",2.8117,49.1419,"När franska militären saknade transporter rekvirerade general Gallieni cirka 600 parisiska taxibilar som körde i skytteltrafik och fraktade omkring 6 000 utvilade soldater till fronten. Insatsen stärkte moralen och symboliserade hela nationens försvarsvilja.","Hur användes taxibilar under slaget vid Marne och vilken betydelse fick detta för händelseförloppet?",[["Cirka 600 parisiska taxibilar (Gallieni)",["600","taxibil","taxi","gallieni"]],["Skytteltrafik till frontlinjen",["skytteltrafik","front"]],["Fraktade ca 6 000 utvilade soldater",["6 000","6000","soldat"]],["Psykologisk effekt / Stärkte moralen",["psykologisk","moral"]],["Symboliserade nationens försvarsvilja",["symbol","försvarsvilja","nation"]]]],
+            [106,7,"Ypres – Kapplöpningen mot havet","106. Ypres","Flandern, Belgien • Här övergick kriget definitivt till statiskt skyttegravskrig hösten 1914","🪖",2.8858,50.8511,"Vid Ypres utkämpades hösten 1914 de sista striderna i 'kapplöpningen mot havet', där de allierade höll staden mot tyska anfall. Eftersom ingendera sidan kunde bryta igenom övergick kriget definitivt till ett statiskt ställningskrig i djupa skyttegravar.","Vad hände vid staden Ypres och varför ändrade första världskriget karaktär efter dessa strider?",[["Kapplöpningen mot havet (hösten 1914)",["kapplöpning","havet","1914","flandern"]],["Allierade höll staden mot tyska anfall",["allierad","höll","tysk"]],["Ingendera sidan kunde bryta igenom",["bryta igenom","dödläge"]],["Från rörligt krig till ställningskrig",["ställningskrig","statisk","rörlig"]],["Djupa skyttegravar",["skyttegrav"]]]],
+            [107,7,"Kiel – Flottkapprustning & kolonialtävlan","107. Kiel","Norra Tyskland • Flottbasen där Tyskland utmanade Storbritanniens herravälde till sjöss","⚓",10.1228,54.3233,"Kolonialismen och imperialismen skapade global konkurrens om råvaror, marknader och status. Tyskland saknade ett stort kolonialvälde och utmanade Storbritanniens herravälde till sjöss, vilket ledde till kapprustning och misstro mellan stormakterna.","På vilket sätt bidrog kolonialismen till att öka spänningarna mellan Europas länder i början av 1900-talet?",[["Konkurrens om råvaror, marknader & status",["råvar","marknad","status","konkurrens"]],["Tyskland saknade stort kolonialvälde",["tyskland","koloni"]],["Utmanade Storbritannien till sjöss",["storbritannien","sjöss","flott"]],["Kapprustning",["kapprust","vapen"]],["Djup misstro mellan stormakterna",["misstro","spänning","stormakt"]]]],
+            [108,7,"Belgrad – Nationalism & instabilitet på Balkan","108. Belgrad","Serbien • Centrum för panslavism och spänningar som hotade att splittra Österrike-Ungern","🔥",20.4489,44.7866,"Nationalismen skapade en aggressiv 'vi och dem'-mentalitet, pangermanska och panslaviska strävanden samt revanschbegär. Samtidigt hotade den nationella frigörelsekampen att splittra mångkulturella riken som Österrike-Ungern, vilket gjorde Balkan till en krutdurk.","Förklara varför nationalismen kan ses som en av de viktigaste bakomliggande orsakerna till krigsutbrottet.",[["Aggressiv 'vi och dem'-mentalitet",["vi och dem","aggressiv"]],["Pangermanska & panslaviska strävanden",["pangermansk","panslavisk"]],["Revanschbegär mellan stater",["revansch"]],["Hotade splittra Österrike-Ungern",["splittra","österrike-ungern","mångkulturell"]],["Politisk instabilitet på Balkan",["balkan","instabil","frigörelse"]]]],
+            [109,7,"Istanbul – Ententen & Centralmakterna 1914","109. Maktblocken 1914","Osmanska riket / Europa • Uppdelningen i två stora militärallianser inför världskriget","⚔️",28.9784,41.0082,"År 1914 var Europa uppdelat i två maktblock: Centralmakterna bestod huvudsakligen av Tyskland och Österrike-Ungern (samt senare Osmanska riket), medan Ententen bestod av Storbritannien, Frankrike och Ryssland (samt senare bland annat USA).","Vilka länder ingick i de stora maktblocken ententen respektive centralmakterna 1914?",[["Centralmakterna: Tyskland & Österrike-Ungern",["centralmakt","tyskland","österrike-ungern"]],["Centralmakterna: Osmanska riket",["osmansk"]],["Ententen: Storbritannien",["entent","storbritannien"]],["Ententen: Frankrike",["frankrike"]],["Ententen: Ryssland (och senare USA)",["ryssland","usa"]]]],
+            [110,7,"Sarajevo – Skotten den 28 juni 1914","110. Sarajevo","Bosnien • Här mördades tronföljaren Franz Ferdinand, vilket utlöste alliansernas dominoeffekt","💥",18.4131,43.8563,"När Österrike-Ungerns tronföljare Franz Ferdinand mördades i Sarajevo den 28 juni 1914 av Gavrilo Princip ställde Österrike hårda krav mot Serbien. Rysslands mobilisering aktiverade stormakternas försvarsallianser i en dominoeffekt som på en månad startade första världskriget.","Varför blev skotten i Sarajevo den utlösande orsaken (gnistan) till första världskriget?",[["Franz Ferdinand mördades (28 juni 1914)",["franz ferdinand","mördades","28 juni","1914"]],["Hårda krav mot Serbien",["serbien","krav"]],["Rysslands mobilisering",["ryssland","mobiliser"]],["Försvarsallianser aktiverades",["allians","försvarsallians"]],["Dominoeffekt till världskrig",["domino","världskrig","gnista"]]]],
+            [111,7,"Somme – Ny vapenteknik & skyttegravar","111. Somme","Norra Frankrike • Där kulsprutor, artilleri och taggtråd gav försvararen ett krossande övertag","💣",2.6950,50.0020,"Kriget blev utdraget eftersom den militära taktiken inte anpassats till den nya krigstekniken. Nya vapen som kulsprutor, tungt artilleri och taggtråd gav försvararen ett krossande övertag, förvandlade stormanfall till slakt och låste fast arméerna i skyttegravar.","Varför blev kriget inte så kortvarigt som många i samtiden hade förväntat sig?",[["Gammal taktik mot ny krigsteknik",["taktik","teknik","anpass"]],["Kulsprutor",["kulsprut"]],["Tungt artilleri & taggtråd",["artilleri","taggtråd"]],["Försvararen fick övertag",["försvar","övertag"]],["Stormanfall blev slakt / fast i skyttegravar",["slakt","skyttegrav","stormanfall"]]]],
+            [112,7,"Brest (Atlanten) – USA:s inträde 1917","112. USA:s inträde","Franska atlantkusten • Här landsteg över två miljoner amerikanska soldater 1917–1918","🇺🇸",-4.4950,48.3830,"USA:s inträde i april 1917 tillförde över två miljoner soldater samt enorma resurser i form av material och lån. Detta gav ententens trupper ett avgörande moraliskt och materiellt övertag som till sist knäckte Tysklands motståndskraft.","Hur påverkade USA:s inträde i kriget 1917 moralen inom ententen och krigets slutliga utgång?",[["Inträde i april 1917",["1917","april"]],["Över två miljoner soldater",["två miljoner","2 miljoner","soldat"]],["Material & ekonomiska lån",["material","lån","resurs"]],["Stärkte moralen & materiellt övertag",["moral","övertag"]],["Knäckte Tysklands motståndskraft",["knäckte","tyskland","seger"]]]],
+            [113,7,"Versailles (1919) – Versaillesfredens villkor","113. Versaillesfreden","Frankrike • Fredsavtalet som ålade Tyskland skuld, landavträdelser och 138 miljarder guldmark","📜",2.1204,48.8049,"Territoriellt tvingades Tyskland avträda landområden (som Elsass-Lothringen) och alla kolonier. Ekonomiskt och militärt dömdes Tyskland som ensamt ansvarigt, fick betala 138 miljarder guldmark i krigsskadestånd (vilket gav hyperinflation) och begränsa armén till 100 000 man.","Vilka var de viktigaste följderna av Versaillesfreden för Tyskland, både ekonomiskt och territoriellt?",[["Avträda landområden (Elsass-Lothringen) & kolonier",["elsass","koloni","landområd","avträda"]],["Ensamt ansvarigt för kriget",["ansvar","skuld"]],["Krigsskadestånd på 138 miljarder guldmark",["krigsskadestånd","138","guldmark","skadestånd"]],["Hyperinflation & ekonomisk kris",["hyperinflation","inflation","ekonom"]],["Armén begränsad till 100 000 man",["100 000","100000","armé","militär"]]]],
+            [114,7,"Weimar – Dolkstötslegenden","114. Weimar","Tyskland • Republiken där myten om att armén 'dolkats i ryggen' förgiftade demokratin","🗡️",11.3235,50.9795,"Dolkstötslegenden var en falsk myt som hävdade att den tyska armén var obesegrad men hade svikits och 'dolkats i ryggen' av politiker, socialister och judar på hemmaplan. Myten skapade djup misstro mot demokratin i Weimarrepubliken och utnyttjades av nazisterna.","Vad innebar dolkstötslegenden och hur påverkade den det politiska klimatet i Weimarrepubliken?",[["Myt om obesegrad armé på slagfältet",["obesegrad","myt","förfalsk"]],["Svikna / 'dolkade i ryggen' på hemmaplan",["dolk","ryggen","svik","hemmaplan"]],["Beskyllde politiker, socialister & judar",["politiker","socialist","jud"]],["Misstro mot demokratin i Weimarrepubliken",["misstro","demokrati","weimar"]],["Utnyttjades av nazisterna",["nazist","hitler"]]]],
+            [115,7,"Woolwich – Kvinnor i industrin & rösträtt","115. Woolwich","London, Storbritannien • Ammunitionsfabriker där miljontals kvinnor tog över arbetet under kriget","👩‍🏭",0.0650,51.4900,"När männen mobiliserades tog kvinnor över tunga arbeten inom industrin och ammunitionstillverkningen. I Storbritannien ökade antalet yrkesverksamma kvinnor från 3 till 5 miljoner, och i Tyskland utgjorde kvinnor över hälften av industriarbetarna 1918, vilket banade väg för kvinnlig rösträtt.","Hur förändrades kvinnors roll i arbetslivet under kriget, särskilt i Storbritannien och Tyskland?",[["Tog över arbeten inom industri & ammunition",["industri","ammunition","fabrik","transport"]],["Storbritannien: Ökade från 3 till 5 miljoner",["3","5 miljoner","storbritannien"]],["Tyskland: Över hälften av arbetsstyrkan 1918",["hälften","50","tyskland","1918"]],["Männen mobiliserades till fronten",["mobiliser","män","front"]],["Bidrog till kvinnlig rösträtt",["rösträtt","rösta"]]]],
+            [116,7,"Hamburg – Kålrotsvintern 1916","116. Kålrotsvintern","Norra Tyskland • Sjöblockaden ledde till extrem matbrist där kålrötter ersatte potatis och bröd","🥬",9.9937,53.5511,"Kålrotsvintern 1916 var en period av extrem matbrist i Tyskland orsakad av den brittiska sjöblockaden, där kålrötter blev befolkningens huvudsakliga föda. Undernäring och sjukdomar krävde närmare 700 000 tyska civilas liv.","Vad var den så kallade \"kålrotsvintern\" och hur drabbades den tyska civilbefolkningen av den?",[["Extrem matbrist (1916)",["matbrist","1916","svält"]],["Brittiska sjöblockaden",["sjöblockad","blockad"]],["Kålrötter blev huvudsaklig mat",["kålrot","kålrötter"]],["Undernäring & sjukdomar",["undernäring","sjukdom"]],["Närmare 700 000 civila dog",["700 000","700000","dog","död"]]]],
+            [117,7,"Folkestone – Vita fjäderrörelsen","117. Folkestone","Sydöstra England • Organisation som delade ut vita fjädrar för att skamma civila män","🪶",1.1695,51.0814,"Vita fjäderrörelsen i Storbritannien uppmanade kvinnor att ge en vit fjäder – en symbol för feghet – till män i militär ålder som inte bar uniform. Syftet var att utöva socialt tryck och offentligt skamma dem till att ta värvning i armén.","Vad var \"Vita fjäderrörelsen\" i Storbritannien och vad användes symbolen till?",[["Organisation i Storbritannien",["storbritannien","organisation","kvinnor"]],["Vit fjäder = symbol för feghet",["fjäder","feghet","symbol"]],["Gavs till män utan uniform",["uniform","civil","män"]],["Socialt tryck / Offentligt skamma",["skam","tryck","press"]],["Få män att ta värvning",["värvning","armé","soldat"]]]],
+            [118,7,"Scapa Flow – Sjöblockad & ubåtskrig","118. Scapa Flow","Orkneyöarna, Skottland • Brittiska flottans bas som upprätthöll sjöblockaden i Nordsjön","🚢",-3.0500,58.9000,"Den brittiska flottans sjöblockad skar av importen av mat och råvaror till Tyskland och Österrike och skapade massvält. Tyskland svarade med oinskränkt ubåtskrig mot handelstrafiken, vilket gav svår matbrist och ransonering även i neutrala länder som Sverige.","Vilken roll spelade sjöblockader för krigets förlopp och hur påverkade de civilbefolkningens försörjning?",[["Brittisk sjöblockad skar av import",["sjöblockad","import","skära av"]],["Massvält i Tyskland & Österrike",["svält","tyskland","österrike"]],["Tyskt oinskränkt ubåtskrig",["ubåt","oinskränkt"]],["Stoppade handelstrafiken",["handel","fartyg","trafik"]],["Matbrist & ransonering i neutrala länder (Sverige)",["ransonering","sverige","neutral","matbrist"]]]],
+            [119,7,"Reims – Flygvapnets snabba utveckling","119. Reims","Nordöstra Frankrike • Tidigt flygcentrum där obeväpnade spaningsplan blev jaktplan","✈️",4.0317,49.2583,"I krigets början var flygplanen obeväpnade tvåsitsiga plan för spaning. Snart medfördes handvapen och bomber, och med Anthony Fokkers synkroniserade kulspruta förvandlades flyget till massproducerade jakt- och bombplan.","Vad användes flygplanen till i början av kriget och hur förändrades deras beväpning och roll över tid?",[["Början: Obeväpnade plan för spaning",["spaning","obeväpnad","början"]],["Handvapen & bomber lades till",["handvapen","bomber","bomb"]],["Anthony Fokkers synkroniserade kulspruta",["fokker","synkroniser","kulsprut"]],["Jakt- och bombplan",["jaktplan","bombplan","strid"]],["Storskalig massproduktion",["massproduktion","produktion"]]]],
+            [120,7,"Friedrichshafen – Zeppelinarnas varv","120. Friedrichshafen","Bodensjön, Tyskland • Här byggdes greve Zeppelins gigantiska vätgasfyllda luftskepp","🎈",9.4755,47.6542,"En zeppelinare var ett stelt motordrivet luftskepp med metallskelett klätt med duk och fyllt med lättantändlig vätgas. De utförde över 1 200 spaningsflygningar och bombade städer som London och Paris, men stoppades efter förluster mot brandammunition.","Vad var en zeppelinare och på vilket sätt användes dessa luftfarkoster under första världskriget?",[["Stelt motordrivet luftskepp (metallskelett)",["luftskepp","metallskelett","stelt"]],["Fyllt med lättantändlig vätgas",["vätgas","lättantändlig"]],["Över 1 200 spaningsflygningar",["spaning","1 200","1200"]],["Strategisk bombning av London & Paris",["bomb","london","paris"]],["Drogs in p.g.a. brittisk brandammunition",["brandammunition","förlust","sköts ner"]]]],
+            [121,7,"Berlin (Tiergarten) – Nyodlingar & grödor","121. Berlin Nyodling","Tyskland • Stadsparker och balkonger förvandlades till grönsaksland under blockaden","🥕",13.3501,52.5145,"Myndigheterna prioriterade vegetarisk föda eftersom odling av grödor mättar fler människor per ytenhet än boskap. Nyodlingar i stadsparker, grönområden och på balkonger uppmuntrades för att säkra matförsörjningen under ransoneringen.","Varför prioriterades vegetarisk föda och \"nyodlingar\" under tider av matbrist och ransonering?",[["Odling av grödor mättar fler per ytenhet",["grödor","ytenhet","mättar fler","effektiv"]],["Omvägen via boskap kräver mer resurser",["boskap","kött","djur"]],["Nyodlingar i stadsparker & grönområden",["nyodling","stadspark","park","grönområde"]],["Odling på balkonger",["balkong"]],["Säkra matförsörjningen under blockad",["matförsörjning","ransonering","blockad"]]]],
+            [122,7,"S:t Petersburg – Ryska revolutionen 1917","122. S:t Petersburg","Ryssland • Hungersnöd, krigsförluster och missnöje mot tsaren utlöste revolutionen 1917","🚩",30.3351,59.9343,"De viktigaste orsakerna till ryska revolutionen 1917 var Rysslands katastrofala förluster i första världskriget, utbredd hungersnöd i städerna samt ett djupt missnöje med tsar Nikolaus II:s enväldiga styre och bristen på reformer.","Vilka var de bakomliggande orsakerna till den ryska revolutionen 1917?",[["Katastrofala förluster i första världskriget",["förlust","världskrig","krig"]],["Utbredd hungersnöd i städerna",["hungersnöd","svält","matbrist"]],["Missnöje med tsar Nikolaus II",["nikolaus","tsar"]],["Enväldigt styre",["enväld","diktatur"]],["Brist på sociala & ekonomiska reformer",["reform","fattigdom"]]]],
+            [123,7,"Jekaterinburg – Tsarfamiljens öde 1918","123. Jekaterinburg","Uralbergen, Ryssland • Här avrättades tsar Nikolaus II och hans familj natten till 17 juli 1918","🕯️",60.6057,56.8389,"Efter abdikationen fängslades tsarfamiljen och fördes till Jekaterinburg. Natten till den 17 juli 1918 avrättades tsar Nikolaus II, kejsarinnan Alexandra, deras fem barn och fyra tjänare i en källare av en bolsjevikisk vaktstyrka.","Vad hände med tsar Nikolaus II och hans familj efter att bolsjevikerna tagit makten?",[["Fängslades & fördes till Jekaterinburg",["jekaterinburg","fängslad","abdik"]],["Natten till 17 juli 1918",["17 juli","1918"]],["Avrättades i en källare",["avrättades","källare","sköts"]],["Tsaren, Alexandra, fem barn & tjänare",["alexandra","barn","familj","tjänare"]],["Bolsjevikisk vaktstyrka",["bolsjevik"]]]],
+            [124,7,"Mostar – Gavrilo Princip & Svarta handen","124. Mostar","Bosnien • Hemtrakter för studenten Gavrilo Princip som tillhörde organisationen Svarta handen","🖤",17.8078,43.3438,"Gavrilo Princip var en 19-årig bosnisk-serbisk student och nationalist. Han tillhörde den serbiska nationalistiska organisationen Svarta handen, som kämpade för att befria sydslaverna från Österrike och skapa ett Storserbien.","Vem var Gavrilo Princip och vilken organisation tillhörde han när han utförde attentatet i Sarajevo?",[["19-årig bosnisk-serbisk student",["student","19","bosnisk","serbisk"]],["Nationalist",["nationalist"]],["Organisationen Svarta handen",["svarta handen"]],["Befria sydslaviska folk från Österrike",["befria","sydslav","österrike"]],["Skapa ett Storserbien",["storserbien"]]]],
+            [125,7,"Spalding (Spa) – Fyra imperiers fall","125. Spa (Imperiernas fall)","Belgien • Platsen för det tyska högkvarteret när fyra gamla imperier kollapsade 1918","👑",5.8667,50.4833,"Första världskriget ledde till att fyra stora imperier kollapsade och försvann från Europakartan: det habsburgska imperiet (Österrike-Ungern), det tyska kejsardömet, det ryska tsarväldet och det osmanska sultanväldet.","Vilka fyra imperier störtades som en följd av skotten i Sarajevo och det efterföljande världskriget?",[["Österrike-Ungern (Habsburgska imperiet)",["österrike-ungern","habsburg"]],["Tyska kejsardömet",["tyska","kejsardöm"]],["Ryska tsarväldet",["ryska","tsar"]],["Osmanska sultanväldet",["osmansk","sultan"]],["Försvann från Europakartan",["kollaps","störtades","imperier"]]]],
+            [126,7,"Potsdam – Otto von Bismarck & Tysklands enande","126. Potsdam","Preussen, Tyskland • Här enade Bismarck Tyskland 1871 med 'blod och järn' och tre krig","🦅",13.0645,52.3906,"Otto von Bismarck enade de tyska staterna under Preussens ledning 1871 genom 'blod och järn'-politik och tre krig mot Danmark, Österrike och Frankrike. Han skapade ett konservativt och militaristiskt kejsardöme på bekostnad av demokratin.","Vilken betydelse hade Otto von Bismarck för Tysklands enande 1871?",[["Enade tyska staterna under Preussen (1871)",["preussen","1871","enade"]],["'Blod och järn'-politik",["blod och järn"]],["Tre krig (Danmark, Österrike, Frankrike)",["danmark","österrike","frankrike","krig"]],["Konservativt & militaristiskt kejsardöme",["konservativ","militarist","kejsardöm"]],["På bekostnad av liberal demokrati",["demokrati","liberal"]]]],
+            [127,7,"Edinburgh – Ernest Gellner & industrialismen","127. Edinburgh","Skottland • Universitetet där Ernest Gellner kopplade nationalismen till industrialismen","🏭",-3.1883,55.9533,"Ernest Gellner hävdar att industrialismens framväxt krävde en rörlig, läskunnig arbetskraft och ett gemensamt språk för att fabriks- och skolsamhället skulle fungera. Nationalismen skapades som ett verktyg för att svetsa samman splittrade lokalsamhällen till nationalstater.","Enligt Ernest Gellners teorier, vilken koppling finns det mellan industrialismen och nationalismens uppkomst?",[["Industrialismen krävde rörlig arbetskraft",["rörlig","arbetskraft","industrialism"]],["Läskunnig befolkning & skolsamhälle",["läskunnig","skol","utbildning"]],["Gemensamt språk",["språk","gemensam"]],["Verktyg för att svetsa samman",["verktyg","svetsa","ena"]],["Enhetliga nationalstater",["nationalstat"]]]],
+            [128,7,"Ithaca – Benedict Anderson: Föreställd gemenskap","128. Ithaca","Cornell University, USA • Här skrev Benedict Anderson om nationen som en 'föreställd gemenskap'","📰",-76.4735,42.4534,"Benedict Anderson definierar nationen som en 'föreställd gemenskap' eftersom medborgarna aldrig träffar de flesta landsmän men ändå känner samhörighet i sitt medvetande – något som möjliggjorts av det tryckta ordet och massmedia.","Vad menas med Benedict Andersons begrepp om nationen som en \"föreställd gemenskap\"?",[["Medborgarna träffar aldrig de flesta landsmän",["träffa","aldrig","landsmän"]],["Känner samhörighet i sitt medvetande",["samhörighet","medvetande","tänkt"]],["Det tryckta ordet (böcker/tidningar)",["tryckta ordet","tidning","bok","tryck"]],["Massmedia",["massmedia","media"]],["Gemensam bild av historia & kultur",["historia","kultur","gemensam"]]]],
+            [129,7,"Verdun – Utnötningsslaget & Den heliga vägen","129. Verdun","Nordöstra Frankrike • Utnötningsslaget 1916 där Pétain räddade försvaret via 'Den heliga vägen'","🛡️",5.3878,49.1599,"Tysklands mål under von Falkenhayn var att blöda ut den franska armén i ett utnötningsslag vid Verdun. General Philippe Pétain räddade försvaret genom att rusta upp försörjningsvägen 'Den heliga vägen' (över 6 000 lastbilar dagligen) och införa ett 15-dagars rotationssystem.","Beskriv syftet med den tyska attacken vid Verdun och hur general Pétain organiserade stadens försvar.",[["Utnötningsslag / Blöda ut franska armén",["utnötning","blöda ut","köttkvarn","falkenhayn"]],["Symboliskt viktig fästningsstad",["symbol","fästning","verdun"]],["Philippe Pétain",["pétain","petain"]],["Den heliga vägen (6 000 lastbilar/dag)",["heliga vägen","lastbil","6 000","försörjning"]],["Rotationssystem (avlösning efter 15 dagar)",["rotation","15 dagar","avlös"]]]],
+            [130,7,"Västervik & Kogrund – Sverige 1914–1918","130. Sverige 1914–1918","Sverige • Mineringen av Kogrundsrännan och hungerkravallerna 1917 mot 'Hungerskjöld'","🇸🇪",16.6371,57.7584,"Sverige förklarade sig neutralt men bröt mot neutraliteten, bland annat genom att minera Kogrundsrännan på tyskt krav. Sjöblockader och missväxt gav svår matbrist, vilket utlöste hungerkravallerna 1917 riktade mot statsminister Hammarskjöld ('Hungerskjöld').","Hur påverkades Sverige av kriget gällande neutralitetspolitik, militär beredskap och de så kallade hungerkravallerna 1917?",[["Neutralitetspolitik men avsteg gjordes",["neutral","avsteg","bröt"]],["Mineringen av Kogrundsrännan (tyskt krav)",["kogrundsrännan","miner","tysk"]],["Sjöblockader & dåliga skördar gav matbrist",["matbrist","sjöblockad","skörd","ransonering"]],["Hungerkravallerna 1917",["hungerkravall","1917","demonstration"]],["Statsminister Hammarskjöld ('Hungerskjöld')",["hammarskjöld","hungerskjöld"]]]]
         ];
 
         const STATIONS = STATIONS_PACKED.map(r => {
@@ -599,7 +533,7 @@
         // ============================================================================
         // 4. SPELTILLSTÅND & SPARANDE
         // ============================================================================
-        const SAVE_KEY = 'revolutionsresan_v9_save';
+        const SAVE_KEY = 'revolutionsresan_v10_save';
         const startPos = geoToWorld(2.1204, 48.8049);
 
         let state = {
@@ -628,7 +562,7 @@
 
         function loadGame() {
             try {
-                const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem('revolutionsresan_v8_save') || localStorage.getItem('revolutionsresan_v7_save');
+                const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem('revolutionsresan_v9_save') || localStorage.getItem('revolutionsresan_v8_save') || localStorage.getItem('revolutionsresan_v7_save');
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     state.coins = parsed.coins ?? 0;
@@ -773,6 +707,11 @@
                 state.targetX = pt.x;
                 state.targetY = pt.y;
                 if (state.zoom < 2.0) state.zoom = 2.4;
+            } else if (region === 'ww1') {
+                const pt = geoToWorld(14.5, 48.5);
+                state.targetX = pt.x;
+                state.targetY = pt.y;
+                if (state.zoom < 3.2) state.zoom = 4.0;
             } else {
                 const pt = geoToWorld(-75.16, 39.95);
                 state.targetX = pt.x;
@@ -830,7 +769,8 @@
         // 7. MINIKARTA, RANG & UI
         // ============================================================================
         function getPlayerRank(completedCities) {
-            if (completedCities >= 100) return "👑 Världshistoriens Stormästare";
+            if (completedCities >= 130) return "👑 Världshistoriens Stormästare";
+            if (completedCities >= 101) return "🪖 Fredsmäklare & Historiker";
             if (completedCities >= 76) return "🌐 Imperiernas Betvingare";
             if (completedCities >= 55) return "✊ Frihets- & Rättighetskämpe";
             if (completedCities >= 38) return "⚙️ Industrins Pionjär";
@@ -859,7 +799,8 @@
                 if (activeEraFilter === 'rev' && idx >= 26) return;
                 if (activeEraFilter === 'ind' && (idx < 26 || idx >= 51)) return;
                 if (activeEraFilter === 'slav' && (idx < 51 || idx >= 75)) return;
-                if (activeEraFilter === 'imp' && idx < 75) return;
+                if (activeEraFilter === 'imp' && (idx < 75 || idx >= 100)) return;
+                if (activeEraFilter === 'ww1' && idx < 100) return;
 
                 const count = (state.stationProgress[idx] && state.stationProgress[idx].foundIndices)
                     ? state.stationProgress[idx].foundIndices.length
@@ -878,7 +819,9 @@
                         ? 'bg-slate-800 text-amber-300 border-amber-500/40'
                         : idx < 75
                         ? 'bg-slate-800 text-purple-300 border-purple-500/40'
-                        : 'bg-slate-800 text-teal-300 border-teal-500/40'
+                        : idx < 100
+                        ? 'bg-slate-800 text-teal-300 border-teal-500/40'
+                        : 'bg-slate-800 text-rose-300 border-rose-500/40'
                 }`;
                 dot.textContent = st.id;
                 dot.title = `${st.city} (${count}/5 nyckelord)`;
@@ -1625,7 +1568,7 @@
 
         window.onload = function () {
             const sub = document.getElementById('version-subtitle');
-            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v2.1)`;
+            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v2.2)`;
             updateTopUI();
             const lbl = document.getElementById('zoom-level-label');
             if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
