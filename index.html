@@ -5,18 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Revolutionsresan – Historisk Världskarta</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        .hidden { display: none !important; }
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             overflow: hidden;
             user-select: none;
             background-color: #020617;
             color: #f8fafc;
             margin: 0;
             height: 100vh;
+            width: 100vw;
             display: flex;
             flex-direction: column;
+        }
+        header {
+            background: rgba(2, 6, 23, 0.96);
+            border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+            padding: 8px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            z-index: 20;
         }
         main {
             position: relative;
@@ -24,27 +37,111 @@
             width: 100%;
             min-height: 400px;
             overflow: hidden;
+            background-color: #0b192c;
         }
         #gameCanvas {
+            position: absolute;
+            inset: 0;
             display: block;
             width: 100%;
             height: 100%;
             touch-action: none;
+            z-index: 1;
         }
         .font-historic {
-            font-family: 'Cinzel', serif;
+            font-family: Georgia, 'Times New Roman', serif;
         }
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+        /* Säkerhets-CSS ifall Tailwind CDN blockeras på GitHub/skolnät */
+        #top-filter-bar {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            width: 95%;
+            max-width: 820px;
+            background: rgba(2, 6, 23, 0.92);
+            padding: 6px 12px;
+            border-radius: 12px;
+            border: 1px solid #1e293b;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
         }
-        ::-webkit-scrollbar-track {
-            background: #0f172a;
+        #zoom-controls {
+            position: absolute;
+            top: 58px;
+            right: 12px;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background: rgba(2, 6, 23, 0.92);
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid #1e293b;
+            align-items: center;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #475569;
-            border-radius: 4px;
+        #zoom-controls button {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #1e293b;
+            color: #ffffff;
+            border: 1px solid #334155;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
+        #zoom-controls button:hover { background: #334155; }
+        #region-box {
+            position: absolute;
+            top: 58px;
+            left: 12px;
+            z-index: 20;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(2, 6, 23, 0.92);
+            padding: 6px 12px;
+            border-radius: 12px;
+            border: 1px solid #1e293b;
+            font-size: 12px;
+        }
+        #city-prompt {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 25;
+            width: 92%;
+            max-width: 440px;
+            background: rgba(15, 23, 42, 0.96);
+            border: 2px solid #fbbf24;
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.7);
+        }
+        #question-modal, #shop-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(2, 6, 23, 0.88);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-y: auto;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 h-screen flex flex-col justify-between overflow-hidden">
@@ -96,7 +193,7 @@
     <main id="map-container" class="relative flex-1 w-full overflow-hidden bg-[#0b192c] flex flex-col">
         
         <!-- Ren & kompakt epok- och stadsväljare högst upp -->
-        <div class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 w-[95%] max-w-3xl bg-slate-950/92 px-3 py-1.5 rounded-xl border border-slate-800/90 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+        <div id="top-filter-bar" class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 w-[95%] max-w-3xl bg-slate-950/92 px-3 py-1.5 rounded-xl border border-slate-800/90 flex flex-wrap items-center justify-between gap-2 shadow-lg">
             <div class="flex items-center gap-1 flex-wrap">
                 <button type="button" onclick="setEraFilter('all')" class="era-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 cursor-pointer" data-era="all">Alla (130)</button>
                 <button type="button" onclick="setEraFilter('rev')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-blue-300 hover:bg-slate-700 cursor-pointer" data-era="rev">1–26 Rev.</button>
@@ -111,7 +208,7 @@
         </div>
 
         <!-- Kartkontroller (Zoom & Regionhopp) till höger -->
-        <div class="absolute top-14 right-3 z-20 flex flex-col gap-1.5 bg-slate-950/92 p-1.5 rounded-xl border border-slate-800 shadow-lg items-center">
+        <div id="zoom-controls" class="absolute top-14 right-3 z-20 flex flex-col gap-1.5 bg-slate-950/92 p-1.5 rounded-xl border border-slate-800 shadow-lg items-center">
             <button type="button" onclick="changeZoom(1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma in">+</button>
             <span id="zoom-level-label" class="text-[10px] font-bold text-amber-300 select-none">5.2x</span>
             <button type="button" onclick="changeZoom(-1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma ut">−</button>
@@ -127,7 +224,7 @@
         </div>
 
         <!-- Region & Koordinat-indikator uppe till vänster -->
-        <div class="hidden sm:flex absolute top-14 left-3 z-20 pointer-events-none items-center gap-2 bg-slate-950/92 px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs shadow">
+        <div id="region-box" class="hidden sm:flex absolute top-14 left-3 z-20 pointer-events-none items-center gap-2 bg-slate-950/92 px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs shadow">
             <span id="region-flag" class="text-base">🇫🇷</span>
             <div>
                 <div id="region-title" class="font-bold text-slate-200">Europa • Frankrike</div>
@@ -1823,7 +1920,7 @@
             loadGame();
             resizeCanvas();
             const sub = document.getElementById('version-subtitle');
-            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v3.4)`;
+            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v3.5)`;
             updateTopUI();
             const lbl = document.getElementById('zoom-level-label');
             if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
