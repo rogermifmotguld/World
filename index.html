@@ -47,7 +47,7 @@
                         Nyfiken Resenär
                     </span>
                 </div>
-                <p class="text-[11px] text-slate-400 hidden md:block">Europa & Amerika • 51 historiska städer (Franska, Amerikanska & Industriella rev.)</p>
+                <p class="text-[11px] text-slate-400 hidden md:block">Världskarta • 75 historiska städer (Revolutioner, Industri, Slaveri & Medborgarrätt)</p>
             </div>
         </div>
 
@@ -55,7 +55,7 @@
         <div class="flex items-center gap-3 bg-slate-900/90 px-3.5 py-1.5 rounded-full border border-slate-700/80">
             <div class="text-xs">
                 <span class="text-slate-400">Städer:</span>
-                <span id="progress-text" class="font-bold text-emerald-400">0 / 51</span>
+                <span id="progress-text" class="font-bold text-emerald-400">0 / 75</span>
             </div>
             <div class="w-16 sm:w-28 h-2 bg-slate-800 rounded-full overflow-hidden">
                 <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500" style="width: 0%"></div>
@@ -94,6 +94,8 @@
             <button onclick="flyToRegion('europe')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-blue-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Frankrike (Franska rev. 1–13)">🇫🇷</button>
             <button onclick="flyToRegion('america')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Amerika (Amerikanska rev. 14–26)">🇺🇸</button>
             <button onclick="flyToRegion('britain')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-amber-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Storbritannien & Sverige (Industriella rev. 27–51)">🇬🇧</button>
+            <button onclick="flyToRegion('africa')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-purple-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Västafrika & Karibien (Triangelhandeln & Slaveriet 52–75)">🌍</button>
+            <button onclick="flyToRegion('civilrights')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-emerald-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till USA:s sydstater (Medborgarrättsrörelsen 69–72)">✊</button>
         </div>
 
         <!-- Region & Koordinat-indikator uppe till vänster -->
@@ -401,11 +403,15 @@
 
             const naLabel = geoToWorld(-98, 44);
             const euLabel = geoToWorld(14, 51);
+            const afLabel = geoToWorld(18, 12);
+            const saLabel = geoToWorld(-58, -14);
             c.font = `bold 16px Cinzel`;
             c.fillStyle = 'rgba(255, 255, 255, 0.16)';
             c.textAlign = 'center';
             c.fillText('NORDAMERIKA', naLabel.x, naLabel.y);
             c.fillText('EUROPA', euLabel.x, euLabel.y);
+            c.fillText('AFRIKA', afLabel.x, afLabel.y);
+            c.fillText('SYDAMERIKA', saLabel.x, saLabel.y);
 
             // Historiska rutter mellan städerna
             c.strokeStyle = 'rgba(251, 191, 36, 0.4)';
@@ -1358,6 +1364,440 @@
                     { label: "Skadade ekosystem", stems: ["ekosystem", "natur", "djur", "växt"] },
                     { label: "Global uppvärmning / Klimatförändringar", stems: ["global uppvärmning", "uppvärmning", "klimat", "växthus"] }
                 ]
+            },
+
+            // --- TRIANGELHANDELN, SLAVERIET & MEDBORGARRÄTTSRÖRELSEN (52–75) ---
+            {
+                id: 52,
+                era: "Triangelhandeln & Slaveriet",
+                city: "Elmina – Triangelhandelns nav",
+                shortName: "52. Elmina",
+                geoNote: "Guldkusten (Ghana) • Knuten mellan Europa, Västafrika och Amerika i tre steg",
+                icon: "⛵",
+                lon: -1.3509, lat: 5.0847,
+                fact: "Triangelhandeln var en handelsrutt i tre steg över Atlanten mellan Europa, Afrika och Amerika. Från Europa skeppades industri- och hantverksvaror som vapen, tyger, sprit, koppar och järn till Västafrika i utbyte mot förslavade afrikaner. De förslavade fraktades till plantager i Amerika och Västindien, varifrån socker, bomull, kaffe och tobak fördes tillbaka till Europa.",
+                question: "Vad var triangelhandeln och vilka varor fraktades mellan de tre världsdelarna?",
+                keywords: [
+                    { label: "Tre steg (Europa, Afrika, Amerika)", stems: ["tre steg", "triangel", "europa", "afrika", "amerika"] },
+                    { label: "Vapen, tyger, sprit & järn från Europa", stems: ["vapen", "tyg", "sprit", "koppar", "järn"] },
+                    { label: "Förslavade afrikaner från Västafrika", stems: ["förslavad", "slav", "afrikan"] },
+                    { label: "Plantager i Amerika & Västindien", stems: ["plantag", "västindien"] },
+                    { label: "Socker, bomull, kaffe & tobak till Europa", stems: ["socker", "bomull", "kaffe", "tobak"] }
+                ]
+            },
+            {
+                id: 53,
+                era: "Triangelhandeln & Slaveriet",
+                city: "Bristol – Slavhandelns kapitalstad",
+                shortName: "53. Bristol",
+                geoNote: "Sydvästra England • Hamnstad där köpmän och investerare finansierade slavskepp för vinst",
+                icon: "💰",
+                lon: -2.5879, lat: 51.4545,
+                fact: "Slavhandeln var ett ekonomiskt projekt som finansierades via den fria marknaden och styrdes av tillgång och efterfrågan. När européernas efterfrågan på råvaror som socker ökade krävdes enorma mängder billig arbetskraft på plantagerna. Istället för dyrare kontraktsanställda gick plantageägare och köpmän över till slavarbete för att maximera sina vinster.",
+                question: "Hur fungerade kapitalismen som drivkraft bakom den transatlantiska slavhandeln?",
+                keywords: [
+                    { label: "Tillgång och efterfrågan", stems: ["tillgång", "efterfrågan", "marknad"] },
+                    { label: "Efterfrågan på socker & råvaror", stems: ["socker", "råvar"] },
+                    { label: "Billig arbetskraft", stems: ["billig", "arbetskraft"] },
+                    { label: "Ersatte dyrare kontraktsanställda", stems: ["kontrakt", "dyr"] },
+                    { label: "Maximera vinster / Kapitalism", stems: ["vinst", "maximera", "kapital", "ekonom"] }
+                ]
+            },
+            {
+                id: 54,
+                era: "Triangelhandeln & Slaveriet",
+                city: "Essaka (Igboland) – Olaudah Equiano",
+                shortName: "54. Essaka",
+                geoNote: "Nuvarande Nigeria • Härifrån rövades 11-årige Olaudah Equiano bort över Atlanten",
+                icon: "📖",
+                lon: 6.9500, lat: 6.1500,
+                fact: "Olaudah Equiano var en nigeriansk pojke som förslavades som 11-åring och senare publicerade sin självbiografi i England 1789. Han beskrev överresan som en mardröm med en dödlig stank i de trånga och varma lastutrymmena under däck, där fångarna knappt kunde röra sig eller andas, avföringen svämmade över och han ofta avundades de döda som kastades överbord.",
+                question: "Vem var Olaudah Equiano och hur beskrev han förhållandena under överresan över Atlanten?",
+                keywords: [
+                    { label: "Nigeriansk pojke / Självbiografi (1789)", stems: ["nigeria", "självbiografi", "bok", "1789", "11-år"] },
+                    { label: "Trånga & varma lastutrymmen", stems: ["trång", "varm", "lastutrymme", "under däck"] },
+                    { label: "Dödlig stank & avföring", stems: ["stank", "lukt", "avföring", "smuts"] },
+                    { label: "Svårt att andas / röra sig", stems: ["andas", "röra", "kedj"] },
+                    { label: "Avundades de döda", stems: ["död", "överbord", "avund"] }
+                ]
+            },
+            {
+                id: 55,
+                era: "Triangelhandeln & Slaveriet",
+                city: "Savannah – Bomullsexportens hamn",
+                shortName: "55. Savannah",
+                geoNote: "Georgia, USA • Bomullshamn där Spinning Jenny drev på slavplantagernas expansion",
+                icon: "🧶",
+                lon: -81.0912, lat: 32.0809,
+                fact: "Spinning Jenny var en mekanisk spinnmaskin som utvecklades av James Hargreaves under 1760-talet och kunde spinna över 100 trådar samtidigt. När textilindustrin i Storbritannien mekaniserades exploderade efterfrågan på råbomull, vilket gjorde att antalet förslavade människor i USA åttafaldigades mellan 1784 och 1861.",
+                question: "Vad var Spinning Jenny och hur påverkade textilindustrins mekanisering slaveriet i USA?",
+                keywords: [
+                    { label: "Spinnmaskin (James Hargreaves)", stems: ["spinnmaskin", "hargreaves", "1760"] },
+                    { label: "Spann många trådar samtidigt", stems: ["tråd", "samtidigt", "100"] },
+                    { label: "Exploderande efterfrågan på råbomull", stems: ["bomull", "efterfrågan", "textil"] },
+                    { label: "Bomullsexporten ökade kraftigt", stems: ["export", "ökade", "mekaniser"] },
+                    { label: "Antalet slavar åttafaldigades", stems: ["åttafaldig", "8", "1784", "1861", "fler slav"] }
+                ]
+            },
+            {
+                id: 56,
+                era: "Triangelhandeln & Slaveriet",
+                city: "Natchez – Bomullsplantagerna",
+                shortName: "56. Natchez",
+                geoNote: "Mississippi, USA • Centrum för de stora plantagerna längs Mississippifloden",
+                icon: "⛓️",
+                lon: -91.4032, lat: 31.5604,
+                fact: "På plantagerna tvingades män, kvinnor och barn arbeta upp till 14 timmar om dagen, sex dagar i veckan under stekande sol med att skörda sockerrör eller plocka bomull. Slavägarna använde brutalt våld, piskor, kedjor och halsjärn, och förbjöd utbildning och läskunnighet så att de förslavade inte skulle kunna organisera motstånd.",
+                question: "Hur organiserades arbetet och kontrollen av förslavade människor på plantagerna?",
+                keywords: [
+                    { label: "Långa arbetsdagar (14 timmar / 6 dagar)", stems: ["14 timmar", "sex dagar", "6 dagar", "sol"] },
+                    { label: "Skörda sockerrör & plocka bomull", stems: ["sockerrör", "bomull", "skörd", "plock"] },
+                    { label: "Brutalt våld, piskor & kedjor", stems: ["våld", "pisk", "kedj", "halsjärn"] },
+                    { label: "Förbud mot läskunnighet & utbildning", stems: ["läs", "utbildning", "skriv", "skol"] },
+                    { label: "Förhindra rymningar & motstånd", stems: ["rymn", "motstånd", "lydig"] }
+                ]
+            },
+            {
+                id: 57,
+                era: "Triangelhandeln & Slaveriet",
+                city: "Cincinnati – Underjordiska järnvägen",
+                shortName: "57. Cincinnati",
+                geoNote: "Ohiofloden, USA • Viktig gränsstation där flyende slavar togs emot av abolitionister",
+                icon: "🛤️",
+                lon: -84.5120, lat: 39.1031,
+                fact: "Den underjordiska järnvägen var ett hemligt nätverk av slaverimotståndare (abolitionister) som hjälpte förslavade människor att fly från sydstaterna till nordstaterna eller Kanada. Hjälpare kallades 'konduktörer', säkra gömställen kallades 'stationer' och de flyende kallades 'passagerare'.",
+                question: "Vad innebar begreppet \"underjordiska järnvägen\" i USA under 1800-talet?",
+                keywords: [
+                    { label: "Hemligt nätverk av abolitionister", stems: ["hemlig", "nätverk", "abolitionist", "slaverimotstånd"] },
+                    { label: "Flykt från sydstaterna", stems: ["fly", "sydstater"] },
+                    { label: "Till nordstaterna eller Kanada", stems: ["nordstater", "kanada"] },
+                    { label: "Konduktörer (hjälpare)", stems: ["konduktör"] },
+                    { label: "Stationer & passagerare (kodord)", stems: ["station", "passagerare", "gömställe", "kodord"] }
+                ]
+            },
+            {
+                id: 58,
+                era: "Triangelhandeln & Slaveriet",
+                city: "Dorchester – Harriet Tubmans rutt",
+                shortName: "58. Dorchester",
+                geoNote: "Maryland, USA • Härifrån rymde Harriet Tubman och återvände 13 gånger för att befria andra",
+                icon: "🔦",
+                lon: -76.0784, lat: 38.5582,
+                fact: "Harriet Tubman var en före detta slav som flydde till friheten i nordstaterna 1849. Hon blev den underjordiska järnvägens mest berömda 'konduktör' och gjorde minst 13 livsfarliga resor tillbaka till Södern för att befria över 70 slavar direkt. Under inbördeskriget ledde hon även en militär räd i South Carolina.",
+                question: "Vilken roll spelade Harriet Tubman i kampen mot slaveriet?",
+                keywords: [
+                    { label: "Före detta slav som flydde (1849)", stems: ["1849", "flydde", "rymde", "före detta"] },
+                    { label: "Berömd konduktör", stems: ["konduktör", "underjordiska"] },
+                    { label: "Minst 13 resor till Södern", stems: ["13", "resor", "södern"] },
+                    { label: "Befriade över 70 slavar", stems: ["70", "befria", "rädda"] },
+                    { label: "Militär räd i inbördeskriget", stems: ["militär", "räd", "inbördeskrig", "south carolina"] }
+                ]
+            },
+            {
+                id: 59,
+                era: "Triangelhandeln & Slaveriet",
+                city: "Akron – Sojourner Truths tal",
+                shortName: "59. Akron",
+                geoNote: "Ohio, USA • Här höll Sojourner Truth sitt berömda tal för kvinnors och svartas rättigheter",
+                icon: "📢",
+                lon: -81.5190, lat: 41.0814,
+                fact: "Sojourner Truth föddes i slaveri men krävde och nådde sin frihet. Hon blev en framstående talare, slaverimotståndare och feminist som under sin livstid kämpade orädd mot både rasism och kvinnoförtryck.",
+                question: "Vem var Sojourner Truth och vad kämpade hon för?",
+                keywords: [
+                    { label: "Föddes i slaveri / Blev fri", stems: ["slaveri", "fri"] },
+                    { label: "Framstående talare", stems: ["talare", "tal"] },
+                    { label: "Slaverimotståndare (Abolitionist)", stems: ["slaverimotstånd", "abolitionist", "avskaffa"] },
+                    { label: "Feminist / Kvinnors rättigheter", stems: ["feminist", "kvinn"] },
+                    { label: "Mot rasism & förtryck", stems: ["rasism", "förtryck", "jämlik"] }
+                ]
+            },
+            {
+                id: 60,
+                era: "Triangelhandeln & Slaveriet",
+                city: "Cape Coast – Svenska Carolusborg",
+                shortName: "60. Carolusborg",
+                geoNote: "Nuvarande Ghana • Svenska Afrikakompaniets slavfort vid udden Cabo Corso på 1650-talet",
+                icon: "🏰",
+                lon: -1.2414, lat: 5.1036,
+                fact: "Carolusborg var ett handelsfort som Svenska Afrikakompaniet uppförde under 1650-talet vid udden Cabo Corso i nuvarande Ghana. Fortet användes av svenskarna som handelsstation och uppsamlingsplats för förslavade afrikaner innan det övertogs av andra kolonialmakter och döptes om till Cape Coast Castle.",
+                question: "Vad var det svenska slavfortet Carolusborg (Cabo Corso)?",
+                keywords: [
+                    { label: "Svenska Afrikakompaniet", stems: ["afrikakompani", "svensk"] },
+                    { label: "1650-talet", stems: ["1650"] },
+                    { label: "Cabo Corso / Ghana", stems: ["cabo corso", "ghana", "cape coast"] },
+                    { label: "Handelsfort & uppsamlingsplats", stems: ["handelsfort", "handelsstation", "uppsamling", "fort"] },
+                    { label: "För förslavade afrikaner", stems: ["slav", "afrikan"] }
+                ]
+            },
+            {
+                id: 61,
+                era: "Triangelhandeln & Slaveriet",
+                city: "Gustavia – Svenska S:t Barthélemy",
+                shortName: "61. Gustavia",
+                geoNote: "S:t Barthélemy, Karibien • Svensk koloni 1784 och frihamn för internationell slavhandel",
+                icon: "🏝️",
+                lon: -62.8498, lat: 17.8962,
+                fact: "Sverige förvärvade ön S:t Barthélemy från Frankrike år 1784 av kung Gustav III i utbyte mot franska handelsrättigheter i Göteborg. Eftersom ön saknade färskvatten för stora sockerplantager gjorde svenskarna om huvudstaden Gustavia till en frihamn och omlastningsplats för den internationella slavhandeln.",
+                question: "Hur fick Sverige ön S:t Barthélemy och vad användes ön till under det svenska styret?",
+                keywords: [
+                    { label: "Från Frankrike (1784 / Gustav III)", stems: ["frankrike", "1784", "gustav iii"] },
+                    { label: "Handelsrättigheter i Göteborg", stems: ["göteborg", "handelsrättighet", "byte"] },
+                    { label: "Brist på färskvatten / inga plantager", stems: ["färskvatten", "vatten", "plantag"] },
+                    { label: "Frihamn i Gustavia", stems: ["frihamn", "gustavia"] },
+                    { label: "Omlastningsplats för slavhandeln", stems: ["omlastning", "slavhandel", "handel"] }
+                ]
+            },
+            {
+                id: 62,
+                era: "Triangelhandeln & Slaveriet",
+                city: "Leufsta bruk – Svenskt voyagejärn",
+                shortName: "62. Leufsta bruk",
+                geoNote: "Uppland, Sverige • Svenska järnbruk som tillverkade stångjärn till slavhandeln",
+                icon: "⚒️",
+                lon: 17.8833, lat: 60.4167,
+                fact: "Voyagejärn var specialproducerat och måttbeställt stångjärn från svenska järnbruk som exporterades i stora mängder till brittiska slavhandlare. Järnet användes som valuta vid köp av förslavade människor i Västafrika, samt till tillverkning av slavbojor, kättingar och skeppsbeslag.",
+                question: "Vad var \"voyagejärn\" och vilken roll spelade svenskt järn i slavhandeln?",
+                keywords: [
+                    { label: "Specialproducerat stångjärn", stems: ["stångjärn", "järnbruk", "måttbeställ", "special"] },
+                    { label: "Exporterades till brittiska slavhandlare", stems: ["brittisk", "export", "slavhandlar"] },
+                    { label: "Valuta i Västafrika", stems: ["valuta", "betal", "köp", "västafrika"] },
+                    { label: "Slavbojor & kättingar", stems: ["boj", "kätting", "kedj"] },
+                    { label: "Skeppsbeslag", stems: ["skepp", "beslag"] }
+                ]
+            },
+            {
+                id: 63,
+                era: "Triangelhandeln & Slaveriet",
+                city: "Fort Oscar – 1787 års svenska slavlag",
+                shortName: "63. Fort Oscar",
+                geoNote: "Gustavia, S:t Barthélemy • Där den svenska kolonialförvaltningen upprätthöll 1787 års slavlag",
+                icon: "⚖️",
+                lon: -62.8550, lat: 17.9010,
+                fact: "1787 års svenska slavlag delade in befolkningen på ön i 'vita', 'fria kulörta/svarta' och 'slavar'. Lagen styrde de förslavades liv med stränga förbud som utegångsförbud efter klockan tio på kvällen och förbud mot dans och sammankomster, samt införde spöstraff och dödsstraff.",
+                question: "Vad innebar 1787 års svenska slavlag på S:t Barthélemy?",
+                keywords: [
+                    { label: "Delade in i tre grupper (vita, fria, slavar)", stems: ["vita", "kulört", "svarta", "tre", "indel"] },
+                    { label: "Utegångsförbud (efter kl. 22)", stems: ["utegångsförbud", "tio", "22", "kväll"] },
+                    { label: "Förbud mot dans & sammankomster", stems: ["dans", "sammankomst", "möte"] },
+                    { label: "Spöstraff & dödsstraff", stems: ["spöstraff", "dödsstraff", "straff"] },
+                    { label: "Styrde de förslavades liv", stems: ["förslavad", "slav", "kontroll"] }
+                ]
+            },
+            {
+                id: 64,
+                era: "Triangelhandeln & Slaveriet",
+                city: "Stockholm – Riksdagens friköp 1847",
+                shortName: "64. Stockholm",
+                geoNote: "Sverige • Här beslutade riksdagen att köpa loss de sista slavarna på S:t Barthélemy 1847",
+                icon: "📜",
+                lon: 18.0686, lat: 59.3293,
+                fact: "Det svenska slaveriet avskaffades officiellt den 9 oktober 1847 på S:t Barthélemy. Efter år av debatter i riksdagen beslutades 1845 att den svenska staten skulle avsätta pengar för att köpa loss de drygt 500 återstående slavarna från deras ägare och förklara dem fria.",
+                question: "När avskaffades slaveriet officiellt i det svenska väldet och hur gick det till?",
+                keywords: [
+                    { label: "9 oktober 1847", stems: ["1847", "oktober"] },
+                    { label: "S:t Barthélemy", stems: ["barthélemy", "barthelemy"] },
+                    { label: "Beslut i riksdagen (1845)", stems: ["riksdag", "1845", "debatt"] },
+                    { label: "Staten köpte loss slavarna", stems: ["köp", "ersättning", "pengar", "staten"] },
+                    { label: "Drygt 500 slavar blev fria", stems: ["500", "fria"] }
+                ]
+            },
+            {
+                id: 65,
+                era: "Triangelhandeln & Slaveriet",
+                city: "Hull – William Wilberforce & 1833",
+                shortName: "65. Hull",
+                geoNote: "England • Hemstad för slaverimotståndaren Wilberforce och debatten om 1833 års förbud",
+                icon: "📚",
+                lon: -0.3274, lat: 53.7676,
+                fact: "Äldre forskning (Eric Williams) hävdade att Storbritanniens slaveriförbud 1833 främst berodde på att slaveriet blivit ekonomiskt olönsamt. Nyare forskning visar att slavindustrin fortfarande var lönsam, men att förbudet möjliggjordes när religiösa och moraliska folkrörelser samverkade med nya ekonomiska intressen för fri arbetskraft och industri.",
+                question: "Vilka var orsakerna till att Storbritannien förbjöd slaveriet 1833 enligt äldre respektive nyare forskning?",
+                keywords: [
+                    { label: "Äldre: Ekonomiskt olönsamt (Eric Williams)", stems: ["olönsam", "williams", "äldre"] },
+                    { label: "Nyare: Fortfarande lönsamt", stems: ["lönsam", "nyare"] },
+                    { label: "Religiösa & moraliska folkrörelser", stems: ["religiös", "moral", "folkrörelse", "kyrk"] },
+                    { label: "Fri betald arbetskraft", stems: ["fri arbetskraft", "betald", "lön"] },
+                    { label: "Teknikintensiv industri", stems: ["industri", "teknik", "ekonom"] }
+                ]
+            },
+            {
+                id: 66,
+                era: "Triangelhandeln & Slaveriet",
+                city: "Westminster – 20 miljoner pund",
+                shortName: "66. Westminster",
+                geoNote: "London, England • Parlamentet som betalade slavägarna 20 miljoner pund men slavarna noll",
+                icon: "💷",
+                lon: -0.1246, lat: 51.4995,
+                fact: "Det brittiska parlamentet avsatte den enorma summan 20 miljoner pund (cirka 40 % av den brittiska årsbudgeten) för att ersätta de slavägare som förlorade sin egendom. De cirka 800 000 förslavade människorna som släpptes fria fick däremot inte någon ersättning alls.",
+                question: "Hur kompenserades slavägare jämfört med de förslavade när slaveriet avskaffades i brittiska imperiet?",
+                keywords: [
+                    { label: "20 miljoner pund till slavägarna", stems: ["20 miljoner", "pund", "slavägare"] },
+                    { label: "Cirka 40 % av årsbudgeten", stems: ["40", "årsbudget", "budget"] },
+                    { label: "Ersättning för förlorad egendom", stems: ["egendom", "ersättning", "kompens"] },
+                    { label: "800 000 förslavade befriades", stems: ["800 000", "800000", "förslavad"] },
+                    { label: "Ingen ersättning alls till de fria", stems: ["ingen", "inget", "noll", "utan"] }
+                ]
+            },
+            {
+                id: 67,
+                era: "Triangelhandeln & Slaveriet",
+                city: "Port-au-Prince – Haitis revolution",
+                shortName: "67. Haiti",
+                geoNote: "Santo Domingo (Haiti) • Platsen för det framgångsrika slavupproret 1791",
+                icon: "🔥",
+                lon: -72.3074, lat: 18.5944,
+                fact: "Den 23 augusti 1791 bröt ett omfattande slavuppror ut på den franska kolonin Santo Domingo. Upproret leddes av den tidigare förslavade Toussaint Louverture och ledde till att Haiti till slut blev en självständig nation och avskaffade slaveriet.",
+                question: "Vad hände på ön Santo Domingo (Haiti) 1791 och vem ledde upproret?",
+                keywords: [
+                    { label: "Slavuppror (23 augusti 1791)", stems: ["uppror", "1791", "revolt"] },
+                    { label: "Franska kolonin Santo Domingo", stems: ["santo domingo", "fransk", "koloni"] },
+                    { label: "Toussaint Louverture", stems: ["toussaint", "louverture"] },
+                    { label: "Haiti blev självständigt", stems: ["haiti", "självständig"] },
+                    { label: "Slaveriet avskaffades", stems: ["avskaffa", "fri"] }
+                ]
+            },
+            {
+                id: 68,
+                era: "Triangelhandeln & Slaveriet",
+                city: "Genève – Kampen mot nutida slaveri",
+                shortName: "68. Genève",
+                geoNote: "Schweiz • FN:s kontor där arbetet mot tvångsarbete, skuldslaveri och människohandel samordnas",
+                icon: "🌐",
+                lon: 6.1432, lat: 46.2044,
+                fact: "Nutida slaveri innebär att människor hålls i tvångsarbete eller slavliknande förhållanden trots att slaveri är olagligt i hela världen. Skuldslaveri är en av de vanligaste formerna där fattiga personer lånar pengar och tvingas arbeta av skulden under förhållanden där räntan är högre än lönen.",
+                question: "Hur definieras nutida slaveri och vad innebär begreppet skuldslaveri?",
+                keywords: [
+                    { label: "Tvångsarbete / Slavliknande förhållanden", stems: ["tvångsarbete", "slavliknande", "tvång"] },
+                    { label: "Olagligt i hela världen", stems: ["olaglig", "förbjud"] },
+                    { label: "Skuldslaveri (arbeta av lån/skuld)", stems: ["skuldslaveri", "skuld", "lån"] },
+                    { label: "Räntan högre än lönen", stems: ["ränta", "lön", "fattig"] },
+                    { label: "Omöjligt att nå frihet", stems: ["omöjlig", "frihet", "fast"] }
+                ]
+            },
+            {
+                id: 69,
+                era: "Triangelhandeln & Slaveriet",
+                city: "New Delhi – Nutida slaveri i siffror",
+                shortName: "69. New Delhi",
+                geoNote: "Sydasien • Region där miljontals människor och barn drabbas av nutida tvångsarbete",
+                icon: "📊",
+                lon: 77.2090, lat: 28.6139,
+                fact: "FN beräknar att minst 12 miljoner människor lever under slavliknande förhållanden i världen idag, medan flera oberoende organisationer uppskattar att siffran är så hög som 27 miljoner. Ungefär hälften av alla som drabbas är barn.",
+                question: "Hur många människor beräknas leva under slavliknande förhållanden i världen idag?",
+                keywords: [
+                    { label: "FN: Minst 12 miljoner", stems: ["12 miljoner", "fn"] },
+                    { label: "Oberoende organisationer: Upp till 27 miljoner", stems: ["27 miljoner", "organisation"] },
+                    { label: "Slavliknande förhållanden", stems: ["slavliknande", "tvång"] },
+                    { label: "Ungefär hälften är barn", stems: ["hälften", "50", "barn"] },
+                    { label: "Globalt problem idag", stems: ["världen", "idag", "miljoner"] }
+                ]
+            },
+            {
+                id: 70,
+                era: "Medborgarrättsrörelsen",
+                city: "Montgomery – Bussbojkotten 1955",
+                shortName: "70. Montgomery",
+                geoNote: "Alabama, USA • Där Rosa Parks vägrade lämna sin bussplats den 1 december 1955",
+                icon: "🚌",
+                lon: -86.3077, lat: 32.3792,
+                fact: "Bussbojkotten utlöstes den 1 december 1955 när Rosa Parks, en svart sömmerska i Montgomery, Alabama, vägrade lämna sin sittplats på bussen till en vit man och blev arresterad. De svarta i staden, under ledning av Martin Luther King, bojkottade bussarna tills rasåtskillnaden förklarades olaglig.",
+                question: "Vad var bussbojkotten i Montgomery 1955 och vad utlöste den?",
+                keywords: [
+                    { label: "Rosa Parks (1 december 1955)", stems: ["rosa parks", "parks", "1955"] },
+                    { label: "Vägrade lämna sin sittplats", stems: ["sittplats", "plats", "buss", "vägrade"] },
+                    { label: "Arresterades", stems: ["arrester", "greps", "fängsl"] },
+                    { label: "Martin Luther King & bojkott", stems: ["bojkott", "king", "martin luther"] },
+                    { label: "Rasåtskillnaden förklarades olaglig", stems: ["olaglig", "högsta domstol", "rasåtskillnad", "segregation"] }
+                ]
+            },
+            {
+                id: 71,
+                era: "Medborgarrättsrörelsen",
+                city: "Atlanta – Martin Luther Kings icke-våld",
+                shortName: "71. Atlanta",
+                geoNote: "Georgia, USA • Martin Luther Kings födelsestad och centrum för fredlig civil olydnad",
+                icon: "🕊️",
+                lon: -84.3880, lat: 33.7490,
+                fact: "Martin Luther King använde strikt icke-våld (pacifism) och civil olydnad, en filosofi inspirerad av den indiske ledaren Mahatma Gandhi. Metoderna bestod av fredliga demonstrationer, sittstrejker, bussbojkotter och stormarscher.",
+                question: "Vilken filosofi och vilka metoder använde Martin Luther King i sin kamp?",
+                keywords: [
+                    { label: "Icke-våld / Pacifism", stems: ["icke-våld", "ickevåld", "pacifism", "fredlig"] },
+                    { label: "Civil olydnad", stems: ["civil olydnad", "olydnad"] },
+                    { label: "Inspirerad av Mahatma Gandhi", stems: ["gandhi", "indien"] },
+                    { label: "Demonstrationer & stormarscher", stems: ["demonstration", "marsch"] },
+                    { label: "Sittstrejker & bussbojkotter", stems: ["sittstrejk", "bojkott", "strejk"] }
+                ]
+            },
+            {
+                id: 72,
+                era: "Medborgarrättsrörelsen",
+                city: "Anniston – Freedom Rides 1961",
+                shortName: "72. Anniston",
+                geoNote: "Alabama, USA • Här attackerades Freedom Riders-bussar av Ku Klux Klan sommaren 1961",
+                icon: "✊",
+                lon: -85.8316, lat: 33.6598,
+                fact: "'Freedom Rides' var resor där svarta och vita aktivister åkte tillsammans i bussar genom USA:s sydstater sommaren 1961 för att utmana och stoppa den olagliga rassegregationen på busstationer och i vänthallar. De möttes av brutalt våld från rasister och Ku Klux Klan.",
+                question: "Vad var \"Freedom Rides\" sommaren 1961 i USA?",
+                keywords: [
+                    { label: "Svarta & vita aktivister tillsammans", stems: ["svarta och vita", "aktivist", "tillsammans"] },
+                    { label: "Bussresor genom sydstaterna (1961)", stems: ["buss", "sydstater", "1961"] },
+                    { label: "Utmana rassegregation på busstationer", stems: ["segregation", "rasåtskillnad", "station", "vänthall"] },
+                    { label: "Olaglig segregation", stems: ["olaglig", "lag"] },
+                    { label: "Våld från Ku Klux Klan & rasister", stems: ["våld", "klan", "rasist", "överfall"] }
+                ]
+            },
+            {
+                id: 73,
+                era: "Medborgarrättsrörelsen",
+                city: "Lincolnmonumentet – \"I Have a Dream\"",
+                shortName: "73. Lincolnmonumentet",
+                geoNote: "Washington D.C. • Platsen för Marschen till Washington den 28 augusti 1963",
+                icon: "🎤",
+                lon: -77.0502, lat: 38.8893,
+                fact: "Den 28 augusti 1963 höll Martin Luther King talet 'I Have a Dream' inför 250 000 människor vid Marschen till Washington framför Lincolnmonumentet. Budskapet var hans dröm om en nation där människor inte bedöms efter hudfärg utan efter sin personlighet, och där barn till slavar och slavägare lever i broderskap.",
+                question: "När höll Martin Luther King sitt berömda tal \"I Have a Dream\" och vad var budskapet?",
+                keywords: [
+                    { label: "28 augusti 1963", stems: ["1963", "augusti"] },
+                    { label: "250 000 människor / Marschen till Washington", stems: ["250 000", "250000", "marsch", "lincoln"] },
+                    { label: "Bedömas efter personlighet, inte hudfärg", stems: ["hudfärg", "personlighet", "karaktär"] },
+                    { label: "Jämlikhet & broderskap", stems: ["jämlik", "broderskap", "tillsammans"] },
+                    { label: "Slavars och slavägares barn", stems: ["barn", "slav", "framtid"] }
+                ]
+            },
+            {
+                id: 74,
+                era: "Avkoloniseringen",
+                city: "Placentia Bay – Atlantdeklarationen",
+                shortName: "74. Placentia Bay",
+                geoNote: "Newfoundland • Här undertecknades Atlantdeklarationen under andra världskriget",
+                icon: "📜",
+                lon: -54.0000, lat: 47.2500,
+                fact: "Atlantdeklarationen var ett dokument från andra världskriget som slog fast att alla folk har rätt till självbestämmande och frihet. Koloniserade folk använde dokumentet som argument mot kolonialmakterna genom att påpeka motsägelsen i att Europa slogs mot nazismen samtidigt som de behöll sina egna kolonier.",
+                question: "Vad var Atlantdeklarationen och hur använde kolonier den i sin kamp för självständighet?",
+                keywords: [
+                    { label: "Dokument från andra världskriget", stems: ["andra världskrig", "världskrig", "1941"] },
+                    { label: "Alla folks rätt till självbestämmande", stems: ["självbestämmande", "frihet", "alla folk"] },
+                    { label: "Argument mot kolonialmakterna", stems: ["argument", "koloni", "självständig"] },
+                    { label: "Motsägelse / Dubbelmoral", stems: ["motsäg", "dubbelmoral", "hyckleri"] },
+                    { label: "Kamp mot nazismen men behöll kolonier", stems: ["nazism", "behöll", "fri"] }
+                ]
+            },
+            {
+                id: 75,
+                era: "Avkoloniseringen",
+                city: "Lagos – \"Afrikas år\" 1960",
+                shortName: "75. Lagos",
+                geoNote: "Nigeria • Ett av de 17 afrikanska länder som blev självständiga under \"Afrikas år\" 1960",
+                icon: "🌍",
+                lon: 3.3792, lat: 6.5244,
+                fact: "År 1960 kallas 'Afrikas år' eftersom inte mindre än 17 afrikanska länder blev självständiga från sina europeiska kolonialmakter under detta enda år i en omfattande avkoloniseringsvåg. Samtidigt hade rasbiologi och 'den vite mannens börda' tidigare använts för att rättfärdiga kolonialism och förtryck.",
+                question: "Vad hände under \"Afrikas år\" 1960, och hur hade rasbiologin samt idén om \"den vite mannens börda\" tidigare använts?",
+                keywords: [
+                    { label: "17 afrikanska länder blev självständiga (1960)", stems: ["17", "1960", "självständig", "avkoloniser"] },
+                    { label: "Från europeiska kolonialmakter", stems: ["kolonialmakt", "koloni", "europa"] },
+                    { label: "Den vite mannens börda (plikt att styra)", stems: ["vite mannens börda", "börda", "civiliser", "plikt"] },
+                    { label: "Rasbiologi / Vetenskapligt sken", stems: ["rasbiologi", "vetenskap", "lägre stående"] },
+                    { label: "Rättfärdiga slaveri & imperialism", stems: ["rättfärdig", "imperialism", "rasism", "förtryck"] }
+                ]
             }
         ];
 
@@ -1415,7 +1855,7 @@
         // ============================================================================
         // 4. SPELTILLSTÅND & SPARANDE
         // ============================================================================
-        const SAVE_KEY = 'revolutionsresan_v5_save';
+        const SAVE_KEY = 'revolutionsresan_v6_save';
         const startPos = geoToWorld(2.1204, 48.8049);
 
         let state = {
@@ -1565,6 +2005,16 @@
                 state.targetX = pt.x;
                 state.targetY = pt.y;
                 if (state.zoom < 4.5) state.zoom = 5.5;
+            } else if (region === 'africa') {
+                const pt = geoToWorld(-1.3, 6.0);
+                state.targetX = pt.x;
+                state.targetY = pt.y;
+                if (state.zoom < 2.5) state.zoom = 3.2;
+            } else if (region === 'civilrights') {
+                const pt = geoToWorld(-84.5, 34.0);
+                state.targetX = pt.x;
+                state.targetY = pt.y;
+                if (state.zoom < 3.5) state.zoom = 4.2;
             } else {
                 const pt = geoToWorld(-75.16, 39.95);
                 state.targetX = pt.x;
@@ -1573,30 +2023,6 @@
             }
             const lbl = document.getElementById('zoom-level-label');
             if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
-        }
-
-        canvas.addEventListener('wheel', (e) => {
-            e.preventDefault();
-            changeZoom(e.deltaY < 0 ? 1 : -1);
-        }, { passive: false });
-
-        function flyToRegion(region) {
-            if (region === 'europe') {
-                const pt = geoToWorld(2.35, 48.85);
-                state.targetX = pt.x;
-                state.targetY = pt.y;
-                if (state.zoom < 4.5) state.zoom = 5.2;
-            } else if (region === 'britain') {
-                const pt = geoToWorld(-1.8, 53.5);
-                state.targetX = pt.x;
-                state.targetY = pt.y;
-                if (state.zoom < 4.5) state.zoom = 5.5;
-            } else {
-                const pt = geoToWorld(-75.16, 39.95);
-                state.targetX = pt.x;
-                state.targetY = pt.y;
-                if (state.zoom < 4.5) state.zoom = 5.2;
-            }
         }
 
         canvas.addEventListener('click', (e) => {
@@ -1646,11 +2072,11 @@
         // 7. MINIKARTA, RANG & UI
         // ============================================================================
         function getPlayerRank(completedCities) {
-            if (completedCities >= 51) return "👑 Historiens Stormästare";
+            if (completedCities >= 75) return "👑 Världshistoriens Stormästare";
+            if (completedCities >= 55) return "✊ Frihets- & Rättighetskämpe";
             if (completedCities >= 38) return "⚙️ Industrins Pionjär";
-            if (completedCities >= 24) return "🗽 Frihetskämpe";
-            if (completedCities >= 10) return "📜 Revolutionshjälte";
-            if (completedCities >= 3) return "💡 Upplysningstänkare";
+            if (completedCities >= 24) return "🗽 Revolutionshjälte";
+            if (completedCities >= 8) return "💡 Upplysningstänkare";
             return "🧭 Nyfiken Resenär";
         }
 
@@ -1669,7 +2095,9 @@
                         ? 'bg-slate-800 text-blue-300 border-blue-500/40'
                         : idx < 26
                         ? 'bg-slate-800 text-red-300 border-red-500/40'
-                        : 'bg-slate-800 text-amber-300 border-amber-500/40'
+                        : idx < 51
+                        ? 'bg-slate-800 text-amber-300 border-amber-500/40'
+                        : 'bg-slate-800 text-purple-300 border-purple-500/40'
                 }`;
                 dot.textContent = st.id;
                 dot.title = `${st.city} (${count}/5 nyckelord)`;
@@ -1677,6 +2105,8 @@
                     state.targetX = st.x;
                     state.targetY = st.y + (3 / state.zoom);
                     if (state.zoom < 6.0) state.zoom = 8.0;
+                    const lbl = document.getElementById('zoom-level-label');
+                    if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
                 };
                 container.appendChild(dot);
             });
@@ -1945,27 +2375,32 @@
             const speed = (baseSpeed / state.zoom) * dt;
             let dx = 0;
             let dy = 0;
-
-            if (keys.left) dx -= 1;
-            if (keys.right) dx += 1;
-            if (keys.up) dy -= 1;
-            if (keys.down) dy += 1;
-
             let moving = false;
+
+            if (keys.left) dx -= speed;
+            if (keys.right) dx += speed;
+            if (keys.up) dy -= speed;
+            if (keys.down) dy += speed;
+
             if (dx !== 0 || dy !== 0) {
-                const len = Math.hypot(dx, dy);
-                state.playerX = Math.max(40, Math.min(WORLD_W - 40, state.playerX + (dx / len) * speed));
-                state.playerY = Math.max(60, Math.min(WORLD_H - 60, state.playerY + (dy / len) * speed));
-                if (dx !== 0) state.facing = Math.sign(dx);
+                if (dx !== 0 && dy !== 0) {
+                    dx *= 0.7071;
+                    dy *= 0.7071;
+                }
+                state.playerX += dx;
+                state.playerY += dy;
+                if (dx < 0) state.facing = -1;
+                if (dx > 0) state.facing = 1;
                 moving = true;
             } else if (state.targetX !== null && state.targetY !== null) {
                 const diffX = state.targetX - state.playerX;
                 const diffY = state.targetY - state.playerY;
                 const dist = Math.hypot(diffX, diffY);
-                if (dist > speed * 0.8) {
+                if (dist > speed) {
                     state.playerX += (diffX / dist) * speed;
                     state.playerY += (diffY / dist) * speed;
-                    if (Math.abs(diffX) > 0.1) state.facing = Math.sign(diffX);
+                    if (diffX < -0.05) state.facing = -1;
+                    if (diffX > 0.05) state.facing = 1;
                     moving = true;
                 } else {
                     state.playerX = state.targetX;
@@ -1975,6 +2410,8 @@
                 }
             }
 
+            state.playerX = Math.max(40, Math.min(WORLD_W - 40, state.playerX));
+            state.playerY = Math.max(60, Math.min(WORLD_H - 60, state.playerY));
             state.walkFrame = moving ? state.walkFrame + 0.35 * dt : 0;
 
             const camLerp = 1 - Math.pow(0.82, dt);
@@ -1983,7 +2420,14 @@
 
             const onLand = isOnLand(state.playerX, state.playerY);
             const playerLonLat = projection.invert([state.playerX, state.playerY]) || [0, 0];
-            const regionKey = !onLand ? `sea_${playerLonLat[1].toFixed(0)}_${playerLonLat[0].toFixed(0)}` : playerLonLat[0] > -30 ? 'eu' : 'na';
+            const regionKey = !onLand
+                ? `sea_${playerLonLat[1].toFixed(0)}_${playerLonLat[0].toFixed(0)}`
+                : playerLonLat[0] > -30 && playerLonLat[1] < 35
+                ? 'af'
+                : playerLonLat[0] > -30
+                ? 'eu'
+                : 'na';
+
             if (regionKey !== lastRegionState) {
                 lastRegionState = regionKey;
                 const regFlag = document.getElementById('region-flag');
@@ -1991,16 +2435,20 @@
                 const regSub = document.getElementById('region-sub');
                 if (!onLand) {
                     regFlag.textContent = '⛵';
-                    regTitle.textContent = 'Atlanten • Sjöresa';
-                    regSub.textContent = `${Math.abs(playerLonLat[1]).toFixed(0)}°N, ${Math.abs(playerLonLat[0]).toFixed(0)}°V • Seglar mellan kontinenterna`;
-                } else if (playerLonLat[0] > -30) {
+                    regTitle.textContent = 'Världshaven • Sjöresa';
+                    regSub.textContent = `${Math.abs(playerLonLat[1]).toFixed(0)}°${playerLonLat[1] >= 0 ? 'N' : 'S'}, ${Math.abs(playerLonLat[0]).toFixed(0)}°${playerLonLat[0] >= 0 ? 'Ö' : 'V'} • Seglar mellan kontinenterna`;
+                } else if (regionKey === 'af') {
+                    regFlag.textContent = '🌍';
+                    regTitle.textContent = 'Afrika • Triangelhandeln & Avkoloniseringen';
+                    regSub.textContent = 'Utforska Elmina, Carolusborg, Essaka & Lagos';
+                } else if (regionKey === 'eu') {
                     regFlag.textContent = '🇪🇺';
-                    regTitle.textContent = 'Europa • Franska & Industriella rev.';
-                    regSub.textContent = 'Besök städerna 1–13 (Frankrike) & 27–51 (Storbritannien/Sverige)';
+                    regTitle.textContent = 'Europa • Revolutioner & Industri';
+                    regSub.textContent = 'Besök städerna i Frankrike, Storbritannien, Sverige & Schweiz';
                 } else {
                     regFlag.textContent = '🇺🇸';
-                    regTitle.textContent = 'Nordamerika • Amerikanska Revolutionen';
-                    regSub.textContent = 'Besök städerna 14–26 (samt Chicago & Titusville)';
+                    regTitle.textContent = 'Amerika & Karibien';
+                    regSub.textContent = 'Frihetskriget, Slaveriet, S:t Barthélemy, Haiti & Medborgarrätt';
                 }
             }
 
