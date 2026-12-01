@@ -47,7 +47,7 @@
                         Nyfiken Resenär
                     </span>
                 </div>
-                <p id="version-subtitle" class="text-[11px] text-slate-400 hidden md:block">Världskarta • 130 historiska städer (v2.4)</p>
+                <p id="version-subtitle" class="text-[11px] text-slate-400 hidden md:block">Världskarta • 130 historiska städer (v2.9)</p>
             </div>
         </div>
 
@@ -78,19 +78,19 @@
     <!-- HUVUDYTA: 2D Världskarta -->
     <main class="relative flex-1 w-full overflow-hidden bg-[#0b192c] flex flex-col">
         
-        <!-- Snabbhopp / Stadslista högst upp med epok-filter så alla 130 städer syns tydligt -->
-        <div class="absolute top-2.5 left-1/2 -translate-x-1/2 z-10 w-[95%] max-w-5xl bg-slate-950/92 px-3 py-1.5 rounded-xl border border-slate-800/90 flex items-center gap-1.5 shadow-lg">
-            <div class="flex items-center gap-1 flex-shrink-0 border-r border-slate-800 pr-2 mr-1">
-                <button onclick="setEraFilter('all')" class="era-filter-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500 text-slate-950 cursor-pointer" data-era="all">Alla (130)</button>
-                <button onclick="setEraFilter('rev')" class="era-filter-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-blue-300 hover:bg-slate-700 cursor-pointer" data-era="rev">1–26</button>
-                <button onclick="setEraFilter('ind')" class="era-filter-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-amber-300 hover:bg-slate-700 cursor-pointer" data-era="ind">27–51</button>
-                <button onclick="setEraFilter('slav')" class="era-filter-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-purple-300 hover:bg-slate-700 cursor-pointer" data-era="slav">52–75</button>
-                <button onclick="setEraFilter('imp')" class="era-filter-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-teal-300 hover:bg-slate-700 cursor-pointer" data-era="imp">76–100</button>
-                <button onclick="setEraFilter('ww1')" class="era-filter-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-rose-300 hover:bg-slate-700 cursor-pointer" data-era="ww1">101–130</button>
+        <!-- Ren & kompakt epok- och stadsväljare högst upp -->
+        <div class="absolute top-2.5 left-1/2 -translate-x-1/2 z-10 w-[95%] max-w-3xl bg-slate-950/92 px-3 py-1.5 rounded-xl border border-slate-800/90 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+            <div class="flex items-center gap-1 flex-wrap">
+                <button onclick="setEraFilter('all')" class="era-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 cursor-pointer" data-era="all">Alla (130)</button>
+                <button onclick="setEraFilter('rev')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-blue-300 hover:bg-slate-700 cursor-pointer" data-era="rev">1–26 Rev.</button>
+                <button onclick="setEraFilter('ind')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-amber-300 hover:bg-slate-700 cursor-pointer" data-era="ind">27–51 Ind.</button>
+                <button onclick="setEraFilter('slav')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-purple-300 hover:bg-slate-700 cursor-pointer" data-era="slav">52–75 Slav.</button>
+                <button onclick="setEraFilter('imp')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-teal-300 hover:bg-slate-700 cursor-pointer" data-era="imp">76–100 Imp.</button>
+                <button onclick="setEraFilter('ww1')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-rose-300 hover:bg-slate-700 cursor-pointer" data-era="ww1">101–130 VK1</button>
             </div>
-            <div class="flex items-center gap-1.5 overflow-x-auto flex-1 py-0.5" id="minimap-container" title="Klicka på en siffra för att resa direkt till den staden">
-                <!-- Fylls med JS -->
-            </div>
+            <select id="station-select" onchange="if(this.value) jumpToStation(Number(this.value))" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1 outline-none focus:border-amber-400 max-w-[190px] sm:max-w-[230px] cursor-pointer">
+                <option value="">📍 Snabbhoppa till stad...</option>
+            </select>
         </div>
 
         <!-- Kartkontroller (Zoom & Regionhopp) till höger -->
@@ -150,8 +150,6 @@
     <!-- MODAL 1: FRÅGA & FAKTA -->
     <div id="question-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
         <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]">
-            
-            <!-- Modal Header -->
             <div class="bg-gradient-to-r from-slate-950 to-slate-900 px-5 py-4 border-b border-slate-800 flex items-center justify-between">
                 <div class="flex items-center gap-2.5 flex-wrap">
                     <span id="modal-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
@@ -171,10 +169,7 @@
                 </button>
             </div>
 
-            <!-- Modal Body -->
             <div class="p-5 overflow-y-auto space-y-4">
-                
-                <!-- Bakgrundsfakta -->
                 <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-4">
                     <div class="flex items-center justify-between mb-1.5">
                         <span class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
@@ -189,7 +184,6 @@
                     </p>
                 </div>
 
-                <!-- Frågan -->
                 <div class="bg-amber-950/30 border border-amber-500/30 rounded-xl p-4">
                     <div class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">
                         ❓ Uppgift (Inkludera 5 nyckelord i ditt svar)
@@ -199,7 +193,6 @@
                     </p>
                 </div>
 
-                <!-- Svarsruta -->
                 <div>
                     <label for="answer-input" class="block text-xs font-medium text-slate-300 mb-1.5">
                         Skriv ditt svar i rutan (10 poäng per nyckelord + 10 bonuspoäng vid full pott!):
@@ -207,7 +200,6 @@
                     <textarea id="answer-input" rows="4" placeholder="Skriv ett utförligt historiskt svar här..." class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 rounded-xl p-3.5 text-sm text-white placeholder-slate-500 outline-none transition"></textarea>
                 </div>
 
-                <!-- Resultat & Nyckelords-indikatorer -->
                 <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
                     <div class="flex items-center justify-between mb-2.5">
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-400">
@@ -222,7 +214,6 @@
                 </div>
             </div>
 
-            <!-- Modal Footer -->
             <div class="bg-slate-950 px-5 py-3.5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
                 <button onclick="showHint()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300 border border-slate-700 transition cursor-pointer">
                     💡 Ledtråd
@@ -242,7 +233,6 @@
     <!-- MODAL 2: STILBUTIKEN -->
     <div id="shop-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
         <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]">
-            
             <div class="bg-gradient-to-r from-indigo-950 to-slate-900 px-5 py-4 border-b border-indigo-500/30 flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <span class="text-2xl">🎩</span>
@@ -296,7 +286,7 @@
 
     <script>
         // ============================================================================
-        // 1. VÄRLDSKARTA & GEOGRAFISK PROJEKTION (MED OPTIMERAD VEKTOR-RENDERING)
+        // 1. VÄRLDSKARTA & GEOGRAFISK PROJEKTION
         // ============================================================================
         const WORLD_W = 2400;
         const WORLD_H = 1600;
@@ -412,7 +402,7 @@
             .catch(err => console.warn('Kunde inte hämta kartdata:', err));
 
         // ============================================================================
-        // 2. ALLA 130 HISTORISKA STÄDER MED VERKLIG GEOGRAFISK ANKNYTNING
+        // 2. ALLA 130 HISTORISKA STÄDER (KOMPAKT FORMAT)
         // ============================================================================
         const ERAS = [
             "Franska revolutionen",
@@ -482,13 +472,13 @@
             [54,3,"Essaka (Igboland) – Olaudah Equiano","54. Essaka","Nuvarande Nigeria • Härifrån rövades 11-årige Olaudah Equiano bort över Atlanten","📖",6.9500,6.1500,"Olaudah Equiano var en nigeriansk pojke som förslavades som 11-åring och senare publicerade sin självbiografi i England 1789. Han beskrev överresan som en mardröm med en dödlig stank i de trånga och varma lastutrymmena under däck, där fångarna knappt kunde röra sig eller andas, avföringen svämmade över och han ofta avundades de döda som kastades överbord.","Vem var Olaudah Equiano och hur beskrev han förhållandena under överresan över Atlanten?",[["Nigeriansk pojke / Självbiografi (1789)",["nigeria","självbiografi","bok","1789","11-år"]],["Trånga & varma lastutrymmen",["trång","varm","lastutrymme","under däck"]],["Dödlig stank & avföring",["stank","lukt","avföring","smuts"]],["Svårt att andas / röra sig",["andas","röra","kedj"]],["Avundades de döda",["död","överbord","avund"]]]],
             [55,3,"Savannah – Bomullsexportens hamn","55. Savannah","Georgia, USA • Bomullshamn där Spinning Jenny drev på slavplantagernas expansion","🧶",-81.0912,32.0809,"Spinning Jenny var en mekanisk spinnmaskin som utvecklades av James Hargreaves under 1760-talet och kunde spinna över 100 trådar samtidigt. När textilindustrin i Storbritannien mekaniserades exploderade efterfrågan på råbomull, vilket gjorde att antalet förslavade människor i USA åttafaldigades mellan 1784 och 1861.","Vad var Spinning Jenny och hur påverkade textilindustrins mekanisering slaveriet i USA?",[["Spinnmaskin (James Hargreaves)",["spinnmaskin","hargreaves","1760"]],["Spann många trådar samtidigt",["tråd","samtidigt","100"]],["Exploderande efterfrågan på råbomull",["bomull","efterfrågan","textil"]],["Bomullsexporten ökade kraftigt",["export","ökade","mekaniser"]],["Antalet slavar åttafaldigades",["åttafaldig","8","1784","1861","fler slav"]]]],
             [56,3,"Natchez – Bomullsplantagerna","56. Natchez","Mississippi, USA • Centrum för de stora plantagerna längs Mississippifloden","⛓️",-91.4032,31.5604,"På plantagerna tvingades män, kvinnor och barn arbeta upp till 14 timmar om dagen, sex dagar i veckan under stekande sol med att skörda sockerrör eller plocka bomull. Slavägarna använde brutalt våld, piskor, kedjor och halsjärn, och förbjöd utbildning och läskunnighet så att de förslavade inte skulle kunna organisera motstånd.","Hur organiserades arbetet och kontrollen av förslavade människor på plantagerna?",[["Långa arbetsdagar (14 timmar / 6 dagar)",["14 timmar","sex dagar","6 dagar","sol"]],["Skörda sockerrör & plocka bomull",["sockerrör","bomull","skörd","plock"]],["Brutalt våld, piskor & kedjor",["våld","pisk","kedj","halsjärn"]],["Förbud mot läskunnighet & utbildning",["läs","utbildning","skriv","skol"]],["Förhindra rymningar & motstånd",["rymn","motstånd","lydig"]]]],
-            [57,3,"Cincinnati – Underjordiska järnvägen","57. Cincinnati","Ohiofloden, USA • Viktig gränsstation där flyende slavar togs emot av abolitionister","🛤️",-84.5120,39.1031,"Den underjordiska järnvägen var ett hemligt nätverk av slaverimotståndare (abolitionister) som hjälpte förslavade människor att fly från sydstaterna till nordstaterna eller Kanada. Hjälpare kallades 'konduktörer', säkra gömställen kallades 'stationer' och de flyende kallades 'passagerare'.","Vad innebar begreppet \"underjordiska järnvägen\" i USA under 1800-talet?",[["Hemligt nätverk av abolitionister",["hemlig","nätverk","abolitionist","slaverimotstånd"]],["Flykt från sydstaterna",["fly","sydstater"]],["Till nordstaterna eller Kanada",["nordstater","kanada"]],["Konduktörer (hjälpare)",["konduktör"]],["Stationer & passagerare (kodord)",["station","passagerare","gömställe","kodord"]]]],
-            [58,3,"Dorchester – Harriet Tubmans rutt","58. Dorchester","Maryland, USA • Härifrån rymde Harriet Tubman och återvände 13 gånger för att befria andra","🔦",-76.0784,38.5582,"Harriet Tubman var en före detta slav som flydde till friheten i nordstaterna 1849. Hon blev den underjordiska järnvägens mest berömda 'konduktör' och gjorde minst 13 livsfarliga resor tillbaka till Södern för att befria över 70 slavar direkt. Under inbördeskriget ledde hon även en militär räd i South Carolina.","Vilken roll spelade Harriet Tubman i kampen mot slaveriet?",[["Före detta slav som flydde (1849)",["1849","flydde","rymde","före detta"]],["Berömd konduktör",["konduktör","underjordiska"]],["Minst 13 resor till Södern",["13","resor","södern"]],["Befriade över 70 slavar",["70","befria","rädda"]],["Militär räd i inbördeskriget",["militär","räd","inbördeskrig","south carolina"]]]],
+            [57,3,"Cincinnati – Underjordiska järnvägen","57. Cincinnati","Ohiofloden, USA • Viktig gränsstation där flyende slavar togs emot av abolitionister","🛤️",-84.5120,39.1031,"Den underjordiska järnvägen var ett hemligt nätverk av slaverimotståndare (abolitionister) som hjälpte förslavade människor att fly från sydstaterna till nordstaterna eller Kanada. Hjälpare kallades ’konduktörer’, säkra gömställen kallades ’stationer’ och de flyende kallades ’passagerare’.","Vad innebar begreppet \"underjordiska järnvägen\" i USA under 1800-talet?",[["Hemligt nätverk av abolitionister",["hemlig","nätverk","abolitionist","slaverimotstånd"]],["Flykt från sydstaterna",["fly","sydstater"]],["Till nordstaterna eller Kanada",["nordstater","kanada"]],["Konduktörer (hjälpare)",["konduktör"]],["Stationer & passagerare (kodord)",["station","passagerare","gömställe","kodord"]]]],
+            [58,3,"Dorchester – Harriet Tubmans rutt","58. Dorchester","Maryland, USA • Härifrån rymde Harriet Tubman och återvände 13 gånger för att befria andra","🔦",-76.0784,38.5582,"Harriet Tubman var en före detta slav som flydde till friheten i nordstaterna 1849. Hon blev den underjordiska järnvägens mest berömda ’konduktör’ och gjorde minst 13 livsfarliga resor tillbaka till Södern för att befria över 70 slavar direkt. Under inbördeskriget ledde hon även en militär räd i South Carolina.","Vilken roll spelade Harriet Tubman i kampen mot slaveriet?",[["Före detta slav som flydde (1849)",["1849","flydde","rymde","före detta"]],["Berömd konduktör",["konduktör","underjordiska"]],["Minst 13 resor till Södern",["13","resor","södern"]],["Befriade över 70 slavar",["70","befria","rädda"]],["Militär räd i inbördeskriget",["militär","räd","inbördeskrig","south carolina"]]]],
             [59,3,"Akron – Sojourner Truths tal","59. Akron","Ohio, USA • Här höll Sojourner Truth sitt berömda tal för kvinnors och svartas rättigheter","📢",-81.5190,41.0814,"Sojourner Truth föddes i slaveri men krävde och nådde sin frihet. Hon blev en framstående talare, slaverimotståndare och feminist som under sin livstid kämpade orädd mot både rasism och kvinnoförtryck.","Vem var Sojourner Truth och vad kämpade hon för?",[["Föddes i slaveri / Blev fri",["slaveri","fri"]],["Framstående talare",["talare","tal"]],["Slaverimotståndare (Abolitionist)",["slaverimotstånd","abolitionist","avskaffa"]],["Feminist / Kvinnors rättigheter",["feminist","kvinn"]],["Mot rasism & förtryck",["rasism","förtryck","jämlik"]]]],
             [60,3,"Cape Coast – Svenska Carolusborg","60. Carolusborg","Nuvarande Ghana • Svenska Afrikakompaniets slavfort vid udden Cabo Corso på 1650-talet","🏰",-1.2414,5.1036,"Carolusborg var ett handelsfort som Svenska Afrikakompaniet uppförde under 1650-talet vid udden Cabo Corso i nuvarande Ghana. Fortet användes av svenskarna som handelsstation och uppsamlingsplats för förslavade afrikaner innan det övertogs av andra kolonialmakter och döptes om till Cape Coast Castle.","Vad var det svenska slavfortet Carolusborg (Cabo Corso)?",[["Svenska Afrikakompaniet",["afrikakompani","svensk"]],["1650-talet",["1650"]],["Cabo Corso / Ghana",["cabo corso","ghana","cape coast"]],["Handelsfort & uppsamlingsplats",["handelsfort","handelsstation","uppsamling","fort"]],["För förslavade afrikaner",["slav","afrikan"]]]],
             [61,3,"Gustavia – Svenska S:t Barthélemy","61. Gustavia","S:t Barthélemy, Karibien • Svensk koloni 1784 och frihamn för internationell slavhandel","🏝️",-62.8498,17.8962,"Sverige förvärvade ön S:t Barthélemy från Frankrike år 1784 av kung Gustav III i utbyte mot franska handelsrättigheter i Göteborg. Eftersom ön saknade färskvatten för stora sockerplantager gjorde svenskarna om huvudstaden Gustavia till en frihamn och omlastningsplats för den internationella slavhandeln.","Hur fick Sverige ön S:t Barthélemy och vad användes ön till under det svenska styret?",[["Från Frankrike (1784 / Gustav III)",["frankrike","1784","gustav iii"]],["Handelsrättigheter i Göteborg",["göteborg","handelsrättighet","byte"]],["Brist på färskvatten / inga plantager",["färskvatten","vatten","plantag"]],["Frihamn i Gustavia",["frihamn","gustavia"]],["Omlastningsplats för slavhandeln",["omlastning","slavhandel","handel"]]]],
             [62,3,"Leufsta bruk – Svenskt voyagejärn","62. Leufsta bruk","Uppland, Sverige • Svenska järnbruk som tillverkade stångjärn till slavhandeln","⚒️",17.8833,60.4167,"Voyagejärn var specialproducerat och måttbeställt stångjärn från svenska järnbruk som exporterades i stora mängder till brittiska slavhandlare. Järnet användes som valuta vid köp av förslavade människor i Västafrika, samt till tillverkning av slavbojor, kättingar och skeppsbeslag.","Vad var \"voyagejärn\" och vilken roll spelade svenskt järn i slavhandeln?",[["Specialproducerat stångjärn",["stångjärn","järnbruk","måttbeställ","special"]],["Exporterades till brittiska slavhandlare",["brittisk","export","slavhandlar"]],["Valuta i Västafrika",["valuta","betal","köp","västafrika"]],["Slavbojor & kättingar",["boj","kätting","kedj"]],["Skeppsbeslag",["skepp","beslag"]]]],
-            [63,3,"Fort Oscar – 1787 års svenska slavlag","63. Fort Oscar","Gustavia, S:t Barthélemy • Där den svenska kolonialförvaltningen upprätthöll 1787 års slavlag","⚖️",-62.8550,17.9010,"1787 års svenska slavlag delade in befolkningen på ön i 'vita', 'fria kulörta/svarta' och 'slavar'. Lagen styrde de förslavades liv med stränga förbud som utegångsförbud efter klockan tio på kvällen och förbud mot dans och sammankomster, samt införde spöstraff och dödsstraff.","Vad innebar 1787 års svenska slavlag på S:t Barthélemy?",[["Delade in i tre grupper (vita, fria, slavar)",["vita","kulört","svarta","tre","indel"]],["Utegångsförbud (efter kl. 22)",["utegångsförbud","tio","22","kväll"]],["Förbud mot dans & sammankomster",["dans","sammankomst","möte"]],["Spöstraff & dödsstraff",["spöstraff","dödsstraff","straff"]],["Styrde de förslavades liv",["förslavad","slav","kontroll"]]]],
+            [63,3,"Fort Oscar – 1787 års svenska slavlag","63. Fort Oscar","Gustavia, S:t Barthélemy • Där den svenska kolonialförvaltningen upprätthöll 1787 års slavlag","⚖️",-62.8550,17.9010,"1787 års svenska slavlag delade in befolkningen på ön i ’vita’, ’fria kulörta/svarta’ och ’slavar’. Lagen styrde de förslavades liv med stränga förbud som utegångsförbud efter klockan tio på kvällen och förbud mot dans och sammankomster, samt införde spöstraff och dödsstraff.","Vad innebar 1787 års svenska slavlag på S:t Barthélemy?",[["Delade in i tre grupper (vita, fria, slavar)",["vita","kulört","svarta","tre","indel"]],["Utegångsförbud (efter kl. 22)",["utegångsförbud","tio","22","kväll"]],["Förbud mot dans & sammankomster",["dans","sammankomst","möte"]],["Spöstraff & dödsstraff",["spöstraff","dödsstraff","straff"]],["Styrde de förslavades liv",["förslavad","slav","kontroll"]]]],
             [64,3,"Stockholm – Riksdagens friköp 1847","64. Stockholm","Sverige • Här beslutade riksdagen att köpa loss de sista slavarna på S:t Barthélemy 1847","📜",18.0686,59.3293,"Det svenska slaveriet avskaffades officiellt den 9 oktober 1847 på S:t Barthélemy. Efter år av debatter i riksdagen beslutades 1845 att den svenska staten skulle avsätta pengar för att köpa loss de drygt 500 återstående slavarna från deras ägare och förklara dem fria.","När avskaffades slaveriet officiellt i det svenska väldet och hur gick det till?",[["9 oktober 1847",["1847","oktober"]],["S:t Barthélemy",["barthélemy","barthelemy"]],["Beslut i riksdagen (1845)",["riksdag","1845","debatt"]],["Staten köpte loss slavarna",["köp","ersättning","pengar","staten"]],["Drygt 500 slavar blev fria",["500","fria"]]]],
             [65,3,"Hull – William Wilberforce & 1833","65. Hull","England • Hemstad för slaverimotståndaren Wilberforce och debatten om 1833 års förbud","📚",-0.3274,53.7676,"Äldre forskning (Eric Williams) hävdade att Storbritanniens slaveriförbud 1833 främst berodde på att slaveriet blivit ekonomiskt olönsamt. Nyare forskning visar att slavindustrin fortfarande var lönsam, men att förbudet möjliggjordes när religiösa och moraliska folkrörelser samverkade med nya ekonomiska intressen för fri arbetskraft och industri.","Vilka var orsakerna till att Storbritannien förbjöd slaveriet 1833 enligt äldre respektive nyare forskning?",[["Äldre: Ekonomiskt olönsamt (Eric Williams)",["olönsam","williams","äldre"]],["Nyare: Fortfarande lönsamt",["lönsam","nyare"]],["Religiösa & moraliska folkrörelser",["religiös","moral","folkrörelse","kyrk"]],["Fri betald arbetskraft",["fri arbetskraft","betald","lön"]],["Teknikintensiv industri",["industri","teknik","ekonom"]]]],
             [66,3,"Westminster – 20 miljoner pund","66. Westminster","London, England • Parlamentet som betalade slavägarna 20 miljoner pund men slavarna noll","💷",-0.1246,51.4995,"Det brittiska parlamentet avsatte den enorma summan 20 miljoner pund (cirka 40 % av den brittiska årsbudgeten) för att ersätta de slavägare som förlorade sin egendom. De cirka 800 000 förslavade människorna som släpptes fria fick däremot inte någon ersättning alls.","Hur kompenserades slavägare jämfört med de förslavade när slaveriet avskaffades i brittiska imperiet?",[["20 miljoner pund till slavägarna",["20 miljoner","pund","slavägare"]],["Cirka 40 % av årsbudgeten",["40","årsbudget","budget"]],["Ersättning för förlorad egendom",["egendom","ersättning","kompens"]],["800 000 förslavade befriades",["800 000","800000","förslavad"]],["Ingen ersättning alls till de fria",["ingen","inget","noll","utan"]]]],
@@ -497,21 +487,21 @@
             [69,3,"New Delhi – Nutida slaveri i siffror","69. New Delhi","Sydasien • Region där miljontals människor och barn drabbas av nutida tvångsarbete","📊",77.2090,28.6139,"FN beräknar att minst 12 miljoner människor lever under slavliknande förhållanden i världen idag, medan flera oberoende organisationer uppskattar att siffran är så hög som 27 miljoner. Ungefär hälften av alla som drabbas är barn.","Hur många människor beräknas leva under slavliknande förhållanden i världen idag?",[["FN: Minst 12 miljoner",["12 miljoner","fn"]],["Oberoende organisationer: Upp till 27 miljoner",["27 miljoner","organisation"]],["Slavliknande förhållanden",["slavliknande","tvång"]],["Ungefär hälften är barn",["hälften","50","barn"]],["Globalt problem idag",["världen","idag","miljoner"]]]],
             [70,4,"Montgomery – Bussbojkotten 1955","70. Montgomery","Alabama, USA • Där Rosa Parks vägrade lämna sin bussplats den 1 december 1955","🚌",-86.3077,32.3792,"Bussbojkotten utlöstes den 1 december 1955 när Rosa Parks, en svart sömmerska i Montgomery, Alabama, vägrade lämna sin sittplats på bussen till en vit man och blev arresterad. De svarta i staden, under ledning av Martin Luther King, bojkottade bussarna tills rasåtskillnaden förklarades olaglig.","Vad var bussbojkotten i Montgomery 1955 och vad utlöste den?",[["Rosa Parks (1 december 1955)",["rosa parks","parks","1955"]],["Vägrade lämna sin sittplats",["sittplats","plats","buss","vägrade"]],["Arresterades",["arrester","greps","fängsl"]],["Martin Luther King & bojkott",["bojkott","king","martin luther"]],["Rasåtskillnaden förklarades olaglig",["olaglig","högsta domstol","rasåtskillnad","segregation"]]]],
             [71,4,"Atlanta – Martin Luther Kings icke-våld","71. Atlanta","Georgia, USA • Martin Luther Kings födelsestad och centrum för fredlig civil olydnad","🕊️",-84.3880,33.7490,"Martin Luther King använde strikt icke-våld (pacifism) och civil olydnad, en filosofi inspirerad av den indiske ledaren Mahatma Gandhi. Metoderna bestod av fredliga demonstrationer, sittstrejker, bussbojkotter och stormarscher.","Vilken filosofi och vilka metoder använde Martin Luther King i sin kamp?",[["Icke-våld / Pacifism",["icke-våld","ickevåld","pacifism","fredlig"]],["Civil olydnad",["civil olydnad","olydnad"]],["Inspirerad av Mahatma Gandhi",["gandhi","indien"]],["Demonstrationer & stormarscher",["demonstration","marsch"]],["Sittstrejker & bussbojkotter",["sittstrejk","bojkott","strejk"]]]],
-            [72,4,"Anniston – Freedom Rides 1961","72. Anniston","Alabama, USA • Här attackerades Freedom Riders-bussar av Ku Klux Klan sommaren 1961","✊",-85.8316,33.6598,"'Freedom Rides' var resor där svarta och vita aktivister åkte tillsammans i bussar genom USA:s sydstater sommaren 1961 för att utmana och stoppa den olagliga rassegregationen på busstationer och i vänthallar. De möttes av brutalt våld från rasister och Ku Klux Klan.","Vad var \"Freedom Rides\" sommaren 1961 i USA?",[["Svarta & vita aktivister tillsammans",["svarta och vita","aktivist","tillsammans"]],["Bussresor genom sydstaterna (1961)",["buss","sydstater","1961"]],["Utmana rassegregation på busstationer",["segregation","rasåtskillnad","station","vänthall"]],["Olaglig segregation",["olaglig","lag"]],["Våld från Ku Klux Klan & rasister",["våld","klan","rasist","överfall"]]]],
-            [73,4,"Lincolnmonumentet – \"I Have a Dream\"","73. Lincolnmonumentet","Washington D.C. • Platsen för Marschen till Washington den 28 augusti 1963","🎤",-77.0502,38.8893,"Den 28 augusti 1963 höll Martin Luther King talet 'I Have a Dream' inför 250 000 människor vid Marschen till Washington framför Lincolnmonumentet. Budskapet var hans dröm om en nation där människor inte bedöms efter hudfärg utan efter sin personlighet, och där barn till slavar och slavägare lever i broderskap.","När höll Martin Luther King sitt berömda tal \"I Have a Dream\" och vad var budskapet?",[["28 augusti 1963",["1963","augusti"]],["250 000 människor / Marschen till Washington",["250 000","250000","marsch","lincoln"]],["Bedömas efter personlighet, inte hudfärg",["hudfärg","personlighet","karaktär"]],["Jämlikhet & broderskap",["jämlik","broderskap","tillsammans"]],["Slavars och slavägares barn",["barn","slav","framtid"]]]],
+            [72,4,"Anniston – Freedom Rides 1961","72. Anniston","Alabama, USA • Här attackerades Freedom Riders-bussar av Ku Klux Klan sommaren 1961","✊",-85.8316,33.6598,"’Freedom Rides’ var resor där svarta och vita aktivister åkte tillsammans i bussar genom USA:s sydstater sommaren 1961 för att utmana och stoppa den olagliga rassegregationen på busstationer och i vänthallar. De möttes av brutalt våld från rasister och Ku Klux Klan.","Vad var \"Freedom Rides\" sommaren 1961 i USA?",[["Svarta & vita aktivister tillsammans",["svarta och vita","aktivist","tillsammans"]],["Bussresor genom sydstaterna (1961)",["buss","sydstater","1961"]],["Utmana rassegregation på busstationer",["segregation","rasåtskillnad","station","vänthall"]],["Olaglig segregation",["olaglig","lag"]],["Våld från Ku Klux Klan & rasister",["våld","klan","rasist","överfall"]]]],
+            [73,4,"Lincolnmonumentet – \"I Have a Dream\"","73. Lincolnmonumentet","Washington D.C. • Platsen för Marschen till Washington den 28 augusti 1963","🎤",-77.0502,38.8893,"Den 28 augusti 1963 höll Martin Luther King talet ’I Have a Dream’ inför 250 000 människor vid Marschen till Washington framför Lincolnmonumentet. Budskapet var hans dröm om en nation där människor inte bedöms efter hudfärg utan efter sin personlighet, och där barn till slavar och slavägare lever i broderskap.","När höll Martin Luther King sitt berömda tal \"I Have a Dream\" och vad var budskapet?",[["28 augusti 1963",["1963","augusti"]],["250 000 människor / Marschen till Washington",["250 000","250000","marsch","lincoln"]],["Bedömas efter personlighet, inte hudfärg",["hudfärg","personlighet","karaktär"]],["Jämlikhet & broderskap",["jämlik","broderskap","tillsammans"]],["Slavars och slavägares barn",["barn","slav","framtid"]]]],
             [74,5,"Placentia Bay – Atlantdeklarationen","74. Placentia Bay","Newfoundland • Här undertecknades Atlantdeklarationen under andra världskriget","📜",-54.0000,47.2500,"Atlantdeklarationen var ett dokument från andra världskriget som slog fast att alla folk har rätt till självbestämmande och frihet. Koloniserade folk använde dokumentet som argument mot kolonialmakterna genom att påpeka motsägelsen i att Europa slogs mot nazismen samtidigt som de behöll sina egna kolonier.","Vad var Atlantdeklarationen och hur använde kolonier den i sin kamp för självständighet?",[["Dokument från andra världskriget",["andra världskrig","världskrig","1941"]],["Alla folks rätt till självbestämmande",["självbestämmande","frihet","alla folk"]],["Argument mot kolonialmakterna",["argument","koloni","självständig"]],["Motsägelse / Dubbelmoral",["motsäg","dubbelmoral","hyckleri"]],["Kamp mot nazismen men behöll kolonier",["nazism","behöll","fri"]]]],
-            [75,5,"Lagos – \"Afrikas år\" 1960","75. Lagos","Nigeria • Ett av de 17 afrikanska länder som blev självständiga under \"Afrikas år\" 1960","🌍",3.3792,6.5244,"År 1960 kallas 'Afrikas år' eftersom inte mindre än 17 afrikanska länder blev självständiga från sina europeiska kolonialmakter under detta enda år i en omfattande avkoloniseringsvåg. Samtidigt hade rasbiologi och 'den vite mannens börda' tidigare använts för att rättfärdiga kolonialism och förtryck.","Vad hände under \"Afrikas år\" 1960, och hur hade rasbiologin samt idén om \"den vite mannens börda\" tidigare använts?",[["17 afrikanska länder blev självständiga (1960)",["17","1960","självständig","avkoloniser"]],["Från europeiska kolonialmakter",["kolonialmakt","koloni","europa"]],["Den vite mannens börda (plikt att styra)",["vite mannens börda","börda","civiliser","plikt"]],["Rasbiologi / Vetenskapligt sken",["rasbiologi","vetenskap","lägre stående"]],["Rättfärdiga slaveri & imperialism",["rättfärdig","imperialism","rasism","förtryck"]]]],
+            [75,5,"Lagos – \"Afrikas år\" 1960","75. Lagos","Nigeria • Ett av de 17 afrikanska länder som blev självständiga under \"Afrikas år\" 1960","🌍",3.3792,6.5244,"År 1960 kallas ’Afrikas år’ eftersom inte mindre än 17 afrikanska länder blev självständiga från sina europeiska kolonialmakter under detta enda år i en omfattande avkoloniseringsvåg. Samtidigt hade rasbiologi och ’den vite mannens börda’ tidigare använts för att rättfärdiga kolonialism och förtryck.","Vad hände under \"Afrikas år\" 1960, och hur hade rasbiologin samt idén om \"den vite mannens börda\" tidigare använts?",[["17 afrikanska länder blev självständiga (1960)",["17","1960","självständig","avkoloniser"]],["Från europeiska kolonialmakter",["kolonialmakt","koloni","europa"]],["Den vite mannens börda (plikt att styra)",["vite mannens börda","börda","civiliser","plikt"]],["Rasbiologi / Vetenskapligt sken",["rasbiologi","vetenskap","lägre stående"]],["Rättfärdiga slaveri & imperialism",["rättfärdig","imperialism","rasism","förtryck"]]]],
             [76,6,"Berlin – Berlinkonferensen 1884","76. Berlin","Tyskland • Här delade Europas stormakter upp Afrika och utökade sin imperialistiska makt","🗺️",13.4050,52.5200,"Imperialism syftar på en politik där en stat strävar efter att utöka sin politiska, militära och ekonomiska makt över andra länder och områden. Under slutet av 1800-talet ledde detta till en intensiv stormaktskamp om herraväldet över världen.","Vad innebär begreppet imperialism enligt källmaterialet?",[["Utöka sin makt över andra länder",["utöka","makt","kontroll","dominans"]],["Politisk makt",["politisk"]],["Militär makt",["militär"]],["Ekonomisk makt",["ekonom"]],["Andra länder och områden",["andra länder","områden","territori","stat"]]]],
             [77,6,"Ottawa – Dominion & Nationalstat","77. Ottawa","Kanada • Exempel på hur kolonier styrdes från ett moderland till skillnad från nationalstater","🏛️",-75.6972,45.4215,"En koloni är ett geografiskt område eller en bosättning som lyder under en regering i moderlandet, oftast beläget i en annan världsdel. En nationalstat är däremot en självständig stat uppbyggd runt ett gemensamt folk som förenas av språk, kultur, historia och traditioner.","Vad är skillnaden mellan en koloni och en nationalstat?",[["Koloni lyder under moderlandet",["moderland","lyder under","styrs av"]],["Oftast i en annan världsdel",["världsdel","bosättning","område"]],["Nationalstat är självständig",["självständig","egen stat"]],["Gemensamt folk",["gemensamt folk","folk"]],["Språk, kultur, historia & traditioner",["språk","kultur","historia","tradition"]]]],
             [78,6,"Alger – Kolonial ockupation","78. Alger","Algeriet • Exempel på organiserad kolonialism där européer ockuperade och bosatte sig i landet","🚩",3.0588,36.7538,"Kolonialism kallas den organiserade strävan där stater tar främmande landområden utanför sitt eget land i besittning och ockuperar dem, ofta genom att kolonisatörerna också bosätter sig där.","Vad innebär begreppet kolonialism?",[["Organiserad strävan",["organiserad","strävan","systematisk"]],["Främmande landområden i besittning",["besittning","främmande","landområd","ta över"]],["Utanför sitt eget land",["utanför","annat land"]],["Ockuperar områdena",["ockuper","erövr"]],["Kolonisatörer bosätter sig där",["bosätt","nybyggar","flyttar dit"]]]],
             [79,6,"Antwerpen – Råvaror & Marknader","79. Antwerpen","Belgien • Hamnstad dit billiga koloniala råvaror skeppades och färdiga varor exporterades","💰",4.4025,51.2194,"Kapitalismen och jakten på ekonomisk vinst var den viktigaste drivkraften bakom kolonialismen. De europeiska länderna behövde billiga råvaror till sina industrier och sökte nya marknader för att sälja sina dyrare, förädlade industrivaror.","Vilken anses ha varit den främsta ekonomiska drivkraften bakom kolonialismen?",[["Kapitalismen & jakten på vinst",["kapitalism","vinst","ekonom"]],["Billiga råvaror",["råvar","billig"]],["Till industrierna",["industri","fabrik"]],["Nya marknader",["marknad","sälja"]],["Förädlade industrivaror",["förädlad","industrivar","dyrare","produkter"]]]],
             [80,6,"Essen – Industrins vapen & resurser","80. Essen","Tyskland • Tung industri som gav Europa moderna vapen, ångfartyg och behov av råvaror","⚙️",7.0123,51.4556,"Industrialiseringen gav de europeiska länderna både resurserna (såsom moderna vapen och transportmedel) och behovet att föra en imperialistisk politik för att säkra råvaror och avsättningsmarknader.","Vilket samband fanns det mellan den industriella revolutionen och imperialismen?",[["Resurser & teknik",["resurs","teknik","övertag"]],["Moderna vapen",["vapen","kulsprut","militär"]],["Transportmedel (ångfartyg/järnväg)",["transport","ångfartyg","järnväg"]],["Behov av att säkra råvaror",["behov","råvar","säkra"]],["Avsättningsmarknader",["avsättningsmarknad","marknad","sälja"]]]],
             [81,6,"Fashoda – Stormakternas prestige","81. Fashoda","Sydsudan • Platsen där Storbritannien och Frankrike nästan hamnade i krig om status 1898","🏆",32.1167,9.8833,"Nationalismen skapade en inbördes tävlan om status och prestige mellan Europas stormakter, där innehavet av kolonier sågs som ett bevis på nationens storhet. Samtidigt spreds en stark övertygelse om den egna västerländska kulturens överlägsenhet.","Hur påverkade nationalismen den imperialistiska kapplöpningen?",[["Tävlan mellan stormakter",["tävlan","stormakt","kapplöpning","konkurrens"]],["Status & prestige",["status","prestige","ära"]],["Bevis på nationens storhet",["storhet","bevis","nation"]],["Västerländska kulturens överlägsenhet",["överlägsen","västerländsk","kultur"]],["Innehav av kolonier",["koloni"]]]],
-            [82,6,"Bombay (Mumbai) – Kiplings födelsestad","82. Bombay","Indien • Här föddes författaren Rudyard Kipling som skrev dikten \"Den vite mannens börda\"","✒️",72.8777,19.0760,"Rudyard Kipling syftade med begreppet 'Den vite mannens börda' på föreställningen att det var den vite mannens moraliska plikt och tunga ansvar att 'uppfostra', hjälpa och sprida civilisation till de koloniserade folken.","Vad menade Rudyard Kipling med begreppet \"Den vite mannens börda\"?",[["Moralisk plikt & ansvar",["plikt","ansvar","moral"]],["Uppfostra koloniserade folk",["uppfostra","lära","hjälpa"]],["Sprida civilisation",["civilis","kultur"]],["Koloniserade folk",["koloniserad","andra folk","infödd"]],["Vite mannens överlägsenhet",["vit","överlägsen","börda"]]]],
+            [82,6,"Bombay (Mumbai) – Kiplings födelsestad","82. Bombay","Indien • Här föddes författaren Rudyard Kipling som skrev dikten \"Den vite mannens börda\"","✒️",72.8777,19.0760,"Rudyard Kipling syftade med begreppet ’Den vite mannens börda’ på föreställningen att det var den vite mannens moraliska plikt och tunga ansvar att ’uppfostra’, hjälpa och sprida civilisation till de koloniserade folken.","Vad menade Rudyard Kipling med begreppet \"Den vite mannens börda\"?",[["Moralisk plikt & ansvar",["plikt","ansvar","moral"]],["Uppfostra koloniserade folk",["uppfostra","lära","hjälpa"]],["Sprida civilisation",["civilis","kultur"]],["Koloniserade folk",["koloniserad","andra folk","infödd"]],["Vite mannens överlägsenhet",["vit","överlägsen","börda"]]]],
             [83,6,"Southampton – Ångfartygens hamn","83. Southampton","Södra England • Hemmahamn för de stora oceanångarna som band ihop imperiet","🚢",-1.4044,50.9097,"Ångfartygen minskade resornas längd och kostnaderna avsevärt samt ökade lasteffektiviteten jämfört med äldre segelfartyg, vilket gjorde det möjligt att hålla ihop vidsträckta världsimperier.","Vilken roll spelade ångfartygen för imperiernas sammanhållning under 1800-talet?",[["Minskade resornas längd (snabbare)",["längd","snabb","kortare","tid"]],["Minskade kostnaderna",["kostnad","billig"]],["Ökade lasteffektiviteten",["last","effektiv","mer gods","kapacitet"]],["Jämfört med segelfartyg",["segelfartyg","segel","vind"]],["Imperiets sammanhållning",["sammanhåll","imperi","förbindelse"]]]],
             [84,6,"Port Said – Suezkanalen 1869","84. Suezkanalen","Egypten • Genvägen mellan Medelhavet och Röda havet som öppnades 1869","⚓",32.3019,31.2653,"Efter Suezkanalens öppnande 1869 kunde snabba ångfartyg ta sig från London till Calcutta på 14 dagar, jämfört med två månader tidigare när fartygen tvingades runda hela Afrika.","Hur påverkade Suezkanalens öppnande transporttiderna till kolonierna?",[["Öppnades år 1869",["1869"]],["London till Calcutta på 14 dagar",["14 dagar","två veckor","calcutta","london"]],["Jämfört med två månader tidigare",["två månader","2 månader","månader"]],["Slapp runda Afrika",["afrika","genväg","kortare"]],["Snabbare transporter med ångfartyg",["snabb","ångfartyg","transport"]]]],
             [85,6,"Calcutta (Kolkata) – Järnväg & Telegraf","85. Calcutta","Indien • Navet i det brittiska järnvägs- och telegrafnätet som knöt inlandet till kusten","📡",88.3639,22.5726,"Järnvägar band samman inlandets resurser och gruvor med hamnstäderna, vilket gjorde handeln lönsammare och möjliggjorde snabbare militära förflyttningar samt direkt telegrafisk kommunikation med moderlandet.","Vilken betydelse hade utbyggnaden av järnvägar och telegraflinjer i kolonierna?",[["Band samman inlandets resurser & gruvor",["inland","resurs","gruv"]],["Med hamnstäderna",["hamn","kust"]],["Lönsammare handel",["handel","lönsam","ekonom"]],["Snabbare militära förflyttningar",["militär","trupp","förflytt","snabb"]],["Direkt telegrafisk kommunikation",["telegraf","kommunikation","moderland"]]]],
-            [86,6,"Oxford – \"Greater Britain\"","86. Oxford","England • Universitetet där Charles Dilke myntade idén om en global engelskspråkig gemenskap","🎓",-1.2577,51.7520,"Charles Dilke syftade med begreppet 'Greater Britain' på en global engelskspråkig kulturgemenskap, där brittiska lagar, språk och institutioner förenade de engelsktalande länderna och kolonierna.","Vad innebar begreppet \"Greater Britain\" enligt Charles Dilke?",[["Global engelskspråkig kulturgemenskap",["engelskspråkig","kulturgemenskap","gemenskap","global"]],["Brittiska lagar",["lag"]],["Engelska språket",["språk","engelsk"]],["Brittiska institutioner",["institution","styre"]],["Förenade länder och kolonier",["förenade","koloni","imperi"]]]],
+            [86,6,"Oxford – \"Greater Britain\"","86. Oxford","England • Universitetet där Charles Dilke myntade idén om en global engelskspråkig gemenskap","🎓",-1.2577,51.7520,"Charles Dilke syftade med begreppet ’Greater Britain’ på en global engelskspråkig kulturgemenskap, där brittiska lagar, språk och institutioner förenade de engelsktalande länderna och kolonierna.","Vad innebar begreppet \"Greater Britain\" enligt Charles Dilke?",[["Global engelskspråkig kulturgemenskap",["engelskspråkig","kulturgemenskap","gemenskap","global"]],["Brittiska lagar",["lag"]],["Engelska språket",["språk","engelsk"]],["Brittiska institutioner",["institution","styre"]],["Förenade länder och kolonier",["förenade","koloni","imperi"]]]],
             [87,6,"Kapstaden – Kap till Kairo","87. Kapstaden","Sydafrika • Sydligaste punkten i Cecil Rhodes dröm om ett brittiskt bälte genom hela Afrika","🛤️",18.4241,-33.9249,"Cecil Rhodes var en framträdande brittisk kolonialpolitiker och affärsman som strävade efter att skapa ett sammanhängande brittiskt territorium från Kapstaden till Kairo, sammanknutet med järnväg och telegraf.","Vem var Cecil Rhodes och vad var hans stora mål i Afrika?",[["Brittisk kolonialpolitiker & affärsman",["kolonialpolitiker","affärsman","brittisk","diamant"]],["Sammanhängande brittiskt territorium",["sammanhängande","territori","brittisk"]],["Från Kapstaden till Kairo",["kapstaden","kairo"]],["Sammanknutet med järnväg",["järnväg"]],["Och telegraf",["telegraf"]]]],
             [88,6,"Highbury – Joseph Chamberlain","88. Highbury","Birmingham, England • Kolonialminister Joseph Chamberlains residens","🎩",-1.8940,52.4440,"Joseph Chamberlain gick från att vara en radikal liberal till att bli en ledande konservativ imperialist och kolonialminister som såg det brittiska imperiet som ett jättelikt projekt för att säkra världen för västerländska ideal.","Hur förändrades Joseph Chamberlains politiska syn under hans karriär?",[["Från radikal liberal",["liberal","radikal"]],["Till konservativ imperialist",["konservativ","imperialist"]],["Kolonialminister",["kolonialminister","minister"]],["Brittiska imperiet som jättelikt projekt",["imperi","projekt"]],["Säkra världen för västerländska ideal",["västerländsk","ideal","säkra"]]]],
             [89,6,"Khartoum – Livingstone & Gordon","89. Khartoum","Sudan • Platsen där general Charles Gordon stupade och blev imperiets martyr 1885","🧭",32.5599,15.5007,"David Livingstone hyllades som en symbol för imperiets kristna och humanistiska själ genom sin kamp mot slavhandeln, medan general Charles Gordon sågs som imperiets militära riddare och martyr.","Varför hyllades utforskare som David Livingstone och Charles Gordon som hjältar i Storbritannien?",[["Livingstone: Kristen & humanistisk själ",["kristen","humanist","själ","mission"]],["Kamp mot slavhandeln",["slavhandel","slaveri","kamp"]],["Gordon: Militära riddare",["riddare","militär","general"]],["Imperiets martyr",["martyr","stupade","död"]],["Hjältesymboler för imperiet",["hjält","symbol","imperi"]]]],
@@ -531,15 +521,15 @@
             [103,7,"Liège – Schlieffenplanen genom Belgien","103. Liège","Belgien • Fästningsstaden där Tyskland marscherade in i det neutrala Belgien 1914","🗺️",5.5797,50.6326,"Schlieffenplanen var Tysklands krigsplan för att undvika ett tvåfrontskrig genom att snabbt besegra Frankrike på sex veckor innan Ryssland hann mobilisera. Huvudstöten gick genom det neutrala Belgien för att runda de franska gränsbefästningarna och inta Paris.","Vad innebar Schlieffenplanen och vilket land var det tänkt att Tyskland skulle anfalla igenom för att nå Frankrike?",[["Undvika tvåfrontskrig (Frankrike & Ryssland)",["tvåfrontskrig","frankrike","ryssland"]],["Snabbt besegra Frankrike (ca 6 veckor)",["sex veckor","6 veckor","snabbt"]],["Ryssland mobiliserar långsammare",["mobiliser","långsam"]],["Runda franska gränsbefästningar & inta Paris",["runda","befästning","paris"]],["Genom det neutrala Belgien",["belgien","neutral"]]]],
             [104,7,"Meaux – Slaget vid Marne 1914","104. Slaget vid Marne","Nordost om Paris, Frankrike • Där den tyska offensiven stoppades i september 1914","🛑",2.8883,48.9603,"Slaget vid Marne i september 1914 stoppade den tyska arméns framryckning strax utanför Paris och krossade Schlieffenplanen. Tyskarna tvingades retirera till floden Aisne och gräva ner sig, vilket inledde ett fyraårigt skyttegravskrig.","Vilka konsekvenser fick slaget vid Marne för den tyska arméns framfart i Frankrike under krigets inledning?",[["Stoppade den tyska offensiven (september 1914)",["stoppade","offensiv","1914","paris"]],["Krossade Schlieffenplanen",["schlieffen","krossa","snabb seger"]],["Retirera till floden Aisne",["retirer","aisne","gräva ner"]],["Slutet på det rörliga kriget",["rörlig","slut"]],["Början på fyraårigt skyttegravskrig",["skyttegrav","fyraår","4 år"]]]],
             [105,7,"Nanteuil-le-Haudouin – Marnes taxibilar","105. Marnes taxibilar","Utanför Paris • Hit körde 600 parisiska taxibilar 6 000 soldater i skytteltrafik","🚕",2.8117,49.1419,"När franska militären saknade transporter rekvirerade general Gallieni cirka 600 parisiska taxibilar som körde i skytteltrafik och fraktade omkring 6 000 utvilade soldater till fronten. Insatsen stärkte moralen och symboliserade hela nationens försvarsvilja.","Hur användes taxibilar under slaget vid Marne och vilken betydelse fick detta för händelseförloppet?",[["Cirka 600 parisiska taxibilar (Gallieni)",["600","taxibil","taxi","gallieni"]],["Skytteltrafik till frontlinjen",["skytteltrafik","front"]],["Fraktade ca 6 000 utvilade soldater",["6 000","6000","soldat"]],["Psykologisk effekt / Stärkte moralen",["psykologisk","moral"]],["Symboliserade nationens försvarsvilja",["symbol","försvarsvilja","nation"]]]],
-            [106,7,"Ypres – Kapplöpningen mot havet","106. Ypres","Flandern, Belgien • Här övergick kriget definitivt till statiskt skyttegravskrig hösten 1914","🪖",2.8858,50.8511,"Vid Ypres utkämpades hösten 1914 de sista striderna i 'kapplöpningen mot havet', där de allierade höll staden mot tyska anfall. Eftersom ingendera sidan kunde bryta igenom övergick kriget definitivt till ett statiskt ställningskrig i djupa skyttegravar.","Vad hände vid staden Ypres och varför ändrade första världskriget karaktär efter dessa strider?",[["Kapplöpningen mot havet (hösten 1914)",["kapplöpning","havet","1914","flandern"]],["Allierade höll staden mot tyska anfall",["allierad","höll","tysk"]],["Ingendera sidan kunde bryta igenom",["bryta igenom","dödläge"]],["Från rörligt krig till ställningskrig",["ställningskrig","statisk","rörlig"]],["Djupa skyttegravar",["skyttegrav"]]]],
+            [106,7,"Ypres – Kapplöpningen mot havet","106. Ypres","Flandern, Belgien • Här övergick kriget definitivt till statiskt skyttegravskrig hösten 1914","🪖",2.8858,50.8511,"Vid Ypres utkämpades hösten 1914 de sista striderna i ’kapplöpningen mot havet’, där de allierade höll staden mot tyska anfall. Eftersom ingendera sidan kunde bryta igenom övergick kriget definitivt till ett statiskt ställningskrig i djupa skyttegravar.","Vad hände vid staden Ypres och varför ändrade första världskriget karaktär efter dessa strider?",[["Kapplöpningen mot havet (hösten 1914)",["kapplöpning","havet","1914","flandern"]],["Allierade höll staden mot tyska anfall",["allierad","höll","tysk"]],["Ingendera sidan kunde bryta igenom",["bryta igenom","dödläge"]],["Från rörligt krig till ställningskrig",["ställningskrig","statisk","rörlig"]],["Djupa skyttegravar",["skyttegrav"]]]],
             [107,7,"Kiel – Flottkapprustning & kolonialtävlan","107. Kiel","Norra Tyskland • Flottbasen där Tyskland utmanade Storbritanniens herravälde till sjöss","⚓",10.1228,54.3233,"Kolonialismen och imperialismen skapade global konkurrens om råvaror, marknader och status. Tyskland saknade ett stort kolonialvälde och utmanade Storbritanniens herravälde till sjöss, vilket ledde till kapprustning och misstro mellan stormakterna.","På vilket sätt bidrog kolonialismen till att öka spänningarna mellan Europas länder i början av 1900-talet?",[["Konkurrens om råvaror, marknader & status",["råvar","marknad","status","konkurrens"]],["Tyskland saknade stort kolonialvälde",["tyskland","koloni"]],["Utmanade Storbritannien till sjöss",["storbritannien","sjöss","flott"]],["Kapprustning",["kapprust","vapen"]],["Djup misstro mellan stormakterna",["misstro","spänning","stormakt"]]]],
-            [108,7,"Belgrad – Nationalism & instabilitet på Balkan","108. Belgrad","Serbien • Centrum för panslavism och spänningar som hotade att splittra Österrike-Ungern","🔥",20.4489,44.7866,"Nationalismen skapade en aggressiv 'vi och dem'-mentalitet, pangermanska och panslaviska strävanden samt revanschbegär. Samtidigt hotade den nationella frigörelsekampen att splittra mångkulturella riken som Österrike-Ungern, vilket gjorde Balkan till en krutdurk.","Förklara varför nationalismen kan ses som en av de viktigaste bakomliggande orsakerna till krigsutbrottet.",[["Aggressiv 'vi och dem'-mentalitet",["vi och dem","aggressiv"]],["Pangermanska & panslaviska strävanden",["pangermansk","panslavisk"]],["Revanschbegär mellan stater",["revansch"]],["Hotade splittra Österrike-Ungern",["splittra","österrike-ungern","mångkulturell"]],["Politisk instabilitet på Balkan",["balkan","instabil","frigörelse"]]]],
+            [108,7,"Belgrad – Nationalism & instabilitet på Balkan","108. Belgrad","Serbien • Centrum för panslavism och spänningar som hotade att splittra Österrike-Ungern","🔥",20.4489,44.7866,"Nationalismen skapade en aggressiv ’vi och dem’-mentalitet, pangermanska och panslaviska strävanden samt revanschbegär. Samtidigt hotade den nationella frigörelsekampen att splittra mångkulturella riken som Österrike-Ungern, vilket gjorde Balkan till en krutdurk.","Förklara varför nationalismen kan ses som en av de viktigaste bakomliggande orsakerna till krigsutbrottet.",[["Aggressiv ’vi och dem’-mentalitet",["vi och dem","aggressiv"]],["Pangermanska & panslaviska strävanden",["pangermansk","panslavisk"]],["Revanschbegär mellan stater",["revansch"]],["Hotade splittra Österrike-Ungern",["splittra","österrike-ungern","mångkulturell"]],["Politisk instabilitet på Balkan",["balkan","instabil","frigörelse"]]]],
             [109,7,"Istanbul – Ententen & Centralmakterna 1914","109. Maktblocken 1914","Osmanska riket / Europa • Uppdelningen i två stora militärallianser inför världskriget","⚔️",28.9784,41.0082,"År 1914 var Europa uppdelat i två maktblock: Centralmakterna bestod huvudsakligen av Tyskland och Österrike-Ungern (samt senare Osmanska riket), medan Ententen bestod av Storbritannien, Frankrike och Ryssland (samt senare bland annat USA).","Vilka länder ingick i de stora maktblocken ententen respektive centralmakterna 1914?",[["Centralmakterna: Tyskland & Österrike-Ungern",["centralmakt","tyskland","österrike-ungern"]],["Centralmakterna: Osmanska riket",["osmansk"]],["Ententen: Storbritannien",["entent","storbritannien"]],["Ententen: Frankrike",["frankrike"]],["Ententen: Ryssland (och senare USA)",["ryssland","usa"]]]],
             [110,7,"Sarajevo – Skotten den 28 juni 1914","110. Sarajevo","Bosnien • Här mördades tronföljaren Franz Ferdinand, vilket utlöste alliansernas dominoeffekt","💥",18.4131,43.8563,"När Österrike-Ungerns tronföljare Franz Ferdinand mördades i Sarajevo den 28 juni 1914 av Gavrilo Princip ställde Österrike hårda krav mot Serbien. Rysslands mobilisering aktiverade stormakternas försvarsallianser i en dominoeffekt som på en månad startade första världskriget.","Varför blev skotten i Sarajevo den utlösande orsaken (gnistan) till första världskriget?",[["Franz Ferdinand mördades (28 juni 1914)",["franz ferdinand","mördades","28 juni","1914"]],["Hårda krav mot Serbien",["serbien","krav"]],["Rysslands mobilisering",["ryssland","mobiliser"]],["Försvarsallianser aktiverades",["allians","försvarsallians"]],["Dominoeffekt till världskrig",["domino","världskrig","gnista"]]]],
             [111,7,"Somme – Ny vapenteknik & skyttegravar","111. Somme","Norra Frankrike • Där kulsprutor, artilleri och taggtråd gav försvararen ett krossande övertag","💣",2.6950,50.0020,"Kriget blev utdraget eftersom den militära taktiken inte anpassats till den nya krigstekniken. Nya vapen som kulsprutor, tungt artilleri och taggtråd gav försvararen ett krossande övertag, förvandlade stormanfall till slakt och låste fast arméerna i skyttegravar.","Varför blev kriget inte så kortvarigt som många i samtiden hade förväntat sig?",[["Gammal taktik mot ny krigsteknik",["taktik","teknik","anpass"]],["Kulsprutor",["kulsprut"]],["Tungt artilleri & taggtråd",["artilleri","taggtråd"]],["Försvararen fick övertag",["försvar","övertag"]],["Stormanfall blev slakt / fast i skyttegravar",["slakt","skyttegrav","stormanfall"]]]],
             [112,7,"Brest (Atlanten) – USA:s inträde 1917","112. USA:s inträde","Franska atlantkusten • Här landsteg över två miljoner amerikanska soldater 1917–1918","🇺🇸",-4.4950,48.3830,"USA:s inträde i april 1917 tillförde över två miljoner soldater samt enorma resurser i form av material och lån. Detta gav ententens trupper ett avgörande moraliskt och materiellt övertag som till sist knäckte Tysklands motståndskraft.","Hur påverkade USA:s inträde i kriget 1917 moralen inom ententen och krigets slutliga utgång?",[["Inträde i april 1917",["1917","april"]],["Över två miljoner soldater",["två miljoner","2 miljoner","soldat"]],["Material & ekonomiska lån",["material","lån","resurs"]],["Stärkte moralen & materiellt övertag",["moral","övertag"]],["Knäckte Tysklands motståndskraft",["knäckte","tyskland","seger"]]]],
             [113,7,"Versailles (1919) – Versaillesfredens villkor","113. Versaillesfreden","Frankrike • Fredsavtalet som ålade Tyskland skuld, landavträdelser och 138 miljarder guldmark","📜",2.1204,48.8049,"Territoriellt tvingades Tyskland avträda landområden (som Elsass-Lothringen) och alla kolonier. Ekonomiskt och militärt dömdes Tyskland som ensamt ansvarigt, fick betala 138 miljarder guldmark i krigsskadestånd (vilket gav hyperinflation) och begränsa armén till 100 000 man.","Vilka var de viktigaste följderna av Versaillesfreden för Tyskland, både ekonomiskt och territoriellt?",[["Avträda landområden (Elsass-Lothringen) & kolonier",["elsass","koloni","landområd","avträda"]],["Ensamt ansvarigt för kriget",["ansvar","skuld"]],["Krigsskadestånd på 138 miljarder guldmark",["krigsskadestånd","138","guldmark","skadestånd"]],["Hyperinflation & ekonomisk kris",["hyperinflation","inflation","ekonom"]],["Armén begränsad till 100 000 man",["100 000","100000","armé","militär"]]]],
-            [114,7,"Weimar – Dolkstötslegenden","114. Weimar","Tyskland • Republiken där myten om att armén 'dolkats i ryggen' förgiftade demokratin","🗡️",11.3235,50.9795,"Dolkstötslegenden var en falsk myt som hävdade att den tyska armén var obesegrad men hade svikits och 'dolkats i ryggen' av politiker, socialister och judar på hemmaplan. Myten skapade djup misstro mot demokratin i Weimarrepubliken och utnyttjades av nazisterna.","Vad innebar dolkstötslegenden och hur påverkade den det politiska klimatet i Weimarrepubliken?",[["Myt om obesegrad armé på slagfältet",["obesegrad","myt","förfalsk"]],["Svikna / 'dolkade i ryggen' på hemmaplan",["dolk","ryggen","svik","hemmaplan"]],["Beskyllde politiker, socialister & judar",["politiker","socialist","jud"]],["Misstro mot demokratin i Weimarrepubliken",["misstro","demokrati","weimar"]],["Utnyttjades av nazisterna",["nazist","hitler"]]]],
+            [114,7,"Weimar – Dolkstötslegenden","114. Weimar","Tyskland • Republiken där myten om att armén ’dolkats i ryggen’ förgiftade demokratin","🗡️",11.3235,50.9795,"Dolkstötslegenden var en falsk myt som hävdade att den tyska armén var obesegrad men hade svikits och ’dolkats i ryggen’ av politiker, socialister och judar på hemmaplan. Myten skapade djup misstro mot demokratin i Weimarrepubliken och utnyttjades av nazisterna.","Vad innebar dolkstötslegenden och hur påverkade den det politiska klimatet i Weimarrepubliken?",[["Myt om obesegrad armé på slagfältet",["obesegrad","myt","förfalsk"]],["Svikna / ’dolkade i ryggen’ på hemmaplan",["dolk","ryggen","svik","hemmaplan"]],["Beskyllde politiker, socialister & judar",["politiker","socialist","jud"]],["Misstro mot demokratin i Weimarrepubliken",["misstro","demokrati","weimar"]],["Utnyttjades av nazisterna",["nazist","hitler"]]]],
             [115,7,"Woolwich – Kvinnor i industrin & rösträtt","115. Woolwich","London, Storbritannien • Ammunitionsfabriker där miljontals kvinnor tog över arbetet under kriget","👩‍🏭",0.0650,51.4900,"När männen mobiliserades tog kvinnor över tunga arbeten inom industrin och ammunitionstillverkningen. I Storbritannien ökade antalet yrkesverksamma kvinnor från 3 till 5 miljoner, och i Tyskland utgjorde kvinnor över hälften av industriarbetarna 1918, vilket banade väg för kvinnlig rösträtt.","Hur förändrades kvinnors roll i arbetslivet under kriget, särskilt i Storbritannien och Tyskland?",[["Tog över arbeten inom industri & ammunition",["industri","ammunition","fabrik","transport"]],["Storbritannien: Ökade från 3 till 5 miljoner",["3","5 miljoner","storbritannien"]],["Tyskland: Över hälften av arbetsstyrkan 1918",["hälften","50","tyskland","1918"]],["Männen mobiliserades till fronten",["mobiliser","män","front"]],["Bidrog till kvinnlig rösträtt",["rösträtt","rösta"]]]],
             [116,7,"Hamburg – Kålrotsvintern 1916","116. Kålrotsvintern","Norra Tyskland • Sjöblockaden ledde till extrem matbrist där kålrötter ersatte potatis och bröd","🥬",9.9937,53.5511,"Kålrotsvintern 1916 var en period av extrem matbrist i Tyskland orsakad av den brittiska sjöblockaden, där kålrötter blev befolkningens huvudsakliga föda. Undernäring och sjukdomar krävde närmare 700 000 tyska civilas liv.","Vad var den så kallade \"kålrotsvintern\" och hur drabbades den tyska civilbefolkningen av den?",[["Extrem matbrist (1916)",["matbrist","1916","svält"]],["Brittiska sjöblockaden",["sjöblockad","blockad"]],["Kålrötter blev huvudsaklig mat",["kålrot","kålrötter"]],["Undernäring & sjukdomar",["undernäring","sjukdom"]],["Närmare 700 000 civila dog",["700 000","700000","dog","död"]]]],
             [117,7,"Folkestone – Vita fjäderrörelsen","117. Folkestone","Sydöstra England • Organisation som delade ut vita fjädrar för att skamma civila män","🪶",1.1695,51.0814,"Vita fjäderrörelsen i Storbritannien uppmanade kvinnor att ge en vit fjäder – en symbol för feghet – till män i militär ålder som inte bar uniform. Syftet var att utöva socialt tryck och offentligt skamma dem till att ta värvning i armén.","Vad var \"Vita fjäderrörelsen\" i Storbritannien och vad användes symbolen till?",[["Organisation i Storbritannien",["storbritannien","organisation","kvinnor"]],["Vit fjäder = symbol för feghet",["fjäder","feghet","symbol"]],["Gavs till män utan uniform",["uniform","civil","män"]],["Socialt tryck / Offentligt skamma",["skam","tryck","press"]],["Få män att ta värvning",["värvning","armé","soldat"]]]],
@@ -551,11 +541,11 @@
             [123,7,"Jekaterinburg – Tsarfamiljens öde 1918","123. Jekaterinburg","Uralbergen, Ryssland • Här avrättades tsar Nikolaus II och hans familj natten till 17 juli 1918","🕯️",60.6057,56.8389,"Efter abdikationen fängslades tsarfamiljen och fördes till Jekaterinburg. Natten till den 17 juli 1918 avrättades tsar Nikolaus II, kejsarinnan Alexandra, deras fem barn och fyra tjänare i en källare av en bolsjevikisk vaktstyrka.","Vad hände med tsar Nikolaus II och hans familj efter att bolsjevikerna tagit makten?",[["Fängslades & fördes till Jekaterinburg",["jekaterinburg","fängslad","abdik"]],["Natten till 17 juli 1918",["17 juli","1918"]],["Avrättades i en källare",["avrättades","källare","sköts"]],["Tsaren, Alexandra, fem barn & tjänare",["alexandra","barn","familj","tjänare"]],["Bolsjevikisk vaktstyrka",["bolsjevik"]]]],
             [124,7,"Mostar – Gavrilo Princip & Svarta handen","124. Mostar","Bosnien • Hemtrakter för studenten Gavrilo Princip som tillhörde organisationen Svarta handen","🖤",17.8078,43.3438,"Gavrilo Princip var en 19-årig bosnisk-serbisk student och nationalist. Han tillhörde den serbiska nationalistiska organisationen Svarta handen, som kämpade för att befria sydslaverna från Österrike och skapa ett Storserbien.","Vem var Gavrilo Princip och vilken organisation tillhörde han när han utförde attentatet i Sarajevo?",[["19-årig bosnisk-serbisk student",["student","19","bosnisk","serbisk"]],["Nationalist",["nationalist"]],["Organisationen Svarta handen",["svarta handen"]],["Befria sydslaviska folk från Österrike",["befria","sydslav","österrike"]],["Skapa ett Storserbien",["storserbien"]]]],
             [125,7,"Spalding (Spa) – Fyra imperiers fall","125. Spa (Imperiernas fall)","Belgien • Platsen för det tyska högkvarteret när fyra gamla imperier kollapsade 1918","👑",5.8667,50.4833,"Första världskriget ledde till att fyra stora imperier kollapsade och försvann från Europakartan: det habsburgska imperiet (Österrike-Ungern), det tyska kejsardömet, det ryska tsarväldet och det osmanska sultanväldet.","Vilka fyra imperier störtades som en följd av skotten i Sarajevo och det efterföljande världskriget?",[["Österrike-Ungern (Habsburgska imperiet)",["österrike-ungern","habsburg"]],["Tyska kejsardömet",["tyska","kejsardöm"]],["Ryska tsarväldet",["ryska","tsar"]],["Osmanska sultanväldet",["osmansk","sultan"]],["Försvann från Europakartan",["kollaps","störtades","imperier"]]]],
-            [126,7,"Potsdam – Otto von Bismarck & Tysklands enande","126. Potsdam","Preussen, Tyskland • Här enade Bismarck Tyskland 1871 med 'blod och järn' och tre krig","🦅",13.0645,52.3906,"Otto von Bismarck enade de tyska staterna under Preussens ledning 1871 genom 'blod och järn'-politik och tre krig mot Danmark, Österrike och Frankrike. Han skapade ett konservativt och militaristiskt kejsardöme på bekostnad av demokratin.","Vilken betydelse hade Otto von Bismarck för Tysklands enande 1871?",[["Enade tyska staterna under Preussen (1871)",["preussen","1871","enade"]],["'Blod och järn'-politik",["blod och järn"]],["Tre krig (Danmark, Österrike, Frankrike)",["danmark","österrike","frankrike","krig"]],["Konservativt & militaristiskt kejsardöme",["konservativ","militarist","kejsardöm"]],["På bekostnad av liberal demokrati",["demokrati","liberal"]]]],
+            [126,7,"Potsdam – Otto von Bismarck & Tysklands enande","126. Potsdam","Preussen, Tyskland • Här enade Bismarck Tyskland 1871 med ’blod och järn’ och tre krig","🦅",13.0645,52.3906,"Otto von Bismarck enade de tyska staterna under Preussens ledning 1871 genom ’blod och järn’-politik och tre krig mot Danmark, Österrike och Frankrike. Han skapade ett konservativt och militaristiskt kejsardöme på bekostnad av demokratin.","Vilken betydelse hade Otto von Bismarck för Tysklands enande 1871?",[["Enade tyska staterna under Preussen (1871)",["preussen","1871","enade"]],["’Blod och järn’-politik",["blod och järn"]],["Tre krig (Danmark, Österrike, Frankrike)",["danmark","österrike","frankrike","krig"]],["Konservativt & militaristiskt kejsardöme",["konservativ","militarist","kejsardöm"]],["På bekostnad av liberal demokrati",["demokrati","liberal"]]]],
             [127,7,"Edinburgh – Ernest Gellner & industrialismen","127. Edinburgh","Skottland • Universitetet där Ernest Gellner kopplade nationalismen till industrialismen","🏭",-3.1883,55.9533,"Ernest Gellner hävdar att industrialismens framväxt krävde en rörlig, läskunnig arbetskraft och ett gemensamt språk för att fabriks- och skolsamhället skulle fungera. Nationalismen skapades som ett verktyg för att svetsa samman splittrade lokalsamhällen till nationalstater.","Enligt Ernest Gellners teorier, vilken koppling finns det mellan industrialismen och nationalismens uppkomst?",[["Industrialismen krävde rörlig arbetskraft",["rörlig","arbetskraft","industrialism"]],["Läskunnig befolkning & skolsamhälle",["läskunnig","skol","utbildning"]],["Gemensamt språk",["språk","gemensam"]],["Verktyg för att svetsa samman",["verktyg","svetsa","ena"]],["Enhetliga nationalstater",["nationalstat"]]]],
-            [128,7,"Ithaca – Benedict Anderson: Föreställd gemenskap","128. Ithaca","Cornell University, USA • Här skrev Benedict Anderson om nationen som en 'föreställd gemenskap'","📰",-76.4735,42.4534,"Benedict Anderson definierar nationen som en 'föreställd gemenskap' eftersom medborgarna aldrig träffar de flesta landsmän men ändå känner samhörighet i sitt medvetande – något som möjliggjorts av det tryckta ordet och massmedia.","Vad menas med Benedict Andersons begrepp om nationen som en \"föreställd gemenskap\"?",[["Medborgarna träffar aldrig de flesta landsmän",["träffa","aldrig","landsmän"]],["Känner samhörighet i sitt medvetande",["samhörighet","medvetande","tänkt"]],["Det tryckta ordet (böcker/tidningar)",["tryckta ordet","tidning","bok","tryck"]],["Massmedia",["massmedia","media"]],["Gemensam bild av historia & kultur",["historia","kultur","gemensam"]]]],
-            [129,7,"Verdun – Utnötningsslaget & Den heliga vägen","129. Verdun","Nordöstra Frankrike • Utnötningsslaget 1916 där Pétain räddade försvaret via 'Den heliga vägen'","🛡️",5.3878,49.1599,"Tysklands mål under von Falkenhayn var att blöda ut den franska armén i ett utnötningsslag vid Verdun. General Philippe Pétain räddade försvaret genom att rusta upp försörjningsvägen 'Den heliga vägen' (över 6 000 lastbilar dagligen) och införa ett 15-dagars rotationssystem.","Beskriv syftet med den tyska attacken vid Verdun och hur general Pétain organiserade stadens försvar.",[["Utnötningsslag / Blöda ut franska armén",["utnötning","blöda ut","köttkvarn","falkenhayn"]],["Symboliskt viktig fästningsstad",["symbol","fästning","verdun"]],["Philippe Pétain",["pétain","petain"]],["Den heliga vägen (6 000 lastbilar/dag)",["heliga vägen","lastbil","6 000","försörjning"]],["Rotationssystem (avlösning efter 15 dagar)",["rotation","15 dagar","avlös"]]]],
-            [130,7,"Västervik & Kogrund – Sverige 1914–1918","130. Sverige 1914–1918","Sverige • Mineringen av Kogrundsrännan och hungerkravallerna 1917 mot 'Hungerskjöld'","🇸🇪",16.6371,57.7584,"Sverige förklarade sig neutralt men bröt mot neutraliteten, bland annat genom att minera Kogrundsrännan på tyskt krav. Sjöblockader och missväxt gav svår matbrist, vilket utlöste hungerkravallerna 1917 riktade mot statsminister Hammarskjöld ('Hungerskjöld').","Hur påverkades Sverige av kriget gällande neutralitetspolitik, militär beredskap och de så kallade hungerkravallerna 1917?",[["Neutralitetspolitik men avsteg gjordes",["neutral","avsteg","bröt"]],["Mineringen av Kogrundsrännan (tyskt krav)",["kogrundsrännan","miner","tysk"]],["Sjöblockader & dåliga skördar gav matbrist",["matbrist","sjöblockad","skörd","ransonering"]],["Hungerkravallerna 1917",["hungerkravall","1917","demonstration"]],["Statsminister Hammarskjöld ('Hungerskjöld')",["hammarskjöld","hungerskjöld"]]]]
+            [128,7,"Ithaca – Benedict Anderson: Föreställd gemenskap","128. Ithaca","Cornell University, USA • Här skrev Benedict Anderson om nationen som en ’föreställd gemenskap’","📰",-76.4735,42.4534,"Benedict Anderson definierar nationen som en ’föreställd gemenskap’ eftersom medborgarna aldrig träffar de flesta landsmän men ändå känner samhörighet i sitt medvetande – något som möjliggjorts av det tryckta ordet och massmedia.","Vad menas med Benedict Andersons begrepp om nationen som en \"föreställd gemenskap\"?",[["Medborgarna träffar aldrig de flesta landsmän",["träffa","aldrig","landsmän"]],["Känner samhörighet i sitt medvetande",["samhörighet","medvetande","tänkt"]],["Det tryckta ordet (böcker/tidningar)",["tryckta ordet","tidning","bok","tryck"]],["Massmedia",["massmedia","media"]],["Gemensam bild av historia & kultur",["historia","kultur","gemensam"]]]],
+            [129,7,"Verdun – Utnötningsslaget & Den heliga vägen","129. Verdun","Nordöstra Frankrike • Utnötningsslaget 1916 där Pétain räddade försvaret via ’Den heliga vägen’","🛡️",5.3878,49.1599,"Tysklands mål under von Falkenhayn var att blöda ut den franska armén i ett utnötningsslag vid Verdun. General Philippe Pétain räddade försvaret genom att rusta upp försörjningsvägen ’Den heliga vägen’ (över 6 000 lastbilar dagligen) och införa ett 15-dagars rotationssystem.","Beskriv syftet med den tyska attacken vid Verdun och hur general Pétain organiserade stadens försvar.",[["Utnötningsslag / Blöda ut franska armén",["utnötning","blöda ut","köttkvarn","falkenhayn"]],["Symboliskt viktig fästningsstad",["symbol","fästning","verdun"]],["Philippe Pétain",["pétain","petain"]],["Den heliga vägen (6 000 lastbilar/dag)",["heliga vägen","lastbil","6 000","försörjning"]],["Rotationssystem (avlösning efter 15 dagar)",["rotation","15 dagar","avlös"]]]],
+            [130,7,"Västervik & Kogrund – Sverige 1914–1918","130. Sverige 1914–1918","Sverige • Mineringen av Kogrundsrännan och hungerkravallerna 1917 mot ’Hungerskjöld’","🇸🇪",16.6371,57.7584,"Sverige förklarade sig neutralt men bröt mot neutraliteten, bland annat genom att minera Kogrundsrännan på tyskt krav. Sjöblockader och missväxt gav svår matbrist, vilket utlöste hungerkravallerna 1917 riktade mot statsminister Hammarskjöld (’Hungerskjöld’).","Hur påverkades Sverige av kriget gällande neutralitetspolitik, militär beredskap och de så kallade hungerkravallerna 1917?",[["Neutralitetspolitik men avsteg gjordes",["neutral","avsteg","bröt"]],["Mineringen av Kogrundsrännan (tyskt krav)",["kogrundsrännan","miner","tysk"]],["Sjöblockader & dåliga skördar gav matbrist",["matbrist","sjöblockad","skörd","ransonering"]],["Hungerkravallerna 1917",["hungerkravall","1917","demonstration"]],["Statsminister Hammarskjöld (’Hungerskjöld’)",["hammarskjöld","hungerskjöld"]]]]
         ];
 
         const STATIONS = STATIONS_PACKED.map(r => {
@@ -577,7 +567,1083 @@
                 labelW: r[3].length * 5.6 + 10
             };
         });
-// ... existing code ... -->
+
+        // ============================================================================
+        // 3. STILBUTIKENS SORTIMENT
+        // ============================================================================
+        const SHOP_ITEMS = [
+            { id: 'hat_none', cat: 'hat', name: 'Barhuvad', price: 0, icon: '🧑', desc: 'Redo för äventyr utan hatt.' },
+            { id: 'hat_phrygian', cat: 'hat', name: 'Frygisk Frihetsmössa', price: 30, icon: '🧢', desc: 'Röd toppmössa med fransk kokard.' },
+            { id: 'hat_tricorn', cat: 'hat', name: 'Trekornshatt', price: 40, icon: '🎩', desc: 'Klassisk 1700-tals trehörnig hatt.' },
+            { id: 'hat_wig', cat: 'hat', name: 'Pudrad Domarperuk', price: 60, icon: '🦳', desc: 'Stilfull vit lockig peruk från upplysningstiden.' },
+            { id: 'hat_crown', cat: 'hat', name: 'Kunglig Guldkrona', price: 120, icon: '👑', desc: 'Glänsande krona med rubiner.' },
+
+            { id: 'out_traveler', cat: 'outfit', name: 'Resenärens Kappa', price: 0, icon: '🧥', desc: 'Praktisk mörkblå resrock.' },
+            { id: 'out_sansculotte', cat: 'outfit', name: 'Sans-culotte Dräkt', price: 45, icon: '👕', desc: 'Randiga byxor och röd-vit-blå väst.' },
+            { id: 'out_continental', cat: 'outfit', name: 'Kontinental Uniform', price: 65, icon: '🎖️', desc: 'Blå uniform med guldknappar och epåletter.' },
+            { id: 'out_philosopher', cat: 'outfit', name: 'Upplysningsfilosof', price: 85, icon: '📜', desc: 'Sammetsrock i vinrött och guld.' },
+            { id: 'out_emperor', cat: 'outfit', name: 'Kejsarens Praktuniform', price: 150, icon: '⚜️', desc: 'Exklusiv general- och kejsaruniform.' },
+
+            { id: 'acc_none', cat: 'acc', name: 'Ingen accessoar', price: 0, icon: '✋', desc: 'Händerna fria.' },
+            { id: 'acc_scroll', cat: 'acc', name: 'Rättighetsrulle', price: 25, icon: '📜', desc: 'En förseglad deklaration i handen.' },
+            { id: 'acc_lantern', cat: 'acc', name: 'Upplysningens Lykta', price: 40, icon: '🏮', desc: 'Lyser upp vägen med förnuftets ljus.' },
+            { id: 'acc_flag', cat: 'acc', name: 'Frihetsfana', price: 70, icon: '🚩', desc: 'En stolt fana som vajar i vinden.' },
+            { id: 'acc_sword', cat: 'acc', name: 'Ceremoniell Värja', price: 100, icon: '🗡️', desc: 'Gyllene värja från 1700-talet.' },
+
+            { id: 'pet_none', cat: 'pet', name: 'Ingen följeslagare', price: 0, icon: '🚫', desc: 'Reser på egen hand.' },
+            { id: 'pet_rooster', cat: 'pet', name: 'Gallisk Tupp', price: 50, icon: '🐓', desc: 'En stolt fransk tupp som trippar bredvid.' },
+            { id: 'pet_eagle', cat: 'pet', name: 'Vithövdad Havsörn', price: 80, icon: '🦅', desc: 'Svär över dig som symbol för frihet.' },
+            { id: 'pet_owl', cat: 'pet', name: 'Vishetens Uggla', price: 110, icon: '🦉', desc: 'Upplysningens klokaste följeslagare.' }
+        ];
+
+        // ============================================================================
+        // 4. SPELTILLSTÅND & LAGRING
+        // ============================================================================
+        const SAVE_KEY = 'revolutionsresan_v13_save';
+        const LEGACY_KEYS = [
+            'revolutionsresan_v12_save', 'revolutionsresan_v11_save',
+            'revolutionsresan_v10_save', 'revolutionsresan_v9_save',
+            'revolutionsresan_v8_save', 'revolutionsresan_v7_save',
+            'revolutionsresan_v6_save', 'revolutionsresan_v5_save',
+            'revolutionsresan_v4_save', 'revolutionsresan_v3_save',
+            'revolutionsresan_v2_save'
+        ];
+
+        const startPos = geoToWorld(2.1204, 48.8049);
+
+        let state = {
+            coins: 0,
+            playerX: startPos.x,
+            playerY: startPos.y,
+            targetX: null,
+            targetY: null,
+            facing: 1,
+            walkCycle: 0,
+            zoom: 5.2,
+            eraFilter: 'all',
+            ownedItems: ['hat_none', 'out_traveler', 'acc_none', 'pet_none'],
+            equipped: {
+                hat: 'hat_none',
+                outfit: 'out_traveler',
+                acc: 'acc_none',
+                pet: 'pet_none'
+            },
+            stationProgress: {}
+        };
+
+        function loadGame() {
+            try {
+                let raw = localStorage.getItem(SAVE_KEY);
+                if (!raw) {
+                    for (const k of LEGACY_KEYS) {
+                        const old = localStorage.getItem(k);
+                        if (old) { raw = old; break; }
+                    }
+                }
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (typeof parsed.coins === 'number') state.coins = parsed.coins;
+                    if (typeof parsed.playerX === 'number' && !isNaN(parsed.playerX)) state.playerX = parsed.playerX;
+                    if (typeof parsed.playerY === 'number' && !isNaN(parsed.playerY)) state.playerY = parsed.playerY;
+                    if (typeof parsed.zoom === 'number' && !isNaN(parsed.zoom)) {
+                        state.zoom = Math.max(1.0, Math.min(250.0, parsed.zoom));
+                    }
+                    if (Array.isArray(parsed.ownedItems)) state.ownedItems = parsed.ownedItems;
+                    if (parsed.equipped) state.equipped = { ...state.equipped, ...parsed.equipped };
+                    if (parsed.stationProgress) state.stationProgress = parsed.stationProgress;
+                }
+            } catch (e) {
+                console.warn('Kunde inte ladda sparat spel:', e);
+            }
+            STATIONS.forEach(st => {
+                if (!state.stationProgress[st.id]) {
+                    state.stationProgress[st.id] = { answer: '', matched: [], bonusAwarded: false };
+                }
+            });
+            saveGame();
+        }
+
+        function saveGame() {
+            try {
+                localStorage.setItem(SAVE_KEY, JSON.stringify({
+                    coins: state.coins,
+                    playerX: state.playerX,
+                    playerY: state.playerY,
+                    zoom: state.zoom,
+                    ownedItems: state.ownedItems,
+                    equipped: state.equipped,
+                    stationProgress: state.stationProgress
+                }));
+            } catch (e) {
+                console.warn('Kunde inte spara:', e);
+            }
+        }
+
+        // ============================================================================
+        // 5. CANVAS & VÄRLDSKARTANS RENDERING
+        // ============================================================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function changeZoom(dir) {
+            if (dir > 0) {
+                state.zoom = Math.min(250.0, +(state.zoom * 1.38).toFixed(2));
+            } else {
+                state.zoom = Math.max(1.0, +(state.zoom / 1.38).toFixed(2));
+            }
+            const lbl = document.getElementById('zoom-level-label');
+            if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
+            saveGame();
+        }
+
+        function flyToRegion(reg) {
+            let target = geoToWorld(2.35, 48.85);
+            if (reg === 'america') {
+                target = geoToWorld(-75.5, 40.2);
+                state.zoom = 4.2;
+            } else if (reg === 'britain') {
+                target = geoToWorld(-1.8, 53.3);
+                state.zoom = 5.5;
+            } else if (reg === 'africa') {
+                target = geoToWorld(-1.2, 5.2);
+                state.zoom = 4.5;
+            } else if (reg === 'civilrights') {
+                target = geoToWorld(-85.0, 33.5);
+                state.zoom = 5.0;
+            } else if (reg === 'southafrica') {
+                target = geoToWorld(24.5, -29.0);
+                state.zoom = 4.5;
+            } else if (reg === 'empire') {
+                target = geoToWorld(77.2, 22.5);
+                state.zoom = 3.2;
+            } else if (reg === 'ww1') {
+                target = geoToWorld(10.5, 48.8);
+                state.zoom = 4.5;
+            } else {
+                state.zoom = 5.2;
+            }
+            const lbl = document.getElementById('zoom-level-label');
+            if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
+            state.playerX = target.x;
+            state.playerY = target.y;
+            state.targetX = null;
+            state.targetY = null;
+            saveGame();
+        }
+
+        function drawShip(ctx, x, y, scale, facing) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale * facing, scale);
+
+            ctx.fillStyle = 'rgba(0,0,0,0.35)';
+            ctx.beginPath();
+            ctx.ellipse(0, 7, 15, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#78350f';
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(-14, -2);
+            ctx.lineTo(14, -2);
+            ctx.lineTo(10, 6);
+            ctx.lineTo(-10, 6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.moveTo(-2, -3);
+            ctx.lineTo(-2, -18);
+            ctx.lineTo(9, -6);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath();
+            ctx.moveTo(-4, -3);
+            ctx.lineTo(-4, -14);
+            ctx.lineTo(-12, -5);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawCharacter(ctx, x, y, scale, facing, walkCycle, eq) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            const bob = Math.abs(Math.sin(walkCycle)) * 2.5;
+            const legSwing = Math.sin(walkCycle) * 5;
+
+            ctx.fillStyle = 'rgba(0,0,0,0.4)';
+            ctx.beginPath();
+            ctx.ellipse(0, 2, 12, 4.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (eq.pet && eq.pet !== 'pet_none') {
+                const petX = -facing * 20;
+                const petY = -6 + Math.sin(walkCycle * 1.3) * 2.5;
+                ctx.font = '14px sans-serif';
+                ctx.textAlign = 'center';
+                const petEmoji = eq.pet === 'pet_rooster' ? '🐓' : eq.pet === 'pet_eagle' ? '🦅' : '🦉';
+                ctx.fillText(petEmoji, petX, petY);
+            }
+
+            ctx.strokeStyle = eq.outfit === 'out_sansculotte' ? '#dc2626' : '#1e293b';
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-3, -11);
+            ctx.lineTo(-3 - legSwing * 0.6, 0);
+            ctx.moveTo(3, -11);
+            ctx.lineTo(3 + legSwing * 0.6, 0);
+            ctx.stroke();
+
+            ctx.translate(0, -bob);
+            let coatColor = '#1d4ed8';
+            let trimColor = '#93c5fd';
+            if (eq.outfit === 'out_sansculotte') { coatColor = '#f8fafc'; trimColor = '#ef4444'; }
+            if (eq.outfit === 'out_continental') { coatColor = '#1e3a8a'; trimColor = '#fbbf24'; }
+            if (eq.outfit === 'out_philosopher') { coatColor = '#881337'; trimColor = '#fde047'; }
+            if (eq.outfit === 'out_emperor') { coatColor = '#111827'; trimColor = '#f59e0b'; }
+
+            ctx.fillStyle = coatColor;
+            ctx.strokeStyle = trimColor;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.roundRect(-7, -25, 14, 15, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#fde68a';
+            ctx.beginPath();
+            ctx.arc(0, -32, 6.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(facing * 2.5, -33, 1.1, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (eq.hat === 'hat_phrygian') {
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.moveTo(-7, -36);
+                ctx.quadraticCurveTo(0, -47, 7, -36);
+                ctx.fill();
+                ctx.fillStyle = '#2563eb';
+                ctx.beginPath();
+                ctx.arc(facing * 3, -38, 1.8, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (eq.hat === 'hat_tricorn') {
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath();
+                ctx.moveTo(-11, -36);
+                ctx.lineTo(11, -36);
+                ctx.lineTo(0, -44);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            } else if (eq.hat === 'hat_wig') {
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.arc(-5, -32, 3.2, 0, Math.PI * 2);
+                ctx.arc(5, -32, 3.2, 0, Math.PI * 2);
+                ctx.arc(0, -38, 6.5, Math.PI, 0);
+                ctx.fill();
+            } else if (eq.hat === 'hat_crown') {
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath();
+                ctx.moveTo(-6, -37);
+                ctx.lineTo(-7, -44);
+                ctx.lineTo(-2, -40);
+                ctx.lineTo(0, -45);
+                ctx.lineTo(2, -40);
+                ctx.lineTo(7, -44);
+                ctx.lineTo(6, -37);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            const armX = facing * 8;
+            ctx.strokeStyle = '#fde68a';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(facing * 4, -22);
+            ctx.lineTo(armX, -16);
+            ctx.stroke();
+
+            if (eq.acc === 'acc_scroll') {
+                ctx.fillStyle = '#fef3c7';
+                ctx.fillRect(armX - 2, -21, 4, 8);
+            } else if (eq.acc === 'acc_lantern') {
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(armX, -14, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (eq.acc === 'acc_flag') {
+                ctx.strokeStyle = '#92400e';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(armX, -12);
+                ctx.lineTo(armX, -35);
+                ctx.stroke();
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(armX, -35, facing * 9, 6);
+            } else if (eq.acc === 'acc_sword') {
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(armX, -16);
+                ctx.lineTo(armX + facing * 12, -25);
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+
+        // ============================================================================
+        // 6. KONTROLLER & RÖRELSE PÅ KARTAN
+        // ============================================================================
+        const keys = {};
+        window.addEventListener('keydown', (e) => {
+            if (document.activeElement.tagName === 'TEXTAREA') return;
+            keys[e.key] = true;
+            if (e.key === 'Enter' && activeStationIndex !== null && document.getElementById('question-modal').classList.contains('hidden')) {
+                openQuestionModal();
+            }
+        });
+        window.addEventListener('keyup', (e) => { keys[e.key] = false; });
+
+        ['up', 'down', 'left', 'right'].forEach(dir => {
+            const btn = document.getElementById(`btn-${dir}`);
+            if (!btn) return;
+            const setDir = (val) => {
+                if (dir === 'up') keys['ArrowUp'] = val;
+                if (dir === 'down') keys['ArrowDown'] = val;
+                if (dir === 'left') keys['ArrowLeft'] = val;
+                if (dir === 'right') keys['ArrowRight'] = val;
+            };
+            btn.addEventListener('touchstart', (e) => { e.preventDefault(); setDir(true); });
+            btn.addEventListener('touchend', (e) => { e.preventDefault(); setDir(false); });
+            btn.addEventListener('mousedown', () => setDir(true));
+            btn.addEventListener('mouseup', () => setDir(false));
+            btn.addEventListener('mouseleave', () => setDir(false));
+        });
+
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const clickScreenX = e.clientX - rect.left;
+            const clickScreenY = e.clientY - rect.top;
+
+            const worldX = state.playerX + (clickScreenX - canvas.width / 2) / state.zoom;
+            const worldY = state.playerY + (clickScreenY - canvas.height / 2) / state.zoom;
+
+            // Kolla först om man klickade på en samlingsbubbla (kluster)
+            const clusterHitRadius = 26 / state.zoom;
+            for (let i = 0; i < renderedClusters.length; i++) {
+                const cl = renderedClusters[i];
+                if (Math.hypot(worldX - cl.x, worldY - cl.y) <= clusterHitRadius) {
+                    state.playerX = cl.x;
+                    state.playerY = cl.y;
+                    state.targetX = null;
+                    state.targetY = null;
+                    state.zoom = Math.min(250.0, +(state.zoom * 2.1).toFixed(2));
+                    const lbl = document.getElementById('zoom-level-label');
+                    if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
+                    saveGame();
+                    return;
+                }
+            }
+
+            const clickHitRadius = 22 / state.zoom;
+            let clickedStation = null;
+            for (let i = 0; i < STATIONS.length; i++) {
+                if (!isStationVisibleInFilter(STATIONS[i])) continue;
+                const dist = Math.hypot(worldX - STATIONS[i].x, worldY - STATIONS[i].y);
+                if (dist <= clickHitRadius) {
+                    clickedStation = STATIONS[i];
+                    break;
+                }
+            }
+
+            if (clickedStation) {
+                state.targetX = clickedStation.x;
+                state.targetY = clickedStation.y;
+                if (Math.hypot(state.playerX - clickedStation.x, state.playerY - clickedStation.y) <= clickHitRadius) {
+                    activeStationIndex = clickedStation.id - 1;
+                    openQuestionModal();
+                }
+            } else {
+                state.targetX = Math.max(40, Math.min(WORLD_W - 40, worldX));
+                state.targetY = Math.max(40, Math.min(WORLD_H - 40, worldY));
+            }
+        });
+
+        canvas.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            changeZoom(e.deltaY < 0 ? 1 : -1);
+        }, { passive: false });
+
+        function jumpToStation(stationId) {
+            const st = STATIONS.find(s => s.id === stationId);
+            if (!st) return;
+            state.playerX = st.x;
+            state.playerY = st.y;
+            state.targetX = null;
+            state.targetY = null;
+            if (state.zoom < 6.0) {
+                state.zoom = 6.0;
+                const lbl = document.getElementById('zoom-level-label');
+                if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
+            }
+            saveGame();
+        }
+
+        // ============================================================================
+        // 7. SPEL-LOOP & RITNING
+        // ============================================================================
+        let activeStationIndex = null;
+        let lastFrameTime = performance.now();
+        let lastRegionKey = '';
+        let renderedClusters = [];
+
+        function isStationVisibleInFilter(st) {
+            if (state.eraFilter === 'all') return true;
+            if (state.eraFilter === 'rev') return st.id <= 26;
+            if (state.eraFilter === 'ind') return st.id >= 27 && st.id <= 51;
+            if (state.eraFilter === 'slav') return st.id >= 52 && st.id <= 75;
+            if (state.eraFilter === 'imp') return st.id >= 76 && st.id <= 100;
+            if (state.eraFilter === 'ww1') return st.id >= 101;
+            return true;
+        }
+
+        function getEraAccentColor(id) {
+            if (id <= 26) return '#60a5fa';
+            if (id <= 51) return '#fbbf24';
+            if (id <= 75) return '#c084fc';
+            if (id <= 100) return '#2dd4bf';
+            return '#fb7185';
+        }
+
+        function updateAndDraw(now) {
+            const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+            lastFrameTime = now;
+
+            const speed = 260 / Math.sqrt(state.zoom);
+            let dx = 0, dy = 0;
+
+            if (keys['ArrowLeft'] || keys['a'] || keys['A']) dx -= 1;
+            if (keys['ArrowRight'] || keys['d'] || keys['D']) dx += 1;
+            if (keys['ArrowUp'] || keys['w'] || keys['W']) dy -= 1;
+            if (keys['ArrowDown'] || keys['s'] || keys['S']) dy += 1;
+
+            if (dx !== 0 || dy !== 0) {
+                state.targetX = null;
+                state.targetY = null;
+                const len = Math.hypot(dx, dy);
+                state.playerX += (dx / len) * speed * dt;
+                state.playerY += (dy / len) * speed * dt;
+                if (dx !== 0) state.facing = dx > 0 ? 1 : -1;
+                state.walkCycle += dt * 10;
+            } else if (state.targetX !== null && state.targetY !== null) {
+                const tdx = state.targetX - state.playerX;
+                const tdy = state.targetY - state.playerY;
+                const dist = Math.hypot(tdx, tdy);
+                if (dist > 3) {
+                    state.playerX += (tdx / dist) * speed * dt;
+                    state.playerY += (tdy / dist) * speed * dt;
+                    if (Math.abs(tdx) > 1) state.facing = tdx > 0 ? 1 : -1;
+                    state.walkCycle += dt * 10;
+                } else {
+                    state.playerX = state.targetX;
+                    state.playerY = state.targetY;
+                    state.targetX = null;
+                    state.targetY = null;
+                }
+            }
+
+            state.playerX = Math.max(40, Math.min(WORLD_W - 40, state.playerX));
+            state.playerY = Math.max(40, Math.min(WORLD_H - 40, state.playerY));
+
+            let onLand = true;
+            if (landMaskData) {
+                const mx = Math.floor(state.playerX * MASK_SCALE);
+                const my = Math.floor(state.playerY * MASK_SCALE);
+                if (mx >= 0 && mx < landMaskCanvas.width && my >= 0 && my < landMaskCanvas.height) {
+                    const idx = (my * landMaskCanvas.width + mx) * 4;
+                    onLand = landMaskData[idx] > 128;
+                }
+            }
+
+            const [lon, lat] = projection.invert([state.playerX, state.playerY]);
+            let regionKey = 'ocean';
+            if (onLand) {
+                if (lon < -30) regionKey = lat < 25 ? 'caribbean' : 'america';
+                else if (lat < 36) regionKey = lat < -10 ? 'southafrica' : 'africa';
+                else if (lon > 55) regionKey = 'asia';
+                else if (lon < 2 && lat > 49.5) regionKey = 'britain';
+                else if (lat > 54) regionKey = 'scandi';
+                else if (lon > 12) regionKey = 'central';
+                else regionKey = 'europe';
+            }
+
+            if (regionKey !== lastRegionKey) {
+                lastRegionKey = regionKey;
+                const flagEl = document.getElementById('region-flag');
+                const titleEl = document.getElementById('region-title');
+                if (regionKey === 'ocean') { flagEl.textContent = '⛵'; titleEl.textContent = 'Världshaven (Segelfartyg)'; }
+                else if (regionKey === 'caribbean') { flagEl.textContent = '🏝️'; titleEl.textContent = 'Karibien & Västindien'; }
+                else if (regionKey === 'america') { flagEl.textContent = '🇺🇸'; titleEl.textContent = 'Nordamerika'; }
+                else if (regionKey === 'southafrica') { flagEl.textContent = '🦁'; titleEl.textContent = 'Södra Afrika'; }
+                else if (regionKey === 'africa') { flagEl.textContent = '🌍'; titleEl.textContent = 'Afrika & Medelhavet'; }
+                else if (regionKey === 'asia') { flagEl.textContent = '🌏'; titleEl.textContent = 'Asien & Oceanien'; }
+                else if (regionKey === 'britain') { flagEl.textContent = '🇬🇧'; titleEl.textContent = 'Storbritannien'; }
+                else if (regionKey === 'scandi') { flagEl.textContent = '🇸🇪'; titleEl.textContent = 'Norden & Skandinavien'; }
+                else if (regionKey === 'central') { flagEl.textContent = '🪖'; titleEl.textContent = 'Centraleuropa & Östeuropa'; }
+                else { flagEl.textContent = '🇫🇷'; titleEl.textContent = 'Västeuropa'; }
+            }
+
+            const W = canvas.width;
+            const H = canvas.height;
+            const zoom = state.zoom;
+
+            if (
+                bgCenterX === null ||
+                lastZoom !== zoom ||
+                lastW !== W ||
+                lastH !== H ||
+                Math.abs(state.playerX - bgCenterX) * zoom > BG_PAD * 0.72 ||
+                Math.abs(state.playerY - bgCenterY) * zoom > BG_PAD * 0.72
+            ) {
+                bgCenterX = state.playerX;
+                bgCenterY = state.playerY;
+                lastZoom = zoom;
+                lastW = W;
+                lastH = H;
+                renderCrispVectorBackground(W, H, bgCenterX, bgCenterY, zoom);
+            }
+
+            ctx.clearRect(0, 0, W, H);
+            const drawX = W / 2 - (bgCanvas.width / 2) + (bgCenterX - state.playerX) * zoom;
+            const drawY = H / 2 - (bgCanvas.height / 2) + (bgCenterY - state.playerY) * zoom;
+            ctx.drawImage(bgCanvas, drawX, drawY);
+
+            ctx.save();
+            ctx.translate(W / 2 - state.playerX * zoom, H / 2 - state.playerY * zoom);
+            ctx.scale(zoom, zoom);
+
+            const halfW = (W / 2) / zoom + 60;
+            const halfH = (H / 2) / zoom + 60;
+            const minX = state.playerX - halfW;
+            const maxX = state.playerX + halfW;
+            const minY = state.playerY - halfH;
+            const maxY = state.playerY + halfH;
+
+            // Rita endast diskreta färdlinjer när en enskild epok är vald och man zoomat in
+            if (state.eraFilter !== 'all' && zoom >= 4.5) {
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.18)';
+                ctx.lineWidth = 1.1 / zoom;
+                ctx.beginPath();
+                for (let i = 0; i < STATIONS.length - 1; i++) {
+                    const s1 = STATIONS[i];
+                    const s2 = STATIONS[i + 1];
+                    if (s1.era !== s2.era) continue;
+                    if (!isStationVisibleInFilter(s1) || !isStationVisibleInFilter(s2)) continue;
+                    if (
+                        (s1.x < minX && s2.x < minX) ||
+                        (s1.x > maxX && s2.x > maxX) ||
+                        (s1.y < minY && s2.y < minY) ||
+                        (s1.y > maxY && s2.y > maxY)
+                    ) continue;
+                    ctx.moveTo(s1.x, s1.y);
+                    ctx.lineTo(s2.x, s2.y);
+                }
+                ctx.stroke();
+            }
+
+            if (state.targetX !== null && state.targetY !== null) {
+                const r = 8 / zoom;
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1.5 / zoom;
+                ctx.beginPath();
+                ctx.arc(state.targetX, state.targetY, r, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            let nearestIdx = null;
+            let nearestDist = Infinity;
+            const activateRadius = 22 / zoom;
+            const inView = [];
+
+            for (let i = 0; i < STATIONS.length; i++) {
+                const st = STATIONS[i];
+                if (!isStationVisibleInFilter(st)) continue;
+
+                const d = Math.hypot(state.playerX - st.x, state.playerY - st.y);
+                if (d < activateRadius && d < nearestDist) {
+                    nearestDist = d;
+                    nearestIdx = i;
+                }
+
+                if (st.x < minX || st.x > maxX || st.y < minY || st.y > maxY) continue;
+                inView.push({ st, d, isNear: d < activateRadius });
+            }
+
+            // Klustra tätt liggande städer när zoom < 14 så att kartan aldrig blir grötig
+            const clusterDist = zoom < 16 ? (34 / zoom) : 0;
+            const singles = [];
+            const clusters = [];
+            const used = new Array(inView.length).fill(false);
+
+            for (let i = 0; i < inView.length; i++) {
+                if (used[i]) continue;
+                const item = inView[i];
+                if (clusterDist <= 0 || item.isNear) {
+                    singles.push(item);
+                    used[i] = true;
+                    continue;
+                }
+                const group = [item];
+                used[i] = true;
+                for (let j = i + 1; j < inView.length; j++) {
+                    if (used[j] || inView[j].isNear) continue;
+                    if (Math.hypot(item.st.x - inView[j].st.x, item.st.y - inView[j].st.y) < clusterDist) {
+                        group.push(inView[j]);
+                        used[j] = true;
+                    }
+                }
+                if (group.length === 1) {
+                    singles.push(item);
+                } else {
+                    const avgX = group.reduce((s, g) => s + g.st.x, 0) / group.length;
+                    const avgY = group.reduce((s, g) => s + g.st.y, 0) / group.length;
+                    const doneCount = group.filter(g => (state.stationProgress[g.st.id]?.matched?.length || 0) === 5).length;
+                    clusters.push({ x: avgX, y: avgY, count: group.length, doneCount });
+                }
+            }
+            renderedClusters = clusters;
+
+            // Rita samlingsbubblor (kluster)
+            for (let i = 0; i < clusters.length; i++) {
+                const cl = clusters[i];
+                const r = 13 / zoom;
+                ctx.fillStyle = cl.doneCount === cl.count ? '#059669' : '#1e293b';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2 / zoom;
+                ctx.beginPath();
+                ctx.arc(cl.x, cl.y, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fde047';
+                ctx.font = `bold ${10 / zoom}px Inter, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`+${cl.count}`, cl.x, cl.y);
+            }
+
+            // Rita enskilda städer
+            for (let i = 0; i < singles.length; i++) {
+                const { st, isNear } = singles[i];
+                const prog = state.stationProgress[st.id] || { matched: [] };
+                const isDone = prog.matched.length === 5;
+                const isStarted = prog.matched.length > 0 && !isDone;
+                const eraRing = getEraAccentColor(st.id);
+
+                const markerR = (isNear ? 12.5 : 10) / zoom;
+                ctx.fillStyle = isDone ? '#10b981' : isStarted ? '#d97706' : '#0f172a';
+                ctx.strokeStyle = isDone ? '#a7f3d0' : isNear ? '#fde047' : eraRing;
+                ctx.lineWidth = (isNear ? 2.4 : 1.8) / zoom;
+                ctx.beginPath();
+                ctx.arc(st.x, st.y, markerR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `bold ${8.5 / zoom}px Inter, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(isDone ? '✓' : st.id, st.x, st.y);
+            }
+
+            // Rita namnskyltar bara när man zoomat in ordentligt (zoom >= 6.5) eller står precis vid staden
+            if (zoom >= 6.5 || singles.some(v => v.isNear)) {
+                const placedBoxes = [];
+                const sortedForLabels = [...singles].sort((a, b) => a.d - b.d);
+
+                for (let i = 0; i < sortedForLabels.length; i++) {
+                    const { st, isNear } = sortedForLabels[i];
+                    if (zoom < 6.5 && !isNear) continue;
+
+                    const prog = state.stationProgress[st.id] || { matched: [] };
+                    const isDone = prog.matched.length === 5;
+                    const markerR = (isNear ? 12.5 : 10) / zoom;
+                    const labelY = st.y + markerR + 9 / zoom;
+                    const fontSize = 9.5 / zoom;
+                    const boxW = st.labelW / zoom;
+                    const boxH = 14 / zoom;
+                    const left = st.x - boxW / 2;
+                    const top = labelY - boxH / 2;
+
+                    const overlaps = placedBoxes.some(b =>
+                        left < b.right + 4 / zoom &&
+                        left + boxW > b.left - 4 / zoom &&
+                        top < b.bottom + 4 / zoom &&
+                        top + boxH > b.top - 4 / zoom
+                    );
+                    if (overlaps && !isNear) continue;
+
+                    placedBoxes.push({ left, right: left + boxW, top, bottom: top + boxH });
+
+                    ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
+                    ctx.fillRect(left, top, boxW, boxH);
+
+                    ctx.fillStyle = isDone ? '#6ee7b7' : isNear ? '#fde047' : '#f8fafc';
+                    ctx.font = `600 ${fontSize}px Inter, sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(st.shortName, st.x, labelY);
+                }
+            }
+
+            if (onLand) {
+                drawCharacter(ctx, state.playerX, state.playerY, 0.95 / zoom, state.facing, state.walkCycle, state.equipped);
+            } else {
+                drawShip(ctx, state.playerX, state.playerY, 0.95 / zoom, state.facing);
+            }
+
+            ctx.restore();
+
+            if (nearestIdx !== activeStationIndex) {
+                activeStationIndex = nearestIdx;
+                updateCityPrompt();
+            }
+
+            requestAnimationFrame(updateAndDraw);
+        }
+
+        // ============================================================================
+        // 8. UI, FRÅGEMODAL & NYCKELORDSRÄTTNING
+        // ============================================================================
+        function setEraFilter(era) {
+            state.eraFilter = era;
+            document.querySelectorAll('.era-filter-btn').forEach(btn => {
+                if (btn.dataset.era === era) {
+                    btn.className = 'era-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 cursor-pointer';
+                } else {
+                    btn.className = 'era-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer';
+                }
+            });
+            renderMinimap();
+        }
+
+        function renderMinimap() {
+            const select = document.getElementById('station-select');
+            if (!select) return;
+            select.innerHTML = '<option value="">📍 Snabbhoppa till stad...</option>';
+
+            STATIONS.forEach(st => {
+                if (state.eraFilter === 'rev' && st.id > 26) return;
+                if (state.eraFilter === 'ind' && (st.id < 27 || st.id > 51)) return;
+                if (state.eraFilter === 'slav' && (st.id < 52 || st.id > 75)) return;
+                if (state.eraFilter === 'imp' && (st.id < 76 || st.id > 100)) return;
+                if (state.eraFilter === 'ww1' && st.id < 101) return;
+
+                const prog = state.stationProgress[st.id] || { matched: [] };
+                const statusIcon = prog.matched.length === 5 ? '✓ ' : prog.matched.length > 0 ? '⏳ ' : '';
+                const opt = document.createElement('option');
+                opt.value = st.id;
+                opt.textContent = `${statusIcon}${st.shortName} (${prog.matched.length}/5)`;
+                select.appendChild(opt);
+            });
+        }
+
+        function updateTopUI() {
+            document.getElementById('coin-display').textContent = state.coins;
+            const shopCoin = document.getElementById('shop-coin-display');
+            if (shopCoin) shopCoin.textContent = state.coins;
+
+            let completedCount = 0;
+            STATIONS.forEach(st => {
+                if ((state.stationProgress[st.id]?.matched?.length || 0) === 5) completedCount++;
+            });
+
+            document.getElementById('progress-text').textContent = `${completedCount} / ${STATIONS.length}`;
+            document.getElementById('progress-bar').style.width = `${(completedCount / STATIONS.length) * 100}%`;
+
+            const badge = document.getElementById('player-rank-badge');
+            if (completedCount >= 120) badge.textContent = 'Världshistoriens Mästare';
+            else if (completedCount >= 95) badge.textContent = 'Imperiernas & Krigens Kännare';
+            else if (completedCount >= 70) badge.textContent = 'Människorättens Förkämpe';
+            else if (completedCount >= 45) badge.textContent = 'Industrins & Frihetens Mästare';
+            else if (completedCount >= 20) badge.textContent = 'Historisk Forskare';
+            else if (completedCount >= 5) badge.textContent = 'Upplysningsresenär';
+            else badge.textContent = 'Nyfiken Resenär';
+
+            renderMinimap();
+        }
+
+        function updateCityPrompt() {
+            const prompt = document.getElementById('city-prompt');
+            if (activeStationIndex === null) {
+                prompt.classList.add('hidden');
+                return;
+            }
+            const st = STATIONS[activeStationIndex];
+            const prog = state.stationProgress[st.id];
+            document.getElementById('prompt-era').textContent = st.era;
+            document.getElementById('prompt-geo').textContent = st.geoNote.split('•')[0].trim();
+            document.getElementById('prompt-title').textContent = `${st.icon} ${st.city}`;
+            document.getElementById('prompt-status').textContent = `${prog.matched.length} / 5 nyckelord hittade`;
+            document.getElementById('prompt-btn-text').textContent =
+                prog.matched.length === 5 ? 'Granska ditt svar ✓' : 'Utforska händelsen & svara';
+            prompt.classList.remove('hidden');
+        }
+
+        let currentModalStation = null;
+
+        function openQuestionModal() {
+            if (activeStationIndex === null) return;
+            currentModalStation = STATIONS[activeStationIndex];
+            const prog = state.stationProgress[currentModalStation.id];
+
+            document.getElementById('modal-badge').textContent = `Stad ${currentModalStation.id} / ${STATIONS.length} • ${currentModalStation.era}`;
+            document.getElementById('modal-city-title').textContent = `${currentModalStation.icon} ${currentModalStation.city}`;
+            document.getElementById('modal-city-connection').textContent = currentModalStation.geoNote;
+            document.getElementById('modal-fact-text').textContent = currentModalStation.fact;
+            document.getElementById('modal-fact-text').classList.remove('hidden');
+            document.getElementById('toggle-fact-btn').textContent = 'Dölj fakta';
+            document.getElementById('modal-question-text').textContent = currentModalStation.question;
+            document.getElementById('answer-input').value = prog.answer || '';
+
+            const fb = document.getElementById('feedback-banner');
+            fb.classList.add('hidden');
+
+            renderKeywordChips();
+            document.getElementById('question-modal').classList.remove('hidden');
+        }
+
+        function closeQuestionModal() {
+            document.getElementById('question-modal').classList.add('hidden');
+            updateCityPrompt();
+        }
+
+        function toggleFact() {
+            const p = document.getElementById('modal-fact-text');
+            const btn = document.getElementById('toggle-fact-btn');
+            if (p.classList.contains('hidden')) {
+                p.classList.remove('hidden');
+                btn.textContent = 'Dölj fakta';
+            } else {
+                p.classList.add('hidden');
+                btn.textContent = 'Visa fakta';
+            }
+        }
+
+        function renderKeywordChips() {
+            if (!currentModalStation) return;
+            const prog = state.stationProgress[currentModalStation.id];
+            const list = document.getElementById('keywords-list');
+            list.innerHTML = '';
+
+            currentModalStation.keywords.forEach((kw, idx) => {
+                const found = prog.matched.includes(idx);
+                const chip = document.createElement('span');
+                chip.className = `px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border ${
+                    found
+                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                        : 'bg-slate-900 text-slate-400 border-slate-700'
+                }`;
+                chip.innerHTML = found
+                    ? `<span>✓</span><span>${kw.label}</span>`
+                    : `<span>🔒</span><span>Nyckelord #${idx + 1}</span>`;
+                list.appendChild(chip);
+            });
+
+            const pts = prog.matched.length * 10 + (prog.bonusAwarded ? 10 : 0);
+            document.getElementById('modal-keyword-score').textContent = `${prog.matched.length} / 5 hittade (${pts} p)`;
+        }
+
+        function evaluateAnswer() {
+            if (!currentModalStation) return;
+            const input = document.getElementById('answer-input').value.trim();
+            const normalized = input.toLowerCase();
+            const prog = state.stationProgress[currentModalStation.id];
+            prog.answer = input;
+
+            let newlyMatched = 0;
+            currentModalStation.keywords.forEach((kw, idx) => {
+                if (!prog.matched.includes(idx)) {
+                    const hit = kw.stems.some(stem => normalized.includes(stem.toLowerCase()));
+                    if (hit) {
+                        prog.matched.push(idx);
+                        newlyMatched++;
+                    }
+                }
+            });
+
+            let earned = newlyMatched * 10;
+            let bonusText = '';
+            if (prog.matched.length === 5 && !prog.bonusAwarded) {
+                prog.bonusAwarded = true;
+                earned += 10;
+                bonusText = ' + 10 bonuspoäng för alla 5 nyckelord!';
+            }
+
+            state.coins += earned;
+            saveGame();
+            updateTopUI();
+            renderKeywordChips();
+
+            const fb = document.getElementById('feedback-banner');
+            fb.classList.remove('hidden');
+            if (earned > 0) {
+                fb.className = 'mt-3 p-2.5 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                fb.textContent = `🎉 Snyggt! Du hittade ${newlyMatched} nya nyckelord och tjänade +${earned} poäng${bonusText}`;
+            } else if (prog.matched.length === 5) {
+                fb.className = 'mt-3 p-2.5 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                fb.textContent = '✅ Du har redan klarat alla 5 nyckelord på denna stad! Utforska nästa plats på kartan.';
+            } else {
+                fb.className = 'mt-3 p-2.5 rounded-lg text-xs font-medium bg-amber-500/20 text-amber-200 border border-amber-500/40';
+                fb.textContent = `💡 Du har ${prog.matched.length} av 5 nyckelord. Läs bakgrundstexten noga och lägg till fler detaljer!`;
+            }
+        }
+
+        function showHint() {
+            if (!currentModalStation) return;
+            const prog = state.stationProgress[currentModalStation.id];
+            const missingIdx = currentModalStation.keywords.findIndex((_, i) => !prog.matched.includes(i));
+            const fb = document.getElementById('feedback-banner');
+            fb.classList.remove('hidden');
+            fb.className = 'mt-3 p-2.5 rounded-lg text-xs font-medium bg-sky-500/20 text-sky-200 border border-sky-500/40';
+            if (missingIdx === -1) {
+                fb.textContent = '🌟 Du har redan hittat alla 5 nyckelord!';
+            } else {
+                const hintLabel = currentModalStation.keywords[missingIdx].label;
+                fb.textContent = `💡 Ledtråd för nyckelord #${missingIdx + 1}: Försök få med något om "${hintLabel.split('(')[0].trim()}".`;
+            }
+        }
+
+        // ============================================================================
+        // 9. STILBUTIKEN
+        // ============================================================================
+        let activeShopCat = 'hat';
+
+        function openShop() {
+            document.getElementById('shop-coin-display').textContent = state.coins;
+            document.getElementById('shop-msg').textContent = '';
+            renderShopItems();
+            updateEquippedLabels();
+            drawShopPreview();
+            document.getElementById('shop-modal').classList.remove('hidden');
+        }
+
+        function closeShop() {
+            document.getElementById('shop-modal').classList.add('hidden');
+        }
+
+        function setShopCategory(cat) {
+            activeShopCat = cat;
+            document.querySelectorAll('.shop-tab').forEach(tab => {
+                if (tab.dataset.cat === cat) {
+                    tab.className = 'shop-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer';
+                } else {
+                    tab.className = 'shop-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer';
+                }
+            });
+            renderShopItems();
+        }
+
+        function renderShopItems() {
+            const grid = document.getElementById('shop-items-grid');
+            grid.innerHTML = '';
+            const items = SHOP_ITEMS.filter(it => it.cat === activeShopCat);
+
+            items.forEach(item => {
+                const owned = state.ownedItems.includes(item.id);
+                const equipped = state.equipped[item.cat] === item.id;
+
+                const card = document.createElement('div');
+                card.className = `p-3.5 rounded-xl border flex flex-col justify-between gap-2.5 transition ${
+                    equipped
+                        ? 'bg-indigo-950/60 border-indigo-400'
+                        : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-2.5">
+                        <span class="text-2xl">${item.icon}</span>
+                        <div>
+                            <div class="font-bold text-sm text-white">${item.name}</div>
+                            <p class="text-[11px] text-slate-400 leading-snug">${item.desc}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-1 border-t border-slate-800/80">
+                        <span class="text-xs font-bold ${owned ? 'text-emerald-400' : 'text-amber-300'}">
+                            ${owned ? 'Ägd' : `🪙 ${item.price} p`}
+                        </span>
+                        <button class="px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                            equipped
+                                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                                : owned
+                                ? 'bg-indigo-600 hover:bg-indigo-500 text-white'
+                                : state.coins >= item.price
+                                ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                                : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                        }">${equipped ? 'Används ✓' : owned ? 'Ta på' : 'Köp'}</button>
+                    </div>
+                `;
+
+                const btn = card.querySelector('button');
+                btn.onclick = () => handleShopAction(item);
+                grid.appendChild(card);
+            });
+        }
+
+        function handleShopAction(item) {
+            const msg = document.getElementById('shop-msg');
+            if (state.ownedItems.includes(item.id)) {
+                state.equipped[item.cat] = item.id;
+                msg.textContent = `✨ Du tog på dig: ${item.name}`;
+            } else if (state.coins >= item.price) {
+                state.coins -= item.price;
+                state.ownedItems.push(item.id);
+                state.equipped[item.cat] = item.id;
+                msg.textContent = `🎉 Du köpte och tog på dig ${item.name}!`;
+            } else {
+                msg.textContent = '⚠️ Inte tillräckligt med poäng – svara på fler historiska frågor!';
+                return;
+            }
+            saveGame();
+            updateTopUI();
+            renderShopItems();
+            updateEquippedLabels();
+            drawShopPreview();
+        }
+
+        function updateEquippedLabels() {
+            const getName = (id) => SHOP_ITEMS.find(i => i.id === id)?.name || 'Ingen';
+            document.getElementById('eq-hat').textContent = getName(state.equipped.hat);
+            document.getElementById('eq-outfit').textContent = getName(state.equipped.outfit);
+            document.getElementById('eq-acc').textContent = getName(state.equipped.acc);
+            document.getElementById('eq-pet').textContent = getName(state.equipped.pet);
+        }
+
         function drawShopPreview() {
             const pCanvas = document.getElementById('previewCanvas');
             const pCtx = pCanvas.getContext('2d');
@@ -594,9 +1660,10 @@
         }
 
         function initGame() {
+            loadGame();
             resizeCanvas();
             const sub = document.getElementById('version-subtitle');
-            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v2.4)`;
+            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v2.9)`;
             updateTopUI();
             const lbl = document.getElementById('zoom-level-label');
             if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
