@@ -1291,7 +1291,7 @@
             const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
             lastFrameTime = now;
 
-            const speed = 260 / Math.sqrt(state.zoom);
+            const speed = 115 / Math.sqrt(state.zoom);
             let dx = 0, dy = 0;
 
             if (keys['ArrowLeft'] || keys['a'] || keys['A']) dx -= 1;
@@ -1306,7 +1306,7 @@
                 state.playerX += (dx / len) * speed * dt;
                 state.playerY += (dy / len) * speed * dt;
                 if (dx !== 0) state.facing = dx > 0 ? 1 : -1;
-                state.walkCycle += dt * 10;
+                state.walkCycle += dt * 7;
             } else if (state.targetX !== null && state.targetY !== null) {
                 const tdx = state.targetX - state.playerX;
                 const tdy = state.targetY - state.playerY;
@@ -1315,7 +1315,7 @@
                     state.playerX += (tdx / dist) * speed * dt;
                     state.playerY += (tdy / dist) * speed * dt;
                     if (Math.abs(tdx) > 1) state.facing = tdx > 0 ? 1 : -1;
-                    state.walkCycle += dt * 10;
+                    state.walkCycle += dt * 7;
                 } else {
                     state.playerX = state.targetX;
                     state.playerY = state.targetY;
@@ -1920,7 +1920,7 @@
             loadGame();
             resizeCanvas();
             const sub = document.getElementById('version-subtitle');
-            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v3.5)`;
+            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v3.6)`;
             updateTopUI();
             const lbl = document.getElementById('zoom-level-label');
             if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
