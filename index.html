@@ -47,7 +47,7 @@
                         Nyfiken Resenär
                     </span>
                 </div>
-                <p id="version-subtitle" class="text-[11px] text-slate-400 hidden md:block">Världskarta • 130 historiska städer (v3.0)</p>
+                <p id="version-subtitle" class="text-[11px] text-slate-400 hidden md:block">Världskarta • 130 historiska städer (v3.2)</p>
             </div>
         </div>
 
@@ -286,20 +286,45 @@
 
     <script>
         // ============================================================================
-        // 1. VÄRLDSKARTA & GEOGRAFISK PROJEKTION
+        // 1. VÄRLDSKARTA & GEOGRAFISK PROJEKTION (MED OFFLINE-FALLBACK)
         // ============================================================================
         const WORLD_W = 2400;
         const WORLD_H = 1600;
         const BG_PAD = 240;
 
-        const projection = d3.geoMercator()
-            .scale(370)
-            .center([10, 22])
-            .translate([WORLD_W / 2, WORLD_H / 2 + 60]);
+        const hasD3 = typeof window.d3 !== 'undefined';
+        const projection = hasD3
+            ? d3.geoMercator().scale(370).center([10, 22]).translate([WORLD_W / 2, WORLD_H / 2 + 60])
+            : null;
 
         function geoToWorld(lon, lat) {
-            const pt = projection([lon, lat]);
-            return { x: pt[0], y: pt[1] };
+            if (projection) {
+                const pt = projection([lon, lat]);
+                if (pt && !isNaN(pt[0]) && !isNaN(pt[1])) return { x: pt[0], y: pt[1] };
+            }
+            // Fallback Mercator om D3 blockeras av skolnät/brandvägg
+            const scale = 370;
+            const rad = Math.PI / 180;
+            const x = (lon - 10) * rad * scale + WORLD_W / 2;
+            const latRad = Math.max(-85, Math.min(85, lat)) * rad;
+            const mercN = Math.log(Math.tan(Math.PI / 4 + latRad / 2));
+            const centerMerc = Math.log(Math.tan(Math.PI / 4 + (22 * rad) / 2));
+            const y = (WORLD_H / 2 + 60) - (mercN - centerMerc) * scale;
+            return { x, y };
+        }
+
+        function worldToGeo(wx, wy) {
+            if (projection && projection.invert) {
+                const inv = projection.invert([wx, wy]);
+                if (inv && !isNaN(inv[0]) && !isNaN(inv[1])) return inv;
+            }
+            const scale = 370;
+            const rad = Math.PI / 180;
+            const lon = ((wx - WORLD_W / 2) / scale) / rad + 10;
+            const centerMerc = Math.log(Math.tan(Math.PI / 4 + (22 * rad) / 2));
+            const mercN = centerMerc - (wy - (WORLD_H / 2 + 60)) / scale;
+            const lat = (2 * Math.atan(Math.exp(mercN)) - Math.PI / 2) / rad;
+            return [lon, lat];
         }
 
         let worldLandGeoJSON = null;
@@ -318,7 +343,7 @@
         let landMaskData = null;
 
         function buildLandMask() {
-            if (!worldLandGeoJSON) return;
+            if (!worldLandGeoJSON || !hasD3 || !projection) return;
             const mctx = landMaskCanvas.getContext('2d');
             mctx.fillStyle = '#000000';
             mctx.fillRect(0, 0, landMaskCanvas.width, landMaskCanvas.height);
@@ -334,8 +359,8 @@
         }
 
         function renderCrispVectorBackground(W, H, centerX, centerY, zoom) {
-            const bw = W + BG_PAD * 2;
-            const bh = H + BG_PAD * 2;
+            const bw = Math.max(100, Math.floor(W + BG_PAD * 2));
+            const bh = Math.max(100, Math.floor(H + BG_PAD * 2));
             if (bgCanvas.width !== bw || bgCanvas.height !== bh) {
                 bgCanvas.width = bw;
                 bgCanvas.height = bh;
@@ -352,54 +377,58 @@
             bgCtx.translate(bw / 2 - centerX * zoom, bh / 2 - centerY * zoom);
             bgCtx.scale(zoom, zoom);
 
-            bgCtx.strokeStyle = 'rgba(125, 211, 252, 0.08)';
-            bgCtx.lineWidth = 1 / zoom;
-            const gridPath = d3.geoPath(projection, bgCtx);
-            bgCtx.beginPath();
-            gridPath(d3.geoGraticule10());
-            bgCtx.stroke();
-
-            if (worldLandGeoJSON) {
-                const clipMinX = centerX - (bw / 2) / zoom - 40;
-                const clipMaxX = centerX + (bw / 2) / zoom + 40;
-                const clipMinY = centerY - (bh / 2) / zoom - 40;
-                const clipMaxY = centerY + (bh / 2) / zoom + 40;
-
-                const clippedTransform = d3.geoTransform({
-                    point: function(x, y) { this.stream.point(x, y); }
-                });
-                const clipStream = d3.geoClipExtent()
-                    .extent([[clipMinX, clipMinY], [clipMaxX, clipMaxY]]);
-
-                const fastProjection = {
-                    stream: function(s) {
-                        return projection.stream(clipStream.stream(clippedTransform.stream(s)));
-                    }
-                };
-
-                const landPath = d3.geoPath(fastProjection, bgCtx);
-
-                bgCtx.fillStyle = '#1e3a2f';
+            if (hasD3 && projection) {
+                bgCtx.strokeStyle = 'rgba(125, 211, 252, 0.08)';
+                bgCtx.lineWidth = 1 / zoom;
+                const gridPath = d3.geoPath(projection, bgCtx);
                 bgCtx.beginPath();
-                landPath(worldLandGeoJSON);
-                bgCtx.fill();
-
-                bgCtx.strokeStyle = '#34d399';
-                bgCtx.lineWidth = 1.4 / zoom;
+                gridPath(d3.geoGraticule10());
                 bgCtx.stroke();
+
+                if (worldLandGeoJSON) {
+                    const clipMinX = centerX - (bw / 2) / zoom - 40;
+                    const clipMaxX = centerX + (bw / 2) / zoom + 40;
+                    const clipMinY = centerY - (bh / 2) / zoom - 40;
+                    const clipMaxY = centerY + (bh / 2) / zoom + 40;
+
+                    const clippedTransform = d3.geoTransform({
+                        point: function(x, y) { this.stream.point(x, y); }
+                    });
+                    const clipStream = d3.geoClipExtent()
+                        .extent([[clipMinX, clipMinY], [clipMaxX, clipMaxY]]);
+
+                    const fastProjection = {
+                        stream: function(s) {
+                            return projection.stream(clipStream.stream(clippedTransform.stream(s)));
+                        }
+                    };
+
+                    const landPath = d3.geoPath(fastProjection, bgCtx);
+
+                    bgCtx.fillStyle = '#1e3a2f';
+                    bgCtx.beginPath();
+                    landPath(worldLandGeoJSON);
+                    bgCtx.fill();
+
+                    bgCtx.strokeStyle = '#34d399';
+                    bgCtx.lineWidth = 1.4 / zoom;
+                    bgCtx.stroke();
+                }
             }
 
             bgCtx.restore();
         }
 
-        fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
-            .then(r => r.json())
-            .then(topo => {
-                worldLandGeoJSON = topojson.feature(topo, topo.objects.countries);
-                buildLandMask();
-                bgCenterX = null;
-            })
-            .catch(err => console.warn('Kunde inte hämta kartdata:', err));
+        if (hasD3 && typeof window.topojson !== 'undefined') {
+            fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+                .then(r => r.json())
+                .then(topo => {
+                    worldLandGeoJSON = topojson.feature(topo, topo.objects.countries);
+                    buildLandMask();
+                    bgCenterX = null;
+                })
+                .catch(err => console.warn('Kunde inte hämta kartdata:', err));
+        }
 
         // ============================================================================
         // 2. ALLA 130 HISTORISKA STÄDER (KOMPAKT FORMAT)
@@ -599,8 +628,9 @@
         // ============================================================================
         // 4. SPELTILLSTÅND & LAGRING
         // ============================================================================
-        const SAVE_KEY = 'revolutionsresan_v13_save';
+        const SAVE_KEY = 'revolutionsresan_v14_save';
         const LEGACY_KEYS = [
+            'revolutionsresan_v13_save',
             'revolutionsresan_v12_save', 'revolutionsresan_v11_save',
             'revolutionsresan_v10_save', 'revolutionsresan_v9_save',
             'revolutionsresan_v8_save', 'revolutionsresan_v7_save',
@@ -631,6 +661,14 @@
             stationProgress: {}
         };
 
+        function sanitizeCoords() {
+            if (!Number.isFinite(state.playerX)) state.playerX = startPos.x;
+            if (!Number.isFinite(state.playerY)) state.playerY = startPos.y;
+            if (!Number.isFinite(state.zoom) || state.zoom < 1.0 || state.zoom > 250.0) state.zoom = 5.2;
+            state.playerX = Math.max(40, Math.min(WORLD_W - 40, state.playerX));
+            state.playerY = Math.max(40, Math.min(WORLD_H - 40, state.playerY));
+        }
+
         function loadGame() {
             try {
                 let raw = localStorage.getItem(SAVE_KEY);
@@ -642,12 +680,10 @@
                 }
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (typeof parsed.coins === 'number') state.coins = parsed.coins;
-                    if (typeof parsed.playerX === 'number' && !isNaN(parsed.playerX)) state.playerX = parsed.playerX;
-                    if (typeof parsed.playerY === 'number' && !isNaN(parsed.playerY)) state.playerY = parsed.playerY;
-                    if (typeof parsed.zoom === 'number' && !isNaN(parsed.zoom)) {
-                        state.zoom = Math.max(1.0, Math.min(250.0, parsed.zoom));
-                    }
+                    if (typeof parsed.coins === 'number' && Number.isFinite(parsed.coins)) state.coins = parsed.coins;
+                    if (typeof parsed.playerX === 'number') state.playerX = parsed.playerX;
+                    if (typeof parsed.playerY === 'number') state.playerY = parsed.playerY;
+                    if (typeof parsed.zoom === 'number') state.zoom = parsed.zoom;
                     if (Array.isArray(parsed.ownedItems)) state.ownedItems = parsed.ownedItems;
                     if (parsed.equipped) state.equipped = { ...state.equipped, ...parsed.equipped };
                     if (parsed.stationProgress) state.stationProgress = parsed.stationProgress;
@@ -655,6 +691,7 @@
             } catch (e) {
                 console.warn('Kunde inte ladda sparat spel:', e);
             }
+            sanitizeCoords();
             STATIONS.forEach(st => {
                 if (!state.stationProgress[st.id]) {
                     state.stationProgress[st.id] = { answer: '', matched: [], bonusAwarded: false };
@@ -686,9 +723,16 @@
         const ctx = canvas.getContext('2d');
 
         function resizeCanvas() {
-            const rect = canvas.parentElement.getBoundingClientRect();
-            canvas.width = rect.width;
-            canvas.height = rect.height;
+            const parent = canvas.parentElement;
+            if (!parent) return;
+            const rect = parent.getBoundingClientRect();
+            const w = Math.max(300, Math.floor(rect.width || window.innerWidth));
+            const h = Math.max(300, Math.floor(rect.height || (window.innerHeight - 64)));
+            if (canvas.width !== w || canvas.height !== h) {
+                canvas.width = w;
+                canvas.height = h;
+                bgCenterX = null;
+            }
         }
         window.addEventListener('resize', resizeCanvas);
 
@@ -698,10 +742,12 @@
             } else {
                 state.zoom = Math.max(1.0, +(state.zoom / 1.38).toFixed(2));
             }
+            bgCenterX = null;
             const lbl = document.getElementById('zoom-level-label');
             if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
             saveGame();
         }
+        window.changeZoom = changeZoom;
 
         function flyToRegion(reg) {
             let target = geoToWorld(2.35, 48.85);
@@ -729,6 +775,7 @@
             } else {
                 state.zoom = 5.2;
             }
+            bgCenterX = null;
             const lbl = document.getElementById('zoom-level-label');
             if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
             state.playerX = target.x;
@@ -737,25 +784,21 @@
             state.targetY = null;
             saveGame();
         }
+        window.flyToRegion = flyToRegion;
 
         function drawShip(ctx, x, y, scale, facing) {
             ctx.save();
             ctx.translate(x, y);
             ctx.scale(scale * facing, scale);
 
-            ctx.fillStyle = 'rgba(0,0,0,0.35)';
-            ctx.beginPath();
-            ctx.ellipse(0, 7, 15, 5, 0, 0, Math.PI * 2);
-            ctx.fill();
-
             ctx.fillStyle = '#78350f';
             ctx.strokeStyle = '#fbbf24';
-            ctx.lineWidth = 1.2;
+            ctx.lineWidth = 1.5;
             ctx.beginPath();
-            ctx.moveTo(-14, -2);
-            ctx.lineTo(14, -2);
-            ctx.lineTo(10, 6);
-            ctx.lineTo(-10, 6);
+            ctx.moveTo(-16, -2);
+            ctx.lineTo(16, -2);
+            ctx.lineTo(11, 6);
+            ctx.lineTo(-11, 6);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
@@ -946,15 +989,18 @@
         });
 
         canvas.addEventListener('click', (e) => {
+            resizeCanvas();
             const rect = canvas.getBoundingClientRect();
-            const clickScreenX = e.clientX - rect.left;
-            const clickScreenY = e.clientY - rect.top;
+            const scaleX = canvas.width / (rect.width || canvas.width);
+            const scaleY = canvas.height / (rect.height || canvas.height);
+            const clickScreenX = (e.clientX - rect.left) * scaleX;
+            const clickScreenY = (e.clientY - rect.top) * scaleY;
 
             const worldX = state.playerX + (clickScreenX - canvas.width / 2) / state.zoom;
             const worldY = state.playerY + (clickScreenY - canvas.height / 2) / state.zoom;
 
             // 1. Kolla om man klickade på en samlingsbubbla (kluster)
-            const clusterHitRadius = 28 / state.zoom;
+            const clusterHitRadius = 32 / state.zoom;
             let bestCluster = null;
             let bestClusterDist = clusterHitRadius;
             for (let i = 0; i < renderedClusters.length; i++) {
@@ -971,6 +1017,7 @@
                 state.targetX = null;
                 state.targetY = null;
                 state.zoom = Math.min(250.0, +(state.zoom * 2.2).toFixed(2));
+                bgCenterX = null;
                 const lbl = document.getElementById('zoom-level-label');
                 if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
                 saveGame();
@@ -978,7 +1025,7 @@
             }
 
             // 2. Kolla om man klickade på en synlig stad (välj närmaste träff)
-            const clickHitRadius = 26 / state.zoom;
+            const clickHitRadius = 30 / state.zoom;
             let clickedStation = null;
             let bestStationDist = clickHitRadius;
             for (let i = 0; i < STATIONS.length; i++) {
@@ -1019,15 +1066,14 @@
             state.targetY = null;
             if (state.zoom < 6.0) {
                 state.zoom = 6.0;
+                bgCenterX = null;
                 const lbl = document.getElementById('zoom-level-label');
                 if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
             }
             saveGame();
         }
+        window.jumpToStation = jumpToStation;
 
-        // ============================================================================
-        // 7. SPEL-LOOP & RITNING
-        // ============================================================================
         let activeStationIndex = null;
         let lastFrameTime = performance.now();
         let lastRegionKey = '';
@@ -1101,7 +1147,7 @@
                 }
             }
 
-            const [lon, lat] = projection.invert([state.playerX, state.playerY]);
+            const [lon, lat] = worldToGeo(state.playerX, state.playerY);
             let regionKey = 'ocean';
             if (onLand) {
                 if (lon < -30) regionKey = lat < 25 ? 'caribbean' : 'america';
@@ -1125,12 +1171,16 @@
                 else if (regionKey === 'asia') { flagEl.textContent = '🌏'; titleEl.textContent = 'Asien & Oceanien'; }
                 else if (regionKey === 'britain') { flagEl.textContent = '🇬🇧'; titleEl.textContent = 'Storbritannien'; }
                 else if (regionKey === 'scandi') { flagEl.textContent = '🇸🇪'; titleEl.textContent = 'Norden & Skandinavien'; }
-                else if (regionKey === 'central') { flagEl.textContent = '🪖'; titleEl.textContent = 'Centraleuropa & Östeuropa'; }
+                else if (regionKey === 'central') { flagEl.textContent = '🪖'; titleEl.textContent = 'Centraleuropa & Balkan'; }
                 else { flagEl.textContent = '🇫🇷'; titleEl.textContent = 'Västeuropa'; }
             }
 
-            const W = canvas.width;
-            const H = canvas.height;
+            const W = canvas.width || window.innerWidth;
+            const H = canvas.height || (window.innerHeight - 64);
+            if (canvas.width !== W || canvas.height !== H) {
+                canvas.width = W;
+                canvas.height = H;
+            }
             const zoom = state.zoom;
 
             if (
@@ -1362,7 +1412,7 @@
             });
             renderMinimap();
         }
-
+        window.setEraFilter = setEraFilter;
         function renderMinimap() {
             const select = document.getElementById('station-select');
             if (!select) return;
@@ -1550,11 +1600,11 @@
             }
         }
 
-        // ============================================================================
-        // 9. STILBUTIKEN
-        // ============================================================================
-        let activeShopCat = 'hat';
-
+        window.openQuestionModal = openQuestionModal;
+        window.closeQuestionModal = closeQuestionModal;
+        window.toggleFact = toggleFact;
+        window.evaluateAnswer = evaluateAnswer;
+        window.showHint = showHint;
         function openShop() {
             document.getElementById('shop-coin-display').textContent = state.coins;
             document.getElementById('shop-msg').textContent = '';
@@ -1579,9 +1629,15 @@
             });
             renderShopItems();
         }
+        window.openShop = openShop;
+        window.closeShop = closeShop;
+        window.setShopCategory = setShopCategory;
+
+        let activeShopCat = 'hat';
 
         function renderShopItems() {
             const grid = document.getElementById('shop-items-grid');
+            if (!grid) return;
             grid.innerHTML = '';
             const items = SHOP_ITEMS.filter(it => it.cat === activeShopCat);
 
@@ -1674,7 +1730,7 @@
             loadGame();
             resizeCanvas();
             const sub = document.getElementById('version-subtitle');
-            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v3.0)`;
+            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v3.2)`;
             updateTopUI();
             const lbl = document.getElementById('zoom-level-label');
             if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
