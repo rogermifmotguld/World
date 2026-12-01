@@ -86,10 +86,11 @@
         </div>
 
         <!-- Kartkontroller (Zoom & Regionhopp) till höger -->
-        <div class="absolute top-14 right-3 z-10 flex flex-col gap-1.5 bg-slate-950/92 p-1.5 rounded-xl border border-slate-800 shadow-lg">
+        <div class="absolute top-14 right-3 z-10 flex flex-col gap-1.5 bg-slate-950/92 p-1.5 rounded-xl border border-slate-800 shadow-lg items-center">
             <button onclick="changeZoom(1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma in">+</button>
+            <span id="zoom-level-label" class="text-[10px] font-bold text-amber-300 select-none">5.2x</span>
             <button onclick="changeZoom(-1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma ut">−</button>
-            <div class="h-px bg-slate-800 my-0.5"></div>
+            <div class="h-px w-full bg-slate-800 my-0.5"></div>
             <button onclick="flyToRegion('europe')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-blue-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Frankrike (Franska rev. 1–13)">🇫🇷</button>
             <button onclick="flyToRegion('america')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Amerika (Amerikanska rev. 14–26)">🇺🇸</button>
             <button onclick="flyToRegion('britain')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-amber-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Storbritannien & Sverige (Industriella rev. 27–51)">🇬🇧</button>
@@ -1414,7 +1415,7 @@
         // ============================================================================
         // 4. SPELTILLSTÅND & SPARANDE
         // ============================================================================
-        const SAVE_KEY = 'revolutionsresan_v4_save';
+        const SAVE_KEY = 'revolutionsresan_v5_save';
         const startPos = geoToWorld(2.1204, 48.8049);
 
         let state = {
@@ -1541,8 +1542,37 @@
         let camY = state.playerY;
 
         function changeZoom(delta) {
-            const factor = delta > 0 ? 1.4 : 1 / 1.4;
-            state.zoom = Math.max(0.45, Math.min(65.0, state.zoom * factor));
+            const factor = delta > 0 ? 1.5 : 1 / 1.5;
+            state.zoom = Math.max(0.45, Math.min(250.0, state.zoom * factor));
+            const lbl = document.getElementById('zoom-level-label');
+            if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
+        }
+
+        canvas.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            if (e.deltaY === 0) return;
+            changeZoom(e.deltaY < 0 ? 1 : -1);
+        }, { passive: false });
+
+        function flyToRegion(region) {
+            if (region === 'europe') {
+                const pt = geoToWorld(2.35, 48.85);
+                state.targetX = pt.x;
+                state.targetY = pt.y;
+                if (state.zoom < 4.5) state.zoom = 5.2;
+            } else if (region === 'britain') {
+                const pt = geoToWorld(-1.8, 53.5);
+                state.targetX = pt.x;
+                state.targetY = pt.y;
+                if (state.zoom < 4.5) state.zoom = 5.5;
+            } else {
+                const pt = geoToWorld(-75.16, 39.95);
+                state.targetX = pt.x;
+                state.targetY = pt.y;
+                if (state.zoom < 4.5) state.zoom = 5.2;
+            }
+            const lbl = document.getElementById('zoom-level-label');
+            if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
         }
 
         canvas.addEventListener('wheel', (e) => {
@@ -2356,6 +2386,8 @@
 
         window.onload = function () {
             updateTopUI();
+            const lbl = document.getElementById('zoom-level-label');
+            if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
             lastFrameTime = performance.now();
             requestAnimationFrame(updateAndDraw);
         };
