@@ -1541,8 +1541,8 @@
         let camY = state.playerY;
 
         function changeZoom(delta) {
-            const factor = delta > 0 ? 1.3 : 1 / 1.3;
-            state.zoom = Math.max(0.45, Math.min(14.0, state.zoom * factor));
+            const factor = delta > 0 ? 1.4 : 1 / 1.4;
+            state.zoom = Math.max(0.45, Math.min(65.0, state.zoom * factor));
         }
 
         canvas.addEventListener('wheel', (e) => {
@@ -1577,7 +1577,7 @@
             const worldX = (screenX - canvas.width / 2) / state.zoom + camX;
             const worldY = (screenY - canvas.height / 2) / state.zoom + camY;
 
-            const clickRadius = 15 / Math.pow(state.zoom, 0.85);
+            const clickRadius = 18 / state.zoom;
 
             let clickedCity = null;
             let bestClickDist = clickRadius;
@@ -1591,15 +1591,15 @@
 
             if (clickedCity) {
                 state.targetX = clickedCity.x;
-                state.targetY = clickedCity.y + (2.5 / Math.pow(state.zoom, 0.4));
+                state.targetY = clickedCity.y + (3 / state.zoom);
             } else {
                 state.targetX = Math.max(40, Math.min(WORLD_W - 40, worldX));
                 state.targetY = Math.max(60, Math.min(WORLD_H - 60, worldY));
             }
         });
 
-        function getNearestStationIndex(baseThreshold = 16) {
-            const threshold = baseThreshold / Math.pow(Math.max(1, state.zoom), 0.75);
+        function getNearestStationIndex(baseThreshold = 20) {
+            const threshold = baseThreshold / state.zoom;
             let bestIdx = null;
             let bestDist = threshold;
             STATIONS.forEach((st, idx) => {
@@ -1645,8 +1645,8 @@
                 dot.title = `${st.city} (${count}/5 nyckelord)`;
                 dot.onclick = () => {
                     state.targetX = st.x;
-                    state.targetY = st.y + (2.5 / Math.pow(state.zoom, 0.4));
-                    if (state.zoom < 4.5) state.zoom = 5.5;
+                    state.targetY = st.y + (3 / state.zoom);
+                    if (state.zoom < 6.0) state.zoom = 8.0;
                 };
                 container.appendChild(dot);
             });
@@ -1912,7 +1912,7 @@
 
             const onLandNow = isOnLand(state.playerX, state.playerY);
             const baseSpeed = onLandNow ? 5.6 : 9.0;
-            const speed = (baseSpeed / Math.pow(state.zoom, 0.72)) * dt;
+            const speed = (baseSpeed / state.zoom) * dt;
             let dx = 0;
             let dy = 0;
 
@@ -2021,7 +2021,7 @@
                 ctx.stroke();
             }
 
-            const nearestIdx = getNearestStationIndex(16);
+            const nearestIdx = getNearestStationIndex(20);
 
             // Rita alla synliga städer i skarpa skärmkoordinater
             STATIONS.forEach((st, idx) => {
@@ -2113,7 +2113,7 @@
         }
 
         function openQuestionModal() {
-            const idx = getNearestStationIndex(20);
+            const idx = getNearestStationIndex(24);
             if (idx === null) return;
             state.activeStationIndex = idx;
 
