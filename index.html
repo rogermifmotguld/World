@@ -61,6 +61,23 @@
                 <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500" style="width: 0%"></div>
             </div>
         </div>
+
+        <!-- Poäng & Stilbutik -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <div class="flex items-center gap-1.5 bg-slate-900 border border-amber-500/40 px-3 py-1.5 rounded-xl shadow">
+                <span class="text-base">🪙</span>
+                <span id="coin-display" class="font-bold text-amber-300 text-sm sm:text-base">0</span>
+            </div>
+            <button onclick="openShop()" class="flex items-center gap-1.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 active:scale-95 transition text-white font-semibold px-3.5 py-1.5 sm:py-2 rounded-xl shadow-lg border border-indigo-400/30 text-xs sm:text-sm cursor-pointer">
+                <span>🎩</span>
+                <span>Stilbutik</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- HUVUDYTA: 2D Världskarta -->
+    <main class="relative flex-1 w-full overflow-hidden bg-[#0b192c] flex flex-col">
+        
         <!-- Snabbhopp / Stadslista högst upp med epok-filter så alla 130 städer syns tydligt -->
         <div class="absolute top-2.5 left-1/2 -translate-x-1/2 z-10 w-[95%] max-w-5xl bg-slate-950/92 px-3 py-1.5 rounded-xl border border-slate-800/90 flex items-center gap-1.5 shadow-lg">
             <div class="flex items-center gap-1 flex-shrink-0 border-r border-slate-800 pr-2 mr-1">
@@ -90,45 +107,6 @@
             <button onclick="flyToRegion('southafrica')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-orange-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Södra Afrika (Boerkriget, Rhodes & Apartheid 87–92)">🦁</button>
             <button onclick="flyToRegion('empire')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-teal-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Suez, Indien & Australien (Imperialismen 76–100)">🌏</button>
             <button onclick="flyToRegion('ww1')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Centraleuropa & Balkan (Första världskriget 101–130)">🪖</button>
-        </div>
-
-            <button onclick="openShop()" class="flex items-center gap-1.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 active:scale-95 transition text-white font-semibold px-3.5 py-1.5 sm:py-2 rounded-xl shadow-lg border border-indigo-400/30 text-xs sm:text-sm cursor-pointer">
-                <span>🎩</span>
-                <span>Stilbutik</span>
-            </button>
-        </div>
-    </header>
-
-    <!-- HUVUDYTA: 2D Världskarta -->
-    <main class="relative flex-1 w-full overflow-hidden bg-[#0b192c] flex flex-col">
-        
-        <!-- Snabbhopp / Stadslista högst upp med epok-filter så alla 100 städer syns tydligt -->
-        <div class="absolute top-2.5 left-1/2 -translate-x-1/2 z-10 w-[95%] max-w-5xl bg-slate-950/92 px-3 py-1.5 rounded-xl border border-slate-800/90 flex items-center gap-1.5 shadow-lg">
-            <div class="flex items-center gap-1 flex-shrink-0 border-r border-slate-800 pr-2 mr-1">
-                <button onclick="setEraFilter('all')" class="era-filter-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500 text-slate-950 cursor-pointer" data-era="all">Alla (100)</button>
-                <button onclick="setEraFilter('rev')" class="era-filter-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-blue-300 hover:bg-slate-700 cursor-pointer" data-era="rev">1–26</button>
-                <button onclick="setEraFilter('ind')" class="era-filter-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-amber-300 hover:bg-slate-700 cursor-pointer" data-era="ind">27–51</button>
-                <button onclick="setEraFilter('slav')" class="era-filter-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-purple-300 hover:bg-slate-700 cursor-pointer" data-era="slav">52–75</button>
-                <button onclick="setEraFilter('imp')" class="era-filter-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-teal-300 hover:bg-slate-700 cursor-pointer" data-era="imp">76–100</button>
-            </div>
-            <div class="flex items-center gap-1.5 overflow-x-auto flex-1 py-0.5" id="minimap-container" title="Klicka på en siffra för att resa direkt till den staden">
-                <!-- Fylls med JS -->
-            </div>
-        </div>
-
-        <!-- Kartkontroller (Zoom & Regionhopp) till höger -->
-        <div class="absolute top-14 right-3 z-10 flex flex-col gap-1.5 bg-slate-950/92 p-1.5 rounded-xl border border-slate-800 shadow-lg items-center">
-            <button onclick="changeZoom(1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma in">+</button>
-            <span id="zoom-level-label" class="text-[10px] font-bold text-amber-300 select-none">5.2x</span>
-            <button onclick="changeZoom(-1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma ut">−</button>
-            <div class="h-px w-full bg-slate-800 my-0.5"></div>
-            <button onclick="flyToRegion('europe')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-blue-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Frankrike (Franska rev. 1–13)">🇫🇷</button>
-            <button onclick="flyToRegion('america')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Amerika (Amerikanska rev. 14–26)">🇺🇸</button>
-            <button onclick="flyToRegion('britain')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-amber-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Storbritannien & Sverige (Industriella rev. 27–51)">🇬🇧</button>
-            <button onclick="flyToRegion('africa')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-purple-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Västafrika & Karibien (Triangelhandeln & Slaveriet 52–75)">🌍</button>
-            <button onclick="flyToRegion('civilrights')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-emerald-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till USA:s sydstater (Medborgarrättsrörelsen 70–73)">✊</button>
-            <button onclick="flyToRegion('southafrica')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-orange-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Södra Afrika (Boerkriget, Rhodes & Apartheid 87–92)">🦁</button>
-            <button onclick="flyToRegion('empire')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-teal-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Suez, Indien & Australien (Imperialismen 76–100)">🌏</button>
         </div>
 
         <!-- Region & Koordinat-indikator uppe till vänster -->
@@ -317,6 +295,122 @@
     </div>
 
     <script>
+        // ============================================================================
+        // 1. VÄRLDSKARTA & GEOGRAFISK PROJEKTION (MED OPTIMERAD VEKTOR-RENDERING)
+        // ============================================================================
+        const WORLD_W = 2400;
+        const WORLD_H = 1600;
+        const BG_PAD = 240;
+
+        const projection = d3.geoMercator()
+            .scale(370)
+            .center([10, 22])
+            .translate([WORLD_W / 2, WORLD_H / 2 + 60]);
+
+        function geoToWorld(lon, lat) {
+            const pt = projection([lon, lat]);
+            return { x: pt[0], y: pt[1] };
+        }
+
+        let worldLandGeoJSON = null;
+        let bgCanvas = document.createElement('canvas');
+        let bgCtx = bgCanvas.getContext('2d');
+        let bgCenterX = null;
+        let bgCenterY = null;
+        let lastZoom = null;
+        let lastW = 0;
+        let lastH = 0;
+
+        const MASK_SCALE = 0.5;
+        let landMaskCanvas = document.createElement('canvas');
+        landMaskCanvas.width = Math.floor(WORLD_W * MASK_SCALE);
+        landMaskCanvas.height = Math.floor(WORLD_H * MASK_SCALE);
+        let landMaskData = null;
+
+        function buildLandMask() {
+            if (!worldLandGeoJSON) return;
+            const mctx = landMaskCanvas.getContext('2d');
+            mctx.fillStyle = '#000000';
+            mctx.fillRect(0, 0, landMaskCanvas.width, landMaskCanvas.height);
+            mctx.save();
+            mctx.scale(MASK_SCALE, MASK_SCALE);
+            const pathGen = d3.geoPath(projection, mctx);
+            mctx.fillStyle = '#ffffff';
+            mctx.beginPath();
+            pathGen(worldLandGeoJSON);
+            mctx.fill();
+            mctx.restore();
+            landMaskData = mctx.getImageData(0, 0, landMaskCanvas.width, landMaskCanvas.height).data;
+        }
+
+        function renderCrispVectorBackground(W, H, centerX, centerY, zoom) {
+            const bw = W + BG_PAD * 2;
+            const bh = H + BG_PAD * 2;
+            if (bgCanvas.width !== bw || bgCanvas.height !== bh) {
+                bgCanvas.width = bw;
+                bgCanvas.height = bh;
+            }
+
+            const oceanGrad = bgCtx.createLinearGradient(0, 0, 0, bh);
+            oceanGrad.addColorStop(0, '#091526');
+            oceanGrad.addColorStop(0.5, '#0e2442');
+            oceanGrad.addColorStop(1, '#081220');
+            bgCtx.fillStyle = oceanGrad;
+            bgCtx.fillRect(0, 0, bw, bh);
+
+            bgCtx.save();
+            bgCtx.translate(bw / 2 - centerX * zoom, bh / 2 - centerY * zoom);
+            bgCtx.scale(zoom, zoom);
+
+            bgCtx.strokeStyle = 'rgba(125, 211, 252, 0.08)';
+            bgCtx.lineWidth = 1 / zoom;
+            const gridPath = d3.geoPath(projection, bgCtx);
+            bgCtx.beginPath();
+            gridPath(d3.geoGraticule10());
+            bgCtx.stroke();
+
+            if (worldLandGeoJSON) {
+                const clipMinX = centerX - (bw / 2) / zoom - 40;
+                const clipMaxX = centerX + (bw / 2) / zoom + 40;
+                const clipMinY = centerY - (bh / 2) / zoom - 40;
+                const clipMaxY = centerY + (bh / 2) / zoom + 40;
+
+                const clippedTransform = d3.geoTransform({
+                    point: function(x, y) { this.stream.point(x, y); }
+                });
+                const clipStream = d3.geoClipExtent()
+                    .extent([[clipMinX, clipMinY], [clipMaxX, clipMaxY]]);
+
+                const fastProjection = {
+                    stream: function(s) {
+                        return projection.stream(clipStream.stream(clippedTransform.stream(s)));
+                    }
+                };
+
+                const landPath = d3.geoPath(fastProjection, bgCtx);
+
+                bgCtx.fillStyle = '#1e3a2f';
+                bgCtx.beginPath();
+                landPath(worldLandGeoJSON);
+                bgCtx.fill();
+
+                bgCtx.strokeStyle = '#34d399';
+                bgCtx.lineWidth = 1.4 / zoom;
+                bgCtx.stroke();
+            }
+
+            bgCtx.restore();
+        }
+
+        fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+            .then(r => r.json())
+            .then(topo => {
+                worldLandGeoJSON = topojson.feature(topo, topo.objects.countries);
+                buildLandMask();
+                bgCenterX = null;
+            })
+            .catch(err => console.warn('Kunde inte hämta kartdata:', err));
+
         // ============================================================================
         // 2. ALLA 130 HISTORISKA STÄDER MED VERKLIG GEOGRAFISK ANKNYTNING
         // ============================================================================
