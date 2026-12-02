@@ -139,35 +139,6 @@
         @media (max-width: 639px) {
             #region-box, #player-rank-badge { display: none !important; }
         }
-        #zoom-controls button {
-            width: 32px;
-            height: 32px;
-            flex-shrink: 0;
-            border-radius: 8px;
-            background: #1e293b;
-            color: #ffffff;
-            border: 1px solid #334155;
-            font-weight: bold;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        #zoom-controls button:hover { background: #334155; }
-        #region-box {
-            position: absolute;
-            top: 96px;
-            left: 12px;
-            z-index: 25;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(2, 6, 23, 0.92);
-            padding: 6px 12px;
-            border-radius: 12px;
-            border: 1px solid #1e293b;
-            font-size: 12px;
-        }
         #city-prompt {
             position: absolute;
             bottom: 24px;
@@ -216,7 +187,7 @@
                         Nyfiken Resenär
                     </span>
                 </div>
-                <p id="version-subtitle" class="text-[11px] text-amber-300/90 font-medium">Världskarta • 265 städer (inkl. 226–265 Antiken: Rom & Grekland) • v8.0</p>
+                <p id="version-subtitle" class="text-[11px] text-amber-300/90 font-medium">Världskarta • 265 städer (inkl. 226–265 Antiken: Rom & Grekland) • v8.1</p>
             </div>
         </div>
 
@@ -292,6 +263,10 @@
 
         <!-- Region & Koordinat-indikator uppe till vänster -->
         <div id="region-box" class="flex absolute top-24 left-3 z-20 pointer-events-auto items-center gap-2.5 bg-slate-950/92 px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs shadow">
+            <span id="region-flag" class="text-base leading-none">🇫🇷</span>
+            <div class="leading-tight">
+                <div id="region-title" class="font-bold text-slate-100">Kontinentaleuropa</div>
+                <div id="region-sub" class="text-[10px] text-slate-400">Koordinater: 48.8°N, 2.1°Ö</div>
             </div>
             <button type="button" onclick="flyToRegion('ant')" class="ml-1 px-2.5 py-1 rounded-lg bg-yellow-500/20 hover:bg-yellow-500/35 text-yellow-300 border border-yellow-400/40 font-bold text-[11px] cursor-pointer transition" title="Visa de nya frågorna 226–265 om Antiken direkt">
                 🏛️ Antiken (226–265)
@@ -664,11 +639,11 @@
                     if (!entry) {
                         entry = loadTile(key, z, wrappedTx, ty, 0);
                     }
-                    if (entry && entry.loaded && !entry.failed) {
+                    if (entry.loaded && entry.img.complete && entry.img.naturalWidth > 0) {
                         const sx = W / 2 + (tx * tileWorldSize - centerX) * zoom;
                         const sy = H / 2 + (ty * tileWorldSize - centerY) * zoom;
-                        const sw = tileWorldSize * zoom + 0.6;
-                        ctx.drawImage(entry.img, sx, sy, sw, sw);
+                        const size = tileWorldSize * zoom;
+                        ctx.drawImage(entry.img, Math.floor(sx), Math.floor(sy), Math.ceil(size) + 1, Math.ceil(size) + 1);
                     }
                 }
             }
@@ -1041,13 +1016,15 @@
                     gameState.progress = parsed.progress || {};
                     if (Array.isArray(parsed.ownedItems)) gameState.ownedItems = parsed.ownedItems;
                     if (parsed.equipped) gameState.equipped = { ...gameState.equipped, ...parsed.equipped };
-                    if (parsed.player && typeof parsed.player.x === 'number' && !isNaN(parsed.player.x)) {
-                        gameState.player.x = parsed.player.x;
-                        gameState.player.y = parsed.player.y;
-                        gameState.player.targetX = parsed.player.x;
-                        gameState.player.targetY = parsed.player.y;
-                        gameState.camera.x = parsed.player.x;
-                        gameState.camera.y = parsed.player.y;
+                    if (parsed.player && typeof parsed.player.x === 'number' && !isNaN(parsed.player.x) && typeof parsed.player.y === 'number' && !isNaN(parsed.player.y)) {
+                        const safeX = Math.max(80, Math.min(WORLD_W - 80, parsed.player.x));
+                        const safeY = Math.max(80, Math.min(WORLD_H - 80, parsed.player.y));
+                        gameState.player.x = safeX;
+                        gameState.player.y = safeY;
+                        gameState.player.targetX = safeX;
+                        gameState.player.targetY = safeY;
+                        gameState.camera.x = safeX;
+                        gameState.camera.y = safeY;
                     }
                     if (parsed.camera && typeof parsed.camera.zoom === 'number') {
                         gameState.camera.zoom = Math.max(1.2, Math.min(18, parsed.camera.zoom));
@@ -1352,8 +1329,11 @@
             </svg>`;
         }
 
-        function updateAvatarOverlay(screenX, screenY, onWater) {
+        function updateAvatarOverlay(screenX, screenY, onWater, viewW, viewH) {
             if (!avatarOverlay) return;
+            const W = viewW || canvas.clientWidth || window.innerWidth;
+            const H = viewH || canvas.clientHeight || (window.innerHeight - 60);
+            if (!Number.isFinite(screenX) || !Number.isFinite(screenY) || !W || !H) return;
             const eq = gameState.equipped;
             const step = Math.round(gameState.player.walkFrame * 2);
             const sig = `${eq.hat}|${eq.outfit}|${eq.acc}|${eq.pet}|${onWater ? 1 : 0}|${step}`;
@@ -1362,7 +1342,7 @@
                 lastAvatarSignature = sig;
             }
             const flip = gameState.player.facing < 0 ? ' scaleX(-1)' : '';
-            avatarOverlay.style.transform = `translate3d(${(screenX - canvas.clientWidth / 2).toFixed(1)}px, ${(screenY - canvas.clientHeight / 2).toFixed(1)}px, 0)${flip}`;
+            avatarOverlay.style.transform = `translate3d(${(screenX - W / 2).toFixed(1)}px, ${(screenY - H / 2).toFixed(1)}px, 0)${flip}`;
         }
 
         function drawExplorer(ctx, x, y, facing, walkFrame, eq, scale = 1, onWater = false) {
@@ -1798,21 +1778,34 @@
             }
         }
 
-        function drawEraRoute(ctx, stationList, color) {
-            if (stationList.length < 2) return;
-            const isAllMode = gameState.eraFilter === 'all';
-            ctx.save();
-            ctx.globalAlpha = isAllMode ? 0.25 : 0.85;
-            ctx.strokeStyle = color;
-            ctx.lineWidth = isAllMode ? 1.2 : 2.2;
-            ctx.setLineDash([6, 6]);
+        function drawRoundedRect(ctx, x, y, w, h, r) {
             ctx.beginPath();
-            stationList.forEach((st, idx) => {
-                const pos = worldToScreen(st.x, st.y);
-                if (idx === 0) ctx.moveTo(pos.x, pos.y);
-                else ctx.lineTo(pos.x, pos.y);
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+        }
+
+        function drawEraRoute(ctx, stations, color) {
+            if (!stations || stations.length < 2) return;
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            stations.forEach((st, idx) => {
+                const p = worldToScreen(st.x, st.y);
+                if (idx === 0) ctx.moveTo(p.x, p.y);
+                else ctx.lineTo(p.x, p.y);
             });
             ctx.stroke();
+            ctx.setLineDash([]);
             ctx.restore();
         }
 
@@ -1942,8 +1935,7 @@
                     const boxY = pos.y + radius + 5;
 
                     ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
-                    ctx.beginPath();
-                    ctx.roundRect(pos.x - textW / 2, boxY, textW, 17, 5);
+                    drawRoundedRect(ctx, pos.x - textW / 2, boxY, textW, 17, 5);
                     ctx.fill();
                     ctx.strokeStyle = isComplete ? '#10b981' : (isNear ? '#fbbf24' : '#334155');
                     ctx.lineWidth = 1;
@@ -1956,12 +1948,16 @@
 
             // 5. Uppdatera utforskarens hårdvaruaccelererade SVG-lager
             const onWater = !isPointOnLand(gameState.player.x, gameState.player.y);
-            updateAvatarOverlay(pScreen.x, pScreen.y, onWater);
+            updateAvatarOverlay(pScreen.x, pScreen.y, onWater, W, H);
         }
 
         function gameLoop() {
-            update();
-            draw();
+            try {
+                update();
+                draw();
+            } catch (err) {
+                console.error('Fel i spelloopen:', err);
+            }
             requestAnimationFrame(gameLoop);
         }
 
