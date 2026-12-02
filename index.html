@@ -48,6 +48,21 @@
             touch-action: none;
             z-index: 1;
         }
+        #avatar-overlay {
+            position: absolute;
+            left: 50%;
+            top: 46%;
+            width: 80px;
+            height: 80px;
+            margin-left: -40px;
+            margin-top: -54px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 30;
+            will-change: transform;
+        }
         .font-historic {
             font-family: Georgia, 'Times New Roman', serif;
         }
@@ -161,7 +176,7 @@
                         Nyfiken Resenär
                     </span>
                 </div>
-                <p id="version-subtitle" class="text-[11px] text-slate-400 hidden md:block">Världskarta • 130 historiska städer (v3.2)</p>
+                <p id="version-subtitle" class="text-[11px] text-slate-400 hidden md:block">Världskarta • 130 historiska städer (v4.8)</p>
             </div>
         </div>
 
@@ -234,6 +249,9 @@
 
         <!-- Spelcanvas (Världskarta) -->
         <canvas id="gameCanvas" class="w-full h-full block cursor-grab"></canvas>
+
+        <!-- Hårdvaruaccelererat Avatar-lager (kan aldrig blinka bort eller hamna bakom kartan) -->
+        <div id="avatar-overlay" aria-hidden="true"></div>
 
         <!-- Närhets-prompt när spelaren är i en stad -->
         <div id="city-prompt" class="hidden absolute bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-md bg-slate-900/95 border-2 border-amber-400/90 rounded-2xl p-4 shadow-2xl text-center transition-all">
@@ -400,33 +418,24 @@
 
     <script>
         // ============================================================================
-        // 1. VÄRLDSKARTA & GEOGRAFISK PROJEKTION (100% INBYGGD – INGA EXTERNA KRAV)
+        // 1. RIKTIG GEOGRAFISK VÄRLDSKARTA (KARTBRICKOR + NATURAL EARTH TOPOJSON)
         // ============================================================================
         const WORLD_W = 2400;
         const WORLD_H = 1600;
-        const BG_PAD = 240;
+        const BG_PAD = 600;
 
-        // Inbyggda förenklade kontinenter i [lon, lat]-koordinater så kartan ALLTID ritas
-        // även utan internet eller om externa CDN-script blockeras
-        const CONTINENTS_POLY = [
-            // Nordamerika
+        // Reserv-kontinenter endast om både kartbrickor och Natural Earth blockeras
+        const FALLBACK_CONTINENTS = [
             [[-168,66],[-140,70],[-95,72],[-78,63],[-64,45],[-75,38],[-81,25],[-97,26],[-88,18],[-84,10],[-79,9],[-92,15],[-105,20],[-117,32],[-124,48],[-138,59],[-168,66]],
-            // Grönland
             [[-55,60],[-43,60],[-20,70],[-22,82],[-60,81],[-72,76],[-55,60]],
-            // Sydamerika
             [[-78,9],[-62,10],[-50,0],[-35,-6],[-38,-15],[-48,-28],[-58,-38],[-68,-54],[-74,-52],[-71,-30],[-71,-18],[-81,-5],[-78,9]],
-            // Storbritannien & Irland
             [[-6,50],[1.8,51.2],[1.5,52.8],[-1.5,55],[-3,58.6],[-5.5,57.5],[-4.8,54.5],[-5.2,51.8],[-6,50]],
             [[-10.2,51.8],[-6.2,52.2],[-6,54.8],[-9.5,54.5],[-10.2,51.8]],
-            // Kontinentala Europa & Skandinavien
             [[-9,37],[-9,43],[-1.5,43.5],[-4.5,48.3],[2,51],[5,53.5],[8.5,54],[9.5,57],[11,54.5],[15,54.5],[20,55],[24,59.5],[28,60.5],[21,63.5],[24,65.8],[19,63.5],[17.5,60.5],[18,59],[15.5,56.2],[13,55.5],[11,58],[10.5,59.8],[5.5,59],[5.2,62],[11,65],[16,69],[28,71],[42,67],[58,69],[60,55],[48,46],[39,45],[29,41],[26,40],[23,37],[20,40],[14,45.5],[16,41],[18,40],[15.5,38],[12.5,41.8],[9,44],[5,43.3],[3,42.5],[-2,36.8],[-9,37]],
-            // Afrika & Madagaskar
             [[-6,35.8],[10,37],[11,33],[25,31.5],[32.5,31.2],[43,11.5],[51,11.8],[40,-4],[40,-15],[35,-24],[31,-30],[18.5,-34.4],[15,-27],[12,-16],[12,-5],[9,4],[2,6],[-8,4.5],[-17,14.7],[-17,21],[-10,29],[-6,35.8]],
             [[44,-25],[47,-25],[50,-13],[46,-16],[44,-25]],
-            // Asien (Mellanöstern, Indien, Sydostasien, Kina, Japan, Sibirien)
             [[27,41],[36,36.5],[35,31.5],[33,28],[43,13],[55,17],[59,22.5],[48,30],[52,27],[62,25],[70,22],[73,19],[77.5,8.2],[80.5,13],[88.5,22.5],[93,20],[98,16],[103,1.5],[105,9],[109,12],[107,21],[114,22.5],[121.5,31],[118,39],[124,40],[129,35],[129,42],[135,44],[141,53],[160,60],[178,66],[140,73],[105,77],[70,73],[60,69],[60,55],[48,46],[39,45],[27,41]],
             [[131,32],[136,34],[140,36],[141,41],[145,44],[140,43],[137,37],[131,32]],
-            // Australien & Nya Zeeland
             [[114,-22],[122,-18],[131,-12],[136,-12],[142,-11],[146,-19],[153,-28],[150,-37],[141,-38.5],[136,-35],[130,-32],[115,-34],[114,-22]],
             [[167,-46],[174,-41],[178,-37],[173,-35],[174,-41],[167,-46]]
         ];
@@ -452,6 +461,150 @@
             return [lon, lat];
         }
 
+        // Högupplöst Natural Earth GeoJSON (laddas asynkront som grundkarta under kartbrickorna)
+        let realWorldPolygons = null;
+
+        function extractGeoPolygons(geo) {
+            const polys = [];
+            function walk(geom) {
+                if (!geom) return;
+                if (geom.type === 'FeatureCollection') geom.features.forEach(walk);
+                else if (geom.type === 'Feature') walk(geom.geometry);
+                else if (geom.type === 'GeometryCollection') geom.geometries.forEach(walk);
+                else if (geom.type === 'Polygon') polys.push(geom.coordinates[0]);
+                else if (geom.type === 'MultiPolygon') geom.coordinates.forEach(p => polys.push(p[0]));
+            }
+            walk(geo);
+            return polys;
+        }
+
+        // Ladda riktig detaljerad Natural Earth 50m världskarta i bakgrunden utan att blockera spelet
+        fetch('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson')
+            .then(r => r.ok ? r.json() : null)
+            .then(data => {
+                if (!data) return;
+                const extracted = extractGeoPolygons(data);
+                if (extracted.length > 20) {
+                    realWorldPolygons = extracted;
+                    buildLandMask();
+                    bgCenterX = null;
+                }
+            })
+            .catch(() => {});
+
+        // Riktiga kartbrickor (Esri World Physical & Esri NatGeo/Street – 100 % utan API-nyckel)
+        const tileCache = new Map();
+        const TILE_PROVIDERS = [
+            (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/${z}/${y}/${x}`,
+            (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`
+        ];
+        let activeTileProvider = 0;
+
+        function getTileImage(z, x, y) {
+            const maxTile = 1 << z;
+            const wrappedX = ((x % maxTile) + maxTile) % maxTile;
+            if (y < 0 || y >= maxTile) return null;
+
+            const key = `${activeTileProvider}_${z}_${wrappedX}_${y}`;
+            if (tileCache.has(key)) return tileCache.get(key);
+
+            const img = new Image();
+            const entry = { img, loaded: false, error: false };
+            tileCache.set(key, entry);
+
+            if (tileCache.size > 400) {
+                const firstKey = tileCache.keys().next().value;
+                tileCache.delete(firstKey);
+            }
+
+            img.onload = () => {
+                entry.loaded = true;
+            };
+            img.onerror = () => {
+                entry.error = true;
+                if (activeTileProvider === 0) {
+                    activeTileProvider = 1;
+                }
+            };
+            img.src = TILE_PROVIDERS[activeTileProvider](z, wrappedX, y);
+            return entry;
+        }
+
+        function drawRealMapTiles(targetCtx, W, H, centerX, centerY, zoom) {
+            const worldPxPerRad = 370 * zoom;
+            const exactZ = Math.log2((worldPxPerRad * 2 * Math.PI) / 256);
+            const z = Math.max(2, Math.min(9, Math.round(exactZ)));
+            const n = 1 << z;
+
+            const topLeftGeo = worldToGeo(
+                centerX - (W / 2) / zoom,
+                centerY - (H / 2) / zoom
+            );
+            const bottomRightGeo = worldToGeo(
+                centerX + (W / 2) / zoom,
+                centerY + (H / 2) / zoom
+            );
+
+            const lonToTileX = (lon) => Math.floor(((lon + 180) / 360) * n);
+            const latToTileY = (lat) => {
+                const rad = Math.max(-85, Math.min(85, lat)) * Math.PI / 180;
+                return Math.floor((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * n);
+            };
+            const tileXToLon = (tx) => (tx / n) * 360 - 180;
+            const tileYToLat = (ty) => {
+                const k = Math.PI - (2 * Math.PI * ty) / n;
+                return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(k) - Math.exp(-k)));
+            };
+
+            const minTx = lonToTileX(topLeftGeo[0]) - 1;
+            const maxTx = lonToTileX(bottomRightGeo[0]) + 1;
+            const minTy = Math.max(0, latToTileY(topLeftGeo[1]) - 1);
+            const maxTy = Math.min(n - 1, latToTileY(bottomRightGeo[1]) + 1);
+
+            if ((maxTx - minTx) * (maxTy - minTy) > 100) return;
+
+            targetCtx.save();
+            targetCtx.translate(W / 2 - centerX * zoom, H / 2 - centerY * zoom);
+            targetCtx.scale(zoom, zoom);
+            targetCtx.imageSmoothingEnabled = true;
+            targetCtx.imageSmoothingQuality = 'high';
+
+            let drewAny = false;
+            for (let tx = minTx; tx <= maxTx; tx++) {
+                const lon1 = tileXToLon(tx);
+                const lon2 = tileXToLon(tx + 1);
+                const wx1 = geoToWorld(lon1, 0).x;
+                const wx2 = geoToWorld(lon2, 0).x;
+                const tileW = wx2 - wx1;
+
+                for (let ty = minTy; ty <= maxTy; ty++) {
+                    const entry = getTileImage(z, tx, ty);
+                    if (!entry || !entry.loaded || entry.error) continue;
+
+                    const lat1 = tileYToLat(ty);
+                    const lat2 = tileYToLat(ty + 1);
+                    const wy1 = geoToWorld(0, lat1).y;
+                    const wy2 = geoToWorld(0, lat2).y;
+                    const tileH = wy2 - wy1;
+
+                    targetCtx.drawImage(entry.img, wx1, wy1, tileW + 0.15 / zoom, tileH + 0.15 / zoom);
+                    drewAny = true;
+                }
+            }
+
+            if (drewAny) {
+                targetCtx.fillStyle = 'rgba(7, 16, 30, 0.16)';
+                targetCtx.fillRect(
+                    centerX - (W / 2) / zoom,
+                    centerY - (H / 2) / zoom,
+                    W / zoom,
+                    H / zoom
+                );
+            }
+
+            targetCtx.restore();
+        }
+
         let bgCanvas = document.createElement('canvas');
         let bgCtx = bgCanvas.getContext('2d');
         let bgCenterX = null;
@@ -473,7 +626,8 @@
             mctx.save();
             mctx.scale(MASK_SCALE, MASK_SCALE);
             mctx.fillStyle = '#ffffff';
-            SMOOTH_CONTINENTS_POLY.forEach(poly => {
+            const sourcePolys = realWorldPolygons || FALLBACK_CONTINENTS;
+            sourcePolys.forEach(poly => {
                 mctx.beginPath();
                 poly.forEach((pt, idx) => {
                     const p = geoToWorld(pt[0], pt[1]);
@@ -487,24 +641,6 @@
             landMaskData = mctx.getImageData(0, 0, landMaskCanvas.width, landMaskCanvas.height).data;
         }
 
-        // Chaikin's corner-cutting algoritm som gör kontinenternas kustlinjer mjuka och naturliga utan kantiga hörn
-        function smoothPolygon(points, iterations = 2) {
-            let pts = points.slice(0, -1); // ta bort duplicerad slutpunkt under utjämning
-            for (let it = 0; it < iterations; it++) {
-                const next = [];
-                for (let i = 0; i < pts.length; i++) {
-                    const p0 = pts[i];
-                    const p1 = pts[(i + 1) % pts.length];
-                    next.push([p0[0] * 0.75 + p1[0] * 0.25, p0[1] * 0.75 + p1[1] * 0.25]);
-                    next.push([p0[0] * 0.25 + p1[0] * 0.75, p0[1] * 0.25 + p1[1] * 0.75]);
-                }
-                pts = next;
-            }
-            pts.push(pts[0]);
-            return pts;
-        }
-
-        const SMOOTH_CONTINENTS_POLY = CONTINENTS_POLY.map(poly => smoothPolygon(poly, 2));
         buildLandMask();
 
         function renderCrispVectorBackground(W, H, centerX, centerY, zoom) {
@@ -519,9 +655,9 @@
             bgCtx.imageSmoothingQuality = 'high';
 
             const oceanGrad = bgCtx.createLinearGradient(0, 0, 0, bh);
-            oceanGrad.addColorStop(0, '#071324');
-            oceanGrad.addColorStop(0.5, '#0d223f');
-            oceanGrad.addColorStop(1, '#06101e');
+            oceanGrad.addColorStop(0, '#0a192f');
+            oceanGrad.addColorStop(0.5, '#112a4a');
+            oceanGrad.addColorStop(1, '#091526');
             bgCtx.fillStyle = oceanGrad;
             bgCtx.fillRect(0, 0, bw, bh);
 
@@ -529,45 +665,14 @@
             bgCtx.translate(bw / 2 - centerX * zoom, bh / 2 - centerY * zoom);
             bgCtx.scale(zoom, zoom);
 
-            // Latitud- och longitudlinjer
-            bgCtx.strokeStyle = 'rgba(125, 211, 252, 0.07)';
-            bgCtx.lineWidth = 1 / zoom;
-            bgCtx.beginPath();
-            for (let lon = -180; lon <= 180; lon += 15) {
-                const p1 = geoToWorld(lon, -75);
-                const p2 = geoToWorld(lon, 80);
-                bgCtx.moveTo(p1.x, p1.y);
-                bgCtx.lineTo(p2.x, p2.y);
-            }
-            for (let lat = -60; lat <= 75; lat += 15) {
-                const p1 = geoToWorld(-180, lat);
-                const p2 = geoToWorld(180, lat);
-                bgCtx.moveTo(p1.x, p1.y);
-                bgCtx.lineTo(p2.x, p2.y);
-            }
-            bgCtx.stroke();
-
-            // Mjuk kustglöd / grunt hav runt kontinenterna
+            // Rita riktig högdetaljerad Natural Earth-karta som grund (alltid skarp på alla zoomnivåer)
+            const sourcePolys = realWorldPolygons || FALLBACK_CONTINENTS;
             bgCtx.lineJoin = 'round';
             bgCtx.lineCap = 'round';
-            bgCtx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
-            bgCtx.lineWidth = 12 / zoom;
-            SMOOTH_CONTINENTS_POLY.forEach(poly => {
-                bgCtx.beginPath();
-                poly.forEach((pt, idx) => {
-                    const p = geoToWorld(pt[0], pt[1]);
-                    if (idx === 0) bgCtx.moveTo(p.x, p.y);
-                    else bgCtx.lineTo(p.x, p.y);
-                });
-                bgCtx.closePath();
-                bgCtx.stroke();
-            });
-
-            // Rita mjuka kontinenter med djup och skarp kustlinje
-            bgCtx.fillStyle = '#19352b';
-            bgCtx.strokeStyle = '#34d399';
-            bgCtx.lineWidth = 1.6 / zoom;
-            SMOOTH_CONTINENTS_POLY.forEach(poly => {
+            bgCtx.fillStyle = '#243b32';
+            bgCtx.strokeStyle = '#6ee7b7';
+            bgCtx.lineWidth = (realWorldPolygons ? 0.9 : 1.4) / zoom;
+            sourcePolys.forEach(poly => {
                 bgCtx.beginPath();
                 poly.forEach((pt, idx) => {
                     const p = geoToWorld(pt[0], pt[1]);
@@ -958,15 +1063,124 @@
             ctx.translate(x, y);
             ctx.scale(scale * facing, scale);
 
+            // Tydlig vit/blå vågring under skeppet så det syns skarpt mot kartbilden
+            ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.ellipse(0, 6, 20, 6, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
             ctx.fillStyle = '#78350f';
             ctx.strokeStyle = '#fbbf24';
-            ctx.lineWidth = 1.5;
+            ctx.lineWidth = 1.8;
             ctx.beginPath();
             ctx.moveTo(-16, -2);
             ctx.lineTo(16, -2);
             ctx.lineTo(11, 6);
             ctx.lineTo(-11, 6);
             ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(-2, -3);
+            ctx.lineTo(-2, -20);
+            ctx.lineTo(10, -6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#f1f5f9';
+            ctx.beginPath();
+            ctx.moveTo(-4, -3);
+            ctx.lineTo(-4, -15);
+            ctx.lineTo(-13, -5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawCharacter(ctx, x, y, scale, facing, walkCycle, eq) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            const bob = Math.abs(Math.sin(walkCycle)) * 2.5;
+            const legSwing = Math.sin(walkCycle) * 5;
+
+            // Tydlig gyllene markör-ring & mörk skugga under fötterna så avataren alltid syns vid rörelse
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+            ctx.beginPath();
+            ctx.ellipse(0, 2, 14, 5.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.ellipse(0, 2, 16, 6.5, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            if (eq.pet && eq.pet !== 'pet_none') {
+                const petX = -facing * 20;
+                const petY = -6 + Math.sin(walkCycle * 1.3) * 2.5;
+                ctx.font = '14px sans-serif';
+                ctx.textAlign = 'center';
+                const petEmoji = eq.pet === 'pet_rooster' ? '🐓' : eq.pet === 'pet_eagle' ? '🦅' : '🦉';
+                ctx.fillText(petEmoji, petX, petY);
+            }
+
+            // Mörk ytterkontur runt benen så de syns även mot ljusa kartytor
+            ctx.strokeStyle = '#020617';
+            ctx.lineWidth = 5.2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-3, -11);
+            ctx.lineTo(-3 - legSwing * 0.6, 0);
+            ctx.moveTo(3, -11);
+            ctx.lineTo(3 + legSwing * 0.6, 0);
+            ctx.stroke();
+
+            ctx.strokeStyle = eq.outfit === 'out_sansculotte' ? '#ef4444' : '#f8fafc';
+            ctx.lineWidth = 3.0;
+            ctx.beginPath();
+            ctx.moveTo(-3, -11);
+            ctx.lineTo(-3 - legSwing * 0.6, 0);
+            ctx.moveTo(3, -11);
+            ctx.lineTo(3 + legSwing * 0.6, 0);
+            ctx.stroke();
+
+            ctx.translate(0, -bob);
+            let coatColor = '#1d4ed8';
+            let trimColor = '#fde047';
+            if (eq.outfit === 'out_sansculotte') { coatColor = '#f8fafc'; trimColor = '#ef4444'; }
+            if (eq.outfit === 'out_continental') { coatColor = '#1e3a8a'; trimColor = '#fbbf24'; }
+            if (eq.outfit === 'out_philosopher') { coatColor = '#881337'; trimColor = '#fde047'; }
+            if (eq.outfit === 'out_emperor') { coatColor = '#111827'; trimColor = '#f59e0b'; }
+
+            ctx.fillStyle = coatColor;
+            ctx.strokeStyle = trimColor;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.rect(-7, -25, 14, 15);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#fde68a';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(0, -32, 6.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(facing * 2.5, -33, 1.2, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
 
@@ -997,10 +1211,17 @@
             const bob = Math.abs(Math.sin(walkCycle)) * 2.5;
             const legSwing = Math.sin(walkCycle) * 5;
 
-            ctx.fillStyle = 'rgba(0,0,0,0.4)';
+            // Tydlig gyllene markör-ring & mörk skugga under fötterna så avataren alltid syns även ovanpå stadscirklar
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
             ctx.beginPath();
-            ctx.ellipse(0, 2, 12, 4.5, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, 2, 15, 6, 0, 0, Math.PI * 2);
             ctx.fill();
+
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.ellipse(0, 2, 17, 7, 0, 0, Math.PI * 2);
+            ctx.stroke();
 
             if (eq.pet && eq.pet !== 'pet_none') {
                 const petX = -facing * 20;
@@ -1011,9 +1232,19 @@
                 ctx.fillText(petEmoji, petX, petY);
             }
 
-            ctx.strokeStyle = eq.outfit === 'out_sansculotte' ? '#dc2626' : '#1e293b';
-            ctx.lineWidth = 3.5;
+            // Mörk ytterkontur runt benen så de syns även mot ljusa kartytor
+            ctx.strokeStyle = '#020617';
+            ctx.lineWidth = 5.4;
             ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-3, -11);
+            ctx.lineTo(-3 - legSwing * 0.6, 0);
+            ctx.moveTo(3, -11);
+            ctx.lineTo(3 + legSwing * 0.6, 0);
+            ctx.stroke();
+
+            ctx.strokeStyle = eq.outfit === 'out_sansculotte' ? '#ef4444' : '#f8fafc';
+            ctx.lineWidth = 3.2;
             ctx.beginPath();
             ctx.moveTo(-3, -11);
             ctx.lineTo(-3 - legSwing * 0.6, 0);
@@ -1023,7 +1254,7 @@
 
             ctx.translate(0, -bob);
             let coatColor = '#1d4ed8';
-            let trimColor = '#93c5fd';
+            let trimColor = '#fde047';
             if (eq.outfit === 'out_sansculotte') { coatColor = '#f8fafc'; trimColor = '#ef4444'; }
             if (eq.outfit === 'out_continental') { coatColor = '#1e3a8a'; trimColor = '#fbbf24'; }
             if (eq.outfit === 'out_philosopher') { coatColor = '#881337'; trimColor = '#fde047'; }
@@ -1031,20 +1262,23 @@
 
             ctx.fillStyle = coatColor;
             ctx.strokeStyle = trimColor;
-            ctx.lineWidth = 1.6;
+            ctx.lineWidth = 2.0;
             ctx.beginPath();
             ctx.rect(-7, -25, 14, 15);
             ctx.fill();
             ctx.stroke();
 
             ctx.fillStyle = '#fde68a';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.4;
             ctx.beginPath();
-            ctx.arc(0, -32, 6.5, 0, Math.PI * 2);
+            ctx.arc(0, -32, 6.8, 0, Math.PI * 2);
             ctx.fill();
+            ctx.stroke();
 
             ctx.fillStyle = '#0f172a';
             ctx.beginPath();
-            ctx.arc(facing * 2.5, -33, 1.1, 0, Math.PI * 2);
+            ctx.arc(facing * 2.5, -33, 1.2, 0, Math.PI * 2);
             ctx.fill();
 
             if (eq.hat === 'hat_phrygian') {
@@ -1126,106 +1360,103 @@
             ctx.restore();
         }
 
-        // ============================================================================
-        // 6. KONTROLLER & RÖRELSE PÅ KARTAN (POINTER / DRAG / ZOOM / KLICK)
-        // ============================================================================
-        const keys = {};
-        window.addEventListener('keydown', (e) => {
-            if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') return;
-            keys[e.key] = true;
-            if (e.key === 'Enter' && activeStationIndex !== null && document.getElementById('question-modal').classList.contains('hidden')) {
-                openQuestionModal();
-            }
-        });
-        window.addEventListener('keyup', (e) => { keys[e.key] = false; });
+        const avatarOverlayEl = document.getElementById('avatar-overlay');
+        let lastAvatarStateKey = '';
 
-        ['up', 'down', 'left', 'right'].forEach(dir => {
-            const btn = document.getElementById(`btn-${dir}`);
-            if (!btn) return;
-            const setDir = (val) => {
-                if (dir === 'up') keys['ArrowUp'] = val;
-                if (dir === 'down') keys['ArrowDown'] = val;
-                if (dir === 'left') keys['ArrowLeft'] = val;
-                if (dir === 'right') keys['ArrowRight'] = val;
-            };
-            btn.addEventListener('touchstart', (e) => { e.preventDefault(); setDir(true); });
-            btn.addEventListener('touchend', (e) => { e.preventDefault(); setDir(false); });
-            btn.addEventListener('mousedown', () => setDir(true));
-            btn.addEventListener('mouseup', () => setDir(false));
-            btn.addEventListener('mouseleave', () => setDir(false));
-        });
+        function updateAvatarOverlay(onLand, isMoving) {
+            if (!avatarOverlayEl) return;
+            const eq = state.equipped;
+            const facing = state.facing;
+            const bob = isMoving ? Math.abs(Math.sin(state.walkCycle)) * 3.5 : 0;
+            const legSwing = isMoving ? Math.sin(state.walkCycle) * 7 : 0;
 
-        function handleMapTap(clientX, clientY) {
-            resizeCanvas();
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / (rect.width || canvas.width);
-            const scaleY = canvas.height / (rect.height || canvas.height);
-            const clickScreenX = (clientX - rect.left) * scaleX;
-            const clickScreenY = (clientY - rect.top) * scaleY;
-
-            const worldX = state.playerX + (clickScreenX - canvas.width / 2) / state.zoom;
-            const worldY = state.playerY + (clickScreenY - canvas.height / 2) / state.zoom;
-
-            // 1. Kolla om man klickade på en samlingsbubbla (kluster)
-            const clusterHitRadius = 34 / state.zoom;
-            let bestCluster = null;
-            let bestClusterDist = clusterHitRadius;
-            for (let i = 0; i < renderedClusters.length; i++) {
-                const cl = renderedClusters[i];
-                const d = Math.hypot(worldX - cl.x, worldY - cl.y);
-                if (d <= bestClusterDist) {
-                    bestClusterDist = d;
-                    bestCluster = cl;
-                }
-            }
-            if (bestCluster) {
-                state.playerX = bestCluster.x;
-                state.playerY = bestCluster.y;
-                state.targetX = null;
-                state.targetY = null;
-                state.zoom = Math.min(250.0, +(state.zoom * 2.2).toFixed(2));
-                bgCenterX = null;
-                const lbl = document.getElementById('zoom-level-label');
-                if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
-                saveGame();
-                return;
-            }
-
-            // 2. Kolla om man klickade på en synlig stad
-            const clickHitRadius = 32 / state.zoom;
-            let clickedStation = null;
-            let bestStationDist = clickHitRadius;
-            for (let i = 0; i < STATIONS.length; i++) {
-                if (!isStationVisibleInFilter(STATIONS[i])) continue;
-                const dist = Math.hypot(worldX - STATIONS[i].x, worldY - STATIONS[i].y);
-                if (dist <= bestStationDist) {
-                    bestStationDist = dist;
-                    clickedStation = STATIONS[i];
-                }
-            }
-
-            if (clickedStation) {
-                const distFromPlayer = Math.hypot(state.playerX - clickedStation.x, state.playerY - clickedStation.y);
-                const arriveRadius = 22 / state.zoom;
-                if (distFromPlayer <= arriveRadius) {
-                    // Redan framme vid staden -> öppna frågan direkt
-                    state.targetX = null;
-                    state.targetY = null;
-                    state.targetStationId = null;
-                    activeStationIndex = clickedStation.id - 1;
-                    updateCityPrompt();
-                    openQuestionModal();
+            const stateKey = `${onLand}_${facing}_${eq.hat}_${eq.outfit}_${eq.acc}_${eq.pet}`;
+            if (stateKey !== lastAvatarStateKey) {
+                lastAvatarStateKey = stateKey;
+                if (!onLand) {
+                    avatarOverlayEl.innerHTML = `
+                        <svg width="72" height="64" viewBox="-36 -36 72 64" style="overflow:visible; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.75));">
+                            <ellipse cx="0" cy="8" rx="24" ry="8" fill="rgba(2,6,23,0.55)" stroke="#fde047" stroke-width="2.2"/>
+                            <g transform="scale(${facing}, 1)">
+                                <polygon points="-20,-2 20,-2 14,8 -14,8" fill="#78350f" stroke="#fbbf24" stroke-width="2"/>
+                                <polygon points="-2,-3 -2,-26 14,-7" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+                                <polygon points="-5,-3 -5,-20 -16,-6" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                            </g>
+                        </svg>
+                    `;
                 } else {
-                    // Gå/segla hela vägen till staden och öppna frågan vid ankomst
-                    state.targetX = clickedStation.x;
-                    state.targetY = clickedStation.y;
-                    state.targetStationId = clickedStation.id;
+                    let coatColor = '#1d4ed8';
+                    let trimColor = '#fde047';
+                    let legColor = '#f8fafc';
+                    if (eq.outfit === 'out_sansculotte') { coatColor = '#f8fafc'; trimColor = '#ef4444'; legColor = '#ef4444'; }
+                    if (eq.outfit === 'out_continental') { coatColor = '#1e3a8a'; trimColor = '#fbbf24'; }
+                    if (eq.outfit === 'out_philosopher') { coatColor = '#881337'; trimColor = '#fde047'; }
+                    if (eq.outfit === 'out_emperor') { coatColor = '#111827'; trimColor = '#f59e0b'; }
+
+                    let hatSvg = '';
+                    if (eq.hat === 'hat_phrygian') {
+                        hatSvg = `<path d="M-8,-38 Q0,-51 8,-38 Z" fill="#dc2626" stroke="#0f172a" stroke-width="1.2"/><circle cx="${facing * 3.5}" cy="-40" r="2.2" fill="#2563eb"/>`;
+                    } else if (eq.hat === 'hat_tricorn') {
+                        hatSvg = `<polygon points="-13,-38 13,-38 0,-48" fill="#1e293b" stroke="#fbbf24" stroke-width="1.4"/>`;
+                    } else if (eq.hat === 'hat_wig') {
+                        hatSvg = `<circle cx="-6" cy="-34" r="4" fill="#f8fafc"/><circle cx="6" cy="-34" r="4" fill="#f8fafc"/><path d="M-8,-36 A8,8 0 0,1 8,-36 Z" fill="#f8fafc"/>`;
+                    } else if (eq.hat === 'hat_crown') {
+                        hatSvg = `<polygon points="-7,-39 -8,-48 -3,-43 0,-49 3,-43 8,-48 7,-39" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>`;
+                    }
+
+                    const armX = facing * 10;
+                    let accSvg = '';
+                    if (eq.acc === 'acc_scroll') {
+                        accSvg = `<rect x="${armX - 2.5}" y="-23" width="5" height="10" fill="#fef3c7" stroke="#92400e" stroke-width="1"/>`;
+                    } else if (eq.acc === 'acc_lantern') {
+                        accSvg = `<circle cx="${armX}" cy="-15" r="4.5" fill="#fbbf24" stroke="#ffffff" stroke-width="1.2"/>`;
+                    } else if (eq.acc === 'acc_flag') {
+                        accSvg = `<line x1="${armX}" y1="-12" x2="${armX}" y2="-40" stroke="#92400e" stroke-width="2.2"/><rect x="${facing > 0 ? armX : armX - 11}" y="-40" width="11" height="7" fill="#ef4444"/>`;
+                    } else if (eq.acc === 'acc_sword') {
+                        accSvg = `<line x1="${armX}" y1="-17" x2="${armX + facing * 14}" y2="-28" stroke="#e2e8f0" stroke-width="2.2"/>`;
+                    }
+
+                    const petEmoji = eq.pet === 'pet_rooster' ? '🐓' : eq.pet === 'pet_eagle' ? '🦅' : eq.pet === 'pet_owl' ? '🦉' : '';
+                    const petSvg = petEmoji ? `<text x="${-facing * 24}" y="-6" font-size="16" text-anchor="middle">${petEmoji}</text>` : '';
+
+                    avatarOverlayEl.innerHTML = `
+                        <svg width="80" height="80" viewBox="-40 -56 80 72" style="overflow:visible; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.8));">
+                            <ellipse cx="0" cy="4" rx="19" ry="7.5" fill="rgba(2,6,23,0.65)" stroke="#fde047" stroke-width="2.4"/>
+                            ${petSvg}
+                            <line id="av-leg-l" x1="-3.5" y1="-12" x2="-3.5" y2="2" stroke="#020617" stroke-width="6.5" stroke-linecap="round"/>
+                            <line id="av-leg-r" x1="3.5" y1="-12" x2="3.5" y2="2" stroke="#020617" stroke-width="6.5" stroke-linecap="round"/>
+                            <line id="av-leg-l2" x1="-3.5" y1="-12" x2="-3.5" y2="2" stroke="${legColor}" stroke-width="3.8" stroke-linecap="round"/>
+                            <line id="av-leg-r2" x1="3.5" y1="-12" x2="3.5" y2="2" stroke="${legColor}" stroke-width="3.8" stroke-linecap="round"/>
+                            <g id="av-body">
+                                <rect x="-8.5" y="-28" width="17" height="17" rx="2" fill="${coatColor}" stroke="${trimColor}" stroke-width="2.2"/>
+                                <circle cx="0" cy="-35" r="8" fill="#fde68a" stroke="#0f172a" stroke-width="1.6"/>
+                                <circle cx="${facing * 3}" cy="-36" r="1.5" fill="#0f172a"/>
+                                ${hatSvg}
+                                <line x1="${facing * 5}" y1="-24" x2="${armX}" y2="-17" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>
+                                ${accSvg}
+                            </g>
+                        </svg>
+                    `;
                 }
-                saveGame();
-            } else {
-                state.targetX = Math.max(40, Math.min(WORLD_W - 40, worldX));
-                state.targetY = Math.max(40, Math.min(WORLD_H - 40, worldY));
-                state.targetStationId = null;
+            }
+
+            if (onLand) {
+                const body = document.getElementById('av-body');
+                const l1 = document.getElementById('av-leg-l');
+                const r1 = document.getElementById('av-leg-r');
+                const l2 = document.getElementById('av-leg-l2');
+                const r2 = document.getElementById('av-leg-r2');
+                if (body) body.setAttribute('transform', `translate(0, ${-bob.toFixed(1)})`);
+                if (l1 && l2) {
+                    const lx = (-3.5 - legSwing * 0.6).toFixed(1);
+                    l1.setAttribute('x2', lx);
+                    l2.setAttribute('x2', lx);
+                }
+                if (r1 && r2) {
+                    const rx = (3.5 + legSwing * 0.6).toFixed(1);
+                    r1.setAttribute('x2', rx);
+                    r2.setAttribute('x2', rx);
+                }
             }
         }
 
@@ -1295,6 +1526,87 @@
             const fy = (e.clientY - rect.top) * scaleY;
             changeZoom(e.deltaY < 0 ? 1 : -1, fx, fy);
         }, { passive: false });
+
+        function handleMapTap(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / (rect.width || canvas.width);
+            const scaleY = canvas.height / (rect.height || canvas.height);
+            const sx = (clientX - rect.left) * scaleX;
+            const sy = (clientY - rect.top) * scaleY;
+
+            const worldX = state.playerX + (sx - canvas.width / 2) / state.zoom;
+            const worldY = state.playerY + (sy - canvas.height / 2) / state.zoom;
+            const hitRadius = 24 / state.zoom;
+
+            // 1. Kolla om man klickade på en samlingsbubbla (+2, +5 osv.)
+            for (const cl of renderedClusters) {
+                if (Math.hypot(worldX - cl.x, worldY - cl.y) <= hitRadius * 1.15) {
+                    state.playerX = cl.x;
+                    state.playerY = cl.y;
+                    state.targetX = null;
+                    state.targetY = null;
+                    state.targetStationId = null;
+                    changeZoom(1);
+                    return;
+                }
+            }
+
+            // 2. Kolla om man klickade på en enskild stad
+            let clickedStation = null;
+            let bestDist = hitRadius;
+            for (const st of STATIONS) {
+                if (!isStationVisibleInFilter(st)) continue;
+                const d = Math.hypot(worldX - st.x, worldY - st.y);
+                if (d <= bestDist) {
+                    bestDist = d;
+                    clickedStation = st;
+                }
+            }
+
+            if (clickedStation) {
+                const distFromPlayer = Math.hypot(state.playerX - clickedStation.x, state.playerY - clickedStation.y);
+                if (distFromPlayer <= 22 / state.zoom) {
+                    const idx = STATIONS.findIndex(s => s.id === clickedStation.id);
+                    if (idx !== -1) {
+                        activeStationIndex = idx;
+                        updateCityPrompt();
+                        openQuestionModal();
+                    }
+                } else {
+                    state.targetX = clickedStation.x;
+                    state.targetY = clickedStation.y;
+                    state.targetStationId = clickedStation.id;
+                }
+                return;
+            }
+
+            // 3. Annars: gå/segla till den klickade punkten på kartan
+            state.targetX = Math.max(40, Math.min(WORLD_W - 40, worldX));
+            state.targetY = Math.max(40, Math.min(WORLD_H - 40, worldY));
+            state.targetStationId = null;
+        }
+
+        const keys = {};
+        window.addEventListener('keydown', (e) => {
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+            keys[e.key] = true;
+        });
+        window.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+
+        function bindDpadBtn(id, keyName) {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            btn.addEventListener('pointerdown', (e) => { e.preventDefault(); keys[keyName] = true; });
+            btn.addEventListener('pointerup', () => { keys[keyName] = false; });
+            btn.addEventListener('pointerleave', () => { keys[keyName] = false; });
+            btn.addEventListener('pointercancel', () => { keys[keyName] = false; });
+        }
+        bindDpadBtn('btn-up', 'ArrowUp');
+        bindDpadBtn('btn-down', 'ArrowDown');
+        bindDpadBtn('btn-left', 'ArrowLeft');
+        bindDpadBtn('btn-right', 'ArrowRight');
 
         function jumpToStation(stationId) {
             const st = STATIONS.find(s => s.id === stationId);
@@ -1440,8 +1752,8 @@
                 lastZoom !== zoom ||
                 lastW !== W ||
                 lastH !== H ||
-                Math.abs(state.playerX - bgCenterX) * zoom > BG_PAD * 0.72 ||
-                Math.abs(state.playerY - bgCenterY) * zoom > BG_PAD * 0.72
+                Math.abs(state.playerX - bgCenterX) * zoom > BG_PAD * 0.78 ||
+                Math.abs(state.playerY - bgCenterY) * zoom > BG_PAD * 0.78
             ) {
                 bgCenterX = state.playerX;
                 bgCenterY = state.playerY;
@@ -1457,6 +1769,9 @@
             const drawX = W / 2 - (bgCanvas.width / 2) + (bgCenterX - state.playerX) * zoom;
             const drawY = H / 2 - (bgCanvas.height / 2) + (bgCenterY - state.playerY) * zoom;
             ctx.drawImage(bgCanvas, drawX, drawY);
+
+            // Rita alltid de riktiga kartbrickorna live ovanpå grundkartan så att de dyker upp direkt när de laddats
+            drawRealMapTiles(ctx, W, H, state.playerX, state.playerY, zoom);
 
             ctx.save();
             ctx.translate(W / 2 - state.playerX * zoom, H / 2 - state.playerY * zoom);
@@ -1636,13 +1951,11 @@
                 }
             }
 
-            if (onLand) {
-                drawCharacter(ctx, state.playerX, state.playerY, 1.45 / zoom, state.facing, state.walkCycle, state.equipped);
-            } else {
-                drawShip(ctx, state.playerX, state.playerY, 1.45 / zoom, state.facing);
-            }
-
+            // Avsluta världskoordinater och uppdatera det hårdvaruaccelererade avatar-lagret
             ctx.restore();
+
+            const isMoving = (dx !== 0 || dy !== 0 || (state.targetX !== null && state.targetY !== null));
+            updateAvatarOverlay(onLand, isMoving);
 
             if (nearestIdx !== activeStationIndex) {
                 activeStationIndex = nearestIdx;
@@ -1755,6 +2068,10 @@
 
         function closeQuestionModal() {
             document.getElementById('question-modal').classList.add('hidden');
+            if (document.activeElement && document.activeElement.blur) {
+                document.activeElement.blur();
+            }
+            lastFrameTime = performance.now();
             updateCityPrompt();
         }
 
@@ -1984,7 +2301,7 @@
             loadGame();
             resizeCanvas();
             const sub = document.getElementById('version-subtitle');
-            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v3.9)`;
+            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v4.8)`;
             updateTopUI();
             const lbl = document.getElementById('zoom-level-label');
             if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
