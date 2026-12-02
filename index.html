@@ -76,8 +76,8 @@
             left: 50%;
             transform: translateX(-50%);
             z-index: 20;
-            width: 95%;
-            max-width: 820px;
+            width: 96%;
+            max-width: 1020px;
             background: rgba(2, 6, 23, 0.92);
             padding: 6px 12px;
             border-radius: 12px;
@@ -90,7 +90,7 @@
         }
         #zoom-controls {
             position: absolute;
-            top: 58px;
+            top: 62px;
             right: 12px;
             z-index: 20;
             display: flex;
@@ -101,10 +101,13 @@
             border-radius: 12px;
             border: 1px solid #1e293b;
             align-items: center;
+            max-height: calc(100vh - 140px);
+            overflow-y: auto;
         }
         #zoom-controls button {
             width: 32px;
             height: 32px;
+            flex-shrink: 0;
             border-radius: 8px;
             background: #1e293b;
             color: #ffffff;
@@ -118,10 +121,9 @@
         #zoom-controls button:hover { background: #334155; }
         #region-box {
             position: absolute;
-            top: 58px;
+            top: 62px;
             left: 12px;
             z-index: 20;
-            pointer-events: none;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -179,7 +181,7 @@
                         Nyfiken Resenär
                     </span>
                 </div>
-                <p id="version-subtitle" class="text-[11px] text-amber-300/90 font-medium">Världskarta • 200 städer (inkl. 181–200 Kalla kriget) • v6.2</p>
+                <p id="version-subtitle" class="text-[11px] text-amber-300/90 font-medium">Världskarta • 225 städer (inkl. 201–225 Renässans & Upplysning) • v7.0</p>
             </div>
         </div>
 
@@ -187,7 +189,7 @@
         <div class="flex items-center gap-3 bg-slate-900/90 px-3.5 py-1.5 rounded-full border border-slate-700/80">
             <div class="text-xs">
                 <span class="text-slate-400">Städer:</span>
-                <span id="progress-text" class="font-bold text-emerald-400">0 / 200</span>
+                <span id="progress-text" class="font-bold text-emerald-400">0 / 225</span>
             </div>
             <div class="w-16 sm:w-28 h-2 bg-slate-800 rounded-full overflow-hidden">
                 <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500" style="width: 0%"></div>
@@ -211,9 +213,9 @@
     <main id="map-container" class="relative flex-1 w-full overflow-hidden bg-[#0b192c] flex flex-col">
         
         <!-- Ren & kompakt epok- och stadsväljare högst upp -->
-        <div id="top-filter-bar" class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 w-[95%] max-w-5xl bg-slate-950/92 px-3 py-1.5 rounded-xl border border-slate-800/90 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+        <div id="top-filter-bar" class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 w-[96%] max-w-6xl bg-slate-950/92 px-3 py-1.5 rounded-xl border border-slate-800/90 flex flex-wrap items-center justify-between gap-2 shadow-lg">
             <div class="flex items-center gap-1 flex-wrap">
-                <button type="button" onclick="setEraFilter('all')" class="era-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 cursor-pointer" data-era="all">Alla (200)</button>
+                <button type="button" onclick="setEraFilter('all')" class="era-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 cursor-pointer" data-era="all">Alla (225)</button>
                 <button type="button" onclick="setEraFilter('rev')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-blue-300 hover:bg-slate-700 cursor-pointer" data-era="rev">1–26 Rev.</button>
                 <button type="button" onclick="setEraFilter('ind')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-amber-300 hover:bg-slate-700 cursor-pointer" data-era="ind">27–51 Ind.</button>
                 <button type="button" onclick="setEraFilter('slav')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-purple-300 hover:bg-slate-700 cursor-pointer" data-era="slav">52–75 Slav.</button>
@@ -221,6 +223,7 @@
                 <button type="button" onclick="setEraFilter('ww1')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-rose-300 hover:bg-slate-700 cursor-pointer" data-era="ww1">101–130 VK1</button>
                 <button type="button" onclick="setEraFilter('ww2')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-orange-300 hover:bg-slate-700 cursor-pointer" data-era="ww2">131–180 VK2</button>
                 <button type="button" onclick="setEraFilter('cw')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-cyan-300 hover:bg-slate-700 cursor-pointer" data-era="cw">181–200 Kalla kriget</button>
+                <button type="button" onclick="setEraFilter('ren')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-lime-300 hover:bg-slate-700 cursor-pointer" data-era="ren">201–225 Renässans & Upplysn.</button>
             </div>
             <select id="station-select" onchange="if(this.value) jumpToStation(Number(this.value))" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1 outline-none focus:border-amber-400 max-w-[190px] sm:max-w-[230px] cursor-pointer">
                 <option value="">📍 Snabbhoppa till stad...</option>
@@ -228,7 +231,7 @@
         </div>
 
         <!-- Kartkontroller (Zoom & Regionhopp) till höger -->
-        <div id="zoom-controls" class="absolute top-14 right-3 z-20 flex flex-col gap-1.5 bg-slate-950/92 p-1.5 rounded-xl border border-slate-800 shadow-lg items-center">
+        <div id="zoom-controls" class="absolute top-16 right-3 z-20 flex flex-col gap-1.5 bg-slate-950/92 p-1.5 rounded-xl border border-slate-800 shadow-lg items-center">
             <button type="button" onclick="changeZoom(1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma in">+</button>
             <span id="zoom-level-label" class="text-[10px] font-bold text-amber-300 select-none">5.2x</span>
             <button type="button" onclick="changeZoom(-1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma ut">−</button>
@@ -243,17 +246,18 @@
             <button type="button" onclick="flyToRegion('ww1')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Centraleuropa & Balkan (Första världskriget 101–130)">🪖</button>
             <button type="button" onclick="flyToRegion('ww2')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-orange-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Europa & Stilla havet (Andra världskriget 131–180)">🎖️</button>
             <button type="button" onclick="flyToRegion('cw')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-cyan-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Berlin, Kuba & Europa (Kalla kriget 181–200)">❄️</button>
+            <button type="button" onclick="flyToRegion('ren')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-lime-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Florens, Paris & Sverige (Renässans, Upplysning & Frihetstid 201–225)">🎨</button>
         </div>
 
         <!-- Region & Koordinat-indikator uppe till vänster -->
-        <div id="region-box" class="hidden sm:flex absolute top-14 left-3 z-20 pointer-events-auto items-center gap-2.5 bg-slate-950/92 px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs shadow">
+        <div id="region-box" class="hidden sm:flex absolute top-16 left-3 z-20 pointer-events-auto items-center gap-2.5 bg-slate-950/92 px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs shadow">
             <span id="region-flag" class="text-base">🇫🇷</span>
             <div>
                 <div id="region-title" class="font-bold text-slate-200">Europa • Frankrike</div>
                 <div id="region-sub" class="text-[10px] text-slate-400">Klicka på en stad eller dra/scrolla på kartan</div>
             </div>
-            <button type="button" onclick="flyToRegion('cw')" class="ml-1 px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-300 border border-cyan-400/40 font-bold text-[11px] cursor-pointer transition" title="Visa frågorna 181–200 om Kalla kriget direkt">
-                ❄️ Kalla kriget (181–200)
+            <button type="button" onclick="flyToRegion('ren')" class="ml-1 px-2.5 py-1 rounded-lg bg-lime-500/20 hover:bg-lime-500/35 text-lime-300 border border-lime-400/40 font-bold text-[11px] cursor-pointer transition" title="Visa de nya frågorna 201–225 direkt">
+                🎨 Renässans & Upplysn. (201–225)
             </button>
         </div>
 
@@ -295,7 +299,7 @@
             <div class="bg-gradient-to-r from-slate-950 to-slate-900 px-5 py-4 border-b border-slate-800 flex items-center justify-between">
                 <div class="flex items-center gap-2.5 flex-wrap">
                     <span id="modal-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                        Stad 1 / 130
+                        Stad 1 / 225
                     </span>
                     <div>
                         <h3 id="modal-city-title" class="font-historic text-base sm:text-lg font-bold text-white leading-tight">
@@ -496,7 +500,7 @@
                 landMaskCtx.closePath();
                 landMaskCtx.fill();
             }
-            // Säkerställ att alla 200 historiska städer räknas som land
+            // Säkerställ att alla 225 historiska städer räknas som land
             if (typeof STATIONS !== 'undefined') {
                 for (const st of STATIONS) {
                     landMaskCtx.beginPath();
@@ -634,7 +638,7 @@
         }
 
         // ============================================================================
-        // 2. ALLA 200 HISTORISKA STÄDER (KOMPAKT FORMAT)
+        // 2. ALLA 225 HISTORISKA STÄDER (KOMPAKT FORMAT)
         // ============================================================================
         const ERAS = [
             "Franska revolutionen",
@@ -646,7 +650,10 @@
             "Imperialismen & Kolonialismen",
             "Första världskriget & Nationalismen",
             "Andra världskriget & Förintelsen",
-            "Kalla kriget"
+            "Kalla kriget",
+            "Renässansen & Upptäcktsresorna",
+            "Vetenskapliga revolutionen & Upplysningen",
+            "Frihetstiden & Gustavianska tiden"
         ];
 
         const STATIONS_PACKED = [
@@ -842,1514 +849,1305 @@
             [190,9,"Bryssel & Warszawa – NATO (1949) & Warszawapakten (1955)","190. NATO & Warszawapakten","Europa • Väst- och östblockets två stora militära försvarsallianser under kalla kriget","⚔️",4.3517,50.8503,"Kalla kriget delade världen i två beväpnade militärblock: västblocket bildade försvarsalliansen NATO år 1949 (med USA och Västeuropa), varpå Sovjetunionen och de östeuropeiska staterna svarade med att bilda den rivaliserande Warszawapakten år 1955.","Vilka två stora militära försvarsallianser bildades av väst- respektive östblocket 1949 och 1955?",[["Västblocket bildade NATO",["nato"]],["NATO grundades år 1949",["1949"]],["Östblocket bildade Warszawapakten",["warszawapakt"]],["Warszawapakten grundades år 1955",["1955"]],["Två militära försvarsallianser",["försvarsallians","allians","militär"]]]],
             [191,9,"Omaha (SAC) – Terrorbalansen (MAD)","191. Terrorbalans (MAD)","Nebraska, USA • Strategiskt kärnvapenkommando där ömsesidig förstörelse avskräckte från storkrig","☢️",-95.9345,41.2565,"Begreppet terrorbalans (på engelska Mutually Assured Destruction, MAD) innebär att både USA och Sovjetunionen innehade så enorma kärnvapenarsenaler att ett kärnvapenanfall från den ena sidan omedelbart skulle besvaras och leda till ömsesidig total förstörelse – vilket avskräckte båda parter från att starta ett direkt krig.","Vad innebär begreppet terrorbalans under kalla kriget?",[["Enorma kärnvapenarsenaler på båda sidor",["kärnvapen","atombomb","arsenal","vapen"]],["Ömsesidig total förstörelse (MAD)",["ömsesidig","total förstörelse","mad","förint"]],["Anfall leder till motanfall",["motanfall","besvar","vedergäll"]],["Avskräckte från att starta krig",["avskräck","hindr","fred","balans"]],["USA och Sovjetunionen",["usa","sovjet"]]]],
             [192,9,"Checkpoint Charlie (Berlin) – Berlinmuren 1961","192. Berlinmuren byggs 1961","Berlin • Östtyskland (DDR) byggde muren i augusti 1961 för att stoppa massflykten till väst","🧱",13.3904,52.5074,"I augusti 1961 lät den kommunistiska östtyska regimen (DDR) med sovjetiskt stöd uppföra Berlinmuren rakt genom staden. Syftet var att stoppa den omfattande massflykten av miljontals östtyskar – särskilt unga och högutbildade – som flydde till frihet och välstånd i väst via Västberlin.","Av vilken anledning lät den östtyska regimen (DDR) bygga Berlinmuren år 1961?",[["Stoppa den omfattande massflykten till väst",["massflykt","flykt","fly","stoppa"]],["Särskilt unga och utbildade (arbetskraft)",["unga","utbildad","arbetskraft","läkare","ingenjör"]],["Flydde via Västberlin",["västberlin","berlin"]],["Östtyska regimen (DDR)",["ddr","östtysk"]],["Augusti 1961",["1961","augusti"]]]],
-            [193,9,"Havanna & San Cristóbal – Kubakrisen 1962","193. Kubakrisen 1962","Kuba • Kalla krigets hetaste ögonblick i oktober 1962 när sovjetiska kärnvapenmissiler placerades på Kuba","🚀",-82.3666,23.1136,"Kubakrisen i oktober 1962 var kalla krigets hetaste ögonblick då världen stod på randen till kärnvapenkrig. Krisen utbröt när amerikanskt spaningsflyg upptäckte att Sovjetunionen höll på att bygga uppskjutningsramper för kärnvapenmissiler på Kuba, bara 15 mil från USA:s kust.","Vilken kris i oktober 1962 brukar betecknas som kalla krigets hetaste ögonblick då världen var närmast ett kärnvapenkrig?",[["Kubakrisen",["kubakris","kuba"]],["Oktober 1962",["1962","oktober"]],["Sovjetiska kärnvapenmissiler på Kuba",["kärnvapen","missil","robot","uppskjutningsramp"]],["Upptäcktes av USA (Kennedy vs Chrusjtjov)",["usa","upptäck","kennedy","chrusjtjov"]],["Närmast kärnvapenkrig (blockad/uppgörelse)",["kärnvapenkrig","närmast","blockad"]]]],
-            [194,9,"Kabul – Sovjets invasion av Afghanistan 1979","194. Afghanistan 1979–1989","Afghanistan • Sovjetunionen invaderade landet 1979 och fastnade i ett nioårigt gerillakrig","⛰️",69.2075,34.5553,"År 1979 invaderade Sovjetunionen grannlandet Afghanistan för att rädda landets vacklande kommuniststyrda regim. Invasionen utlöste ett nioårigt och blodigt krig mot den muslimska motståndsrörelsen mujahedin (som fick vapenstöd av USA), vilket dränerade Sovjetunionen ekonomiskt och militärt.","Vilket land invaderades av Sovjetunionen år 1979, vilket ledde till ett nioårigt och blodigt krig?",[["Afghanistan",["afghanistan"]],["År 1979",["1979"]],["Stödja den kommuniststyrda regimen",["kommunist","regering","regim","stödja"]],["Motståndsrörelsen mujahedin",["mujahedin","gerilla","motstånd"]],["Nioårigt blodigt krig (till 1989)",["nioår","9 år","blodig","1989"]]]],
-            [195,9,"Mons (SHAPE) – Övningen Able Archer 83","195. Able Archer 83","Belgien • NATO-övningen i november 1983 som nästan utlöste ett sovjetiskt kärnvapensvar","🚨",3.9523,50.4542,"I november 1983 genomförde NATO den omfattande militärövningen Able Archer 83, som realistiskt simulerade alla steg fram till ett fullskaligt kärnvapenkrig. Den spända stämningen fick den sovjetiska ledningen att tro att övningen var en täckmantel för ett verkligt kärnvapenanfall och satte sina kärnvapenstyrkor i högsta beredskap.","Vilken omfattande NATO-militärövning i november 1983 fick den sovjetiska ledningen att frukta ett omedelbart kärnvapenanfall?",[["Able Archer 83",["able archer"]],["November 1983",["1983","november"]],["Omfattande NATO-militärövning",["nato","militärövning","övning"]],["Simulerade ett fullskaligt kärnvapenkrig",["simuler","kärnvapenkrig","steg"]],["Sovjet fruktade verkligt anfall (högsta beredskap)",["sovjet","frukt","verklig","beredskap","täckmantel"]]]],
-            [196,9,"Kreml (Moskva) – Perestrojka & Glasnost","196. Perestrojka & Glasnost","Sovjetunionen • Michail Gorbatjovs reformer för omstrukturering och öppenhet","🕊️",37.6176,55.7520,"När Michail Gorbatjov blev Sovjetunionens ledare 1985 lanserade han två avgörande reformprogram för att rädda landet ur krisen: perestrojka, som betyder ’omstrukturering’ (ekonomiska och politiska reformer), och glasnost, som betyder ’öppenhet’ (yttrandefrihet, minskad censur och ökad demokratisering).","Vad betyder de ryska begreppen perestrojka och glasnost som lanserades av Michail Gorbatjov?",[["Michail Gorbatjov",["gorbatjov"]],["Perestrojka = Omstrukturering",["perestrojka","omstrukturering"]],["Ekonomiska & politiska reformer",["ekonomisk","politisk","reform"]],["Glasnost = Öppenhet",["glasnost","öppenhet"]],["Demokratisering & yttrandefrihet",["demokratisering","yttrandefrihet","censur"]]]],
-            [197,9,"Bornholmer Straße (Berlin) – Murens fall 1989","197. Berlinmurens fall 1989","Berlin • Den 9 november 1989 öppnades gränsövergångarna och muren föll","🎉",13.3986,52.5547,"Efter folkliga protester i Östeuropa och felaktiga besked vid en presskonferens strömmade tiotusentals berlinare till gränsövergångarna. Kvällen den 9 november 1989 öppnades Berlinmuren, vilket blev den mest kända symbolen och vändpunkten för kalla krigets slut.","Vilket datum öppnades Berlinmuren, vilket blev en av kalla krigets mest kända vändpunkter?",[["9 november 1989",["9 november","1989","november"]],["Berlinmuren öppnades / föll",["berlinmuren","muren","öppnades","föll"]],["Gränsövergångarna öppnades för folket",["gräns","övergång","folk"]],["Folkliga protester i Östtyskland (DDR)",["protest","ddr","östtysk"]],["Vändpunkt mot kalla krigets slut",["vändpunkt","slut","kalla kriget"]]]],
-            [198,9,"Riksdagshuset (Berlin) – Tysklands återförening 1990","198. Tysklands återförening","Berlin • Den 3 oktober 1990 förenades Västtyskland och DDR igen till en stat","🇩🇪",13.3762,52.5186,"Knappt ett år efter Berlinmurens fall upphörde Östtyskland (DDR) att existera. Den 3 oktober 1990 återförenades Tyskland officiellt till en enda demokratisk stat – ett datum som idag firas som Tysklands nationaldag.","När återförenades Tyskland officiellt efter murens fall?",[["3 oktober 1990",["3 oktober","oktober","1990"]],["Tyskland återförenades officiellt",["återfören","tyskland","officiell"]],["Västtyskland (BRD) & Östtyskland (DDR) slogs ihop",["västtyskland","östtyskland","ddr","ihop"]],["Knappt ett år efter murens fall",["murens fall","efter"]],["En enda demokratisk stat (nationaldag)",["stat","nationaldag","demokratisk"]]]],
-            [199,9,"Moskva (25 dec 1991) – Sovjetunionens upplösning","199. Sovjetunionens fall 1991","Ryssland • På juldagen den 25 december 1991 avgick Gorbatjov och Sovjetunionen upplöstes","🏁",37.6156,55.7522,"Sedan delrepublikerna förklarat sig självständiga avgick Michail Gorbatjov som president på juldagen, den 25 december 1991. Dagen därpå halades den röda sovjetflaggan över Kreml för gott, vilket markerade den formella upplösningen av Sovjetunionen och det definitiva slutet på kalla kriget.","Vilket datum avgick Michail Gorbatjov, vilket markerade den formella upplösningen av Sovjetunionen?",[["25 december 1991 (Juldagen)",["25 december","juldagen","december","1991"]],["Michail Gorbatjov avgick som president",["gorbatjov","avgick","president"]],["Sovjetunionen upplöstes formellt",["sovjetunionen","upplös","föll"]],["Delrepublikerna blev självständiga (t.ex. Ryssland)",["delrepublik","självständig","ryssland"]],["Definitiva slutet på kalla kriget",["slut","kalla kriget"]]]],
-            [200,9,"Stockholm & Helsingfors – Norden under kalla kriget","200. Norden i kalla kriget","Norden • Finlands vänskapsavtal, Sveriges dolda USA-samarbete samt Danmarks och Norges NATO-medlemskap","🇸🇪",18.0686,59.3293,"De nordiska länderna valde olika säkerhetspolitiska linjer under kalla kriget: Finland tvingades skriva under ett vänskapsavtal (VSB-pakten) med Sovjetunionen som begränsade dess utrikespolitiska handlingsfrihet; Sverige var officiellt neutralt och alliansfritt men upprätthöll ett hemligt försvarssamarbete med USA; medan Danmark och Norge blev medlemmar i NATO vid bildandet 1949.","Hur skiljde sig de nordiska ländernas (Sveriges, Finlands, Danmarks och Norges) säkerhetspolitiska linjer åt under kalla kriget?",[["Finland: Vänskapsavtal med Sovjet (begränsad frihet)",["finland","vänskapsavtal","sovjet","begränsad","vsb"]],["Sverige: Officiellt neutralt / alliansfritt",["sverige","neutral","alliansfri"]],["Sverige: Hemligt försvarssamarbete med USA",["hemlig","usa","försvarssamarbete","samarbete"]],["Danmark & Norge: Medlemmar i NATO (1949)",["danmark","norge","nato","1949"]],["Olika säkerhetspolitiska vägval i Norden",["norden","nordisk","säkerhetspolitik"]]]]
+            [193,9,"Havanna & San Cristóbal – Kubakrisen 1962","193. Kubakrisen 1962","Kuba • Kalla krigets hetaste ögonblick i oktober 1962 när sovjetiska kärnvapenmissiler placerades på Kuba","🚀",-82.3666,23.1136,"Kubakrisen i oktober 1962 var kalla krigets hetaste ögonblick då världen stod på randen till ett kärnvapenkrig. Krisen utlöstes när USA upptäckte att Sovjetunionen i hemlighet placerat medeldistansrobotar med kärnvapen på Kuba (direkt utanför USA:s kust), varpå president Kennedy svarade med en sjöblockad.","Vad utlöste Kubakrisen 1962 och varför betraktas den som kalla krigets hetaste ögonblick?",[["Sovjet placerade kärnvapenmissiler på Kuba",["kärnvapen","missil","robot","kuba"]],["Direkt utanför USA:s kust",["usa","kust","nära"]],["USA svarade med sjöblockad (Kennedy)",["blockad","kennedy","karantän"]],["Världen stod på randen till kärnvapenkrig",["randen","kärnvapenkrig","atombomb","hetast"]],["Oktober 1962",["1962","oktober"]]]],
+            [194,9,"Budapest & Prag – Ungernrevolten 1956 & Pragvåren 1968","194. Ungern 1956 & Prag 1968","Östeuropa • Demokratiska reformförsök slogs ned brutalt med sovjetiska stridsvagnar","🪖",19.0513,47.5071,"Under kalla kriget försökte både Ungern (Ungernrevolten 1956) och Tjeckoslovakien (Pragvåren 1968) frigöra sig från det sovjetiska greppet och införa demokrati och reformer. Båda upproren slogs ned brutalt av Sovjetunionen och Warszawapaktens trupper och stridsvagnar.","Hur reagerade Sovjetunionen när Ungern 1956 och Tjeckoslovakien 1968 försökte införa reformer och frigöra sig från det sovjetiska greppet?",[["Ungernrevolten 1956",["ungern","1956"]],["Pragvåren i Tjeckoslovakien 1968",["prag","tjeckoslovak","1968"]],["Slogs ned brutalt med militär makt",["slogs ned","brutal","krossa","militär"]],["Sovjetiska stridsvagnar & Warszawapakten",["stridsvagn","warszawapakt","trupp"]],["Stoppade demokratiska reformer & frigörelse",["reform","demokrati","frigör"]]]],
+            [195,9,"Saigon & Hanoi – Ombudskrig i tredje världen","195. Korea & Vietnam (Ombudskrig)","Sydostasien • Supermakterna undvek direkt strid men utkämpade blodiga krig via lokala allierade","🔥",106.6297,10.8231,"Trots att USA och Sovjetunionen aldrig möttes i ett direkt storkrig mellan sig (på grund av terrorbalansen), utkämpades många blodiga s.k. ombudskrig (proxykrig) i tredje världen – bland annat Koreakriget, Vietnamkriget och kriget i Afghanistan – där supermakterna stödde varsin sida med vapen, pengar och trupper.","Vad innebar \"ombudskrig\" under kalla kriget och vilka är två kända exempel på sådana konflikter?",[["Krig i tredje världen där supermakterna stödde varsin sida",["tredje världen","stödde","varsin sida","ombudskrig","proxy"]],["Undvek direkt krig mellan USA och Sovjet",["undvek","direkt","mellan"]],["Koreakriget",["korea"]],["Vietnamkriget",["vietnam"]],["Afghanistan (eller Angola/Mellanöstern)",["afghanistan","angola","vapen","pengar"]]]],
+            [196,9,"Kap Canaveral & Bajkonur – Rymdkapplöpningen","196. Rymdkapplöpningen","USA & Sovjetunionen • Från Sputnik 1957 och Gagarin till USA:s månlandning 1969","🛰️",-80.6077,28.3922,"Rymdkapplöpningen var en prestigefylld teknologisk tävlan mellan supermakterna som inte bara handlade om vetenskap utan också om att bevisa sitt samhällssystems överlägsenhet och utveckla långdistansraketer. Sovjetunionen sköt upp första satelliten Sputnik (1957) och första människan Jurij Gagarin (1961), medan USA landade första människorna på månen med Apollo 11 år 1969.","Vilka var huvudsyftena med rymdkapplöpningen och vilka var de största milstolparna för Sovjetunionen respektive USA?",[["Prestigekamp & bevisa systemets överlägsenhet",["prestige","överlägsen","system","raket"]],["Sovjet: Första satelliten Sputnik (1957)",["sputnik","satellit","1957"]],["Sovjet: Första människan i rymden (Jurij Gagarin 1961)",["gagarin","människ","1961"]],["USA: Första månlandningen (Apollo 11 år 1969)",["månlandning","månen","apollo","1969","armstrong"]],["Raket- och militärteknik",["raket","teknik","vetenskap"]]]],
+            [197,9,"Helsingfors – Avspänning & SALT-avtalen","197. Helsingfors & SALT","Finland • 1970-talets avspänningspolitik ledde till nedrustningsavtal och mänskliga rättigheter","🕊️",24.9384,60.1699,"Under 1970-talet inträdde en period av avspänning (détente) mellan öst och väst. USA och Sovjetunionen undertecknade de strategiska nedrustningsavtalen SALT I och SALT II för att begränsa kärnvapenkapprustningen, samt Helsingforsavtalet (1975) om säkerhet, samarbete och mänskliga rättigheter i Europa.","Hur förändrades relationerna mellan öst och väst under 1970-talets avspänningsperiod?",[["Avspänning (Détente) under 1970-talet",["avspänning","détente","1970"]],["Nedrustningsavtalen SALT I och SALT II",["salt","nedrustning","begränsa kärnvapen"]],["Ökad dialog & diplomati",["dialog","diplomati","samarbete"]],["Helsingforsavtalet (1975)",["helsingfors","1975"]],["Mänskliga rättigheter & säkerhet i Europa",["mänskliga rättigheter","säkerhet","europa"]]]],
+            [198,9,"Kreml (Moskva) – Gorbatjovs Glasnost & Perestrojka","198. Glasnost & Perestrojka","Sovjetunionen • Gorbatjovs reformer i slutet av 1980-talet för öppenhet och ekonomisk omstrukturering","📰",37.6176,55.7520,"I slutet av 1980-talet införde den sovjetiske ledaren Michail Gorbatjov reformprogrammen Glasnost (’öppenhet’, med ökad yttrande- och pressfrihet) och Perestrojka (’omstrukturering’, som tillät visst privat företagande och marknadsekonomi). Reformerna skapade dock frihetskrav som regimen inte längre kunde kontrollera.","Vad innebar Michail Gorbatjovs reformprogram Glasnost och Perestrojka under slutet av 1980-talet?",[["Michail Gorbatjov (slutet av 1980-talet)",["gorbatjov","1980"]],["Glasnost = Öppenhet (yttrande- & pressfrihet)",["glasnost","öppenhet","yttrandefrihet","pressfrihet"]],["Perestrojka = Ekonomisk omstrukturering",["perestrojka","omstrukturering","ekonom"]],["Visst privat företagande / marknadsinslag",["privat","marknad","företag"]],["Ledde till frihetskrav & systemets fall",["frihetskrav","kontroll","kollaps"]]]],
+            [199,9,"Berlin (Brandenburger Tor 1989) – Berlinmurens fall","199. Berlinmurens fall 1989","Tyskland • Den 9 november 1989 öppnades gränsövergångarna och muren revs av jublande människor","🎉",13.3777,52.5163,"Den 9 november 1989 föll Berlinmuren efter fredliga massprotester i Östtyskland (DDR) och att Sovjetunionen under Gorbatjov vägrade ingripa militärt. Berlinmurens fall ledde till Tysklands återförening 1990 och blev den starkaste symbolen för järnridåns och hela östblockets sammanbrott.","När föll Berlinmuren och vilken symbolisk betydelse hade händelsen för kalla krigets slut?",[["9 november 1989",["9 november","november","1989"]],["Fredliga folkliga protester & gränsen öppnades",["protest","öppnades","revs","folklig"]],["Sovjet ingrep inte militärt",["sovjet","ingrep inte","gorbatjov"]],["Tysklands återförening (1990)",["återförening","1990","enades"]],["Symbol för järnridåns & kalla krigets slut",["symbol","järnridå","slut","östblock"]]]],
+            [200,9,"Belavezja & Moskva (1991) – Sovjetunionens upplösning","200. Sovjetunionens upplösning","Östeuropa • I december 1991 upplöstes Sovjetunionen i 15 stater och kalla kriget avslutades","🏁",37.6156,55.7522,"I december 1991 upplöstes Sovjetunionen officiellt i 15 självständiga stater (med Ryssland som den största), sedan kommunistpartiet förlorat makten och ekonomin kollapsat. Därmed avslutades kalla kriget och USA stod kvar som världens enda kvarvarande supermakt.","När upplöstes Sovjetunionen officiellt och vad innebar det för världspolitiken och maktbalansen?",[["December 1991",["1991","december"]],["Upplöstes i 15 självständiga stater (Ryssland)",["15","självständiga stater","ryssland","upplöstes"]],["Kalla kriget avslutades definitivt",["kalla kriget","slut","avslut"]],["USA kvar som enda supermakt",["usa","enda supermakt","supermakt"]],["Slutet på den bipolära världsordningen",["maktbalans","bipolär","kommunismens fall"]]]],
+            [201,10,"Florens – Renässansens vagga","201. Florens (Renässansen)","Norditalien • Stadsstat där antiken återuppväcktes med humanism och empiri","🎨",11.2558,43.7696,"Begreppet renässans betyder \"pånyttfödelse\" och avser epoken under 1400- och 1500-talen då antikens kultur och tänkande återuppväcktes i Europa. Rörelsen uppstod i de rika norditalienska stadsstaterna som Venedig, Genua och Florens. Kunskapssynen präglades av humanism och individualism, där människans förnuft och skaparförmåga sattes i centrum och sanning söktes genom observerbara fakta och empiriska iakttagelser framför religiösa spekulationer.","Vad betyder ordet \"renässans\", i vilken region uppstod rörelsen och vad karakteriserade dess syn på kunskap?",[["Pånyttfödelse (antikens återuppväckelse)",["pånyttfödelse","antik"]],["Norditalienska stadsstater (Florens, Venedig, Genua)",["norditalien","italien","florens","venedig","genua","stadsstat"]],["Humanism & individualism",["humanism","individualism"]],["Människans förnuft & skaparförmåga",["förnuft","skaparförmåga","människan"]],["Observerbara fakta & empiri",["empiri","observerbar","fakta","iakttagelse"]]]],
+            [202,10,"Venedig – Antikens skrifter återvänder","202. Venedig (Antikens arv)","Italien • Hamnstad dit grekiska och romerska skrifter återfördes från den muslimska världen","📜",12.3155,45.4408,"Det grekiska och romerska kulturarvet bevarades och översattes till arabiska av lärda i den muslimska världen under medeltiden. Skrifterna återfördes till Italien i samband med korstågen och den omfattande handeln över östra Medelhavet.","Hur bevarades antikens skrifter under medeltiden och hur återfördes de till Europa?",[["Bevarades i den muslimska världen",["muslimsk","islam","arabvärld"]],["Översattes till arabiska av lärda",["arabiska","översatt"]],["Grekiska & romerska skrifter",["grekisk","romersk","antik"]],["Återfördes via korstågen",["korståg"]],["Handeln över östra Medelhavet",["handel","medelhav","italien"]]]],
+            [203,10,"Lissabon – Sjövägen mot Asien","203. Lissabon (Handelsmonopol)","Portugal • Atlantstat som sökte nya sjövägar för att kringgå handelsmonopolen","⛵",-9.1393,38.7223,"Muslimska riken och Osmanska riket kontrollerade handelsvägarna genom Mellanöstern mot Indien och Kina, medan italienska stadsstater som Genua och Venedig hade monopol på importen av siden och kryddor till Europa. För att kringgå dessa monopol tvingades atlantstater som Portugal och Spanien söka alternativa sjövägar till Asien.","Vilken ekonomisk drivkraft fick atlantstater som Portugal och Spanien att söka nya sjövägar till Asien?",[["Osmanska & muslimska riken kontrollerade landvägen",["osmansk","muslimsk","mellanöstern","handelsväg"]],["Italienska stadsstater (Venedig & Genua) hade monopol",["venedig","genua","monopol","italien"]],["Import av siden och kryddor",["siden","krydd"]],["Kringgå dyra mellanhänder / monopol",["kringgå","mellanhand","billigare"]],["Alternativa sjövägar till Asien (Indien/Kina)",["sjöväg","asien","indien","kina"]]]],
+            [204,10,"Mainz & Sagres – Boktryckarkonst & Karaveller","204. Mainz & Sagres (Teknik)","Tyskland & Portugal • Gutenbergs tryckpress och sjöfartens karaveller revolutionerade 1400-talet","🧭",8.2473,49.9929,"Gutenbergs boktryckarkonst gjorde det möjligt att snabbt mångfaldiga och sprida kartor, geografiska skrifter och vetenskapliga idéer. Inom sjöfarten utvecklades snabba och lättmanövrerade karaveller med latinsegel, som i kombination med kompassen, mer exakta sjökort och kunskapen om jordens klotform gjorde det möjligt att navigera över öppna oceaner.","Vilka två tekniska utvecklingar revolutionerade sjöfarten och kunskapsspridningen under 1400-talet?",[["Gutenbergs boktryckarkonst",["boktryckarkonst","gutenberg","tryck"]],["Sprida kartor, skrifter & idéer",["kart","skrift","idé","kunskap"]],["Karaveller med latinsegel",["karavell","latinsegel","segel","fartyg"]],["Kompass & exakta sjökort",["kompass","sjökort","naviger"]],["Kunskapen om jordens klotform",["klotform","rund","ocean"]]]],
+            [205,10,"Godahoppsudden & Calicut – Diaz & Vasco da Gama","205. Godahoppsudden & Calicut","Sydafrika & Indien • Portugisiska sjövägen runt Afrika till kryddhandeln i Indien","🌊",18.4740,-34.3568,"Bartolomeu Diaz seglade 1488 som förste kände europè runt Afrikas sydspets, Godahoppsudden. Vasco da Gama nådde handelsstaden Calicut i Indien 1498 via sjövägen runt Afrika; kryddlasten han förde hem gav en vinst som var 60 gånger större än expeditionens hela kostnad.","Vilka historiska insatser gjorde de portugisiska sjöfararna Bartolomeu Diaz och Vasco da Gama?",[["Bartolomeu Diaz rundade Godahoppsudden (1488)",["diaz","godahoppsudden","afrikas sydspets","1488"]],["Vasco da Gama nådde Calicut i Indien (1498)",["vasco da gama","da gama","calicut","indien","1498"]],["Sjövägen runt Afrika",["runt afrika","sjöväg"]],["Kryddlast från Indien",["krydd"]],["Vinst 60 gånger större än kostnaden",["60","vinst","kostnad"]]]],
+            [206,10,"San Salvador & Cebu – Columbus & Magellan","206. Columbus & Magellan","Västindien & Filippinerna • Vägen västerut över Atlanten och den första världsomseglingen","🌍",-74.5333,24.0500,"Christofer Columbus seglade västerut över Atlanten 1492 och landsteg i Västindien i tron att han nått Ostasien. Fernando Magellan ledde den första expeditionen (1519–1522) som seglade jorden runt, där fartyget Victoria återvände till Spanien med 18 överlevande män efter att Magellan dödats på Filippinerna.","Vad utmärkte expeditionerna som leddes av Christofer Columbus och Fernando Magellan?",[["Columbus seglade västerut 1492",["columbus","1492","västerut","atlanten"]],["Landsteg i Västindien (trodde det var Asien)",["västindien","ostasien","indien","amerika"]],["Magellan: Första världsomseglingen (1519–1522)",["magellan","jorden runt","världsomsegling","1519","1522"]],["Fartyget Victoria med 18 överlevande",["victoria","18","överlevande"]],["Magellan dödades på Filippinerna",["filippinerna","dödad","dog"]]]],
+            [207,10,"Tenochtitlán & Sevilla – Det kolumbianska utbytet","207. Det kolumbianska utbytet","Amerika & Europa • Konsekvenser för ursprungsbefolkningen och nya grödor i Europa","🌽",-99.1332,19.4326,"För ursprungsbefolkningen i Amerika ledde erövringen till folkmord, tvångsarbete/förslavning och massdöd till följd av medförda smittsamma sjukdomar. För Europas jordbruk innebar det det kolumbianska utbytet, där nya grödor som potatis, majs, tomat, bönor, pumpor, jordnötter, kakao och tobak introducerades.","Vilka konsekvenser fick de geografiska upptäcktsresorna för ursprungsbefolkningen i Amerika samt för Europas jordbruk?",[["Folkmord, tvångsarbete & förslavning",["folkmord","tvångsarbete","förslav","slav","erövring"]],["Massdöd av smittsamma sjukdomar",["sjukdom","smitt","massdöd","smittkoppor"]],["Det kolumbianska utbytet",["kolumbianska utbytet","utbyte"]],["Potatis och majs till Europa",["potatis","majs"]],["Tomat, bönor, kakao & tobak",["tomat","bönor","pump","jordnöt","kakao","tobak"]]]],
+            [208,11,"Padua – Från dogm till empiri","208. Padua (Empiri & Vetenskap)","Italien • Lärosäte där observationer, experiment och matematik ersatte gamla dogmer","🔬",11.8768,45.4064,"Istället för att acceptera kyrkans dogmer, Bibeln eller antika filosofiska teorier som absoluta sanningar, krävdes det framöver att teorier bevisades och verifierades genom noggranna observationer, kontrollerade experiment, mätningar och matematiska beräkningar.","Vad innebar skiftet från dogm till empiri under den vetenskapliga revolutionen?",[["Ifrågasatte kyrkans dogmer & Bibeln",["dogm","kyrkan","bibeln","antik"]],["Noggranna observationer",["observation","iakttag"]],["Kontrollerade experiment",["experiment"]],["Mätningar",["mätning","mät"]],["Matematiska beräkningar & bevis",["matematik","beräkning","bevis","verifier"]]]],
+            [209,11,"Frombork – Copernicus & Heliocentriska världsbilden","209. Frombork (Copernicus)","Polen • Här formulerade Nicolaus Copernicus 1543 att jorden kretsar kring solen","☀️",19.6833,54.3583,"Den heliocentriska världsbilden innebär att jorden är en planet som kretsar kring solen, vilket utmanade den geocentriska modellen där jorden sågs som universums centrum. Den formulerades av Nicolaus Copernicus i verket Om himlakropparnas rörelser 1543.","Vad är den heliocentriska världsbilden och vem formulerade den år 1543?",[["Jorden kretsar kring solen",["kretsar kring solen","solen i centrum","heliocentrisk"]],["Utmanade den geocentriska modellen",["geocentrisk","jorden i centrum"]],["Nicolaus Copernicus",["copernicus"]],["År 1543",["1543"]],["Verket Om himlakropparnas rörelser",["himlakropparnas","verk","bok"]]]],
+            [210,11,"Ven & Prag – Tycho Brahe & Johannes Kepler","210. Ven & Prag (Brahe & Kepler)","Öresund & Böhmen • Exakta stjärnobservationer och beviset för planeternas elliptiska banor","🔭",12.6950,55.9080,"Tycho Brahe utförde de mest exakta stjärnobservationerna innan teleskopet fanns. Johannes Kepler använde Brahes observationer för att matematiskt bevisa att planeterna rör sig i elliptiska (ovala) banor runt solen.","Hur bidrog Tycho Brahe och Johannes Kepler till astronomins utveckling?",[["Tycho Brahe",["tycho","brahe"]],["Exakta stjärnobservationer utan teleskop",["stjärnobservation","observation","utan teleskop","noggrann"]],["Johannes Kepler",["kepler"]],["Matematiska beräkningar",["matematik","beräkna","bevis"]],["Elliptiska (ovala) planetbanor",["elliptisk","oval","banor"]]]],
+            [211,11,"Pisa & Rom – Galileo Galilei & Inkvisitionen","211. Pisa & Rom (Galilei)","Italien • Teleskopupptäckterna 1610 och rättegången inför inkvisitionen 1632","⚖️",10.4017,43.7228,"Galilei riktade sitt teleskop mot natthimlen 1610 och upptäckte bland annat Jupiters månar och kratrar på månen. Hans bevis för den heliocentriska modellen ledde till att han ställdes inför inkvisitionen 1632 och tvingades offentligt ta tillbaka sina resultat under hot om tortyr.","Vad upptäckte Galileo Galilei med sitt teleskop och vad hände när han presenterade sina bevis?",[["Teleskop (1610)",["teleskop","1610"]],["Jupiters månar & månens kratrar",["jupiter","måne","krater"]],["Bevis för heliocentriska modellen",["heliocentrisk","bevis"]],["Ställdes inför inkvisitionen (1632)",["inkvisition","1632","kyrkan","domstol"]],["Tvingades ta tillbaka sina resultat under hot om tortyr",["ta tillbaka","återkalla","tortyr","hot"]]]],
+            [212,11,"Woolsthorpe – Isaac Newton & Deismen","212. Woolsthorpe (Newton)","England • Gravitationslagen i Principia (1687) och synen på universum som ett urverk","🍎",-0.6300,52.8090,"Newton förklarade planeternas och månarnas rörelser genom att formulera gravitationslagen och de mekaniska rörelselagarna. Livsåskådningen deism innebär att Gud skapade universum och dess naturvetenskapliga lagar, men därefter drog sig undan och lät världen sköta sig själv utan gudsingripanden eller mirakler.","Vad förklarade Isaac Newton i sitt verk Principia (1687) och vad innebär livsåskådningen deism?",[["Gravitationslagen",["gravitation","tyngdkraft"]],["Mekaniska rörelselagarna",["rörelselag","mekanisk","planet"]],["Principia (1687)",["principia","1687"]],["Deism: Gud skapade universum & naturlagarna",["deism","gud skapade","naturlag"]],["Drog sig undan (inga mirakler/ingripanden)",["drog sig undan","mirakel","ingrip","sköta sig själv"]]]],
+            [213,11,"Paris (Salongerna) – Upplysningens \"varför\"","213. Paris Salonger (Upplysningen)","Frankrike • Madame Geoffrins salonger och caféer där förnuftet granskade samhället","☕",2.3376,48.8648,"Upplysningens nyckelord var \"varför\", där allt i samhället – religion, absolutism och adliga privilegier – skulle granskas med förnuftets hjälp. I Paris spreds idéerna snabbt via litterära salonger (drivna av inflytelserika kvinnor som Madame Geoffrin), caféer, klubbar, tidskrifter och pamfletter.","Vad var upplysningens nyckelord och hur spreds idéerna i Paris?",[["Nyckelordet \"varför\"",["varför"]],["Granska religion, absolutism & privilegier med förnuft",["förnuft","religion","absolutism","privileg","granska"]],["Litterära salonger (Madame Geoffrin)",["salong","geoffrin","kvinn"]],["Caféer och klubbar",["café","kafé","klubb"]],["Tidskrifter och pamfletter",["tidskrift","pamflett","skrift"]]]],
+            [214,11,"Wrington – John Locke: Naturrätt & Samhällsfördrag","214. Wrington (John Locke)","England • Filosofen bakom idén om naturrätten och folkets rätt att göra uppror","📜",-2.7620,51.3620,"Naturrätten innebär att alla människor föds med naturliga rättigheter till liv, frihet och egendom. Samhällsfördraget innebär att staten får sin makt från folket mot att den skyddar dessa rättigheter; om staten kränker rättigheterna har folket rätt att göra uppror.","Vad innebär John Lockes idégrund om \"naturrätten\" och \"samhällsfördraget\"?",[["Naturrätten: Alla föds med rättigheter",["naturrätt","föds"]],["Liv, frihet och egendom",["liv","frihet","egendom"]],["Samhällsfördraget",["samhällsfördrag"]],["Staten får makten från folket",["folket","makt","skydda"]],["Rätt att göra uppror vid förtryck",["uppror","avsätta","kränk"]]]],
+            [215,11,"La Brède – Montesquieus maktfördelningslära","215. La Brède (Montesquieu)","Frankrike • Slottet där maktdelningen mellan tre oberoende poler formulerades","⚖️",-0.5140,44.6820,"För att förhindra tyranni måste statens makt balanseras och delas mellan tre oberoende poler: den styrande (kungen/regeringen), den lagstiftande (parlamentet) och den dömande makten (domstolarna).","Vad innebär Montesquieus maktfördelningslära?",[["Förhindra tyranni & maktmissbruk",["tyranni","maktmissbruk","balans"]],["Tre oberoende poler",["tre","oberoende","maktfördelning","maktdelning"]],["Styrande makten (kungen/regeringen)",["styrande","regering","kung"]],["Lagstiftande makten (parlamentet)",["lagstiftande","parlament","riksdag"]],["Dömande makten (domstolarna)",["dömande","domstol"]]]],
+            [216,11,"Genève & Ferney – Rousseau & Voltaire","216. Genève & Ferney (Rousseau & Voltaire)","Schweiz & Frankrike • Folkviljan och det enkla livet mot yttrandefrihet och upplyst despoti","✒️",6.1432,46.2044,"Rousseau hävdade att all makt ska utgå från folkviljan och lyfte fram det enkla livet i samspel med naturen. Voltaire angrep religiös fanatism och maktmissbruk, försvarade tryck- och yttrandefrihet och föredrog en upplyst despoti (en bildad kung) framför folklig demokrati.","Vilka var Jean-Jacques Rousseaus och Voltaires mest kända tankar?",[["Rousseau: Folkviljan & naturen",["rousseau","folkvilja","natur"]],["Voltaire: Mot religiös fanatism & maktmissbruk",["voltaire","fanatism","kyrka","maktmissbruk"]],["Tryck- och yttrandefrihet",["yttrandefrihet","tryckfrihet"]],["Upplyst despoti (bildad kung)",["upplyst despoti","despot","bildad kung"]],["Kritisk mot folklig demokrati (Voltaire)",["demokrati"]]]],
+            [217,11,"Langres – Den stora Encyklopedin","217. Langres (Encyklopedin)","Frankrike • Denis Diderots födelsestad och 28-bandsverket som drabbades av censur","📚",5.3330,47.8620,"Ett 28 bands uppslagsverk som leddes av Denis Diderot och Jean le Rond d'Alembert för att samla mänsklighetens samlade kunskap. Verket förbjöds och censurerades av kungen och kyrkan eftersom det utmanade auktoriteter, uppmuntrade fritt tänkande och gav praktiska hantverk lika stor plats som teoretisk vetenskap.","Vad var Den stora Encyklopedin och varför drabbades verket av censur?",[["28 bands uppslagsverk (Diderot & d'Alembert)",["28","uppslagsverk","diderot","alembert","encyklopedi"]],["Samla mänsklighetens kunskap",["kunskap","samla"]],["Censurerades & förbjöds av kung & kyrka",["censur","förbjöd","kung","kyrka"]],["Utmanade auktoriteter & fritt tänkande",["auktoritet","fritt tänkande","kritik"]],["Praktiska hantverk lika viktiga som vetenskap",["hantverk","praktisk","vetenskap"]]]],
+            [218,11,"Paris (1789) – Deklarationen om rättigheter","218. Paris 1789 (Rättighetsförklaringen)","Frankrike • Antogs i augusti 1789 och slog fast jämlikhet, frihet och folksuveränitet","🇫🇷",2.3212,48.8650,"Den antogs i augusti 1789 och fastslog att alla människor föds jämlika och har rätt till frihet, egendom, personlig säkerhet och motstånd mot förtryck, samt att all överhet utgår från folket.","Vad fastslog Deklarationen om människans och medborgarens rättigheter (1789)?",[["Antogs i augusti 1789",["1789","augusti"]],["Alla människor föds jämlika",["jämlik","lika"]],["Frihet, egendom & personlig säkerhet",["frihet","egendom","säkerhet"]],["Rätt till motstånd mot förtryck",["motstånd","förtryck"]],["All överhet utgår från folket",["överhet","folket","folksuveränitet"]]]],
+            [219,12,"Stockholm – Nyttans tidevarv & Vetenskapsakademien","219. Stockholm (Vetenskapsakademien)","Sverige • Kungliga Vetenskapsakademien grundades 1739 för att stärka Sveriges ekonomi","🏛️",18.0649,59.3326,"Efter stormaktstidens fall var landet ruinerat och fokuserade på samhällsnytta, jordbruk, handel och naturvetenskap för att återuppbygga ekonomin. Kungliga Vetenskapsakademien bildades 1739 för att främja naturvetenskaperna och undersöka hur forskning praktiskt kunde utveckla handel, teknik och industri.","Varför kallas 1700-talet för \"nyttans tidevarv\" i Sverige och varför bildades Vetenskapsakademien 1739?",[["Ruinerat efter stormaktstidens fall",["stormaktstid","ruinerat","krig","ekonom"]],["Fokus på samhällsnytta, jordbruk & handel",["samhällsnytta","nytta","jordbruk","handel"]],["Kungliga Vetenskapsakademien (1739)",["vetenskapsakademi","1739"]],["Främja naturvetenskaperna",["naturvetenskap","forskning"]],["Utveckla teknik & industri praktiskt",["teknik","industri","praktisk"]]]],
+            [220,12,"Råshult & Uppsala – Carl von Linné","220. Råshult & Uppsala (Linné)","Småland & Uppland • Blomsterkungen som klassificerade växter och kartlade naturresurser","🌿",17.6389,59.8586,"Linné skapade ett internationellt system för att klassificera och namnge växter och djur. Han skickades på forskningsresor (bland annat till Lappland) för att kartlägga naturresurser som staten kunde utnyttja ekonomiskt.","Vad gjorde Carl von Linné känd och varför skickades han ut på forskningsresor i Sverige?",[["Klassificera & namnge växter och djur",["klassificer","namn","växt","djur","system"]],["Internationellt system (sexualsystemet)",["internationell","sexualsystem","botanik"]],["Forskningsresor (bl.a. Lappland)",["forskningsres","lappland","resa"]],["Kartlägga naturresurser",["kartlägg","naturresurs","råvar"]],["Utnyttja ekonomiskt för staten",["ekonom","staten","nytta"]]]],
+            [221,12,"Uppsala & Gävle – Celsius, Wargentin & Cronstedt","221. Celsius, Wargentin & Cronstedt","Sverige • Temperaturskalan, världens första befolkningsstatistik och kakelugnen 1767","🌡️",17.6450,59.8600,"Anders Celsius konstruerade den hundragradiga temperaturskalan. Pehr Wilhelm Wargentin grundade Tabellverket (1749), världens första nationella befolkningsstatistik. Carl Johan Cronstedt konstruerade den energisnåla kakelugnen 1767.","Vilka insatser gjorde Anders Celsius, Pehr Wilhelm Wargentin och Carl Johan Cronstedt?",[["Anders Celsius: Hundragradiga temperaturskalan",["celsius","temperatur","hundragradig","termometer"]],["Pehr Wilhelm Wargentin",["wargentin"]],["Tabellverket (1749) – befolkningsstatistik",["tabellverket","befolkningsstatistik","statistik","1749"]],["Carl Johan Cronstedt",["cronstedt"]],["Energi- och vedbesparande kakelugn (1767)",["kakelugn","1767","energi","ved"]]]],
+            [222,12,"Jokkmokk (Lappmarken) – Nyodlingen i Norrland","222. Lappmarken (Nyodling i Norrland)","Norrland, Sverige • Skattefrihet gav fasta bosättningar men skapade konflikter med samerna","🌲",19.8229,66.6069,"Ungdomar erbjöds skattefrihet för att bryta ny mark i Lappmarken, vilket ledde till de första fasta jordbruksbosättningarna där men också till konflikter med samerna om betesmarker och fiskevatten.","Vilka effekter fick nyodlingen i Norrland under 1700-talet?",[["Skattefrihet för att bryta ny mark",["skattefrihet","bryta","ny mark","nyodling"]],["Lappmarken / Norrland",["lappmark","norrland"]],["Första fasta jordbruksbosättningarna",["fasta","bosättning","jordbruk","nybyggar"]],["Konflikter med samerna",["konflikt","samer","samerna"]],["Om betesmarker och fiskevatten",["betesmark","fiskevatten","renbet"]]]],
+            [223,12,"Stockholm (Riddarhuset) – Tryckfrihetsförordningen 1766","223. Tryckfriheten 1766","Sverige • Världens första tryckfrihetsgrundlag och Olof Dalins Then Swänska Argus","📰",18.0655,59.3258,"Sverige införde världens första tryckfrihetsgrundlag, vilket skapade en bredare läsande och debatterande publik genom skrifter som Olof Dalins Then Swänska Argus.","Vad var unikt med den svenska tryckfrihetsförordningen från 1766?",[["Världens första tryckfrihetsgrundlag",["världens första","första","tryckfrihet","grundlag","1766"]],["Censuren avskaffades",["censur","avskaffa","fri"]],["Bredare läsande & debatterande publik",["läsande","debatt","publik","offentlig"]],["Olof Dalin",["dalin","olof"]],["Then Swänska Argus",["argus","swänska"]]]],
+            [224,12,"Göteborg – Gregorianska kalendern & Ostindiska Kompaniet","224. Göteborg (Ostindiska Kompaniet)","Västkusten, Sverige • Kalenderreformen 1753 och lönsam handel med te, porslin och siden från Kina","⛵",11.9746,57.7089,"Sverige övergick från den julianska till den gregorianska kalendern i februari 1753 genom att ta bort 11 dagar. Svenska Ostindiska Kompaniet (grundat 1731 i Göteborg) bedrev lönsam sjöfartshandel med Kina där te, porslin och siden importerades.","Hur förändrades den svenska kalendern år 1753 och vad gjorde Svenska Ostindiska Kompaniet?",[["Julianska till gregorianska kalendern (1753)",["juliansk","gregoriansk","kalender","1753"]],["Tog bort 11 dagar i februari",["11 dagar","elva dagar","februari"]],["Svenska Ostindiska Kompaniet (1731, Göteborg)",["ostindiska","1731","göteborg"]],["Lönsam sjöfartshandel med Kina",["kina","sjöfart","handel"]],["Importerade te, porslin & siden",["te","porslin","siden"]]]],
+            [225,12,"Drottningholm & Stockholm – Gustav III & Kulturen","225. Gustav III & Gustavianska tiden","Sverige • Fransk rokoko som förebild och grundandet av Svenska Akademien, Operan och Dramaten","🎭",17.8860,59.3218,"Han gynnade kulturen med fransk rokoko som förebild och grundade Svenska Akademien, Operan och Dramatiska teatern.","Hur agerade kung Gustav III för att främja den gustavianska kulturen?",[["Fransk rokoko som förebild",["fransk","rokoko","förebild","frankrike"]],["Gynnade konst, litteratur & teater",["gynnade","kultur","konst","litteratur"]],["Grundade Svenska Akademien",["svenska akademien","akademi"]],["Grundade Kungliga Operan",["operan","opera"]],["Grundade Dramatiska teatern (Dramaten)",["dramatiska","dramaten","teater"]]]]
         ];
 
-        const STATIONS = STATIONS_PACKED.map(r => {
-            const pos = geoToWorld(r[6], r[7]);
+        const STATIONS = STATIONS_PACKED.map(d => {
+            const pos = geoToWorld(d[6], d[7]);
             return {
-                id: r[0],
-                era: ERAS[r[1]],
-                city: r[2],
-                shortName: r[3],
-                geoNote: r[4],
-                icon: r[5],
-                lon: r[6],
-                lat: r[7],
-                fact: r[8],
-                question: r[9],
-                keywords: r[10].map(k => ({ label: k[0], stems: k[1] })),
+                id: d[0],
+                era: ERAS[d[1]],
+                eraIdx: d[1],
+                title: d[2],
+                shortName: d[3],
+                geoConnection: d[4],
+                icon: d[5],
+                lon: d[6],
+                lat: d[7],
                 x: pos.x,
                 y: pos.y,
-                labelW: r[3].length * 5.6 + 10
+                fact: d[8],
+                question: d[9],
+                keywords: d[10].map(k => ({ label: k[0], stems: k[1] }))
             };
         });
+
+        buildLandMask();
 
         // ============================================================================
         // 3. STILBUTIKENS SORTIMENT
         // ============================================================================
         const SHOP_ITEMS = [
-            { id: 'hat_none', cat: 'hat', name: 'Barhuvad', price: 0, icon: '🧑', desc: 'Redo för äventyr utan hatt.' },
-            { id: 'hat_phrygian', cat: 'hat', name: 'Frygisk Frihetsmössa', price: 30, icon: '🧢', desc: 'Röd toppmössa med fransk kokard.' },
-            { id: 'hat_tricorn', cat: 'hat', name: 'Trekornshatt', price: 40, icon: '🎩', desc: 'Klassisk 1700-tals trehörnig hatt.' },
-            { id: 'hat_wig', cat: 'hat', name: 'Pudrad Domarperuk', price: 60, icon: '🦳', desc: 'Stilfull vit lockig peruk från upplysningstiden.' },
-            { id: 'hat_crown', cat: 'hat', name: 'Kunglig Guldkrona', price: 120, icon: '👑', desc: 'Glänsande krona med rubiner.' },
+            { id: 'hat_none', category: 'hat', name: 'Ingen huvudbonad', price: 0, icon: '🚫', desc: 'Klassisk äventyrsfrisyr.' },
+            { id: 'hat_tricorne', category: 'hat', name: 'Trekornshatt (1700-tal)', price: 40, icon: '🏴‍☠️', desc: 'Buren av både revolutionärer och sjökaptener.' },
+            { id: 'hat_phrygian', category: 'hat', name: 'Frygisk frihetsmössa', price: 60, icon: '🔴', desc: 'Den röda frihetssymbolen från Paris 1789!' },
+            { id: 'hat_tophat', category: 'hat', name: 'Hög silkehatt', price: 80, icon: '🎩', desc: 'Viktoriansk elegans från 1800-talets London.' },
+            { id: 'hat_pith', category: 'hat', name: 'Tropikhjälm', price: 90, icon: '🪖', desc: 'För expeditioner i Afrika och Asien.' },
+            { id: 'hat_napoleon', category: 'hat', name: 'Kejsarens Bikornhatt', price: 140, icon: '👑', desc: 'Ikonisk tvåhornshatt med kokard.' },
+            { id: 'hat_wig', category: 'hat', name: 'Pudrad Upplysningsperuk', price: 180, icon: '👨‍⚖️', desc: 'För salongernas filosofer och statsmän.' },
 
-            { id: 'out_traveler', cat: 'outfit', name: 'Resenärens Kappa', price: 0, icon: '🧥', desc: 'Praktisk mörkblå resrock.' },
-            { id: 'out_sansculotte', cat: 'outfit', name: 'Sans-culotte Dräkt', price: 45, icon: '👕', desc: 'Randiga byxor och röd-vit-blå väst.' },
-            { id: 'out_continental', cat: 'outfit', name: 'Kontinental Uniform', price: 65, icon: '🎖️', desc: 'Blå uniform med guldknappar och epåletter.' },
-            { id: 'out_philosopher', cat: 'outfit', name: 'Upplysningsfilosof', price: 85, icon: '📜', desc: 'Sammetsrock i vinrött och guld.' },
-            { id: 'out_emperor', cat: 'outfit', name: 'Kejsarens Praktuniform', price: 150, icon: '⚜️', desc: 'Exklusiv general- och kejsaruniform.' },
+            { id: 'out_traveler', category: 'outfit', name: 'Resenärens Västar', price: 0, icon: '🧥', desc: 'Praktiska kläder för långa resor.' },
+            { id: 'out_sansculotte', category: 'outfit', name: 'Sans-culotte (1789)', price: 60, icon: '🇫🇷', desc: 'Trikolorens färger från Paris gator!' },
+            { id: 'out_continental', category: 'outfit', name: 'Kontinentaluniform', price: 100, icon: '🎖️', desc: 'Blå-gul rock från 1776.' },
+            { id: 'out_engineer', category: 'outfit', name: 'Ångmaskinsingenjör', price: 120, icon: '⚙️', desc: 'Sotig väst, mässingsknappar & skyddsglasögon.' },
+            { id: 'out_abolitionist', category: 'outfit', name: 'Frihetskämpe & Talare', price: 150, icon: '📜', desc: 'Stilren rock inspirerad av 1800-talets reformatorer.' },
+            { id: 'out_royal', category: 'outfit', name: 'Guldgalonerad Galauniform', price: 240, icon: '✨', desc: 'Praktfull dräkt värdig en världshistoriker!' },
 
-            { id: 'acc_none', cat: 'acc', name: 'Ingen accessoar', price: 0, icon: '✋', desc: 'Händerna fria.' },
-            { id: 'acc_scroll', cat: 'acc', name: 'Rättighetsrulle', price: 25, icon: '📜', desc: 'En förseglad deklaration i handen.' },
-            { id: 'acc_lantern', cat: 'acc', name: 'Upplysningens Lykta', price: 40, icon: '🏮', desc: 'Lyser upp vägen med förnuftets ljus.' },
-            { id: 'acc_flag', cat: 'acc', name: 'Frihetsfana', price: 70, icon: '🚩', desc: 'En stolt fana som vajar i vinden.' },
-            { id: 'acc_sword', cat: 'acc', name: 'Ceremoniell Värja', price: 100, icon: '🗡️', desc: 'Gyllene värja från 1700-talet.' },
+            { id: 'acc_none', category: 'acc', name: 'Ingen accessoar', price: 0, icon: '🚫', desc: 'Händerna fria.' },
+            { id: 'acc_quill', category: 'acc', name: 'Gåspenna & Pergament', price: 45, icon: '🪶', desc: 'För att skriva grundlagar och deklarationer.' },
+            { id: 'acc_lantern', category: 'acc', name: 'Nattlykta', price: 70, icon: '🔦', desc: 'Lyser upp vägen genom historiens mörker.' },
+            { id: 'acc_spyglass', category: 'acc', name: 'Mässingskikare', price: 95, icon: '🔭', desc: 'Spana efter nya kontinenter och städer.' },
+            { id: 'acc_compass', category: 'acc', name: 'Gyllene Astrolabium', price: 130, icon: '🧭', desc: 'Navigera över alla världshav.' },
+            { id: 'acc_torch', category: 'acc', name: 'Frihetens Fackla', price: 200, icon: '🗽', desc: 'Upplysningens eviga flamma!' },
 
-            { id: 'pet_none', cat: 'pet', name: 'Ingen följeslagare', price: 0, icon: '🚫', desc: 'Reser på egen hand.' },
-            { id: 'pet_rooster', cat: 'pet', name: 'Gallisk Tupp', price: 50, icon: '🐓', desc: 'En stolt fransk tupp som trippar bredvid.' },
-            { id: 'pet_eagle', cat: 'pet', name: 'Vithövdad Havsörn', price: 80, icon: '🦅', desc: 'Svär över dig som symbol för frihet.' },
-            { id: 'pet_owl', cat: 'pet', name: 'Vishetens Uggla', price: 110, icon: '🦉', desc: 'Upplysningens klokaste följeslagare.' }
+            { id: 'pet_none', category: 'pet', name: 'Ingen följeslagare', price: 0, icon: '🚫', desc: 'Res ensam.' },
+            { id: 'pet_dove', category: 'pet', name: 'Fredsduva', price: 75, icon: '🕊️', desc: 'Flyger vid din sida över haven.' },
+            { id: 'pet_owl', category: 'pet', name: 'Upplysningens Uggla', price: 110, icon: '🦉', desc: 'Visdomens symbol.' },
+            { id: 'pet_eagle', category: 'pet', name: 'Vithövdad Havsörn', price: 150, icon: '🦅', desc: 'Majestätisk följeslagare från Amerika.' },
+            { id: 'pet_lion', category: 'pet', name: 'Kungligt Lejon', price: 220, icon: '🦁', desc: 'Modets och styrkans följeslagare.' }
         ];
 
         // ============================================================================
-        // 4. SPELTILLSTÅND & LAGRING
+        // 4. SPELSTATE & SPARNING
         // ============================================================================
-        const SAVE_KEY = 'revolutionsresan_v16_save';
-        const LEGACY_KEYS = [
-            'revolutionsresan_v15_save',
-            'revolutionsresan_v14_save', 'revolutionsresan_v13_save',
-            'revolutionsresan_v12_save', 'revolutionsresan_v11_save',
-            'revolutionsresan_v10_save', 'revolutionsresan_v9_save',
-            'revolutionsresan_v8_save', 'revolutionsresan_v7_save',
-            'revolutionsresan_v6_save', 'revolutionsresan_v5_save',
-            'revolutionsresan_v4_save', 'revolutionsresan_v3_save',
-            'revolutionsresan_v2_save'
-        ];
-
-        const startPos = geoToWorld(2.1204, 48.8049);
-
-        let state = {
+        const startCity = STATIONS[0];
+        let gameState = {
             coins: 0,
-            playerX: startPos.x,
-            playerY: startPos.y,
-            targetX: null,
-            targetY: null,
-            facing: 1,
-            walkCycle: 0,
-            zoom: 5.2,
+            player: { x: startCity.x, y: startCity.y, targetX: startCity.x, targetY: startCity.y, facing: 1, walkFrame: 0 },
+            camera: { x: startCity.x, y: startCity.y, zoom: 5.2, targetZoom: 5.2 },
             eraFilter: 'all',
+            progress: {},
             ownedItems: ['hat_none', 'out_traveler', 'acc_none', 'pet_none'],
-            equipped: {
-                hat: 'hat_none',
-                outfit: 'out_traveler',
-                acc: 'acc_none',
-                pet: 'pet_none'
-            },
-            stationProgress: {}
+            equipped: { hat: 'hat_none', outfit: 'out_traveler', acc: 'acc_none', pet: 'pet_none' }
         };
 
-        function sanitizeCoords() {
-            if (!Number.isFinite(state.playerX)) state.playerX = startPos.x;
-            if (!Number.isFinite(state.playerY)) state.playerY = startPos.y;
-            if (!Number.isFinite(state.zoom) || state.zoom < 1.0 || state.zoom > 250.0) state.zoom = 5.2;
-            state.playerX = Math.max(40, Math.min(WORLD_W - 40, state.playerX));
-            state.playerY = Math.max(40, Math.min(WORLD_H - 40, state.playerY));
-        }
-
-        function loadGame() {
+        function loadState() {
             try {
-                let raw = localStorage.getItem(SAVE_KEY);
-                if (!raw) {
-                    for (const k of LEGACY_KEYS) {
-                        const old = localStorage.getItem(k);
-                        if (old) { raw = old; break; }
+                const saved = localStorage.getItem('revolutionsresan_v7');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    gameState.coins = parsed.coins || 0;
+                    gameState.progress = parsed.progress || {};
+                    if (Array.isArray(parsed.ownedItems)) gameState.ownedItems = parsed.ownedItems;
+                    if (parsed.equipped) gameState.equipped = { ...gameState.equipped, ...parsed.equipped };
+                    if (parsed.player && typeof parsed.player.x === 'number' && !isNaN(parsed.player.x)) {
+                        gameState.player.x = parsed.player.x;
+                        gameState.player.y = parsed.player.y;
+                        gameState.player.targetX = parsed.player.x;
+                        gameState.player.targetY = parsed.player.y;
+                        gameState.camera.x = parsed.player.x;
+                        gameState.camera.y = parsed.player.y;
+                    }
+                    if (parsed.camera && typeof parsed.camera.zoom === 'number') {
+                        gameState.camera.zoom = Math.max(1.2, Math.min(18, parsed.camera.zoom));
+                        gameState.camera.targetZoom = gameState.camera.zoom;
                     }
                 }
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (typeof parsed.coins === 'number' && Number.isFinite(parsed.coins)) state.coins = parsed.coins;
-                    if (typeof parsed.playerX === 'number') state.playerX = parsed.playerX;
-                    if (typeof parsed.playerY === 'number') state.playerY = parsed.playerY;
-                    if (typeof parsed.zoom === 'number') state.zoom = parsed.zoom;
-                    if (Array.isArray(parsed.ownedItems)) state.ownedItems = parsed.ownedItems;
-                    if (parsed.equipped) state.equipped = { ...state.equipped, ...parsed.equipped };
-                    if (parsed.stationProgress) state.stationProgress = parsed.stationProgress;
-                }
-            } catch (e) {
-                console.warn('Kunde inte ladda sparat spel:', e);
-            }
-            sanitizeCoords();
-            STATIONS.forEach(st => {
-                if (!state.stationProgress[st.id]) {
-                    state.stationProgress[st.id] = { answer: '', matched: [], bonusAwarded: false };
-                }
-            });
-            saveGame();
+            } catch (e) { console.warn("Kunde inte läsa spardata:", e); }
         }
 
-        function saveGame() {
+        function saveState() {
             try {
-                localStorage.setItem(SAVE_KEY, JSON.stringify({
-                    coins: state.coins,
-                    playerX: state.playerX,
-                    playerY: state.playerY,
-                    zoom: state.zoom,
-                    ownedItems: state.ownedItems,
-                    equipped: state.equipped,
-                    stationProgress: state.stationProgress
+                localStorage.setItem('revolutionsresan_v7', JSON.stringify({
+                    coins: gameState.coins,
+                    progress: gameState.progress,
+                    ownedItems: gameState.ownedItems,
+                    equipped: gameState.equipped,
+                    player: { x: gameState.player.x, y: gameState.player.y },
+                    camera: { zoom: gameState.camera.zoom }
                 }));
-            } catch (e) {
-                console.warn('Kunde inte spara:', e);
-            }
+            } catch (e) {}
         }
 
         // ============================================================================
-        // 5. CANVAS & VÄRLDSKARTANS RENDERING
+        // 5. KARTKONTROLLER, ZOOM, REGIONHOPP & EPOKFILTER
+        // ============================================================================
+        function getVisibleStations() {
+            if (gameState.eraFilter === 'rev') return STATIONS.filter(s => s.id >= 1 && s.id <= 26);
+            if (gameState.eraFilter === 'ind') return STATIONS.filter(s => s.id >= 27 && s.id <= 51);
+            if (gameState.eraFilter === 'slav') return STATIONS.filter(s => s.id >= 52 && s.id <= 75);
+            if (gameState.eraFilter === 'imp') return STATIONS.filter(s => s.id >= 76 && s.id <= 100);
+            if (gameState.eraFilter === 'ww1') return STATIONS.filter(s => s.id >= 101 && s.id <= 130);
+            if (gameState.eraFilter === 'ww2') return STATIONS.filter(s => s.id >= 131 && s.id <= 180);
+            if (gameState.eraFilter === 'cw') return STATIONS.filter(s => s.id >= 181 && s.id <= 200);
+            if (gameState.eraFilter === 'ren') return STATIONS.filter(s => s.id >= 201 && s.id <= 225);
+            return STATIONS;
+        }
+
+        function setEraFilter(era) {
+            gameState.eraFilter = era;
+            document.querySelectorAll('.era-filter-btn').forEach(btn => {
+                if (btn.dataset.era === era) {
+                    btn.className = 'era-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 cursor-pointer';
+                } else {
+                    btn.className = 'era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer';
+                }
+            });
+            populateStationDropdown();
+            if (era === 'rev') flyToRegion('europe');
+            if (era === 'ind') flyToRegion('britain');
+            if (era === 'slav') flyToRegion('africa');
+            if (era === 'imp') flyToRegion('empire');
+            if (era === 'ww1') flyToRegion('ww1');
+            if (era === 'ww2') flyToRegion('ww2');
+            if (era === 'cw') flyToRegion('cw');
+            if (era === 'ren') flyToRegion('ren');
+        }
+
+        function populateStationDropdown() {
+            const select = document.getElementById('station-select');
+            if (!select) return;
+            const visible = getVisibleStations();
+            select.innerHTML = '<option value="">📍 Snabbhoppa till stad...</option>';
+            visible.forEach(st => {
+                const prog = gameState.progress[st.id];
+                const found = prog ? prog.foundKeywords.length : 0;
+                const mark = found === 5 ? '✅' : (found > 0 ? '🟡' : '⚪');
+                const opt = document.createElement('option');
+                opt.value = st.id;
+                opt.textContent = `${mark} ${st.shortName} (${found}/5)`;
+                select.appendChild(opt);
+            });
+        }
+
+        function jumpToStation(id) {
+            const st = STATIONS.find(s => s.id === id);
+            if (!st) return;
+            gameState.player.x = st.x;
+            gameState.player.y = st.y;
+            gameState.player.targetX = st.x;
+            gameState.player.targetY = st.y;
+            gameState.camera.x = st.x;
+            gameState.camera.y = st.y;
+            if (gameState.camera.targetZoom < 5.0) {
+                gameState.camera.targetZoom = 6.0;
+            }
+            isCameraManual = false;
+            saveState();
+            updateRegionIndicator();
+            const select = document.getElementById('station-select');
+            if (select) select.value = '';
+        }
+
+        function changeZoom(delta) {
+            const factor = delta > 0 ? 1.35 : (1 / 1.35);
+            gameState.camera.targetZoom = Math.max(1.2, Math.min(18, gameState.camera.targetZoom * factor));
+        }
+
+        function flyToRegion(region) {
+            let targetStationId = 1;
+            let zoom = 5.5;
+            if (region === 'europe') { targetStationId = 5; zoom = 6.2; }
+            else if (region === 'america') { targetStationId = 18; zoom = 5.5; }
+            else if (region === 'britain') { targetStationId = 33; zoom = 6.5; }
+            else if (region === 'africa') { targetStationId = 52; zoom = 4.2; }
+            else if (region === 'civilrights') { targetStationId = 70; zoom = 5.5; }
+            else if (region === 'southafrica') { targetStationId = 91; zoom = 5.2; }
+            else if (region === 'empire') { targetStationId = 84; zoom = 3.8; }
+            else if (region === 'ww1') { targetStationId = 110; zoom = 5.0; }
+            else if (region === 'ww2') { targetStationId = 135; zoom = 4.6; }
+            else if (region === 'cw') { targetStationId = 192; zoom = 4.8; }
+            else if (region === 'ren') { targetStationId = 201; zoom = 5.2; }
+
+            const st = STATIONS.find(s => s.id === targetStationId) || STATIONS[0];
+            gameState.player.x = st.x;
+            gameState.player.y = st.y;
+            gameState.player.targetX = st.x;
+            gameState.player.targetY = st.y;
+            gameState.camera.x = st.x;
+            gameState.camera.y = st.y;
+            gameState.camera.targetZoom = zoom;
+            isCameraManual = false;
+            saveState();
+            updateRegionIndicator();
+        }
+
+        function updateRegionIndicator() {
+            const flagEl = document.getElementById('region-flag');
+            const titleEl = document.getElementById('region-title');
+            const subEl = document.getElementById('region-sub');
+            if (!flagEl || !titleEl || !subEl) return;
+
+            const [lon, lat] = worldToGeo(gameState.camera.x, gameState.camera.y);
+            const onWater = !isPointOnLand(gameState.player.x, gameState.player.y);
+
+            if (lon < -30 && lat > 12) {
+                flagEl.textContent = '🇺🇸';
+                titleEl.textContent = 'Nordamerika & Västindien';
+            } else if (lon < -30 && lat <= 12) {
+                flagEl.textContent = '🌎';
+                titleEl.textContent = 'Sydamerika';
+            } else if (lon >= -30 && lon <= 55 && lat < 35) {
+                flagEl.textContent = '🌍';
+                titleEl.textContent = 'Afrika & Mellanöstern';
+            } else if (lon > 55 && lat < -10) {
+                flagEl.textContent = '🇦🇺';
+                titleEl.textContent = 'Oceanien & Australien';
+            } else if (lon > 45) {
+                flagEl.textContent = '🌏';
+                titleEl.textContent = 'Asien & Stilla havet';
+            } else if (lon < 2 && lat > 49) {
+                flagEl.textContent = '🇬🇧';
+                titleEl.textContent = 'Europa • Storbritannien';
+            } else if (lat > 54 && lon > 4) {
+                flagEl.textContent = '🇸🇪';
+                titleEl.textContent = 'Europa • Skandinavien & Östersjön';
+            } else if (lat < 46 && lon > 6 && lon < 19) {
+                flagEl.textContent = '🇮🇹';
+                titleEl.textContent = 'Europa • Italien & Medelhavet';
+            } else {
+                flagEl.textContent = '🇪🇺';
+                titleEl.textContent = 'Kontinentaleuropa';
+            }
+            subEl.textContent = onWater
+                ? '⛵ Seglar på världshaven (klicka på valfri stad)'
+                : `Koordinater: ${lat.toFixed(1)}°N, ${lon.toFixed(1)}°Ö`;
+        }
+
+        // ============================================================================
+        // 6. RITA AVATAREN SOM KRISPIG SVG I HÅRDVARUACCELERERAT LAGER
+        // ============================================================================
+        const avatarOverlay = document.getElementById('avatar-overlay');
+        let lastAvatarSignature = '';
+
+        function renderAvatarSVGString(eq, onWater, walkFrame) {
+            const bounce = onWater ? Math.sin(walkFrame * 0.4) * 2.5 : Math.abs(Math.sin(walkFrame)) * -3;
+            const legSwing = onWater ? 0 : Math.sin(walkFrame) * 6;
+
+            let coatColor = '#92400e', shirtColor = '#fef3c7', pantsColor = '#1e293b', trimColor = null;
+            if (eq.outfit === 'out_sansculotte') { coatColor = '#1d4ed8'; shirtColor = '#f8fafc'; pantsColor = '#dc2626'; }
+            else if (eq.outfit === 'out_continental') { coatColor = '#1e3a8a'; shirtColor = '#fef08a'; pantsColor = '#f8fafc'; trimColor = '#eab308'; }
+            else if (eq.outfit === 'out_engineer') { coatColor = '#334155'; shirtColor = '#cbd5e1'; pantsColor = '#0f172a'; trimColor = '#f59e0b'; }
+            else if (eq.outfit === 'out_abolitionist') { coatColor = '#18181b'; shirtColor = '#f8fafc'; pantsColor = '#27272a'; trimColor = '#e2e8f0'; }
+            else if (eq.outfit === 'out_royal') { coatColor = '#7f1d1d'; shirtColor = '#fef08a'; pantsColor = '#1e1b4b'; trimColor = '#fbbf24'; }
+
+            let petSVG = '';
+            const petY = -44 + Math.sin(walkFrame * 0.5) * 3;
+            if (eq.pet === 'pet_dove') {
+                petSVG = `<g transform="translate(-34, ${petY})">
+                    <ellipse cx="0" cy="0" rx="8" ry="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+                    <circle cx="6" cy="-3" r="4" fill="#ffffff"/>
+                    <polygon points="10,-3 14,-2 10,-1" fill="#f59e0b"/>
+                    <path d="M-2,-2 Q-8,-12 2,-6" fill="#f1f5f9"/>
+                </g>`;
+            } else if (eq.pet === 'pet_owl') {
+                petSVG = `<g transform="translate(-34, ${petY})">
+                    <ellipse cx="0" cy="0" rx="7" ry="9" fill="#92400e" stroke="#451a03" stroke-width="1"/>
+                    <circle cx="-2.5" cy="-3" r="2.2" fill="#fef08a"/>
+                    <circle cx="2.5" cy="-3" r="2.2" fill="#fef08a"/>
+                    <circle cx="-2.5" cy="-3" r="1" fill="#000"/>
+                    <circle cx="2.5" cy="-3" r="1" fill="#000"/>
+                </g>`;
+            } else if (eq.pet === 'pet_eagle') {
+                petSVG = `<g transform="translate(-36, ${petY})">
+                    <ellipse cx="0" cy="0" rx="9" ry="6" fill="#451a03"/>
+                    <circle cx="6" cy="-4" r="4.5" fill="#ffffff"/>
+                    <polygon points="10,-4 15,-2 10,0" fill="#fbbf24"/>
+                </g>`;
+            } else if (eq.pet === 'pet_lion') {
+                petSVG = `<g transform="translate(-34, -8)">
+                    <ellipse cx="0" cy="0" rx="11" ry="7" fill="#d97706"/>
+                    <circle cx="8" cy="-4" r="7" fill="#78350f"/>
+                    <circle cx="9" cy="-4" r="4.5" fill="#f59e0b"/>
+                </g>`;
+            }
+
+            let legsSVG = '';
+            if (!onWater) {
+                legsSVG = `
+                    <rect x="${-7 + legSwing}" y="-14" width="5" height="14" rx="2" fill="${pantsColor}"/>
+                    <rect x="${2 - legSwing}" y="-14" width="5" height="14" rx="2" fill="${pantsColor}"/>
+                    <rect x="${-8 + legSwing}" y="-4" width="7" height="4" rx="1.5" fill="#090d16"/>
+                    <rect x="${2 - legSwing}" y="-4" width="7" height="4" rx="1.5" fill="#090d16"/>
+                `;
+            }
+
+            let accSVG = '';
+            if (eq.acc === 'acc_quill') {
+                accSVG = `<path d="M13,-22 Q24,-36 27,-42 Q20,-34 12,-20" stroke="#f8fafc" stroke-width="2.5" fill="none"/>`;
+            } else if (eq.acc === 'acc_lantern') {
+                accSVG = `<g transform="translate(15, -18)">
+                    <line x1="0" y1="-4" x2="0" y2="2" stroke="#94a3b8" stroke-width="2"/>
+                    <circle cx="0" cy="6" r="8" fill="rgba(251,191,36,0.35)"/>
+                    <rect x="-3" y="2" width="6" height="8" rx="1" fill="#fbbf24" stroke="#78350f" stroke-width="1"/>
+                </g>`;
+            } else if (eq.acc === 'acc_spyglass') {
+                accSVG = `<line x1="11" y1="-26" x2="25" y2="-33" stroke="#eab308" stroke-width="4" stroke-linecap="round"/>`;
+            } else if (eq.acc === 'acc_compass') {
+                accSVG = `<circle cx="15" cy="-22" r="5.5" fill="#fbbf24" stroke="#78350f" stroke-width="1.5"/>
+                          <line x1="15" y1="-26" x2="15" y2="-18" stroke="#dc2626" stroke-width="1.5"/>`;
+            } else if (eq.acc === 'acc_torch') {
+                accSVG = `<g transform="translate(15, -22)">
+                    <line x1="0" y1="6" x2="2" y2="-10" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle cx="2" cy="-14" r="6" fill="#f97316"/>
+                    <circle cx="2" cy="-14" r="3" fill="#fef08a"/>
+                </g>`;
+            }
+
+            let hatSVG = '';
+            if (eq.hat === 'hat_tricorne') {
+                hatSVG = `<path d="M-14,-44 L0,-54 L14,-44 Z" fill="#1e293b"/>
+                          <line x1="-14" y1="-44" x2="14" y2="-44" stroke="#fbbf24" stroke-width="2"/>`;
+            } else if (eq.hat === 'hat_phrygian') {
+                hatSVG = `<path d="M-9,-44 C-9,-56 6,-58 8,-49 C9,-45 9,-44 9,-44 Z" fill="#dc2626"/>
+                          <circle cx="4" cy="-47" r="2.2" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>`;
+            } else if (eq.hat === 'hat_tophat') {
+                hatSVG = `<rect x="-13" y="-45" width="26" height="3" rx="1" fill="#0f172a"/>
+                          <rect x="-8" y="-59" width="16" height="14" fill="#0f172a"/>
+                          <rect x="-8" y="-48" width="16" height="2.5" fill="#dc2626"/>`;
+            } else if (eq.hat === 'hat_pith') {
+                hatSVG = `<path d="M-14,-44 Q0,-56 14,-44 Z" fill="#d6d3d1" stroke="#a8a29e" stroke-width="1"/>`;
+            } else if (eq.hat === 'hat_napoleon') {
+                hatSVG = `<path d="M-16,-43 Q0,-58 16,-43 Z" fill="#0f172a"/>
+                          <circle cx="0" cy="-48" r="2.5" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>`;
+            } else if (eq.hat === 'hat_wig') {
+                hatSVG = `<path d="M-11,-43 Q0,-53 11,-43 L11,-33 L-11,-33 Z" fill="#f1f5f9"/>`;
+            } else {
+                hatSVG = `<path d="M-9,-41 Q0,-51 9,-41 Z" fill="#451a03"/>`;
+            }
+
+            let boatSVG = '';
+            if (onWater) {
+                boatSVG = `
+                    <g transform="translate(0, -10)">
+                        <line x1="0" y1="2" x2="0" y2="-42" stroke="#78350f" stroke-width="2.5"/>
+                        <path d="M0,-40 Q18,-26 0,-12 Z" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+                        <path d="M-24,0 L24,0 L16,12 L-16,12 Z" fill="#78350f" stroke="#451a03" stroke-width="1.5"/>
+                        <path d="M-28,13 Q-14,10 0,13 Q14,16 28,13" stroke="#bae6fd" stroke-width="2" fill="none"/>
+                    </g>
+                `;
+            }
+
+            return `<svg width="80" height="80" viewBox="-40 -66 80 80" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="0" cy="2" rx="14" ry="5" fill="rgba(0,0,0,0.4)"/>
+                ${petSVG}
+                <g transform="translate(0, ${bounce.toFixed(1)})">
+                    ${legsSVG}
+                    <path d="M-10,-32 L10,-32 L12,-13 L-12,-13 Z" fill="${coatColor}" stroke="#0f172a" stroke-width="1"/>
+                    <polygon points="-4,-32 4,-32 0,-18" fill="${shirtColor}"/>
+                    ${trimColor ? `<line x1="-10" y1="-26" x2="10" y2="-26" stroke="${trimColor}" stroke-width="2"/>` : ''}
+                    <rect x="-14" y="-30" width="4" height="13" rx="2" fill="${coatColor}"/>
+                    <rect x="10" y="-30" width="4" height="13" rx="2" fill="${coatColor}"/>
+                    ${accSVG}
+                    <circle cx="0" cy="-39" r="9" fill="#fed7aa" stroke="#9a3412" stroke-width="0.8"/>
+                    <circle cx="3.2" cy="-40" r="1.4" fill="#0f172a"/>
+                    <path d="M1,-36 Q3.5,-34.5 5.5,-36" stroke="#7c2d12" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+                    ${hatSVG}
+                </g>
+                ${boatSVG}
+            </svg>`;
+        }
+
+        function updateAvatarOverlay(screenX, screenY, onWater) {
+            if (!avatarOverlay) return;
+            const eq = gameState.equipped;
+            const step = Math.round(gameState.player.walkFrame * 2);
+            const sig = `${eq.hat}|${eq.outfit}|${eq.acc}|${eq.pet}|${onWater ? 1 : 0}|${step}`;
+            if (sig !== lastAvatarSignature) {
+                avatarOverlay.innerHTML = renderAvatarSVGString(eq, onWater, gameState.player.walkFrame);
+                lastAvatarSignature = sig;
+            }
+            const flip = gameState.player.facing < 0 ? ' scaleX(-1)' : '';
+            avatarOverlay.style.transform = `translate3d(${(screenX - canvas.clientWidth / 2).toFixed(1)}px, ${(screenY - canvas.clientHeight / 2).toFixed(1)}px, 0)${flip}`;
+        }
+
+        function drawExplorer(ctx, x, y, facing, walkFrame, eq, scale = 1, onWater = false) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            if (!onWater) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+                ctx.beginPath();
+                ctx.ellipse(0, 2, 13, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            if (eq.pet && eq.pet !== 'pet_none') {
+                drawCompanion(ctx, -28, -36 + Math.sin(walkFrame * 0.5) * 3, eq.pet);
+            }
+
+            ctx.save();
+            if (facing < 0) ctx.scale(-1, 1);
+
+            const bounce = onWater ? Math.sin(walkFrame * 0.4) * 2 : Math.abs(Math.sin(walkFrame)) * -3;
+            ctx.translate(0, bounce);
+
+            const legSwing = onWater ? 0 : Math.sin(walkFrame) * 6;
+            let coatColor = '#92400e', shirtColor = '#fef3c7', pantsColor = '#1e293b', trimColor = null;
+            if (eq.outfit === 'out_sansculotte') { coatColor = '#1d4ed8'; shirtColor = '#f8fafc'; pantsColor = '#dc2626'; }
+            else if (eq.outfit === 'out_continental') { coatColor = '#1e3a8a'; shirtColor = '#fef08a'; pantsColor = '#f8fafc'; trimColor = '#eab308'; }
+            else if (eq.outfit === 'out_engineer') { coatColor = '#334155'; shirtColor = '#cbd5e1'; pantsColor = '#0f172a'; trimColor = '#f59e0b'; }
+            else if (eq.outfit === 'out_abolitionist') { coatColor = '#18181b'; shirtColor = '#f8fafc'; pantsColor = '#27272a'; trimColor = '#e2e8f0'; }
+            else if (eq.outfit === 'out_royal') { coatColor = '#7f1d1d'; shirtColor = '#fef08a'; pantsColor = '#1e1b4b'; trimColor = '#fbbf24'; }
+
+            if (!onWater) {
+                ctx.fillStyle = pantsColor;
+                ctx.fillRect(-7 + legSwing, -14, 5, 14);
+                ctx.fillRect(2 - legSwing, -14, 5, 14);
+                ctx.fillStyle = '#090d16';
+                ctx.fillRect(-8 + legSwing, -4, 7, 4);
+                ctx.fillRect(2 - legSwing, -4, 7, 4);
+            }
+
+            ctx.fillStyle = coatColor;
+            ctx.beginPath();
+            ctx.moveTo(-10, -32); ctx.lineTo(10, -32); ctx.lineTo(12, -13); ctx.lineTo(-12, -13);
+            ctx.closePath(); ctx.fill();
+
+            ctx.fillStyle = shirtColor;
+            ctx.beginPath();
+            ctx.moveTo(-4, -32); ctx.lineTo(4, -32); ctx.lineTo(0, -18);
+            ctx.closePath(); ctx.fill();
+
+            if (trimColor) {
+                ctx.strokeStyle = trimColor; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(-10, -26); ctx.lineTo(10, -26); ctx.stroke();
+            }
+
+            ctx.fillStyle = coatColor;
+            ctx.fillRect(-14, -30, 4, 13);
+            ctx.fillRect(10, -30, 4, 13);
+
+            drawAccessory(ctx, 13, -20, eq.acc);
+
+            ctx.fillStyle = '#fed7aa';
+            ctx.beginPath();
+            ctx.arc(0, -39, 9, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(3, -40, 1.4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(3, -37, 2.5, 0.1 * Math.PI, 0.8 * Math.PI);
+            ctx.stroke();
+
+            drawHat(ctx, 0, -45, eq.hat);
+            ctx.restore();
+
+            if (onWater) {
+                ctx.save();
+                ctx.translate(0, -10);
+                ctx.strokeStyle = '#78350f';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(0, 2);
+                ctx.lineTo(0, -40);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fef3c7';
+                ctx.beginPath();
+                ctx.moveTo(0, -38);
+                ctx.quadraticCurveTo(16, -24, 0, -12);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#78350f';
+                ctx.beginPath();
+                ctx.moveTo(-22, 0);
+                ctx.lineTo(22, 0);
+                ctx.lineTo(15, 11);
+                ctx.lineTo(-15, 11);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = '#bae6fd';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(-26, 12);
+                ctx.quadraticCurveTo(-13, 9, 0, 12);
+                ctx.quadraticCurveTo(13, 15, 26, 12);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        function drawHat(ctx, x, y, hatId) {
+            ctx.save();
+            ctx.translate(x, y);
+            if (hatId === 'hat_tricorne') {
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath(); ctx.moveTo(-14, 1); ctx.lineTo(0, -9); ctx.lineTo(14, 1); ctx.closePath(); ctx.fill();
+                ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5; ctx.stroke();
+            } else if (hatId === 'hat_phrygian') {
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath(); ctx.moveTo(-9, 2); ctx.bezierCurveTo(-10, -10, 6, -12, 8, -4); ctx.bezierCurveTo(9, 0, 9, 2, 9, 2); ctx.fill();
+                ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.arc(4, -2, 2.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(4, -2, 1.3, 0, Math.PI * 2); ctx.fill();
+            } else if (hatId === 'hat_tophat') {
+                ctx.fillStyle = '#0f172a'; ctx.fillRect(-13, -1, 26, 3); ctx.fillRect(-8, -15, 16, 14);
+                ctx.fillStyle = '#dc2626'; ctx.fillRect(-8, -4, 16, 2.5);
+            } else if (hatId === 'hat_pith') {
+                ctx.fillStyle = '#d6d3d1';
+                ctx.beginPath(); ctx.arc(0, 1, 12, Math.PI, 0); ctx.fill();
+                ctx.fillRect(-15, 0, 30, 2.5);
+            } else if (hatId === 'hat_napoleon') {
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath(); ctx.moveTo(-16, 2); ctx.quadraticCurveTo(0, -15, 16, 2); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(0, -4, 3, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, -4, 1.5, 0, Math.PI * 2); ctx.fill();
+            } else if (hatId === 'hat_wig') {
+                ctx.fillStyle = '#f1f5f9';
+                ctx.beginPath(); ctx.arc(0, 2, 11, Math.PI, 0); ctx.fill();
+                ctx.fillRect(-11, 2, 4, 10); ctx.fillRect(7, 2, 4, 10);
+            } else {
+                ctx.fillStyle = '#451a03';
+                ctx.beginPath(); ctx.arc(0, 3, 9.5, Math.PI, 0); ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawAccessory(ctx, x, y, accId) {
+            ctx.save();
+            ctx.translate(x, y);
+            if (accId === 'acc_quill') {
+                ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(10, -14, 14, -20); ctx.stroke();
+            } else if (accId === 'acc_lantern') {
+                ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(0, 2); ctx.stroke();
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.35)';
+                ctx.beginPath(); ctx.arc(0, 6, 9, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fbbf24'; ctx.fillRect(-3, 2, 6, 8);
+            } else if (accId === 'acc_spyglass') {
+                ctx.strokeStyle = '#eab308'; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.moveTo(-2, -6); ctx.lineTo(12, -13); ctx.stroke();
+            } else if (accId === 'acc_compass') {
+                ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(2, -2, 5.5, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.moveTo(2, -6); ctx.lineTo(2, 2); ctx.stroke();
+            } else if (accId === 'acc_torch') {
+                ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3.5;
+                ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(3, -10); ctx.stroke();
+                ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(3, -14, 6, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(3, -14, 3, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawCompanion(ctx, x, y, petId) {
+            ctx.save();
+            ctx.translate(x, y);
+            if (petId === 'pet_dove') {
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath(); ctx.ellipse(0, 0, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(6, -3, 4, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath(); ctx.moveTo(10, -3); ctx.lineTo(14, -2); ctx.lineTo(10, -1); ctx.fill();
+            } else if (petId === 'pet_owl') {
+                ctx.fillStyle = '#92400e';
+                ctx.beginPath(); ctx.ellipse(0, 0, 7, 9, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath(); ctx.arc(-2.5, -3, 2.2, 0, Math.PI * 2); ctx.arc(2.5, -3, 2.2, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#000';
+                ctx.beginPath(); ctx.arc(-2.5, -3, 1, 0, Math.PI * 2); ctx.arc(2.5, -3, 1, 0, Math.PI * 2); ctx.fill();
+            } else if (petId === 'pet_eagle') {
+                ctx.fillStyle = '#451a03';
+                ctx.beginPath(); ctx.ellipse(0, 0, 9, 6, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath(); ctx.arc(6, -4, 4.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath(); ctx.moveTo(10, -4); ctx.lineTo(15, -2); ctx.lineTo(10, 0); ctx.fill();
+            } else if (petId === 'pet_lion') {
+                ctx.translate(0, 26);
+                ctx.fillStyle = '#d97706';
+                ctx.beginPath(); ctx.ellipse(0, 0, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#78350f';
+                ctx.beginPath(); ctx.arc(8, -4, 7, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath(); ctx.arc(9, -4, 4.5, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        // ============================================================================
+        // 7. VÄRLDSKARTA, SPELMOTOR & INTERAKTION
         // ============================================================================
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
-
-        function resizeCanvas() {
-            const parent = document.getElementById('map-container') || canvas.parentElement;
-            const rect = parent ? parent.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight - 64 };
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            const w = Math.max(300, Math.floor((rect.width || window.innerWidth || 800) * dpr));
-            const h = Math.max(300, Math.floor((rect.height || (window.innerHeight - 64) || 500) * dpr));
-            if (canvas.width !== w || canvas.height !== h) {
-                canvas.width = w;
-                canvas.height = h;
-                bgCenterX = null;
-            }
-        }
-        window.addEventListener('resize', resizeCanvas);
-        if (typeof ResizeObserver !== 'undefined') {
-            const ro = new ResizeObserver(() => resizeCanvas());
-            const mc = document.getElementById('map-container');
-            if (mc) ro.observe(mc);
-        }
-
-        function changeZoom(dir, focusScreenX = null, focusScreenY = null) {
-            const oldZoom = state.zoom;
-            const newZoom = dir > 0
-                ? Math.min(250.0, +(oldZoom * 1.38).toFixed(2))
-                : Math.max(1.0, +(oldZoom / 1.38).toFixed(2));
-            if (newZoom === oldZoom) return;
-
-            if (focusScreenX !== null && focusScreenY !== null && canvas.width > 0 && canvas.height > 0) {
-                const worldX = state.playerX + (focusScreenX - canvas.width / 2) / oldZoom;
-                const worldY = state.playerY + (focusScreenY - canvas.height / 2) / oldZoom;
-                state.playerX = worldX - (focusScreenX - canvas.width / 2) / newZoom;
-                state.playerY = worldY - (focusScreenY - canvas.height / 2) / newZoom;
-                sanitizeCoords();
-            }
-
-            state.zoom = newZoom;
-            bgCenterX = null;
-            const lbl = document.getElementById('zoom-level-label');
-            if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
-            saveGame();
-        }
-        window.changeZoom = changeZoom;
-
-        function flyToRegion(reg) {
-            let target = geoToWorld(2.35, 48.85);
-            if (reg === 'america') {
-                target = geoToWorld(-75.5, 40.2);
-                state.zoom = 4.2;
-            } else if (reg === 'britain') {
-                target = geoToWorld(-1.8, 53.3);
-                state.zoom = 5.5;
-            } else if (reg === 'africa') {
-                target = geoToWorld(-1.2, 5.2);
-                state.zoom = 4.5;
-            } else if (reg === 'civilrights') {
-                target = geoToWorld(-85.0, 33.5);
-                state.zoom = 5.0;
-            } else if (reg === 'southafrica') {
-                target = geoToWorld(24.5, -29.0);
-                state.zoom = 4.5;
-            } else if (reg === 'empire') {
-                target = geoToWorld(77.2, 22.5);
-                state.zoom = 3.2;
-            } else if (reg === 'ww1') {
-                target = geoToWorld(10.5, 48.8);
-                state.zoom = 4.5;
-            } else if (reg === 'ww2') {
-                setEraFilter('ww2');
-                target = geoToWorld(13.4, 51.5);
-                state.zoom = 4.6;
-            } else if (reg === 'cw') {
-                setEraFilter('cw');
-                target = geoToWorld(13.4, 52.5);
-                state.zoom = 4.6;
-            } else {
-                state.zoom = 5.2;
-            }
-            bgCenterX = null;
-            const lbl = document.getElementById('zoom-level-label');
-            if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
-            state.playerX = target.x;
-            state.playerY = target.y;
-            state.targetX = null;
-            state.targetY = null;
-            saveGame();
-        }
-        window.flyToRegion = flyToRegion;
-
-        function drawShip(ctx, x, y, scale, facing) {
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.scale(scale * facing, scale);
-
-            // Tydlig vit/blå vågring under skeppet så det syns skarpt mot kartbilden
-            ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.ellipse(0, 6, 20, 6, 0, 0, Math.PI * 2);
-            ctx.stroke();
-
-            ctx.fillStyle = '#78350f';
-            ctx.strokeStyle = '#fbbf24';
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.moveTo(-16, -2);
-            ctx.lineTo(16, -2);
-            ctx.lineTo(11, 6);
-            ctx.lineTo(-11, 6);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = '#ffffff';
-            ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            ctx.moveTo(-2, -3);
-            ctx.lineTo(-2, -20);
-            ctx.lineTo(10, -6);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = '#f1f5f9';
-            ctx.beginPath();
-            ctx.moveTo(-4, -3);
-            ctx.lineTo(-4, -15);
-            ctx.lineTo(-13, -5);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.restore();
-        }
-
-        function drawCharacter(ctx, x, y, scale, facing, walkCycle, eq) {
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.scale(scale, scale);
-
-            const bob = Math.abs(Math.sin(walkCycle)) * 2.5;
-            const legSwing = Math.sin(walkCycle) * 5;
-
-            // Tydlig gyllene markör-ring & mörk skugga under fötterna så avataren alltid syns vid rörelse
-            ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
-            ctx.beginPath();
-            ctx.ellipse(0, 2, 14, 5.5, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = '#fde047';
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.ellipse(0, 2, 16, 6.5, 0, 0, Math.PI * 2);
-            ctx.stroke();
-
-            if (eq.pet && eq.pet !== 'pet_none') {
-                const petX = -facing * 20;
-                const petY = -6 + Math.sin(walkCycle * 1.3) * 2.5;
-                ctx.font = '14px sans-serif';
-                ctx.textAlign = 'center';
-                const petEmoji = eq.pet === 'pet_rooster' ? '🐓' : eq.pet === 'pet_eagle' ? '🦅' : '🦉';
-                ctx.fillText(petEmoji, petX, petY);
-            }
-
-            // Mörk ytterkontur runt benen så de syns även mot ljusa kartytor
-            ctx.strokeStyle = '#020617';
-            ctx.lineWidth = 5.2;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(-3, -11);
-            ctx.lineTo(-3 - legSwing * 0.6, 0);
-            ctx.moveTo(3, -11);
-            ctx.lineTo(3 + legSwing * 0.6, 0);
-            ctx.stroke();
-
-            ctx.strokeStyle = eq.outfit === 'out_sansculotte' ? '#ef4444' : '#f8fafc';
-            ctx.lineWidth = 3.0;
-            ctx.beginPath();
-            ctx.moveTo(-3, -11);
-            ctx.lineTo(-3 - legSwing * 0.6, 0);
-            ctx.moveTo(3, -11);
-            ctx.lineTo(3 + legSwing * 0.6, 0);
-            ctx.stroke();
-
-            ctx.translate(0, -bob);
-            let coatColor = '#1d4ed8';
-            let trimColor = '#fde047';
-            if (eq.outfit === 'out_sansculotte') { coatColor = '#f8fafc'; trimColor = '#ef4444'; }
-            if (eq.outfit === 'out_continental') { coatColor = '#1e3a8a'; trimColor = '#fbbf24'; }
-            if (eq.outfit === 'out_philosopher') { coatColor = '#881337'; trimColor = '#fde047'; }
-            if (eq.outfit === 'out_emperor') { coatColor = '#111827'; trimColor = '#f59e0b'; }
-
-            ctx.fillStyle = coatColor;
-            ctx.strokeStyle = trimColor;
-            ctx.lineWidth = 2.0;
-            ctx.beginPath();
-            ctx.rect(-7, -25, 14, 15);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = '#fde68a';
-            ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.arc(0, -32, 6.8, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = '#0f172a';
-            ctx.beginPath();
-            ctx.arc(facing * 2.5, -33, 1.2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = '#f8fafc';
-            ctx.beginPath();
-            ctx.moveTo(-2, -3);
-            ctx.lineTo(-2, -18);
-            ctx.lineTo(9, -6);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = '#e2e8f0';
-            ctx.beginPath();
-            ctx.moveTo(-4, -3);
-            ctx.lineTo(-4, -14);
-            ctx.lineTo(-12, -5);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.restore();
-        }
-
-        function drawCharacter(ctx, x, y, scale, facing, walkCycle, eq) {
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.scale(scale, scale);
-
-            const bob = Math.abs(Math.sin(walkCycle)) * 2.5;
-            const legSwing = Math.sin(walkCycle) * 5;
-
-            // Tydlig gyllene markör-ring & mörk skugga under fötterna så avataren alltid syns även ovanpå stadscirklar
-            ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
-            ctx.beginPath();
-            ctx.ellipse(0, 2, 15, 6, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = '#fde047';
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.ellipse(0, 2, 17, 7, 0, 0, Math.PI * 2);
-            ctx.stroke();
-
-            if (eq.pet && eq.pet !== 'pet_none') {
-                const petX = -facing * 20;
-                const petY = -6 + Math.sin(walkCycle * 1.3) * 2.5;
-                ctx.font = '14px sans-serif';
-                ctx.textAlign = 'center';
-                const petEmoji = eq.pet === 'pet_rooster' ? '🐓' : eq.pet === 'pet_eagle' ? '🦅' : '🦉';
-                ctx.fillText(petEmoji, petX, petY);
-            }
-
-            // Mörk ytterkontur runt benen så de syns även mot ljusa kartytor
-            ctx.strokeStyle = '#020617';
-            ctx.lineWidth = 5.4;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(-3, -11);
-            ctx.lineTo(-3 - legSwing * 0.6, 0);
-            ctx.moveTo(3, -11);
-            ctx.lineTo(3 + legSwing * 0.6, 0);
-            ctx.stroke();
-
-            ctx.strokeStyle = eq.outfit === 'out_sansculotte' ? '#ef4444' : '#f8fafc';
-            ctx.lineWidth = 3.2;
-            ctx.beginPath();
-            ctx.moveTo(-3, -11);
-            ctx.lineTo(-3 - legSwing * 0.6, 0);
-            ctx.moveTo(3, -11);
-            ctx.lineTo(3 + legSwing * 0.6, 0);
-            ctx.stroke();
-
-            ctx.translate(0, -bob);
-            let coatColor = '#1d4ed8';
-            let trimColor = '#fde047';
-            if (eq.outfit === 'out_sansculotte') { coatColor = '#f8fafc'; trimColor = '#ef4444'; }
-            if (eq.outfit === 'out_continental') { coatColor = '#1e3a8a'; trimColor = '#fbbf24'; }
-            if (eq.outfit === 'out_philosopher') { coatColor = '#881337'; trimColor = '#fde047'; }
-            if (eq.outfit === 'out_emperor') { coatColor = '#111827'; trimColor = '#f59e0b'; }
-
-            ctx.fillStyle = coatColor;
-            ctx.strokeStyle = trimColor;
-            ctx.lineWidth = 2.0;
-            ctx.beginPath();
-            ctx.rect(-7, -25, 14, 15);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = '#fde68a';
-            ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.arc(0, -32, 6.8, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = '#0f172a';
-            ctx.beginPath();
-            ctx.arc(facing * 2.5, -33, 1.2, 0, Math.PI * 2);
-            ctx.fill();
-
-            if (eq.hat === 'hat_phrygian') {
-                ctx.fillStyle = '#dc2626';
-                ctx.beginPath();
-                ctx.moveTo(-7, -36);
-                ctx.quadraticCurveTo(0, -47, 7, -36);
-                ctx.fill();
-                ctx.fillStyle = '#2563eb';
-                ctx.beginPath();
-                ctx.arc(facing * 3, -38, 1.8, 0, Math.PI * 2);
-                ctx.fill();
-            } else if (eq.hat === 'hat_tricorn') {
-                ctx.fillStyle = '#1e293b';
-                ctx.beginPath();
-                ctx.moveTo(-11, -36);
-                ctx.lineTo(11, -36);
-                ctx.lineTo(0, -44);
-                ctx.closePath();
-                ctx.fill();
-                ctx.strokeStyle = '#fbbf24';
-                ctx.lineWidth = 1;
-                ctx.stroke();
-            } else if (eq.hat === 'hat_wig') {
-                ctx.fillStyle = '#f8fafc';
-                ctx.beginPath();
-                ctx.arc(-5, -32, 3.2, 0, Math.PI * 2);
-                ctx.arc(5, -32, 3.2, 0, Math.PI * 2);
-                ctx.arc(0, -38, 6.5, Math.PI, 0);
-                ctx.fill();
-            } else if (eq.hat === 'hat_crown') {
-                ctx.fillStyle = '#f59e0b';
-                ctx.beginPath();
-                ctx.moveTo(-6, -37);
-                ctx.lineTo(-7, -44);
-                ctx.lineTo(-2, -40);
-                ctx.lineTo(0, -45);
-                ctx.lineTo(2, -40);
-                ctx.lineTo(7, -44);
-                ctx.lineTo(6, -37);
-                ctx.closePath();
-                ctx.fill();
-            }
-
-            const armX = facing * 8;
-            ctx.strokeStyle = '#fde68a';
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.moveTo(facing * 4, -22);
-            ctx.lineTo(armX, -16);
-            ctx.stroke();
-
-            if (eq.acc === 'acc_scroll') {
-                ctx.fillStyle = '#fef3c7';
-                ctx.fillRect(armX - 2, -21, 4, 8);
-            } else if (eq.acc === 'acc_lantern') {
-                ctx.fillStyle = '#fbbf24';
-                ctx.beginPath();
-                ctx.arc(armX, -14, 3.5, 0, Math.PI * 2);
-                ctx.fill();
-            } else if (eq.acc === 'acc_flag') {
-                ctx.strokeStyle = '#92400e';
-                ctx.lineWidth = 1.8;
-                ctx.beginPath();
-                ctx.moveTo(armX, -12);
-                ctx.lineTo(armX, -35);
-                ctx.stroke();
-                ctx.fillStyle = '#ef4444';
-                ctx.fillRect(armX, -35, facing * 9, 6);
-            } else if (eq.acc === 'acc_sword') {
-                ctx.strokeStyle = '#e2e8f0';
-                ctx.lineWidth = 1.8;
-                ctx.beginPath();
-                ctx.moveTo(armX, -16);
-                ctx.lineTo(armX + facing * 12, -25);
-                ctx.stroke();
-            }
-
-            ctx.restore();
-        }
-
-        const avatarOverlayEl = document.getElementById('avatar-overlay');
-        let lastAvatarStateKey = '';
-
-        function updateAvatarOverlay(onLand, isMoving) {
-            if (!avatarOverlayEl) return;
-            const eq = state.equipped;
-            const facing = state.facing;
-            const bob = isMoving ? Math.abs(Math.sin(state.walkCycle)) * 3.5 : 0;
-            const legSwing = isMoving ? Math.sin(state.walkCycle) * 7 : 0;
-
-            const stateKey = `${onLand}_${facing}_${eq.hat}_${eq.outfit}_${eq.acc}_${eq.pet}`;
-            if (stateKey !== lastAvatarStateKey) {
-                lastAvatarStateKey = stateKey;
-                if (!onLand) {
-                    avatarOverlayEl.innerHTML = `
-                        <svg width="72" height="64" viewBox="-36 -36 72 64" style="overflow:visible; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.75));">
-                            <ellipse cx="0" cy="8" rx="24" ry="8" fill="rgba(2,6,23,0.55)" stroke="#fde047" stroke-width="2.2"/>
-                            <g transform="scale(${facing}, 1)">
-                                <polygon points="-20,-2 20,-2 14,8 -14,8" fill="#78350f" stroke="#fbbf24" stroke-width="2"/>
-                                <polygon points="-2,-3 -2,-26 14,-7" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-                                <polygon points="-5,-3 -5,-20 -16,-6" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
-                            </g>
-                        </svg>
-                    `;
-                } else {
-                    let coatColor = '#1d4ed8';
-                    let trimColor = '#fde047';
-                    let legColor = '#f8fafc';
-                    if (eq.outfit === 'out_sansculotte') { coatColor = '#f8fafc'; trimColor = '#ef4444'; legColor = '#ef4444'; }
-                    if (eq.outfit === 'out_continental') { coatColor = '#1e3a8a'; trimColor = '#fbbf24'; }
-                    if (eq.outfit === 'out_philosopher') { coatColor = '#881337'; trimColor = '#fde047'; }
-                    if (eq.outfit === 'out_emperor') { coatColor = '#111827'; trimColor = '#f59e0b'; }
-
-                    let hatSvg = '';
-                    if (eq.hat === 'hat_phrygian') {
-                        hatSvg = `<path d="M-8,-38 Q0,-51 8,-38 Z" fill="#dc2626" stroke="#0f172a" stroke-width="1.2"/><circle cx="${facing * 3.5}" cy="-40" r="2.2" fill="#2563eb"/>`;
-                    } else if (eq.hat === 'hat_tricorn') {
-                        hatSvg = `<polygon points="-13,-38 13,-38 0,-48" fill="#1e293b" stroke="#fbbf24" stroke-width="1.4"/>`;
-                    } else if (eq.hat === 'hat_wig') {
-                        hatSvg = `<circle cx="-6" cy="-34" r="4" fill="#f8fafc"/><circle cx="6" cy="-34" r="4" fill="#f8fafc"/><path d="M-8,-36 A8,8 0 0,1 8,-36 Z" fill="#f8fafc"/>`;
-                    } else if (eq.hat === 'hat_crown') {
-                        hatSvg = `<polygon points="-7,-39 -8,-48 -3,-43 0,-49 3,-43 8,-48 7,-39" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>`;
-                    }
-
-                    const armX = facing * 10;
-                    let accSvg = '';
-                    if (eq.acc === 'acc_scroll') {
-                        accSvg = `<rect x="${armX - 2.5}" y="-23" width="5" height="10" fill="#fef3c7" stroke="#92400e" stroke-width="1"/>`;
-                    } else if (eq.acc === 'acc_lantern') {
-                        accSvg = `<circle cx="${armX}" cy="-15" r="4.5" fill="#fbbf24" stroke="#ffffff" stroke-width="1.2"/>`;
-                    } else if (eq.acc === 'acc_flag') {
-                        accSvg = `<line x1="${armX}" y1="-12" x2="${armX}" y2="-40" stroke="#92400e" stroke-width="2.2"/><rect x="${facing > 0 ? armX : armX - 11}" y="-40" width="11" height="7" fill="#ef4444"/>`;
-                    } else if (eq.acc === 'acc_sword') {
-                        accSvg = `<line x1="${armX}" y1="-17" x2="${armX + facing * 14}" y2="-28" stroke="#e2e8f0" stroke-width="2.2"/>`;
-                    }
-
-                    const petEmoji = eq.pet === 'pet_rooster' ? '🐓' : eq.pet === 'pet_eagle' ? '🦅' : eq.pet === 'pet_owl' ? '🦉' : '';
-                    const petSvg = petEmoji ? `<text x="${-facing * 24}" y="-6" font-size="16" text-anchor="middle">${petEmoji}</text>` : '';
-
-                    avatarOverlayEl.innerHTML = `
-                        <svg width="80" height="80" viewBox="-40 -56 80 72" style="overflow:visible; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.8));">
-                            <ellipse cx="0" cy="4" rx="19" ry="7.5" fill="rgba(2,6,23,0.65)" stroke="#fde047" stroke-width="2.4"/>
-                            ${petSvg}
-                            <line id="av-leg-l" x1="-3.5" y1="-12" x2="-3.5" y2="2" stroke="#020617" stroke-width="6.5" stroke-linecap="round"/>
-                            <line id="av-leg-r" x1="3.5" y1="-12" x2="3.5" y2="2" stroke="#020617" stroke-width="6.5" stroke-linecap="round"/>
-                            <line id="av-leg-l2" x1="-3.5" y1="-12" x2="-3.5" y2="2" stroke="${legColor}" stroke-width="3.8" stroke-linecap="round"/>
-                            <line id="av-leg-r2" x1="3.5" y1="-12" x2="3.5" y2="2" stroke="${legColor}" stroke-width="3.8" stroke-linecap="round"/>
-                            <g id="av-body">
-                                <rect x="-8.5" y="-28" width="17" height="17" rx="2" fill="${coatColor}" stroke="${trimColor}" stroke-width="2.2"/>
-                                <circle cx="0" cy="-35" r="8" fill="#fde68a" stroke="#0f172a" stroke-width="1.6"/>
-                                <circle cx="${facing * 3}" cy="-36" r="1.5" fill="#0f172a"/>
-                                ${hatSvg}
-                                <line x1="${facing * 5}" y1="-24" x2="${armX}" y2="-17" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>
-                                ${accSvg}
-                            </g>
-                        </svg>
-                    `;
-                }
-            }
-
-            if (onLand) {
-                const body = document.getElementById('av-body');
-                const l1 = document.getElementById('av-leg-l');
-                const r1 = document.getElementById('av-leg-r');
-                const l2 = document.getElementById('av-leg-l2');
-                const r2 = document.getElementById('av-leg-r2');
-                if (body) body.setAttribute('transform', `translate(0, ${-bob.toFixed(1)})`);
-                if (l1 && l2) {
-                    const lx = (-3.5 - legSwing * 0.6).toFixed(1);
-                    l1.setAttribute('x2', lx);
-                    l2.setAttribute('x2', lx);
-                }
-                if (r1 && r2) {
-                    const rx = (3.5 + legSwing * 0.6).toFixed(1);
-                    r1.setAttribute('x2', rx);
-                    r2.setAttribute('x2', rx);
-                }
-            }
-        }
-
-        let isDraggingMap = false;
-        let dragMoved = false;
-        let dragStartX = 0;
-        let dragStartY = 0;
-        let dragStartWorldX = 0;
-        let dragStartWorldY = 0;
-
-        canvas.addEventListener('pointerdown', (e) => {
-            if (e.button !== 0 && e.pointerType === 'mouse') return;
-            isDraggingMap = true;
-            dragMoved = false;
-            dragStartX = e.clientX;
-            dragStartY = e.clientY;
-            dragStartWorldX = state.playerX;
-            dragStartWorldY = state.playerY;
-            canvas.style.cursor = 'grabbing';
-            if (canvas.setPointerCapture) {
-                try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-            }
-        });
-
-        canvas.addEventListener('pointermove', (e) => {
-            if (!isDraggingMap) return;
-            const dx = e.clientX - dragStartX;
-            const dy = e.clientY - dragStartY;
-            if (Math.hypot(dx, dy) > 6) {
-                dragMoved = true;
-                state.targetX = null;
-                state.targetY = null;
-                const rect = canvas.getBoundingClientRect();
-                const scaleX = canvas.width / (rect.width || canvas.width);
-                const scaleY = canvas.height / (rect.height || canvas.height);
-                state.playerX = dragStartWorldX - (dx * scaleX) / state.zoom;
-                state.playerY = dragStartWorldY - (dy * scaleY) / state.zoom;
-                sanitizeCoords();
-            }
-        });
-
-        canvas.addEventListener('pointerup', (e) => {
-            if (!isDraggingMap) return;
-            isDraggingMap = false;
-            canvas.style.cursor = 'grab';
-            if (canvas.releasePointerCapture) {
-                try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
-            }
-            if (!dragMoved) {
-                handleMapTap(e.clientX, e.clientY);
-            } else {
-                saveGame();
-            }
-        });
-
-        canvas.addEventListener('pointercancel', () => {
-            isDraggingMap = false;
-            canvas.style.cursor = 'grab';
-        });
-
-        canvas.addEventListener('wheel', (e) => {
-            e.preventDefault();
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / (rect.width || canvas.width);
-            const scaleY = canvas.height / (rect.height || canvas.height);
-            const fx = (e.clientX - rect.left) * scaleX;
-            const fy = (e.clientY - rect.top) * scaleY;
-            changeZoom(e.deltaY < 0 ? 1 : -1, fx, fy);
-        }, { passive: false });
-
-        function handleMapTap(clientX, clientY) {
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / (rect.width || canvas.width);
-            const scaleY = canvas.height / (rect.height || canvas.height);
-            const sx = (clientX - rect.left) * scaleX;
-            const sy = (clientY - rect.top) * scaleY;
-
-            const worldX = state.playerX + (sx - canvas.width / 2) / state.zoom;
-            const worldY = state.playerY + (sy - canvas.height / 2) / state.zoom;
-            const hitRadius = 24 / state.zoom;
-
-            // 1. Kolla om man klickade på en samlingsbubbla (+2, +5 osv.)
-            for (const cl of renderedClusters) {
-                if (Math.hypot(worldX - cl.x, worldY - cl.y) <= hitRadius * 1.15) {
-                    state.playerX = cl.x;
-                    state.playerY = cl.y;
-                    state.targetX = null;
-                    state.targetY = null;
-                    state.targetStationId = null;
-                    changeZoom(1);
-                    return;
-                }
-            }
-
-            // 2. Kolla om man klickade på en enskild stad
-            let clickedStation = null;
-            let bestDist = hitRadius;
-            for (const st of STATIONS) {
-                if (!isStationVisibleInFilter(st)) continue;
-                const d = Math.hypot(worldX - st.x, worldY - st.y);
-                if (d <= bestDist) {
-                    bestDist = d;
-                    clickedStation = st;
-                }
-            }
-
-            if (clickedStation) {
-                const distFromPlayer = Math.hypot(state.playerX - clickedStation.x, state.playerY - clickedStation.y);
-                if (distFromPlayer <= 22 / state.zoom) {
-                    const idx = STATIONS.findIndex(s => s.id === clickedStation.id);
-                    if (idx !== -1) {
-                        activeStationIndex = idx;
-                        updateCityPrompt();
-                        openQuestionModal();
-                    }
-                } else {
-                    state.targetX = clickedStation.x;
-                    state.targetY = clickedStation.y;
-                    state.targetStationId = clickedStation.id;
-                }
-                return;
-            }
-
-            // 3. Annars: gå/segla till den klickade punkten på kartan
-            state.targetX = Math.max(40, Math.min(WORLD_W - 40, worldX));
-            state.targetY = Math.max(40, Math.min(WORLD_H - 40, worldY));
-            state.targetStationId = null;
-        }
-
         const keys = {};
-        window.addEventListener('keydown', (e) => {
-            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
-            keys[e.key] = true;
-        });
-        window.addEventListener('keyup', (e) => {
-            keys[e.key] = false;
-        });
+        let nearestStation = null;
+        let isModalOpen = false;
+        let isCameraManual = false;
+        let isDragging = false;
+        let dragMoved = false;
+        let dragStart = { x: 0, y: 0, camX: 0, camY: 0 };
 
-        function bindDpadBtn(id, keyName) {
+        function screenToWorld(sx, sy) {
+            const W = canvas.clientWidth;
+            const H = canvas.clientHeight;
+            const zoom = gameState.camera.zoom;
+            return {
+                x: gameState.camera.x + (sx - W / 2) / zoom,
+                y: gameState.camera.y + (sy - H / 2) / zoom
+            };
+        }
+
+        function worldToScreen(wx, wy) {
+            const W = canvas.clientWidth;
+            const H = canvas.clientHeight;
+            const zoom = gameState.camera.zoom;
+            return {
+                x: W / 2 + (wx - gameState.camera.x) * zoom,
+                y: H / 2 + (wy - gameState.camera.y) * zoom
+            };
+        }
+
+        function isPointOnLand(wx, wy) {
+            if (!landMaskData) return true;
+            const mx = Math.floor(wx * MASK_SCALE);
+            const my = Math.floor(wy * MASK_SCALE);
+            if (mx < 0 || my < 0 || mx >= landMaskCanvas.width || my >= landMaskCanvas.height) return false;
+            const idx = (my * landMaskCanvas.width + mx) * 4;
+            return landMaskData[idx] > 128;
+        }
+
+        window.addEventListener('keydown', e => {
+            if (isModalOpen) return;
+            keys[e.key.toLowerCase()] = true;
+            if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(e.key.toLowerCase())) {
+                e.preventDefault();
+            }
+            if ((e.key === 'Enter' || e.key === ' ') && nearestStation) {
+                openQuestionModal();
+            }
+        });
+        window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+        function bindTouchBtn(id, keyName) {
             const btn = document.getElementById(id);
             if (!btn) return;
-            btn.addEventListener('pointerdown', (e) => { e.preventDefault(); keys[keyName] = true; });
-            btn.addEventListener('pointerup', () => { keys[keyName] = false; });
-            btn.addEventListener('pointerleave', () => { keys[keyName] = false; });
-            btn.addEventListener('pointercancel', () => { keys[keyName] = false; });
+            btn.addEventListener('touchstart', e => { e.preventDefault(); keys[keyName] = true; });
+            btn.addEventListener('touchend', e => { e.preventDefault(); keys[keyName] = false; });
+            btn.addEventListener('mousedown', () => { keys[keyName] = true; });
+            btn.addEventListener('mouseup', () => { keys[keyName] = false; });
         }
-        bindDpadBtn('btn-up', 'ArrowUp');
-        bindDpadBtn('btn-down', 'ArrowDown');
-        bindDpadBtn('btn-left', 'ArrowLeft');
-        bindDpadBtn('btn-right', 'ArrowRight');
+        bindTouchBtn('btn-up', 'arrowup');
+        bindTouchBtn('btn-down', 'arrowdown');
+        bindTouchBtn('btn-left', 'arrowleft');
+        bindTouchBtn('btn-right', 'arrowright');
 
-        function jumpToStation(stationId) {
-            const st = STATIONS.find(s => s.id === stationId);
-            if (!st) return;
-            state.playerX = st.x;
-            state.playerY = st.y;
-            state.targetX = null;
-            state.targetY = null;
-            if (state.zoom < 6.0) {
-                state.zoom = 6.0;
-                bgCenterX = null;
-                const lbl = document.getElementById('zoom-level-label');
-                if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
+        canvas.addEventListener('wheel', e => {
+            if (isModalOpen) return;
+            e.preventDefault();
+            const factor = e.deltaY < 0 ? 1.18 : (1 / 1.18);
+            gameState.camera.targetZoom = Math.max(1.2, Math.min(18, gameState.camera.targetZoom * factor));
+        }, { passive: false });
+
+        canvas.addEventListener('pointerdown', e => {
+            if (isModalOpen) return;
+            isDragging = true;
+            dragMoved = false;
+            canvas.style.cursor = 'grabbing';
+            dragStart = { x: e.clientX, y: e.clientY, camX: gameState.camera.x, camY: gameState.camera.y };
+        });
+
+        window.addEventListener('pointermove', e => {
+            if (!isDragging || isModalOpen) return;
+            const dx = e.clientX - dragStart.x;
+            const dy = e.clientY - dragStart.y;
+            if (Math.hypot(dx, dy) > 5) {
+                dragMoved = true;
+                isCameraManual = true;
             }
-            saveGame();
-        }
-        window.jumpToStation = jumpToStation;
+            if (dragMoved) {
+                const zoom = gameState.camera.zoom;
+                gameState.camera.x = Math.max(150, Math.min(WORLD_W - 150, dragStart.camX - dx / zoom));
+                gameState.camera.y = Math.max(150, Math.min(WORLD_H - 150, dragStart.camY - dy / zoom));
+                updateRegionIndicator();
+            }
+        });
 
-        let activeStationIndex = null;
-        let lastFrameTime = performance.now();
-        let lastRegionKey = '';
-        let renderedClusters = [];
+        window.addEventListener('pointerup', e => {
+            if (!isDragging) return;
+            isDragging = false;
+            canvas.style.cursor = 'grab';
+            if (!dragMoved && !isModalOpen) {
+                const rect = canvas.getBoundingClientRect();
+                const sx = e.clientX - rect.left;
+                const sy = e.clientY - rect.top;
+                const worldPt = screenToWorld(sx, sy);
 
-        function isStationVisibleInFilter(st) {
-            if (state.eraFilter === 'all') return true;
-            if (state.eraFilter === 'rev') return st.id <= 26;
-            if (state.eraFilter === 'ind') return st.id >= 27 && st.id <= 51;
-            if (state.eraFilter === 'slav') return st.id >= 52 && st.id <= 75;
-            if (state.eraFilter === 'imp') return st.id >= 76 && st.id <= 100;
-            if (state.eraFilter === 'ww1') return st.id >= 101 && st.id <= 130;
-            if (state.eraFilter === 'ww2') return st.id >= 131 && st.id <= 180;
-            if (state.eraFilter === 'cw') return st.id >= 181;
-            return true;
-        }
+                const visible = getVisibleStations();
+                let clickedStation = null;
+                let minScreenDist = 28;
+                visible.forEach(st => {
+                    const sPos = worldToScreen(st.x, st.y);
+                    const d = Math.hypot(sPos.x - sx, sPos.y - sy);
+                    if (d < minScreenDist) {
+                        minScreenDist = d;
+                        clickedStation = st;
+                    }
+                });
 
-        function getEraAccentColor(id) {
-            if (id <= 26) return '#60a5fa';
-            if (id <= 51) return '#fbbf24';
-            if (id <= 75) return '#c084fc';
-            if (id <= 100) return '#2dd4bf';
-            if (id <= 130) return '#fb7185';
-            if (id <= 180) return '#f97316';
-            return '#22d3ee';
-        }
+                if (clickedStation) {
+                    gameState.player.targetX = clickedStation.x;
+                    gameState.player.targetY = clickedStation.y;
+                    isCameraManual = false;
+                } else {
+                    gameState.player.targetX = Math.max(100, Math.min(WORLD_W - 100, worldPt.x));
+                    gameState.player.targetY = Math.max(100, Math.min(WORLD_H - 100, worldPt.y));
+                    isCameraManual = false;
+                }
+            }
+        });
 
-        function updateAndDraw(now) {
-            const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
-            lastFrameTime = now;
+        function update() {
+            gameState.camera.zoom += (gameState.camera.targetZoom - gameState.camera.zoom) * 0.16;
+            const zoomLabel = document.getElementById('zoom-level-label');
+            if (zoomLabel) zoomLabel.textContent = gameState.camera.zoom.toFixed(1) + 'x';
 
-            const speed = 68 / Math.sqrt(state.zoom);
+            if (isModalOpen) return;
+
+            const speed = 3.2 / Math.sqrt(Math.max(0.8, gameState.camera.zoom * 0.35));
             let dx = 0, dy = 0;
 
-            if (keys['ArrowLeft'] || keys['a'] || keys['A']) dx -= 1;
-            if (keys['ArrowRight'] || keys['d'] || keys['D']) dx += 1;
-            if (keys['ArrowUp'] || keys['w'] || keys['W']) dy -= 1;
-            if (keys['ArrowDown'] || keys['s'] || keys['S']) dy += 1;
+            if (keys['arrowup'] || keys['w']) dy -= 1;
+            if (keys['arrowdown'] || keys['s']) dy += 1;
+            if (keys['arrowleft'] || keys['a']) dx -= 1;
+            if (keys['arrowright'] || keys['d']) dx += 1;
 
             if (dx !== 0 || dy !== 0) {
-                state.targetX = null;
-                state.targetY = null;
-                state.targetStationId = null;
                 const len = Math.hypot(dx, dy);
-                state.playerX += (dx / len) * speed * dt;
-                state.playerY += (dy / len) * speed * dt;
-                if (dx !== 0) state.facing = dx > 0 ? 1 : -1;
-                state.walkCycle += dt * 6.5;
-            } else if (state.targetX !== null && state.targetY !== null) {
-                const tdx = state.targetX - state.playerX;
-                const tdy = state.targetY - state.playerY;
+                dx = (dx / len) * speed;
+                dy = (dy / len) * speed;
+                gameState.player.x += dx;
+                gameState.player.y += dy;
+                gameState.player.targetX = gameState.player.x;
+                gameState.player.targetY = gameState.player.y;
+                if (dx < 0) gameState.player.facing = -1;
+                if (dx > 0) gameState.player.facing = 1;
+                gameState.player.walkFrame += 0.25;
+                isCameraManual = false;
+            } else {
+                const tdx = gameState.player.targetX - gameState.player.x;
+                const tdy = gameState.player.targetY - gameState.player.y;
                 const dist = Math.hypot(tdx, tdy);
-                const step = speed * dt;
-                if (dist > step) {
-                    state.playerX += (tdx / dist) * step;
-                    state.playerY += (tdy / dist) * step;
-                    if (Math.abs(tdx) > 0.2) state.facing = tdx > 0 ? 1 : -1;
-                    state.walkCycle += dt * 6.5;
+                if (dist > 0.8) {
+                    const step = Math.min(dist, speed * 1.45);
+                    gameState.player.x += (tdx / dist) * step;
+                    gameState.player.y += (tdy / dist) * step;
+                    if (tdx < -0.2) gameState.player.facing = -1;
+                    if (tdx > 0.2) gameState.player.facing = 1;
+                    gameState.player.walkFrame += 0.25;
                 } else {
-                    state.playerX = state.targetX;
-                    state.playerY = state.targetY;
-                    const arrivedId = state.targetStationId;
-                    state.targetX = null;
-                    state.targetY = null;
-                    state.targetStationId = null;
-                    saveGame();
-                    if (arrivedId) {
-                        const idx = STATIONS.findIndex(s => s.id === arrivedId);
-                        if (idx !== -1) {
-                            activeStationIndex = idx;
-                            updateCityPrompt();
-                            openQuestionModal();
-                        }
-                    }
+                    gameState.player.walkFrame = 0;
                 }
             }
 
-            state.playerX = Math.max(40, Math.min(WORLD_W - 40, state.playerX));
-            state.playerY = Math.max(40, Math.min(WORLD_H - 40, state.playerY));
+            gameState.player.x = Math.max(80, Math.min(WORLD_W - 80, gameState.player.x));
+            gameState.player.y = Math.max(80, Math.min(WORLD_H - 80, gameState.player.y));
 
-            let onLand = true;
-            if (landMaskData) {
-                const mx = Math.floor(state.playerX * MASK_SCALE);
-                const my = Math.floor(state.playerY * MASK_SCALE);
-                if (mx >= 0 && mx < landMaskCanvas.width && my >= 0 && my < landMaskCanvas.height) {
-                    const idx = (my * landMaskCanvas.width + mx) * 4;
-                    onLand = landMaskData[idx] > 128;
+            if (!isCameraManual && !isDragging) {
+                gameState.camera.x += (gameState.player.x - gameState.camera.x) * 0.14;
+                gameState.camera.y += (gameState.player.y - gameState.camera.y) * 0.14;
+                updateRegionIndicator();
+            }
+
+            const visibleStations = getVisibleStations();
+            let closest = null;
+            let minScreenDist = 34;
+            const pScreen = worldToScreen(gameState.player.x, gameState.player.y);
+
+            visibleStations.forEach(st => {
+                const sPos = worldToScreen(st.x, st.y);
+                const d = Math.hypot(pScreen.x - sPos.x, pScreen.y - sPos.y);
+                if (d < minScreenDist) {
+                    minScreenDist = d;
+                    closest = st;
                 }
-            }
+            });
 
-            const [lon, lat] = worldToGeo(state.playerX, state.playerY);
-            let regionKey = 'ocean';
-            if (onLand) {
-                if (lon < -30) regionKey = lat < 25 ? 'caribbean' : 'america';
-                else if (lat < 36) regionKey = lat < -10 ? 'southafrica' : 'africa';
-                else if (lon > 55) regionKey = 'asia';
-                else if (lon < 2 && lat > 49.5) regionKey = 'britain';
-                else if (lat > 54) regionKey = 'scandi';
-                else if (lon > 12) regionKey = 'central';
-                else regionKey = 'europe';
+            nearestStation = closest;
+            const promptEl = document.getElementById('city-prompt');
+            if (nearestStation) {
+                promptEl.classList.remove('hidden');
+                document.getElementById('prompt-era').textContent = nearestStation.era;
+                document.getElementById('prompt-geo').textContent = nearestStation.geoConnection.split('•')[0].trim();
+                document.getElementById('prompt-title').textContent = nearestStation.title;
+                const prog = gameState.progress[nearestStation.id];
+                const foundCount = prog ? prog.foundKeywords.length : 0;
+                document.getElementById('prompt-status').textContent = foundCount === 5
+                    ? '✅ Avklarad! (5 / 5 nyckelord hittade)'
+                    : `Framsteg: ${foundCount} / 5 nyckelord hittade`;
+                document.getElementById('prompt-btn-text').textContent = foundCount === 5
+                    ? 'Visa frågan igen'
+                    : 'Utforska händelsen & svara';
+            } else {
+                promptEl.classList.add('hidden');
             }
+        }
 
-            if (regionKey !== lastRegionKey) {
-                lastRegionKey = regionKey;
-                const flagEl = document.getElementById('region-flag');
-                const titleEl = document.getElementById('region-title');
-                if (regionKey === 'ocean') { flagEl.textContent = '⛵'; titleEl.textContent = 'Världshaven (Segelfartyg)'; }
-                else if (regionKey === 'caribbean') { flagEl.textContent = '🏝️'; titleEl.textContent = 'Karibien & Västindien'; }
-                else if (regionKey === 'america') { flagEl.textContent = '🇺🇸'; titleEl.textContent = 'Nordamerika'; }
-                else if (regionKey === 'southafrica') { flagEl.textContent = '🦁'; titleEl.textContent = 'Södra Afrika'; }
-                else if (regionKey === 'africa') { flagEl.textContent = '🌍'; titleEl.textContent = 'Afrika & Medelhavet'; }
-                else if (regionKey === 'asia') { flagEl.textContent = '🌏'; titleEl.textContent = 'Asien & Oceanien'; }
-                else if (regionKey === 'britain') { flagEl.textContent = '🇬🇧'; titleEl.textContent = 'Storbritannien'; }
-                else if (regionKey === 'scandi') { flagEl.textContent = '🇸🇪'; titleEl.textContent = 'Norden & Skandinavien'; }
-                else if (regionKey === 'central') { flagEl.textContent = '🪖'; titleEl.textContent = 'Centraleuropa & Balkan'; }
-                else { flagEl.textContent = '🇫🇷'; titleEl.textContent = 'Västeuropa'; }
+        function drawEraRoute(ctx, stationList, color) {
+            if (stationList.length < 2) return;
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 6]);
+            ctx.beginPath();
+            stationList.forEach((st, idx) => {
+                const pos = worldToScreen(st.x, st.y);
+                if (idx === 0) ctx.moveTo(pos.x, pos.y);
+                else ctx.lineTo(pos.x, pos.y);
+            });
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function draw() {
+            const dpr = window.devicePixelRatio || 1;
+            const W = canvas.clientWidth || window.innerWidth;
+            const H = canvas.clientHeight || (window.innerHeight - 60);
+            if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+                canvas.width = Math.round(W * dpr);
+                canvas.height = Math.round(H * dpr);
             }
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-            const W = canvas.width || window.innerWidth;
-            const H = canvas.height || (window.innerHeight - 64);
-            if (canvas.width !== W || canvas.height !== H) {
-                canvas.width = W;
-                canvas.height = H;
-            }
-            const zoom = state.zoom;
+            const zoom = gameState.camera.zoom;
+            const cx = gameState.camera.x;
+            const cy = gameState.camera.y;
 
-            if (
+            // 1. Rita kartbakgrund (vektorbas + skarpa kartbrickor)
+            const needRebuild =
                 bgCenterX === null ||
                 lastZoom !== zoom ||
                 lastW !== W ||
                 lastH !== H ||
-                Math.abs(state.playerX - bgCenterX) * zoom > BG_PAD * 0.78 ||
-                Math.abs(state.playerY - bgCenterY) * zoom > BG_PAD * 0.78
-            ) {
-                bgCenterX = state.playerX;
-                bgCenterY = state.playerY;
+                Math.abs((cx - bgCenterX) * zoom) > BG_PAD * 0.72 ||
+                Math.abs((cy - bgCenterY) * zoom) > BG_PAD * 0.72;
+
+            if (needRebuild) {
+                bgCenterX = cx;
+                bgCenterY = cy;
                 lastZoom = zoom;
                 lastW = W;
                 lastH = H;
                 renderCrispVectorBackground(W, H, bgCenterX, bgCenterY, zoom);
             }
 
-            ctx.clearRect(0, 0, W, H);
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-            const drawX = W / 2 - (bgCanvas.width / 2) + (bgCenterX - state.playerX) * zoom;
-            const drawY = H / 2 - (bgCanvas.height / 2) + (bgCenterY - state.playerY) * zoom;
-            ctx.drawImage(bgCanvas, drawX, drawY);
+            const offsetX = (bgCenterX - cx) * zoom - BG_PAD;
+            const offsetY = (bgCenterY - cy) * zoom - BG_PAD;
+            ctx.drawImage(bgCanvas, offsetX, offsetY);
 
-            // Rita alltid de riktiga kartbrickorna live ovanpå grundkartan så att de dyker upp direkt när de laddats
-            drawRealMapTiles(ctx, W, H, state.playerX, state.playerY, zoom);
+            // Overlay riktiga kartbrickor när de är laddade
+            drawRealMapTiles(ctx, W, H, cx, cy, zoom);
 
-            ctx.save();
-            ctx.translate(W / 2 - state.playerX * zoom, H / 2 - state.playerY * zoom);
-            ctx.scale(zoom, zoom);
+            // 2. Rita historiska rutter mellan städerna
+            const visibleStations = getVisibleStations();
+            drawEraRoute(ctx, visibleStations.filter(s => s.id <= 13), 'rgba(96, 165, 250, 0.65)');
+            drawEraRoute(ctx, visibleStations.filter(s => s.id >= 14 && s.id <= 26), 'rgba(248, 113, 113, 0.65)');
+            drawEraRoute(ctx, visibleStations.filter(s => s.id >= 27 && s.id <= 51), 'rgba(251, 191, 36, 0.65)');
+            drawEraRoute(ctx, visibleStations.filter(s => s.id >= 52 && s.id <= 75), 'rgba(192, 132, 252, 0.65)');
+            drawEraRoute(ctx, visibleStations.filter(s => s.id >= 76 && s.id <= 100), 'rgba(45, 212, 191, 0.65)');
+            drawEraRoute(ctx, visibleStations.filter(s => s.id >= 101 && s.id <= 130), 'rgba(244, 63, 94, 0.68)');
+            drawEraRoute(ctx, visibleStations.filter(s => s.id >= 131 && s.id <= 180), 'rgba(249, 115, 22, 0.68)');
+            drawEraRoute(ctx, visibleStations.filter(s => s.id >= 181 && s.id <= 200), 'rgba(34, 211, 238, 0.72)');
+            drawEraRoute(ctx, visibleStations.filter(s => s.id >= 201 && s.id <= 225), 'rgba(163, 230, 53, 0.75)');
 
-            const halfW = (W / 2) / zoom + 60;
-            const halfH = (H / 2) / zoom + 60;
-            const minX = state.playerX - halfW;
-            const maxX = state.playerX + halfW;
-            const minY = state.playerY - halfH;
-            const maxY = state.playerY + halfH;
-
-            // Rita endast diskreta färdlinjer när en enskild epok är vald och man zoomat in
-            if (state.eraFilter !== 'all' && zoom >= 4.5) {
-                ctx.strokeStyle = 'rgba(251, 191, 36, 0.18)';
-                ctx.lineWidth = 1.1 / zoom;
+            // 3. Rita målmarkör vid klick
+            const pScreen = worldToScreen(gameState.player.x, gameState.player.y);
+            const tScreen = worldToScreen(gameState.player.targetX, gameState.player.targetY);
+            if (Math.hypot(tScreen.x - pScreen.x, tScreen.y - pScreen.y) > 4) {
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.9)';
+                ctx.lineWidth = 2;
                 ctx.beginPath();
-                for (let i = 0; i < STATIONS.length - 1; i++) {
-                    const s1 = STATIONS[i];
-                    const s2 = STATIONS[i + 1];
-                    if (s1.era !== s2.era) continue;
-                    if (!isStationVisibleInFilter(s1) || !isStationVisibleInFilter(s2)) continue;
-                    if (
-                        (s1.x < minX && s2.x < minX) ||
-                        (s1.x > maxX && s2.x > maxX) ||
-                        (s1.y < minY && s2.y < minY) ||
-                        (s1.y > maxY && s2.y > maxY)
-                    ) continue;
-                    ctx.moveTo(s1.x, s1.y);
-                    ctx.lineTo(s2.x, s2.y);
-                }
+                ctx.arc(tScreen.x, tScreen.y, 10 + Math.sin(Date.now() * 0.008) * 3, 0, Math.PI * 2);
                 ctx.stroke();
-            }
 
-            if (state.targetX !== null && state.targetY !== null) {
-                const r = 8 / zoom;
-                ctx.strokeStyle = '#38bdf8';
-                ctx.lineWidth = 1.5 / zoom;
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+                ctx.setLineDash([4, 4]);
                 ctx.beginPath();
-                ctx.arc(state.targetX, state.targetY, r, 0, Math.PI * 2);
+                ctx.moveTo(pScreen.x, pScreen.y);
+                ctx.lineTo(tScreen.x, tScreen.y);
                 ctx.stroke();
+                ctx.setLineDash([]);
             }
 
-            let nearestIdx = null;
-            let nearestDist = Infinity;
-            const activateRadius = 22 / zoom;
-            const inView = [];
+            // 4. Rita de 225 historiska städerna på kartan
+            const time = Date.now() * 0.004;
+            visibleStations.forEach(st => {
+                const pos = worldToScreen(st.x, st.y);
+                if (pos.x < -70 || pos.x > W + 70 || pos.y < -70 || pos.y > H + 70) return;
 
-            for (let i = 0; i < STATIONS.length; i++) {
-                const st = STATIONS[i];
-                if (!isStationVisibleInFilter(st)) continue;
+                const prog = gameState.progress[st.id];
+                const found = prog ? prog.foundKeywords.length : 0;
+                const isComplete = found === 5;
+                const isNear = nearestStation && nearestStation.id === st.id;
 
-                const d = Math.hypot(state.playerX - st.x, state.playerY - st.y);
-                if (d < activateRadius && d < nearestDist) {
-                    nearestDist = d;
-                    nearestIdx = i;
+                let eraColor = '#60a5fa';
+                if (st.eraIdx === 1) eraColor = '#f87171';
+                else if (st.eraIdx === 2) eraColor = '#fbbf24';
+                else if (st.eraIdx === 3) eraColor = '#c084fc';
+                else if (st.eraIdx === 4) eraColor = '#34d399';
+                else if (st.eraIdx === 5) eraColor = '#a78bfa';
+                else if (st.eraIdx === 6) eraColor = '#2dd4bf';
+                else if (st.eraIdx === 7) eraColor = '#fb7185';
+                else if (st.eraIdx === 8) eraColor = '#fb923c';
+                else if (st.eraIdx === 9) eraColor = '#22d3ee';
+                else if (st.eraIdx >= 10) eraColor = '#a3e635';
+
+                const pinColor = isComplete ? '#10b981' : eraColor;
+                const radius = isNear ? 16 : (zoom > 3.2 ? 12 : 9);
+
+                if (isNear || !isComplete) {
+                    ctx.beginPath();
+                    ctx.arc(pos.x, pos.y, radius + (isNear ? 7 : 3) + Math.sin(time + st.id) * 2.5, 0, Math.PI * 2);
+                    ctx.fillStyle = isComplete ? 'rgba(16, 185, 129, 0.28)' : 'rgba(251, 191, 36, 0.25)';
+                    ctx.fill();
                 }
 
-                if (st.x < minX || st.x > maxX || st.y < minY || st.y > maxY) continue;
-                inView.push({ st, d, isNear: d < activateRadius });
-            }
-
-            // Klustra endast när man är kraftigt utzoomad (zoom < 2.8) så att alla städer 1–200 syns tydligt i Europa och världen
-            const clusterDist = zoom < 2.8 ? (28 / zoom) : 0;
-            const singles = [];
-            const clusters = [];
-            const used = new Array(inView.length).fill(false);
-
-            for (let i = 0; i < inView.length; i++) {
-                if (used[i]) continue;
-                const item = inView[i];
-                if (clusterDist <= 0 || item.isNear) {
-                    singles.push(item);
-                    used[i] = true;
-                    continue;
-                }
-                const group = [item];
-                used[i] = true;
-                for (let j = i + 1; j < inView.length; j++) {
-                    if (used[j] || inView[j].isNear) continue;
-                    if (Math.hypot(item.st.x - inView[j].st.x, item.st.y - inView[j].st.y) < clusterDist) {
-                        group.push(inView[j]);
-                        used[j] = true;
-                    }
-                }
-                if (group.length === 1) {
-                    singles.push(item);
-                } else {
-                    const avgX = group.reduce((s, g) => s + g.st.x, 0) / group.length;
-                    const avgY = group.reduce((s, g) => s + g.st.y, 0) / group.length;
-                    const doneCount = group.filter(g => (state.stationProgress[g.st.id]?.matched?.length || 0) === 5).length;
-                    clusters.push({ x: avgX, y: avgY, count: group.length, doneCount });
-                }
-            }
-            renderedClusters = clusters;
-
-            // Rita samlingsbubblor (kluster)
-            for (let i = 0; i < clusters.length; i++) {
-                const cl = clusters[i];
-                const r = 13 / zoom;
-                ctx.fillStyle = cl.doneCount === cl.count ? '#059669' : '#1e293b';
-                ctx.strokeStyle = '#fbbf24';
-                ctx.lineWidth = 2 / zoom;
                 ctx.beginPath();
-                ctx.arc(cl.x, cl.y, r, 0, Math.PI * 2);
+                ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#0f172a';
                 ctx.fill();
+                ctx.lineWidth = isNear ? 3.5 : 2.5;
+                ctx.strokeStyle = pinColor;
                 ctx.stroke();
 
-                ctx.fillStyle = '#fde047';
-                ctx.font = `bold ${10 / zoom}px Inter, sans-serif`;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(`+${cl.count}`, cl.x, cl.y);
-            }
-
-            // Rita enskilda städer
-            for (let i = 0; i < singles.length; i++) {
-                const { st, isNear } = singles[i];
-                const prog = state.stationProgress[st.id] || { matched: [] };
-                const isDone = prog.matched.length === 5;
-                const isStarted = prog.matched.length > 0 && !isDone;
-                const eraRing = getEraAccentColor(st.id);
-
-                const markerR = (isNear ? 12.5 : 10) / zoom;
-                ctx.fillStyle = isDone ? '#10b981' : isStarted ? '#d97706' : '#0f172a';
-                ctx.strokeStyle = isDone ? '#a7f3d0' : isNear ? '#fde047' : eraRing;
-                ctx.lineWidth = (isNear ? 2.4 : 1.8) / zoom;
-                ctx.beginPath();
-                ctx.arc(st.x, st.y, markerR, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.fillStyle = '#ffffff';
-                ctx.font = `bold ${8.5 / zoom}px Inter, sans-serif`;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(isDone ? '✓' : st.id, st.x, st.y);
-            }
-
-            // Rita namnskyltar redan från zoom >= 4.2 eller när spelaren står vid staden
-            if (zoom >= 4.2 || singles.some(v => v.isNear)) {
-                const placedBoxes = [];
-                const sortedForLabels = [...singles].sort((a, b) => a.d - b.d);
-
-                for (let i = 0; i < sortedForLabels.length; i++) {
-                    const { st, isNear } = sortedForLabels[i];
-                    if (zoom < 4.2 && !isNear) continue;
-
-                    const prog = state.stationProgress[st.id] || { matched: [] };
-                    const isDone = prog.matched.length === 5;
-                    const markerR = (isNear ? 12.5 : 10) / zoom;
-                    const labelY = st.y + markerR + 9 / zoom;
-                    const fontSize = 9.5 / zoom;
-                    const boxW = st.labelW / zoom;
-                    const boxH = 14 / zoom;
-                    const left = st.x - boxW / 2;
-                    const top = labelY - boxH / 2;
-
-                    const overlaps = placedBoxes.some(b =>
-                        left < b.right + 4 / zoom &&
-                        left + boxW > b.left - 4 / zoom &&
-                        top < b.bottom + 4 / zoom &&
-                        top + boxH > b.top - 4 / zoom
-                    );
-                    if (overlaps && !isNear) continue;
-
-                    placedBoxes.push({ left, right: left + boxW, top, bottom: top + boxH });
-
-                    ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
-                    ctx.fillRect(left, top, boxW, boxH);
-
-                    ctx.fillStyle = isDone ? '#6ee7b7' : isNear ? '#fde047' : '#f8fafc';
-                    ctx.font = `600 ${fontSize}px Inter, sans-serif`;
+                if (zoom >= 2.2) {
+                    ctx.font = `${isNear ? 14 : 11}px sans-serif`;
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
-                    ctx.fillText(st.shortName, st.x, labelY);
+                    ctx.fillText(st.icon, pos.x, pos.y + 0.5);
                 }
-            }
 
-            // Avsluta världskoordinater och uppdatera det hårdvaruaccelererade avatar-lagret
-            ctx.restore();
+                if (zoom >= 3.0 || isNear) {
+                    const label = isComplete ? `✓ ${st.shortName}` : `${st.shortName} (${found}/5)`;
+                    ctx.font = 'bold 10px sans-serif';
+                    const textW = ctx.measureText(label).width + 12;
+                    const boxY = pos.y + radius + 5;
 
-            const isMoving = (dx !== 0 || dy !== 0 || (state.targetX !== null && state.targetY !== null));
-            updateAvatarOverlay(onLand, isMoving);
+                    ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
+                    ctx.beginPath();
+                    ctx.roundRect(pos.x - textW / 2, boxY, textW, 17, 5);
+                    ctx.fill();
+                    ctx.strokeStyle = isComplete ? '#10b981' : (isNear ? '#fbbf24' : '#334155');
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
 
-            if (nearestIdx !== activeStationIndex) {
-                activeStationIndex = nearestIdx;
-                updateCityPrompt();
-            }
+                    ctx.fillStyle = isComplete ? '#6ee7b7' : '#f8fafc';
+                    ctx.fillText(label, pos.x, boxY + 8.5);
+                }
+            });
 
-            requestAnimationFrame(updateAndDraw);
+            // 5. Uppdatera utforskarens hårdvaruaccelererade SVG-lager
+            const onWater = !isPointOnLand(gameState.player.x, gameState.player.y);
+            updateAvatarOverlay(pScreen.x, pScreen.y, onWater);
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
         }
 
         // ============================================================================
-        // 8. UI, FRÅGEMODAL & NYCKELORDSRÄTTNING
+        // 8. FRÅGEMODAL & NYCKELORDSRÄTTNING
         // ============================================================================
-        function setEraFilter(era) {
-            state.eraFilter = era;
-            document.querySelectorAll('.era-filter-btn').forEach(btn => {
-                if (btn.dataset.era === era) {
-                    btn.className = 'era-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 cursor-pointer';
-                } else {
-                    btn.className = 'era-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer';
-                }
-            });
-            renderMinimap();
-        }
-        window.setEraFilter = setEraFilter;
-        function renderMinimap() {
-            const select = document.getElementById('station-select');
-            if (!select) return;
-            select.innerHTML = '<option value="">📍 Snabbhoppa till stad...</option>';
-
-            STATIONS.forEach(st => {
-                if (state.eraFilter === 'rev' && st.id > 26) return;
-                if (state.eraFilter === 'ind' && (st.id < 27 || st.id > 51)) return;
-                if (state.eraFilter === 'slav' && (st.id < 52 || st.id > 75)) return;
-                if (state.eraFilter === 'imp' && (st.id < 76 || st.id > 100)) return;
-                if (state.eraFilter === 'ww1' && (st.id < 101 || st.id > 130)) return;
-                if (state.eraFilter === 'ww2' && (st.id < 131 || st.id > 180)) return;
-                if (state.eraFilter === 'cw' && st.id < 181) return;
-
-                const prog = state.stationProgress[st.id] || { matched: [] };
-                const statusIcon = prog.matched.length === 5 ? '✓ ' : prog.matched.length > 0 ? '⏳ ' : '';
-                const opt = document.createElement('option');
-                opt.value = st.id;
-                opt.textContent = `${statusIcon}${st.shortName} (${prog.matched.length}/5)`;
-                select.appendChild(opt);
-            });
-        }
-
-        function updateTopUI() {
-            document.getElementById('coin-display').textContent = state.coins;
-            const shopCoin = document.getElementById('shop-coin-display');
-            if (shopCoin) shopCoin.textContent = state.coins;
-
-            let completedCount = 0;
-            STATIONS.forEach(st => {
-                if ((state.stationProgress[st.id]?.matched?.length || 0) === 5) completedCount++;
-            });
-
-            document.getElementById('progress-text').textContent = `${completedCount} / ${STATIONS.length}`;
-            document.getElementById('progress-bar').style.width = `${(completedCount / STATIONS.length) * 100}%`;
-
-            const badge = document.getElementById('player-rank-badge');
-            if (completedCount >= 185) badge.textContent = 'Världshistoriens Stormästare';
-            else if (completedCount >= 155) badge.textContent = 'Kalla krigets Strateg';
-            else if (completedCount >= 130) badge.textContent = 'Andra världskrigets Kännare';
-            else if (completedCount >= 95) badge.textContent = 'Imperiernas & Krigens Kännare';
-            else if (completedCount >= 70) badge.textContent = 'Människorättens Förkämpe';
-            else if (completedCount >= 45) badge.textContent = 'Industrins & Frihetens Mästare';
-            else if (completedCount >= 20) badge.textContent = 'Historisk Forskare';
-            else if (completedCount >= 5) badge.textContent = 'Upplysningsresenär';
-            else badge.textContent = 'Nyfiken Resenär';
-
-            renderMinimap();
-        }
-
-        function updateCityPrompt() {
-            const prompt = document.getElementById('city-prompt');
-            if (activeStationIndex === null) {
-                prompt.classList.add('hidden');
-                return;
-            }
-            const st = STATIONS[activeStationIndex];
-            const prog = state.stationProgress[st.id];
-            document.getElementById('prompt-era').textContent = st.era;
-            document.getElementById('prompt-geo').textContent = st.geoNote.split('•')[0].trim();
-            document.getElementById('prompt-title').textContent = `${st.icon} ${st.city}`;
-            document.getElementById('prompt-status').textContent = `${prog.matched.length} / 5 nyckelord hittade`;
-            document.getElementById('prompt-btn-text').textContent =
-                prog.matched.length === 5 ? 'Granska ditt svar ✓' : 'Utforska händelsen & svara';
-            prompt.classList.remove('hidden');
-        }
-
-        let currentModalStation = null;
+        let activeStation = null;
+        let factVisible = true;
 
         function openQuestionModal() {
-            if (activeStationIndex === null) return;
-            currentModalStation = STATIONS[activeStationIndex];
-            const prog = state.stationProgress[currentModalStation.id];
+            if (!nearestStation) return;
+            activeStation = nearestStation;
+            isModalOpen = true;
+            factVisible = true;
 
-            document.getElementById('modal-badge').textContent = `Stad ${currentModalStation.id} / ${STATIONS.length} • ${currentModalStation.era}`;
-            document.getElementById('modal-city-title').textContent = `${currentModalStation.icon} ${currentModalStation.city}`;
-            document.getElementById('modal-city-connection').textContent = currentModalStation.geoNote;
-            document.getElementById('modal-fact-text').textContent = currentModalStation.fact;
+            document.getElementById('modal-badge').textContent = `Stad ${activeStation.id} / ${STATIONS.length} • ${activeStation.era}`;
+            document.getElementById('modal-city-title').textContent = `${activeStation.icon} ${activeStation.title}`;
+            document.getElementById('modal-city-connection').textContent = `📍 ${activeStation.geoConnection}`;
+            document.getElementById('modal-fact-text').textContent = activeStation.fact;
             document.getElementById('modal-fact-text').classList.remove('hidden');
             document.getElementById('toggle-fact-btn').textContent = 'Dölj fakta';
-            document.getElementById('modal-question-text').textContent = currentModalStation.question;
-            document.getElementById('answer-input').value = prog.answer || '';
+            document.getElementById('modal-question-text').textContent = activeStation.question;
+
+            const savedProg = gameState.progress[activeStation.id] || { answerText: '', foundKeywords: [] };
+            document.getElementById('answer-input').value = savedProg.answerText || '';
 
             const fb = document.getElementById('feedback-banner');
             fb.classList.add('hidden');
 
-            renderKeywordChips();
+            renderKeywordsUI(savedProg.foundKeywords);
             document.getElementById('question-modal').classList.remove('hidden');
         }
 
         function closeQuestionModal() {
+            isModalOpen = false;
+            activeStation = null;
             document.getElementById('question-modal').classList.add('hidden');
-            if (document.activeElement && document.activeElement.blur) {
-                document.activeElement.blur();
-            }
-            lastFrameTime = performance.now();
-            updateCityPrompt();
         }
 
         function toggleFact() {
-            const p = document.getElementById('modal-fact-text');
+            factVisible = !factVisible;
+            const el = document.getElementById('modal-fact-text');
             const btn = document.getElementById('toggle-fact-btn');
-            if (p.classList.contains('hidden')) {
-                p.classList.remove('hidden');
+            if (factVisible) {
+                el.classList.remove('hidden');
                 btn.textContent = 'Dölj fakta';
             } else {
-                p.classList.add('hidden');
+                el.classList.add('hidden');
                 btn.textContent = 'Visa fakta';
             }
         }
 
-        function renderKeywordChips() {
-            if (!currentModalStation) return;
-            const prog = state.stationProgress[currentModalStation.id];
-            const list = document.getElementById('keywords-list');
-            list.innerHTML = '';
+        function renderKeywordsUI(foundIndices) {
+            const listEl = document.getElementById('keywords-list');
+            listEl.innerHTML = '';
 
-            currentModalStation.keywords.forEach((kw, idx) => {
-                const found = prog.matched.includes(idx);
+            activeStation.keywords.forEach((kw, idx) => {
+                const isFound = foundIndices.includes(idx);
                 const chip = document.createElement('span');
-                chip.className = `px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border ${
-                    found
-                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                        : 'bg-slate-900 text-slate-400 border-slate-700'
-                }`;
-                chip.innerHTML = found
-                    ? `<span>✓</span><span>${kw.label}</span>`
-                    : `<span>🔒</span><span>Nyckelord #${idx + 1}</span>`;
-                list.appendChild(chip);
+                chip.className = isFound
+                    ? 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 flex items-center gap-1.5'
+                    : 'px-3 py-1 rounded-full text-xs font-medium bg-slate-900 text-slate-500 border border-slate-800 flex items-center gap-1.5';
+                chip.innerHTML = isFound ? `<span>✅</span><span>${kw.label}</span>` : `<span>🔒</span><span>Nyckelord ${idx + 1}</span>`;
+                listEl.appendChild(chip);
             });
 
-            const pts = prog.matched.length * 10 + (prog.bonusAwarded ? 10 : 0);
-            document.getElementById('modal-keyword-score').textContent = `${prog.matched.length} / 5 hittade (${pts} p)`;
+            const points = foundIndices.length * 10 + (foundIndices.length === 5 ? 10 : 0);
+            document.getElementById('modal-keyword-score').textContent = `${foundIndices.length} / 5 hittade (${points} p)`;
         }
 
         function evaluateAnswer() {
-            if (!currentModalStation) return;
-            const input = document.getElementById('answer-input').value.trim();
-            const normalized = input.toLowerCase();
-            const prog = state.stationProgress[currentModalStation.id];
-            prog.answer = input;
+            if (!activeStation) return;
+            const rawText = document.getElementById('answer-input').value.trim();
+            const lowerText = rawText.toLowerCase();
 
-            let newlyMatched = 0;
-            currentModalStation.keywords.forEach((kw, idx) => {
-                if (!prog.matched.includes(idx)) {
-                    const hit = kw.stems.some(stem => normalized.includes(stem.toLowerCase()));
-                    if (hit) {
-                        prog.matched.push(idx);
-                        newlyMatched++;
-                    }
-                }
+            const prevProg = gameState.progress[activeStation.id] || { answerText: '', foundKeywords: [] };
+            const previouslyFound = new Set(prevProg.foundKeywords);
+            const newlyFoundSet = new Set(previouslyFound);
+
+            activeStation.keywords.forEach((kw, idx) => {
+                const matched = kw.stems.some(stem => lowerText.includes(stem.toLowerCase()));
+                if (matched) newlyFoundSet.add(idx);
             });
 
-            let earned = newlyMatched * 10;
-            let bonusText = '';
-            if (prog.matched.length === 5 && !prog.bonusAwarded) {
-                prog.bonusAwarded = true;
-                earned += 10;
-                bonusText = ' + 10 bonuspoäng för alla 5 nyckelord!';
-            }
+            const updatedFound = Array.from(newlyFoundSet).sort((a, b) => a - b);
+            const oldScore = previouslyFound.size * 10 + (previouslyFound.size === 5 ? 10 : 0);
+            const newScore = updatedFound.length * 10 + (updatedFound.length === 5 ? 10 : 0);
+            const earnedCoins = Math.max(0, newScore - oldScore);
 
-            state.coins += earned;
-            saveGame();
-            updateTopUI();
-            renderKeywordChips();
+            gameState.coins += earnedCoins;
+            gameState.progress[activeStation.id] = { answerText: rawText, foundKeywords: updatedFound };
+
+            saveState();
+            updateHeaderUI();
+            populateStationDropdown();
+            renderKeywordsUI(updatedFound);
 
             const fb = document.getElementById('feedback-banner');
-            fb.classList.remove('hidden');
-            if (earned > 0) {
-                fb.className = 'mt-3 p-2.5 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-                fb.textContent = `🎉 Snyggt! Du hittade ${newlyMatched} nya nyckelord och tjänade +${earned} poäng${bonusText}`;
-            } else if (prog.matched.length === 5) {
-                fb.className = 'mt-3 p-2.5 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-                fb.textContent = '✅ Du har redan klarat alla 5 nyckelord på denna stad! Utforska nästa plats på kartan.';
+            fb.classList.remove('hidden', 'bg-emerald-950/80', 'text-emerald-300', 'border-emerald-500/40', 'bg-amber-950/80', 'text-amber-300', 'border-amber-500/40');
+
+            if (updatedFound.length === 5) {
+                fb.classList.add('bg-emerald-950/80', 'text-emerald-300', 'border', 'border-emerald-500/40');
+                fb.innerHTML = earnedCoins > 0
+                    ? `🎉 <strong>Fantastiskt!</strong> Alla 5 nyckelord hittade! Du tjänade <strong>+${earnedCoins} 🪙</strong>!`
+                    : `✅ <strong>Full pott!</strong> Du har redan klarat alla 5 nyckelord för den här platsen.`;
+            } else if (earnedCoins > 0) {
+                fb.classList.add('bg-emerald-950/80', 'text-emerald-300', 'border', 'border-emerald-500/40');
+                fb.innerHTML = `👍 <strong>Bra jobbat!</strong> Du hittade nya nyckelord och fick <strong>+${earnedCoins} 🪙</strong>. Försök få med resten för bonuspoäng!`;
             } else {
-                fb.className = 'mt-3 p-2.5 rounded-lg text-xs font-medium bg-amber-500/20 text-amber-200 border border-amber-500/40';
-                fb.textContent = `💡 Du har ${prog.matched.length} av 5 nyckelord. Läs bakgrundstexten noga och lägg till fler detaljer!`;
+                fb.classList.add('bg-amber-950/80', 'text-amber-300', 'border', 'border-amber-500/40');
+                fb.innerHTML = `💡 <strong>Tips:</strong> Läs faktarutan ovan igen och försök få med fler centrala begrepp, personer eller orsaker i ditt svar.`;
             }
         }
 
         function showHint() {
-            if (!currentModalStation) return;
-            const prog = state.stationProgress[currentModalStation.id];
-            const missingIdx = currentModalStation.keywords.findIndex((_, i) => !prog.matched.includes(i));
+            if (!activeStation) return;
+            const prevProg = gameState.progress[activeStation.id] || { foundKeywords: [] };
+            const missingIdx = [0, 1, 2, 3, 4].find(i => !prevProg.foundKeywords.includes(i));
             const fb = document.getElementById('feedback-banner');
-            fb.classList.remove('hidden');
-            fb.className = 'mt-3 p-2.5 rounded-lg text-xs font-medium bg-sky-500/20 text-sky-200 border border-sky-500/40';
-            if (missingIdx === -1) {
-                fb.textContent = '🌟 Du har redan hittat alla 5 nyckelord!';
+            fb.classList.remove('hidden', 'bg-emerald-950/80', 'text-emerald-300', 'border-emerald-500/40');
+            fb.classList.add('bg-amber-950/80', 'text-amber-300', 'border', 'border-amber-500/40');
+
+            if (missingIdx === undefined) {
+                fb.innerHTML = `✨ Du har redan hittat alla 5 nyckelord här!`;
             } else {
-                const hintLabel = currentModalStation.keywords[missingIdx].label;
-                fb.textContent = `💡 Ledtråd för nyckelord #${missingIdx + 1}: Försök få med något om "${hintLabel.split('(')[0].trim()}".`;
+                const kw = activeStation.keywords[missingIdx];
+                fb.innerHTML = `💡 <strong>Ledtråd för nyckelord ${missingIdx + 1}:</strong> Försök beskriva <em>"${kw.label}"</em> med egna ord i ditt svar.`;
             }
         }
 
-        window.openQuestionModal = openQuestionModal;
-        window.closeQuestionModal = closeQuestionModal;
-        window.toggleFact = toggleFact;
-        window.evaluateAnswer = evaluateAnswer;
-        window.showHint = showHint;
+        // ============================================================================
+        // 9. STILBUTIKEN
+        // ============================================================================
+        let currentShopCat = 'hat';
+
         function openShop() {
-            document.getElementById('shop-coin-display').textContent = state.coins;
-            document.getElementById('shop-msg').textContent = '';
-            renderShopItems();
-            updateEquippedLabels();
-            drawShopPreview();
+            isModalOpen = true;
             document.getElementById('shop-modal').classList.remove('hidden');
+            document.getElementById('shop-msg').textContent = '';
+            updateShopUI();
         }
 
         function closeShop() {
+            isModalOpen = false;
             document.getElementById('shop-modal').classList.add('hidden');
         }
 
         function setShopCategory(cat) {
-            activeShopCat = cat;
-            document.querySelectorAll('.shop-tab').forEach(tab => {
-                if (tab.dataset.cat === cat) {
-                    tab.className = 'shop-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer';
+            currentShopCat = cat;
+            document.querySelectorAll('.shop-tab').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'shop-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer';
                 } else {
-                    tab.className = 'shop-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer';
+                    btn.className = 'shop-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer';
                 }
             });
             renderShopItems();
         }
-        window.openShop = openShop;
-        window.closeShop = closeShop;
-        window.setShopCategory = setShopCategory;
 
-        let activeShopCat = 'hat';
+        function updateShopUI() {
+            document.getElementById('shop-coin-display').textContent = gameState.coins;
+            const getName = id => (SHOP_ITEMS.find(i => i.id === id) || { name: 'Ingen' }).name;
+            document.getElementById('eq-hat').textContent = getName(gameState.equipped.hat);
+            document.getElementById('eq-outfit').textContent = getName(gameState.equipped.outfit);
+            document.getElementById('eq-acc').textContent = getName(gameState.equipped.acc);
+            document.getElementById('eq-pet').textContent = getName(gameState.equipped.pet);
+
+            const pCanvas = document.getElementById('previewCanvas');
+            const pCtx = pCanvas.getContext('2d');
+            pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+            drawExplorer(pCtx, 85, 165, 1, 0, gameState.equipped, 2.2, false);
+
+            renderShopItems();
+        }
 
         function renderShopItems() {
             const grid = document.getElementById('shop-items-grid');
-            if (!grid) return;
             grid.innerHTML = '';
-            const items = SHOP_ITEMS.filter(it => it.cat === activeShopCat);
+            const items = SHOP_ITEMS.filter(i => i.category === currentShopCat);
 
             items.forEach(item => {
-                const owned = state.ownedItems.includes(item.id);
-                const equipped = state.equipped[item.cat] === item.id;
+                const owned = gameState.ownedItems.includes(item.id);
+                const equipped = gameState.equipped[item.category] === item.id;
+                const canAfford = gameState.coins >= item.price;
 
                 const card = document.createElement('div');
-                card.className = `p-3.5 rounded-xl border flex flex-col justify-between gap-2.5 transition ${
-                    equipped
-                        ? 'bg-indigo-950/60 border-indigo-400'
-                        : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'
+                card.className = `p-3.5 rounded-xl border transition flex flex-col justify-between gap-2.5 ${
+                    equipped ? 'bg-indigo-950/60 border-indigo-400' : 'bg-slate-950/90 border-slate-800'
                 }`;
 
-                card.innerHTML = `
-                    <div class="flex items-start gap-2.5">
-                        <span class="text-2xl">${item.icon}</span>
-                        <div>
-                            <div class="font-bold text-sm text-white">${item.name}</div>
-                            <p class="text-[11px] text-slate-400 leading-snug">${item.desc}</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center justify-between pt-1 border-t border-slate-800/80">
-                        <span class="text-xs font-bold ${owned ? 'text-emerald-400' : 'text-amber-300'}">
-                            ${owned ? 'Ägd' : `🪙 ${item.price} p`}
-                        </span>
-                        <button class="px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                            equipped
-                                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                                : owned
-                                ? 'bg-indigo-600 hover:bg-indigo-500 text-white'
-                                : state.coins >= item.price
-                                ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
-                                : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                        }">${equipped ? 'Används ✓' : owned ? 'Ta på' : 'Köp'}</button>
-                    </div>
-                `;
+                let btnHtml = '';
+                if (equipped) {
+                    btnHtml = `<button disabled class="w-full py-1.5 rounded-lg bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold">✓ Påtagen</button>`;
+                } else if (owned) {
+                    btnHtml = `<button onclick="equipItem('${item.id}')" class="w-full py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition cursor-pointer">Ta på</button>`;
+                } else {
+                    btnHtml = `<button onclick="buyItem('${item.id}')" ${canAfford ? '' : 'disabled'} class="w-full py-1.5 rounded-lg text-xs font-bold transition ${
+                        canAfford ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                    }">Köp för ${item.price} 🪙</button>`;
+                }
 
-                const btn = card.querySelector('button');
-                btn.onclick = () => handleShopAction(item);
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xl">${item.icon}</span>
+                            <span class="text-xs font-bold ${owned ? 'text-emerald-400' : 'text-amber-300'}">${owned ? 'Ägd' : item.price + ' 🪙'}</span>
+                        </div>
+                        <h4 class="font-bold text-sm text-white">${item.name}</h4>
+                        <p class="text-[11px] text-slate-400 leading-snug mt-0.5">${item.desc}</p>
+                    </div>
+                    ${btnHtml}
+                `;
                 grid.appendChild(card);
             });
         }
 
-        function handleShopAction(item) {
-            const msg = document.getElementById('shop-msg');
-            if (state.ownedItems.includes(item.id)) {
-                state.equipped[item.cat] = item.id;
-                msg.textContent = `✨ Du tog på dig: ${item.name}`;
-            } else if (state.coins >= item.price) {
-                state.coins -= item.price;
-                state.ownedItems.push(item.id);
-                state.equipped[item.cat] = item.id;
-                msg.textContent = `🎉 Du köpte och tog på dig ${item.name}!`;
-            } else {
-                msg.textContent = '⚠️ Inte tillräckligt med poäng – svara på fler historiska frågor!';
-                return;
-            }
-            saveGame();
-            updateTopUI();
-            renderShopItems();
-            updateEquippedLabels();
-            drawShopPreview();
+        function buyItem(itemId) {
+            const item = SHOP_ITEMS.find(i => i.id === itemId);
+            if (!item || gameState.ownedItems.includes(itemId) || gameState.coins < item.price) return;
+
+            gameState.coins -= item.price;
+            gameState.ownedItems.push(item.id);
+            gameState.equipped[item.category] = item.id;
+
+            saveState();
+            updateHeaderUI();
+            updateShopUI();
+            document.getElementById('shop-msg').textContent = `🎉 Du köpte och tog på dig ${item.name}!`;
         }
 
-        function updateEquippedLabels() {
-            const getName = (id) => SHOP_ITEMS.find(i => i.id === id)?.name || 'Ingen';
-            document.getElementById('eq-hat').textContent = getName(state.equipped.hat);
-            document.getElementById('eq-outfit').textContent = getName(state.equipped.outfit);
-            document.getElementById('eq-acc').textContent = getName(state.equipped.acc);
-            document.getElementById('eq-pet').textContent = getName(state.equipped.pet);
+        function equipItem(itemId) {
+            const item = SHOP_ITEMS.find(i => i.id === itemId);
+            if (!item || !gameState.ownedItems.includes(itemId)) return;
+
+            gameState.equipped[item.category] = item.id;
+            saveState();
+            updateShopUI();
+            document.getElementById('shop-msg').textContent = `✨ Bytte till ${item.name}.`;
         }
 
-        function drawShopPreview() {
-            const pCanvas = document.getElementById('previewCanvas');
-            const pCtx = pCanvas.getContext('2d');
-            pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+        // ============================================================================
+        // 10. TOPPBAR & HISTORISK RANG
+        // ============================================================================
+        function updateHeaderUI() {
+            document.getElementById('coin-display').textContent = gameState.coins;
+            const total = STATIONS.length;
+            let completed = 0;
+            STATIONS.forEach(st => {
+                const p = gameState.progress[st.id];
+                if (p && p.foundKeywords.length === 5) completed++;
+            });
 
-            pCtx.strokeStyle = '#334155';
-            pCtx.lineWidth = 2;
-            pCtx.beginPath();
-            pCtx.moveTo(20, 175);
-            pCtx.lineTo(140, 175);
-            pCtx.stroke();
+            document.getElementById('progress-text').textContent = `${completed} / ${total}`;
+            document.getElementById('progress-bar').style.width = `${(completed / total) * 100}%`;
 
-            drawCharacter(pCtx, 85, 172, 1.5, 1, 0, state.equipped);
+            const badge = document.getElementById('player-rank-badge');
+            if (completed >= 200) badge.textContent = 'Världshistorisk Stormästare 🏆';
+            else if (completed >= 150) badge.textContent = 'Världskrigshistoriker 🎖️';
+            else if (completed >= 100) badge.textContent = 'Imperie- & Världshistoriker 🌐';
+            else if (completed >= 60) badge.textContent = 'Global Frihetskämpe ✊';
+            else if (completed >= 30) badge.textContent = 'Industri- & Frihetspionjär ⚙️';
+            else if (completed >= 10) badge.textContent = 'Upplysningsfilosof 📜';
+            else badge.textContent = 'Nyfiken Resenär 🧭';
         }
 
-        function initGame() {
-            buildLandMask();
-            loadGame();
-            resizeCanvas();
-            const sub = document.getElementById('version-subtitle');
-            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} städer (inkl. 181–200 Kalla kriget) • v6.2`;
-            updateTopUI();
-            const lbl = document.getElementById('zoom-level-label');
-            if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
-            lastFrameTime = performance.now();
-            requestAnimationFrame(updateAndDraw);
-        }
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initGame);
-        } else {
-            initGame();
-        }
+        // Starta spelet
+        loadState();
+        updateHeaderUI();
+        populateStationDropdown();
+        updateRegionIndicator();
+        requestAnimationFrame(gameLoop);
     </script>
 </body>
 </html>
