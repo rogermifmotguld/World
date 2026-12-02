@@ -101,8 +101,43 @@
             border-radius: 12px;
             border: 1px solid #1e293b;
             align-items: center;
-            max-height: calc(100vh - 170px);
-            overflow-y: auto;
+        }
+        #zoom-controls .region-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 32px);
+            gap: 5px;
+        }
+        #zoom-controls button {
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            background: #1e293b;
+            color: #ffffff;
+            border: 1px solid #334155;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #zoom-controls button:hover { background: #334155; }
+        #region-box {
+            position: absolute;
+            top: 96px;
+            left: 12px;
+            z-index: 25;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(2, 6, 23, 0.92);
+            padding: 6px 12px;
+            border-radius: 12px;
+            border: 1px solid #1e293b;
+            font-size: 12px;
+        }
+        @media (max-width: 639px) {
+            #region-box, #player-rank-badge { display: none !important; }
         }
         #zoom-controls button {
             width: 32px;
@@ -177,7 +212,7 @@
                     <h1 class="font-historic text-base sm:text-xl font-bold text-amber-400 tracking-wide leading-tight">
                         Revolutionsresan
                     </h1>
-                    <span id="player-rank-badge" class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                    <span id="player-rank-badge" class="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
                         Nyfiken Resenär
                     </span>
                 </div>
@@ -233,30 +268,30 @@
 
         <!-- Kartkontroller (Zoom & Regionhopp) till höger -->
         <div id="zoom-controls" class="absolute top-24 right-3 z-20 flex flex-col gap-1.5 bg-slate-950/92 p-1.5 rounded-xl border border-slate-800 shadow-lg items-center">
-            <button type="button" onclick="changeZoom(1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma in">+</button>
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="changeZoom(1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma in">+</button>
+                <button type="button" onclick="changeZoom(-1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma ut">−</button>
+            </div>
             <span id="zoom-level-label" class="text-[10px] font-bold text-amber-300 select-none">5.2x</span>
-            <button type="button" onclick="changeZoom(-1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma ut">−</button>
             <div class="h-px w-full bg-slate-800 my-0.5"></div>
-            <button type="button" onclick="flyToRegion('europe')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-blue-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Frankrike (Franska rev. 1–13)">🇫🇷</button>
-            <button type="button" onclick="flyToRegion('america')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Amerika (Amerikanska rev. 14–26)">🇺🇸</button>
-            <button type="button" onclick="flyToRegion('britain')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-amber-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Storbritannien & Sverige (Industriella rev. 27–51)">🇬🇧</button>
-            <button type="button" onclick="flyToRegion('africa')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-purple-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Västafrika & Karibien (Triangelhandeln & Slaveriet 52–75)">🌍</button>
-            <button type="button" onclick="flyToRegion('civilrights')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-emerald-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till USA:s sydstater (Medborgarrättsrörelsen 70–73)">✊</button>
-            <button type="button" onclick="flyToRegion('southafrica')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-orange-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Södra Afrika (Boerkriget, Rhodes & Apartheid 87–92)">🦁</button>
-            <button type="button" onclick="flyToRegion('empire')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-teal-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Suez, Indien & Australien (Imperialismen 76–100)">🌏</button>
-            <button type="button" onclick="flyToRegion('ww1')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Centraleuropa & Balkan (Första världskriget 101–130)">🪖</button>
-            <button type="button" onclick="flyToRegion('ww2')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-orange-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Europa & Stilla havet (Andra världskriget 131–180)">🎖️</button>
-            <button type="button" onclick="flyToRegion('cw')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-cyan-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Berlin, Kuba & Europa (Kalla kriget 181–200)">❄️</button>
-            <button type="button" onclick="flyToRegion('ren')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-lime-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Florens, Paris & Sverige (Renässans, Upplysning & Frihetstid 201–225)">🎨</button>
-            <button type="button" onclick="flyToRegion('ant')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-yellow-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Rom & Aten (Antiken: Romarriket & Grekland 226–265)">🏛️</button>
+            <div class="region-grid">
+                <button type="button" onclick="flyToRegion('europe')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-blue-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Frankrike (Franska rev. 1–13)">🇫🇷</button>
+                <button type="button" onclick="flyToRegion('america')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Amerika (Amerikanska rev. 14–26)">🇺🇸</button>
+                <button type="button" onclick="flyToRegion('britain')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-amber-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Storbritannien & Sverige (Industriella rev. 27–51)">🇬🇧</button>
+                <button type="button" onclick="flyToRegion('africa')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-purple-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Västafrika & Karibien (Triangelhandeln & Slaveriet 52–75)">🌍</button>
+                <button type="button" onclick="flyToRegion('civilrights')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-emerald-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till USA:s sydstater (Medborgarrättsrörelsen 70–73)">✊</button>
+                <button type="button" onclick="flyToRegion('southafrica')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-orange-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Södra Afrika (Boerkriget, Rhodes & Apartheid 87–92)">🦁</button>
+                <button type="button" onclick="flyToRegion('empire')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-teal-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Suez, Indien & Australien (Imperialismen 76–100)">🌏</button>
+                <button type="button" onclick="flyToRegion('ww1')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Centraleuropa & Balkan (Första världskriget 101–130)">🪖</button>
+                <button type="button" onclick="flyToRegion('ww2')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-orange-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Europa & Stilla havet (Andra världskriget 131–180)">🎖️</button>
+                <button type="button" onclick="flyToRegion('cw')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-cyan-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Berlin, Kuba & Europa (Kalla kriget 181–200)">❄️</button>
+                <button type="button" onclick="flyToRegion('ren')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-lime-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Florens, Paris & Sverige (Renässans, Upplysning & Frihetstid 201–225)">🎨</button>
+                <button type="button" onclick="flyToRegion('ant')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-yellow-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Rom & Aten (Antiken: Romarriket & Grekland 226–265)">🏛️</button>
+            </div>
         </div>
 
         <!-- Region & Koordinat-indikator uppe till vänster -->
-        <div id="region-box" class="hidden sm:flex absolute top-24 left-3 z-20 pointer-events-auto items-center gap-2.5 bg-slate-950/92 px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs shadow">
-            <span id="region-flag" class="text-base">🇫🇷</span>
-            <div>
-                <div id="region-title" class="font-bold text-slate-200">Europa • Frankrike</div>
-                <div id="region-sub" class="text-[10px] text-slate-400">Klicka på en stad eller dra/scrolla på kartan</div>
+        <div id="region-box" class="flex absolute top-24 left-3 z-20 pointer-events-auto items-center gap-2.5 bg-slate-950/92 px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs shadow">
             </div>
             <button type="button" onclick="flyToRegion('ant')" class="ml-1 px-2.5 py-1 rounded-lg bg-yellow-500/20 hover:bg-yellow-500/35 text-yellow-300 border border-yellow-400/40 font-bold text-[11px] cursor-pointer transition" title="Visa de nya frågorna 226–265 om Antiken direkt">
                 🏛️ Antiken (226–265)
@@ -301,7 +336,7 @@
             <div class="bg-gradient-to-r from-slate-950 to-slate-900 px-5 py-4 border-b border-slate-800 flex items-center justify-between">
                 <div class="flex items-center gap-2.5 flex-wrap">
                     <span id="modal-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                        Stad 1 / 225
+                        Stad 1 / 265
                     </span>
                     <div>
                         <h3 id="modal-city-title" class="font-historic text-base sm:text-lg font-bold text-white leading-tight">
