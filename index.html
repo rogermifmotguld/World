@@ -75,10 +75,10 @@
             top: 10px;
             left: 50%;
             transform: translateX(-50%);
-            z-index: 20;
+            z-index: 35;
             width: 96%;
-            max-width: 1020px;
-            background: rgba(2, 6, 23, 0.92);
+            max-width: 1280px;
+            background: rgba(2, 6, 23, 0.94);
             padding: 6px 12px;
             border-radius: 12px;
             border: 1px solid #1e293b;
@@ -86,13 +86,13 @@
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            gap: 6px;
         }
         #zoom-controls {
             position: absolute;
-            top: 62px;
+            top: 96px;
             right: 12px;
-            z-index: 20;
+            z-index: 25;
             display: flex;
             flex-direction: column;
             gap: 6px;
@@ -101,7 +101,7 @@
             border-radius: 12px;
             border: 1px solid #1e293b;
             align-items: center;
-            max-height: calc(100vh - 140px);
+            max-height: calc(100vh - 170px);
             overflow-y: auto;
         }
         #zoom-controls button {
@@ -121,9 +121,9 @@
         #zoom-controls button:hover { background: #334155; }
         #region-box {
             position: absolute;
-            top: 62px;
+            top: 96px;
             left: 12px;
-            z-index: 20;
+            z-index: 25;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -181,7 +181,7 @@
                         Nyfiken Resenär
                     </span>
                 </div>
-                <p id="version-subtitle" class="text-[11px] text-amber-300/90 font-medium">Världskarta • 225 städer (inkl. 201–225 Renässans & Upplysning) • v7.0</p>
+                <p id="version-subtitle" class="text-[11px] text-amber-300/90 font-medium">Världskarta • 265 städer (inkl. 226–265 Antiken: Rom & Grekland) • v8.0</p>
             </div>
         </div>
 
@@ -189,7 +189,7 @@
         <div class="flex items-center gap-3 bg-slate-900/90 px-3.5 py-1.5 rounded-full border border-slate-700/80">
             <div class="text-xs">
                 <span class="text-slate-400">Städer:</span>
-                <span id="progress-text" class="font-bold text-emerald-400">0 / 225</span>
+                <span id="progress-text" class="font-bold text-emerald-400">0 / 265</span>
             </div>
             <div class="w-16 sm:w-28 h-2 bg-slate-800 rounded-full overflow-hidden">
                 <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500" style="width: 0%"></div>
@@ -213,9 +213,9 @@
     <main id="map-container" class="relative flex-1 w-full overflow-hidden bg-[#0b192c] flex flex-col">
         
         <!-- Ren & kompakt epok- och stadsväljare högst upp -->
-        <div id="top-filter-bar" class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 w-[96%] max-w-6xl bg-slate-950/92 px-3 py-1.5 rounded-xl border border-slate-800/90 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+        <div id="top-filter-bar" class="absolute top-2.5 left-1/2 -translate-x-1/2 z-30 w-[96%] max-w-7xl bg-slate-950/92 px-3 py-1.5 rounded-xl border border-slate-800/90 flex flex-wrap items-center justify-between gap-2 shadow-lg">
             <div class="flex items-center gap-1 flex-wrap">
-                <button type="button" onclick="setEraFilter('all')" class="era-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 cursor-pointer" data-era="all">Alla (225)</button>
+                <button type="button" onclick="setEraFilter('all')" class="era-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 cursor-pointer" data-era="all">Alla (265)</button>
                 <button type="button" onclick="setEraFilter('rev')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-blue-300 hover:bg-slate-700 cursor-pointer" data-era="rev">1–26 Rev.</button>
                 <button type="button" onclick="setEraFilter('ind')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-amber-300 hover:bg-slate-700 cursor-pointer" data-era="ind">27–51 Ind.</button>
                 <button type="button" onclick="setEraFilter('slav')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-purple-300 hover:bg-slate-700 cursor-pointer" data-era="slav">52–75 Slav.</button>
@@ -224,6 +224,7 @@
                 <button type="button" onclick="setEraFilter('ww2')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-orange-300 hover:bg-slate-700 cursor-pointer" data-era="ww2">131–180 VK2</button>
                 <button type="button" onclick="setEraFilter('cw')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-cyan-300 hover:bg-slate-700 cursor-pointer" data-era="cw">181–200 Kalla kriget</button>
                 <button type="button" onclick="setEraFilter('ren')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-lime-300 hover:bg-slate-700 cursor-pointer" data-era="ren">201–225 Renässans & Upplysn.</button>
+                <button type="button" onclick="setEraFilter('ant')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-yellow-300 hover:bg-slate-700 cursor-pointer" data-era="ant">226–265 Antiken (Rom & Grekland)</button>
             </div>
             <select id="station-select" onchange="if(this.value) jumpToStation(Number(this.value))" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1 outline-none focus:border-amber-400 max-w-[190px] sm:max-w-[230px] cursor-pointer">
                 <option value="">📍 Snabbhoppa till stad...</option>
@@ -231,7 +232,7 @@
         </div>
 
         <!-- Kartkontroller (Zoom & Regionhopp) till höger -->
-        <div id="zoom-controls" class="absolute top-16 right-3 z-20 flex flex-col gap-1.5 bg-slate-950/92 p-1.5 rounded-xl border border-slate-800 shadow-lg items-center">
+        <div id="zoom-controls" class="absolute top-24 right-3 z-20 flex flex-col gap-1.5 bg-slate-950/92 p-1.5 rounded-xl border border-slate-800 shadow-lg items-center">
             <button type="button" onclick="changeZoom(1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma in">+</button>
             <span id="zoom-level-label" class="text-[10px] font-bold text-amber-300 select-none">5.2x</span>
             <button type="button" onclick="changeZoom(-1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-base flex items-center justify-center cursor-pointer" title="Zooma ut">−</button>
@@ -247,17 +248,18 @@
             <button type="button" onclick="flyToRegion('ww2')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-orange-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Europa & Stilla havet (Andra världskriget 131–180)">🎖️</button>
             <button type="button" onclick="flyToRegion('cw')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-cyan-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Berlin, Kuba & Europa (Kalla kriget 181–200)">❄️</button>
             <button type="button" onclick="flyToRegion('ren')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-lime-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Florens, Paris & Sverige (Renässans, Upplysning & Frihetstid 201–225)">🎨</button>
+            <button type="button" onclick="flyToRegion('ant')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-yellow-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Rom & Aten (Antiken: Romarriket & Grekland 226–265)">🏛️</button>
         </div>
 
         <!-- Region & Koordinat-indikator uppe till vänster -->
-        <div id="region-box" class="hidden sm:flex absolute top-16 left-3 z-20 pointer-events-auto items-center gap-2.5 bg-slate-950/92 px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs shadow">
+        <div id="region-box" class="hidden sm:flex absolute top-24 left-3 z-20 pointer-events-auto items-center gap-2.5 bg-slate-950/92 px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs shadow">
             <span id="region-flag" class="text-base">🇫🇷</span>
             <div>
                 <div id="region-title" class="font-bold text-slate-200">Europa • Frankrike</div>
                 <div id="region-sub" class="text-[10px] text-slate-400">Klicka på en stad eller dra/scrolla på kartan</div>
             </div>
-            <button type="button" onclick="flyToRegion('ren')" class="ml-1 px-2.5 py-1 rounded-lg bg-lime-500/20 hover:bg-lime-500/35 text-lime-300 border border-lime-400/40 font-bold text-[11px] cursor-pointer transition" title="Visa de nya frågorna 201–225 direkt">
-                🎨 Renässans & Upplysn. (201–225)
+            <button type="button" onclick="flyToRegion('ant')" class="ml-1 px-2.5 py-1 rounded-lg bg-yellow-500/20 hover:bg-yellow-500/35 text-yellow-300 border border-yellow-400/40 font-bold text-[11px] cursor-pointer transition" title="Visa de nya frågorna 226–265 om Antiken direkt">
+                🏛️ Antiken (226–265)
             </button>
         </div>
 
@@ -500,7 +502,7 @@
                 landMaskCtx.closePath();
                 landMaskCtx.fill();
             }
-            // Säkerställ att alla 225 historiska städer räknas som land
+            // Säkerställ att alla historiska städer räknas som land
             if (typeof STATIONS !== 'undefined') {
                 for (const st of STATIONS) {
                     landMaskCtx.beginPath();
@@ -638,7 +640,7 @@
         }
 
         // ============================================================================
-        // 2. ALLA 225 HISTORISKA STÄDER (KOMPAKT FORMAT)
+        // 2. ALLA 265 HISTORISKA STÄDER (KOMPAKT FORMAT)
         // ============================================================================
         const ERAS = [
             "Franska revolutionen",
@@ -653,7 +655,9 @@
             "Kalla kriget",
             "Renässansen & Upptäcktsresorna",
             "Vetenskapliga revolutionen & Upplysningen",
-            "Frihetstiden & Gustavianska tiden"
+            "Frihetstiden & Gustavianska tiden",
+            "Antiken: Romarriket",
+            "Antiken: Grekland"
         ];
 
         const STATIONS_PACKED = [
@@ -881,7 +885,47 @@
             [222,12,"Jokkmokk (Lappmarken) – Nyodlingen i Norrland","222. Lappmarken (Nyodling i Norrland)","Norrland, Sverige • Skattefrihet gav fasta bosättningar men skapade konflikter med samerna","🌲",19.8229,66.6069,"Ungdomar erbjöds skattefrihet för att bryta ny mark i Lappmarken, vilket ledde till de första fasta jordbruksbosättningarna där men också till konflikter med samerna om betesmarker och fiskevatten.","Vilka effekter fick nyodlingen i Norrland under 1700-talet?",[["Skattefrihet för att bryta ny mark",["skattefrihet","bryta","ny mark","nyodling"]],["Lappmarken / Norrland",["lappmark","norrland"]],["Första fasta jordbruksbosättningarna",["fasta","bosättning","jordbruk","nybyggar"]],["Konflikter med samerna",["konflikt","samer","samerna"]],["Om betesmarker och fiskevatten",["betesmark","fiskevatten","renbet"]]]],
             [223,12,"Stockholm (Riddarhuset) – Tryckfrihetsförordningen 1766","223. Tryckfriheten 1766","Sverige • Världens första tryckfrihetsgrundlag och Olof Dalins Then Swänska Argus","📰",18.0655,59.3258,"Sverige införde världens första tryckfrihetsgrundlag, vilket skapade en bredare läsande och debatterande publik genom skrifter som Olof Dalins Then Swänska Argus.","Vad var unikt med den svenska tryckfrihetsförordningen från 1766?",[["Världens första tryckfrihetsgrundlag",["världens första","första","tryckfrihet","grundlag","1766"]],["Censuren avskaffades",["censur","avskaffa","fri"]],["Bredare läsande & debatterande publik",["läsande","debatt","publik","offentlig"]],["Olof Dalin",["dalin","olof"]],["Then Swänska Argus",["argus","swänska"]]]],
             [224,12,"Göteborg – Gregorianska kalendern & Ostindiska Kompaniet","224. Göteborg (Ostindiska Kompaniet)","Västkusten, Sverige • Kalenderreformen 1753 och lönsam handel med te, porslin och siden från Kina","⛵",11.9746,57.7089,"Sverige övergick från den julianska till den gregorianska kalendern i februari 1753 genom att ta bort 11 dagar. Svenska Ostindiska Kompaniet (grundat 1731 i Göteborg) bedrev lönsam sjöfartshandel med Kina där te, porslin och siden importerades.","Hur förändrades den svenska kalendern år 1753 och vad gjorde Svenska Ostindiska Kompaniet?",[["Julianska till gregorianska kalendern (1753)",["juliansk","gregoriansk","kalender","1753"]],["Tog bort 11 dagar i februari",["11 dagar","elva dagar","februari"]],["Svenska Ostindiska Kompaniet (1731, Göteborg)",["ostindiska","1731","göteborg"]],["Lönsam sjöfartshandel med Kina",["kina","sjöfart","handel"]],["Importerade te, porslin & siden",["te","porslin","siden"]]]],
-            [225,12,"Drottningholm & Stockholm – Gustav III & Kulturen","225. Gustav III & Gustavianska tiden","Sverige • Fransk rokoko som förebild och grundandet av Svenska Akademien, Operan och Dramaten","🎭",17.8860,59.3218,"Han gynnade kulturen med fransk rokoko som förebild och grundade Svenska Akademien, Operan och Dramatiska teatern.","Hur agerade kung Gustav III för att främja den gustavianska kulturen?",[["Fransk rokoko som förebild",["fransk","rokoko","förebild","frankrike"]],["Gynnade konst, litteratur & teater",["gynnade","kultur","konst","litteratur"]],["Grundade Svenska Akademien",["svenska akademien","akademi"]],["Grundade Kungliga Operan",["operan","opera"]],["Grundade Dramatiska teatern (Dramaten)",["dramatiska","dramaten","teater"]]]]
+            [225,12,"Drottningholm & Stockholm – Gustav III & Kulturen","225. Gustav III & Gustavianska tiden","Sverige • Fransk rokoko som förebild och grundandet av Svenska Akademien, Operan och Dramaten","🎭",17.8860,59.3218,"Han gynnade kulturen med fransk rokoko som förebild och grundade Svenska Akademien, Operan och Dramatiska teatern.","Hur agerade kung Gustav III för att främja den gustavianska kulturen?",[["Fransk rokoko som förebild",["fransk","rokoko","förebild","frankrike"]],["Gynnade konst, litteratur & teater",["gynnade","kultur","konst","litteratur"]],["Grundade Svenska Akademien",["svenska akademien","akademi"]],["Grundade Kungliga Operan",["operan","opera"]],["Grundade Dramatiska teatern (Dramaten)",["dramatiska","dramaten","teater"]]]],
+            [226,13,"Rom (Kapitolium) – Romerska republiken 509 f.Kr.","226. Rom 509 f.Kr. (Republiken)","Italien • Här fördrevs Roms sista etruskiska kung och republiken grundades","🏛️",12.4828,41.8933,"År 509 f.Kr. fördrevs Roms sista etruskiska kung (Tarquinius Superbus) efter en revolt mot kungafamiljens tyranni. Rom omvandlades då till en republik, vilket innebar ett styrelsesätt där makten inte ärvdes av kungar utan lades hos senaten, valda ämbetsmän och folkförsamlingen.","Hur uppstod den romerska republiken år 509 f.Kr. när den sista etruskiska kungen fördrevs?",[["År 509 f.Kr.",["509"]],["Sista etruskiska kungen (Tarquinius Superbus) fördrevs",["etrusk","tarquinius","fördrev","kung"]],["Revolt mot tyranni",["revolt","tyranni","uppror"]],["Omvandlades till republik (makten ärvdes ej)",["republik","ärvd"]],["Senaten, valda ämbetsmän & folkförsamlingen",["senat","ämbetsm","folkförsamling"]]]],
+            [227,13,"Forum Romanum – Konsuler, Senat & Folkförsamling","227. Forum Romanum (Maktfördelning)","Rom, Italien • Republikens politiska centrum där konsulerna, senaten och folkförsamlingen styrde","⚖️",12.4853,41.8925,"Konsulerna var två likställda högsta ämbetsmän som valdes för ett år i taget för att styra riket och leda armén. Senaten var en rådgivande församling av rika och erfarna män som fick stor makt över skatter, statens utgifter och utrikespolitik. Folkförsamlingen stiftade lagar, dömde och utsåg ämbetsmän, men röstsystemet gynnade de rika.","Vilka var konsulerna, senaten och folkförsamlingen, och hur fördelades makten mellan dem under republikens tid?",[["Konsulerna: Två likställda högsta ämbetsmän (1 år)",["konsul","två","ett år","1 år","armé"]],["Senaten: Rådgivande församling av rika/erfarna män",["senat","rådgivande","erfaren"]],["Senaten styrde skatter, utgifter & utrikespolitik",["skatt","utgift","utrikespolitik"]],["Folkförsamlingen: Stiftade lagar & utsåg ämbetsmän",["folkförsamling","lagar","dömde"]],["Röstsystemet gynnade de rika",["rika","gynna","röstsystem"]]]],
+            [228,13,"Aventinen (Rom) – Patricier och Plebejer","228. Aventinen (Patricier & Plebejer)","Rom, Italien • Kullen dit plebejerna tågade i strejk för att kräva politiska rättigheter","✊",12.4810,41.8833,"Patricier var de rika adelsätterna som från början hade ensamrätt på de högsta ämbetena. Plebejer var det vanliga folket bestående av köpmän, hantverkare, arbetare och bönder. Plebejerna kämpade i hundratals år för jämställdhet genom att bland annat strejka och hota att lämna staden, vilket tvingade fram egna rättigheter och ämbetsmän.","Vad var skillnaden mellan patricier och plebejer, och hur kämpade plebejerna för sina politiska rättigheter?",[["Patricier: Rika adelsätter med ensamrätt",["patricier","adel","ensamrätt"]],["Plebejer: Vanliga folket (bönder, hantverkare, köpmän)",["plebejer","vanliga folk","bönder","hantverkare","köpmän"]],["Kämpade i hundratals år för jämställdhet",["jämställdhet","hundratals år","kamp"]],["Strejka och hota att lämna staden",["strejk","lämna staden","hota"]],["Tvingade fram egna rättigheter & ämbetsmän",["rättighet","ämbetsm"]]]],
+            [229,13,"Rostra (Rom) – Folktribunernas vetorätt","229. Rostra (Folktribuner & Veto)","Rom, Italien • Här bevakade folktribunerna folkets rättigheter med sin vetorätt","🛑",12.4846,41.8926,"Folktribunerna var plebejernas egna ämbetsmän som skulle skydda det vanliga folket mot övergrepp från de styrande. Med sin vetorätt (veto = ”jag förbjuder”) kunde de stoppa lagar och förslag som skadade plebejerna.","Vilken roll hade folktribunerna i Rom och vad innebar deras rätt att lägga in ett veto?",[["Folktribunerna: Plebejernas egna ämbetsmän",["folktribun","plebej","ämbetsm"]],["Skydda vanliga folket mot övergrepp",["skydda","övergrepp","vanliga folk"]],["Vetorätt (veto = ”jag förbjuder”)",["veto","förbjuder"]],["Stoppa lagar & förslag",["stoppa","lagar","förslag"]],["Som skadade plebejerna",["skada"]]]],
+            [230,13,"Cincinnatus gård (Latium) – Diktator i nödläge","230. Latium (Diktator i 6 månader)","Italien • Under republiken kunde en diktator utses i kris men högst i sex månader","⏳",12.6000,41.8500,"I tider av stor nöd eller militär kris kunde senaten utse en diktator som fick oinskränkt makt för att snabbt lösa situationen. Hans makt begränsades genom att uppdraget var tidsbegränsat till högst sex månader.","Under vilka omständigheter kunde en diktator utses under republiken, och hur begränsades hans makt?",[["Stor nöd eller militär kris",["nöd","militär kris","kris"]],["Senaten utsåg en diktator",["senat","diktator"]],["Oinskränkt makt för att lösa situationen",["oinskränkt","makt","lösa"]],["Tidsbegränsat uppdrag",["tidsbegränsat","begräns"]],["Högst sex månader (6 månader)",["sex månader","6 månader"]]]],
+            [231,13,"Kartago – De puniska krigen 264–146 f.Kr.","231. Kartago (Puniska krigen)","Nordafrika (Tunisien) • Roms ärkerival i tre krig om makten över Medelhavet","⚔️",10.3233,36.8528,"De puniska krigen var tre långvariga krig mellan 264 f.Kr. och 146 f.Kr. mellan Rom och den nordafrikanska feniciska handelsstaden Kartago. När Rom slutligen krossade Kartago blev riket den helt dominerande stormakten i Medelhavsområdet.","Vad var de puniska krigen mot Kartago och varför blev Roms seger avgörande för att riket blev en stormakt?",[["Tre långvariga krig (264–146 f.Kr.)",["tre","264","146","puniska"]],["Mellan Rom och Kartago",["kartago","rom"]],["Nordafrikansk fenicisk handelsstad",["nordafrika","fenicisk","handelsstad"]],["Rom krossade Kartago",["krossa","besegr","seger"]],["Dominerande stormakt i Medelhavsområdet",["stormakt","medelhav","dominerande"]]]],
+            [232,13,"Asculum – \"Söndra och härska\" & Pyrrusseger","232. Asculum (Pyrrusseger)","Södra Italien • Slaget där kung Pyrrhus vann en seger som kostade lika mycket som ett nederlag","🗡️",15.5600,41.2050,"”Söndra och härska” var den romerska strategin att göra kuvade folk till bundsförvanter med olika grader av rättigheter och förbjuda dem att kriga inbördes. En pyrrusseger härstammar från kung Pyrrhus segrar mot Rom som kostade så enorma förluster av soldater att de i längden ledde till nederlag.","Vad menas med maktprincipen ”söndra och härska” samt begreppet pyrrusseger?",[["Söndra och härska: Kuvade folk blev bundsförvanter",["söndra och härska","bundsförvant","kuva"]],["Olika grader av rättigheter & förbud mot inbördes krig",["olika","rättighet","förbjud","inbördes"]],["Kung Pyrrhus segrar mot Rom",["pyrrhus","pyrrusseger"]],["Enorma förluster av egna soldater",["förlust","soldat","kostsam"]],["Ledde i längden till nederlag",["nederlag","längden"]]]],
+            [233,13,"Ostia – Slavekonomin och expansionens slut","233. Ostia (Slavekonomin)","Italiens kust • Hamnstad där varor och slavar strömmade in tills expansionen avstannade","⛓️",12.2917,41.7556,"Roms ekonomi var en slavekonomi där slavar utförde det mesta arbetet, vilket samtidigt hämmade den tekniska utvecklingen eftersom slavarbete var billigt. När den geografiska expansionen avstannade på 200-talet e.Kr. minskade tillgången på krigsfångar, slavarna blev dyra och bristen på arbetskraft fick ekonomin att stanna av.","Hur fungerade den romerska slavekonomin, och vad hände när rikets geografiska expansion stannade av?",[["Slavekonomi (slavar utförde det mesta arbetet)",["slavekonomi","slavar","arbete"]],["Hämmade teknisk utveckling (billig arbetskraft)",["teknisk","hämma","billig"]],["Expansionen avstannade på 200-talet e.Kr.",["expansion","avstannade","200-tal"]],["Färre krigsfångar gjorde slavar dyra",["krigsfång","dyr","minskade"]],["Brist på arbetskraft fick ekonomin att stanna av",["brist","arbetskraft","ekonom","stanna"]]]],
+            [234,13,"Capua & Via Appia – Spartacusupproret 73 f.Kr.","234. Capua (Spartacusupproret)","Södra Italien • Gladiatorn Spartacus samlade 70 000 slavar i ett stort uppror mot Rom","🗡️",14.2128,41.1061,"Upproret inleddes år 73 f.Kr. när gladiatorn Spartacus rymde från sin fångenskap i Capua och samlade en armé på cirka 70 000 slavar. Slavarmén besegrade romerska härar i två fältslag men krossades till slut; Spartacus stupade och 6 000 tillfångatagna slavar korsfästes längs Via Appia.","Vad var bakgrunden till Spartacusupproret år 73 f.Kr. och hur slutade det för de upproriska slavarna?",[["År 73 f.Kr. i Capua",["73","capua"]],["Gladiatorn Spartacus rymde",["spartacus","gladiator","rymde"]],["Armé på ca 70 000 slavar",["70 000","70000","armé"]],["Besegrade romerska härar men krossades till slut",["besegr","krossa","stupade"]],["6 000 slavar korsfästes längs Via Appia",["6 000","6000","korsfäst","via appia"]]]],
+            [235,13,"Tarsus – Romerskt medborgarskap (Romanus sum)","235. Tarsus (Romanus sum)","Mindre Asien • Härifrån kom aposteln Paulus som åberopade sitt romerska medborgarskap","📜",34.8950,36.9167,"Ett romerskt medborgarskap gav betydande förmåner, såsom skydd mot godtycklig misshandel samt mildare straff och skattefördelar. Genom utropet Romanus sum (”jag är romare”), som bland annat aposteln Paulus använde, kunde medborgare kräva sina juridiska rättigheter.","Vad innebar ett romerskt medborgarskap (Romanus sum) och vilka rättsliga fördelar gav det?",[["Skydd mot godtycklig misshandel",["misshandel","skydd","godtycklig"]],["Mildare straff",["mildare straff","straff"]],["Skattefördelar",["skattefördel","skatt"]],["Romanus sum (”jag är romare”)",["romanus sum","jag är romare"]],["Aposteln Paulus / Juridiska rättigheter",["paulus","juridisk","rättighet"]]]],
+            [236,13,"Pompejus teater (Rom) – Mordet på Julius Caesar","236. Mordet på Julius Caesar 44 f.Kr.","Rom, Italien • Här mördades Julius Caesar av senatorer sedan han blivit diktator på livstid","🗡️",12.4739,41.8955,"Julius Caesar mördades år 44 f.Kr. av en grupp sammansvurna senatorer för att han hade utropat sig till diktator på livstid och samlat all makt hos sig själv, vilket hotade senatens makt och det republikanska styrelsesättet.","Varför mördades Julius Caesar år 44 f.Kr. av en grupp senatorer?",[["År 44 f.Kr.",["44"]],["Sammansvurna senatorer",["senator","sammansvurn"]],["Diktator på livstid",["diktator på livstid","livstid","diktator"]],["Samlat all makt hos sig själv",["all makt","samlat"]],["Hotade senaten & republiken",["hot","senat","republik"]]]],
+            [237,13,"Palatinen (Rom) – Augustus & Pax Romana","237. Augustus & Pax Romana","Rom, Italien • Roms förste kejsare år 31 f.Kr. inledde en 200-årig fredsperiod","👑",12.4875,41.8892,"Augustus (Octavianus) var Caesars adoptivson som segrade i inbördeskriget efter Caesars död och blev Roms förste kejsare år 31 f.Kr.. Hans maktinnehav inledde en fredlig period på ungefär 200 år med inre stabilitet, handel och växande välstånd, kallad Pax Romana.","Vem var Augustus, hur blev han Roms förste kejsare och vad innebar perioden Pax Romana?",[["Caesars adoptivson (Octavianus)",["adoptivson","octavianus","caesar"]],["Segrade i inbördeskriget",["inbördeskrig","segrade"]],["Roms förste kejsare år 31 f.Kr.",["förste kejsare","kejsare","31"]],["Pax Romana (ca 200 år av fred)",["pax romana","200 år","fred"]],["Inre stabilitet, handel & välstånd",["stabilitet","handel","välstånd"]]]],
+            [238,13,"Colosseum & Cirkus Maximus – Bröd och skådespel","238. Colosseum & Cirkus Maximus","Rom, Italien • Jättearenorna där kejsarna gav folket gratis bröd och underhållning","🏟️",12.4922,41.8902,"”Bröd och skådespel” var makthavarnas metod att dela ut gratis bröd och nöjen till fattiga och arbetslösa för att avleda deras missnöje. Colosseum var en amfiteater för gladiatorspel med cirka 50 000 platser, medan Cirkus Maximus var en arena för hästkapplöpning med plats för över 200 000 åskådare.","Vad menades med politiken ”bröd och skådespel”, och vilken funktion fyllde arenor som Colosseum och Cirkus Maximus?",[["Gratis bröd & nöjen till fattiga/arbetslösa",["gratis","bröd","nöjen","fattig","arbetslös"]],["Avleda missnöje / Hålla folket lugnt",["avleda","missnöje","lugn"]],["Colosseum: Gladiatorspel (ca 50 000 platser)",["colosseum","gladiator","50 000","50000"]],["Cirkus Maximus: Hästkapplöpning",["cirkus maximus","hästkapplöpning","häst"]],["Över 200 000 åskådare",["200 000","200000"]]]],
+            [239,13,"Baiae & Neapel – Grekiskt inflytande i Rom","239. Neapel (Grekiskt kulturarv i Rom)","Södra Italien • Romarna tog efter grekisk konst, språk, utbildning, bad och idrott","🎭",14.2681,40.8518,"Efter erövringen av Grekland smyckade romarna sina torg och parker med grekisk konst. Grekiska talades i affärslivet och utbildningen, rika romare anställde grekiska lärare till sina barn, och romarna tog efter grekiska badvanor, idrott samt frisyrmoder.","På vilka sätt påverkades det romerska samhället av antikens Grekland gällande konst, språk, utbildning och mode?",[["Smyckade torg & parker med grekisk konst",["konst","torg","park"]],["Grekiska talades i affärsliv & utbildning",["grekiska","språk","affärsliv","utbildning"]],["Grekiska lärare till rika romares barn",["lärare","barn"]],["Badvanor & idrott",["bad","idrott"]],["Frisyrmoder",["frisyr","mode"]]]],
+            [240,13,"Milviska bron (Rom) – Kristendomen blir statsreligion","240. Kristendomen i Romarriket","Rom, Italien • Från förföljd tro till romersk statsreligion år 380 e.Kr.","✝️",12.4669,41.9355,"Kristendomen uppstod i provinsen Iudaea och tilläts i början av 300-talet av kejsar Konstantin. År 380 e.Kr. gjordes kristendomen till romersk statsreligion, vilket innebar att den blev den enda tillåtna religionen i imperiet.","Hur gick det till när kristendomen förändrades från att vara förföljd till att bli romersk statsreligion år 380 e.Kr.?",[["Uppstod i provinsen Iudaea",["iudaea","judeen"]],["Tillåten i början av 300-talet",["300-tal","tillät","religionsfrihet"]],["Kejsar Konstantin",["konstantin"]],["Statsreligion år 380 e.Kr.",["380","statsreligion"]],["Enda tillåtna religionen i imperiet",["enda tillåtna","förbjöd"]]]],
+            [241,13,"Vindolanda (Hadrianus mur) – Romerska legioner","241. Hadrianus mur (Legionerna)","Norra England • Befäst gränslinje där romerska legioner försvarade imperiet","🛡️",-2.3600,54.9911,"Den romerska armén var indelad i legioner, självständiga militära enheter bestående av cirka 5 000–6 000 soldater. Legionerna var stationerade i befästa härläger längs imperiets gränser för att försvara riket och förhindra uppror.","Hur var den romerska armén och legionerna uppbyggda för att upprätthålla ordningen i imperiet?",[["Indelad i legioner (självständiga enheter)",["legion","enhet"]],["Cirka 5 000–6 000 soldater",["5 000","6 000","5000","6000","soldat"]],["Befästa härläger",["härläger","befäst","läger"]],["Längs imperiets gränser",["gräns"]],["Försvara riket & förhindra uppror",["försvara","uppror","ordning"]]]],
+            [242,13,"Mediolanum (Milano) – Delningen i Västrom och Östrom","242. Milano (Rikets delning 395 e.Kr.)","Norra Italien • År 395 e.Kr. delades det krisande imperiet i Västrom och Östrom","✂️",9.1900,45.4642,"År 395 e.Kr. beslutades att dela romarriket i Västrom och Östrom eftersom det väldiga imperiet befann sig i djup kris och var för stort för att styras och försvaras av en enda kejsare mot yttre och inre hot.","Varför beslutades det i slutet av 300-talet e.Kr. att dela romarriket i Västrom och Östrom?",[["År 395 e.Kr.",["395"]],["Delades i Västrom och Östrom",["västrom","östrom","dela"]],["Riket befann sig i djup kris",["kris"]],["För stort för en enda kejsare",["för stort","en enda kejsare","kejsare"]],["Styra & försvara mot yttre och inre hot",["styra","försvara","hot"]]]],
+            [243,13,"Ravenna – Västromerska rikets fall 476 e.Kr.","243. Ravenna (Västroms fall 476)","Italien • Västroms sista huvudstad innan riket gick under år 476 e.Kr.","🏚️",12.2035,44.4184,"Västrom föll år 476 e.Kr. på grund av hårt tryck från germanska folkvandringar, skyhöga skatter för att finansiera armén och byråkratin, ekonomisk kris till följd av dyr slavarbetskraft samt avfolkning och förfall i städerna.","Vilka var de viktigaste orsakerna till att det västromerska riket gick under år 476 e.Kr.?",[["Föll år 476 e.Kr.",["476"]],["Germanska folkvandringar / Anfall",["germansk","folkvandring"]],["Skyhöga skatter (armén & byråkratin)",["skatt","byråkrati","armé"]],["Ekonomisk kris & dyr slavarbetskraft",["ekonomisk kris","slav","dyr"]],["Avfolkning & förfall i städerna",["avfolkning","förfall","städer"]]]],
+            [244,13,"Konstantinopel – Östromerska riket (Bysans)","244. Konstantinopel (Bysans)","Östra Medelhavet • Östroms huvudstad som levde vidare i tusen år till fram till 1453","🕌",28.9784,41.0082,"Det östromerska riket var mer livskraftigt med högre befolkningstäthet och starkare ekonomi än Västrom. Det gjorde att Östrom stod emot de germanska anstormningarna och levde vidare fram till att Konstantinopel föll år 1453.","Varför klarade sig det östromerska riket (Bysans) bättre och kunde leva vidare i tusen år till?",[["Mer livskraftigt rike",["livskraftig","bysans"]],["Högre befolkningstäthet",["befolkning","befolkningstäthet"]],["Starkare ekonomi",["starkare ekonomi","ekonom","rik"]],["Stod emot germanska anstormningar",["stod emot","germansk"]],["Levde vidare till 1453 (Konstantinopel föll)",["1453","konstantinopel","tusen år"]]]],
+            [245,13,"Pont du Gard – Arvet från romarriket","245. Pont du Gard (Romerskt arv)","Södra Frankrike • Romersk akvedukt som symboliserar arvet inom rätt, språk och arkitektur","🌉",4.5350,43.9475,"Arvet från romarriket omfattar den romerska rätten som lade grunden för det europeiska rättssystemet, politiska begrepp (som republik, senat, veto, konsul), språket latin, avancerad byggnadskonst (akvedukter, vägar, amfiteatrar) samt kristendomen.","Vilka är de viktigaste delarna av arvet från romarriket (t.ex. rättsväsende, byggnadskonst och språk) som än idag präglar Europa?",[["Romerska rätten (rättssystemet)",["romerska rätten","rättssystem","lag"]],["Politiska begrepp (republik, senat, veto, konsul)",["republik","senat","veto","konsul","begrepp"]],["Språket latin",["latin","språk"]],["Byggnadskonst (akvedukter, vägar, amfiteatrar)",["byggnadskonst","akvedukt","väg","amfiteater"]],["Kristendomen",["kristendom"]]]],
+            [246,14,"Korinth – Stadsstater och Greklands geografi","246. Korinth (Stadsstater & Geografi)","Grekland • Berg och öar isolerade Greklands självständiga stadsstater från varandra","⛰️",22.9322,37.9386,"En stadsstat var en självständig stat bestående av en befäst stad och den omgivande landsbygden. Greklands bergiga terräng samt de många öarna bildade naturliga geografiska barriärer som isolerade städerna från varandra. Dessutom förekom det ofta rivalitet och krig mellan städerna, vilket gjorde att de aldrig enades i en gemensam stat.","Vad var en stadsstat och varför var antikens Grekland uppdelat i många självständiga stadsstater istället för att utgöra ett enat rike?",[["Självständig stat (befäst stad + landsbygd)",["stadsstat","självständig","befäst","landsbygd"]],["Bergig terräng",["berg","terräng"]],["Många öar (geografiska barriärer)",["öar","barriär","geografi"]],["Isolerade städerna från varandra",["isoler"]],["Rivalitet och krig mellan städerna",["rivalitet","krig","enades"]]]],
+            [247,14,"Attika (Aten) – Geografi, vin och olivolja","247. Attika (Vin & Olivolja)","Grekland • Bergigt landskap runt Aten där vindruvor och oliver trivdes på sluttningarna","🫒",23.8100,38.0500,"Landskapet kring Aten var väldigt bergigt och lämpade sig därför inte bra för spannmålsodling. Istället odlades mycket vindruvor och oliver som trivdes bra längs de soliga sluttningarna. Detta gjorde att Aten kunde exportera vin och olivolja över hela Medelhavsområdet.","Varför lämpade sig landskapet runt Aten inte särskilt väl för spannmålsodling, och vilka jordbruksprodukter exporterade atenarna istället?",[["Bergigt landskap (olämpligt för spannmål)",["berg","spannmål","odling"]],["Vindruvor och oliver",["vindruv","oliv"]],["Trivdes på soliga sluttningar",["sluttning","sol"]],["Exporterade vin",["vin","export"]],["Och olivolja över Medelhavet",["olivolja","medelhav"]]]],
+            [248,14,"Aten (Akropolis) – Demokratins uppkomst 500 f.Kr.","248. Aten 500 f.Kr. (Demokrati)","Grekland • Här föddes demokratin (\"folket härskar\") omkring år 500 f.Kr.","🏛️",23.7257,37.9715,"Ordet demokrati bildas av de grekiska orden demos (folk) och kratein/kratia (härska/välde) och betyder \"folket härskar\" eller \"folkstyre\". Detta styrelseskick började utvecklas i Aten omkring år 500 f.Kr..","Vad betyder ordet demokrati bokstavligen, och ungefär när började detta styrelseskick utvecklas i Aten?",[["Demos = folk",["demos","folk"]],["Kratein / Kratia = härska / välde",["kratein","kratia","härska","välde"]],["Betyder ”folket härskar” / folkstyre",["folket härskar","folkstyre"]],["Utvecklades i Aten",["aten"]],["Omkring år 500 f.Kr.",["500"]]]],
+            [249,14,"Pnyx (Aten) – Folkförsamlingen & direktdemokrati","249. Pnyx (Folkförsamlingen)","Aten, Grekland • Kullen där fria manliga medborgare röstade genom handuppräckning","✋",23.7194,37.9716,"Folkförsamlingen samlades på kullen Pnyx i Aten. Alla fria manliga medborgare över 20 år hade rätt att delta. I folkförsamlingen rådde direktdemokrati och beslut fattades genom handuppräckning där majoriteten vann.","Var samlades Atens folkförsamling, vilka hade rätt att delta där och hur fattades alla viktiga beslut?",[["Kullen Pnyx i Aten",["pnyx","kulle"]],["Fria manliga medborgare över 20 år",["fria","manlig","män","20 år","medborgare"]],["Direktdemokrati",["direktdemokrati"]],["Beslut genom handuppräckning",["handuppräckning","räcka upp"]],["Majoriteten vann",["majoritet"]]]],
+            [250,14,"Bouleuterion (Aten) – Rådet (boulen) med 500","250. Bouleuterion (Rådet 500)","Aten, Grekland • Rådet på 500 medborgare utsågs via lottning för att leda arbetet","🎲",23.7222,37.9750,"Rådet (boulen) bestod av 500 personer. Medlemmarna utsågs genom lottning bland medborgarna för att förhindra att det bildades en speciell klass av politiker.","Hur många medlemmar bestod rådet av som förberedde och ledde arbetet i folkförsamlingen, och hur utsågs de?",[["Rådet (boulen)",["boulen","rådet"]],["Bestod av 500 personer",["500"]],["Utsågs genom lottning",["lottning","lotta"]],["Bland medborgarna",["medborgar"]],["Förhindra en klass av yrkespolitiker",["klass","politiker","förhindra"]]]],
+            [251,14,"Heliaia (Atens domstol) – Kleroterion & lottning","251. Heliaia (Kleroterion)","Aten, Grekland • Lottningsmaskin med svarta och vita kulor mot mutor i juryn","⚪",23.7230,37.9740,"En kleroterion var en särskild stenplatta där medborgarnas namnbrickor placerades i rader. Svarta och vita kulor användes för att strax före rättegångens start lotta fram vilka som skulle tjänstgöra i juryn den dagen. Detta slumpmässiga urval gjorde det mycket svårare att i förväg muta juryn.","Vad var en kleroterion och hur användes den med svarta och vita kulor för att utse jurymedlemmar och förhindra mutor?",[["Stenplatta med namnbrickor i rader",["stenplatta","namnbrick","rader","kleroterion"]],["Svarta och vita kulor",["svarta","vita","kulor"]],["Lotta fram juryn strax före rättegången",["lotta","jury","rättegång"]],["Slumpmässigt urval",["slump"]],["Förhindra mutor i förväg",["muta","mutor","förhindra"]]]],
+            [252,14,"Atens agora – Vattenuret för talare","252. Atens agora (Vattenuret)","Aten, Grekland • Vatten som rann mellan två krukor begränsade talarnas tid","🏺",23.7225,37.9755,"Tiden för talare i folkförsamlingen kontrollerades med hjälp av ett vattenur. Vatten rann ur en kruka ner i en annan, och när den första krukan var tom var talarens tid slut.","Vilket instrument drevs av vatten och användes för att se till att ingen talare pratade för länge i folkförsamlingen?",[["Vattenur (klepsydra)",["vattenur","klepsydra"]],["Vatten rann ur en kruka ner i en annan",["vatten","rann","kruka"]],["När första krukan var tom",["tom"]],["Var talarens tid slut",["tid","slut","talare"]],["Kontrollerade talartiden i folkförsamlingen",["kontroller","folkförsamling"]]]],
+            [253,14,"Kerameikos (Aten) – Skärvförvisning (ostracism)","253. Kerameikos (Skärvförvisning)","Aten, Grekland • Här ristades politikers namn på lerskärvor (ostraka) för landsförvisning i 10 år","🏺",23.7186,37.9782,"En gång om året röstade medborgarna om ifall någon politiker blivit för mäktig för att förhindra ett tyrannvälde. Namnet på den man ville förvisa ristades på en lerskärva, kallad ostraka. Om minst 6 000 personer röstade emot personen blev denne landsförvisad från Aten under tio år.","Hur gick en skärvförvisning till i Aten, vad skrevs namnen på och hur många röster krävdes för att landsförvisa en politiker i tio år?",[["Röstning en gång om året mot tyrannvälde",["tyrann","en gång om året","mäktig"]],["Namnet ristades på en lerskärva (ostraka)",["lerskärva","ostraka","rista"]],["Minst 6 000 röster krävdes",["6 000","6000"]],["Landsförvisad från Aten",["landsförvis","förvis"]],["Under tio år (10 år)",["tio år","10 år"]]]],
+            [254,14,"Pireus – Uteslutna grupper i Aten","254. Pireus (Uteslutna grupper)","Atens hamnstad, Grekland • Kvinnor, slavar och utländska invånare saknade rösträtt","🚫",23.6462,37.9430,"Kvinnor, slavar samt utländska invånare var helt uteslutna från medborgarskap och politiskt inflytande.","Vilka grupper i det atenska samhället saknade helt medborgarskap och politisk rösträtt?",[["Kvinnor",["kvinn"]],["Slavar",["slav"]],["Utländska invånare (metoiker)",["utländsk","invånare","metoik"]],["Saknade medborgarskap",["medborgarskap","uteslut"]],["Ingen politisk rösträtt",["rösträtt","inflytande"]]]],
+            [255,14,"Sparta – Krigarstaten & uppfostran","255. Sparta (Krigarstaten)","Peloponnesos, Grekland • Militärsamhälle där pojkar blev soldater vid 7 års ålder och flickor tränades","🛡️",22.4297,37.0755,"Medan Aten utvecklade demokrati, handel, filosofi och kultur var Sparta ett utpräglat militärsamhälle. I Sparta togs alla pojkar från sina mammor vid sju års ålder för att under tio år utbildas och fostras till soldater. Även flickorna i Sparta fick hård kroppslig träning, såsom löpning och spjutkastning, för att kunna föda friska och starka barn.","Hur skiljde sig samhällssystemet och uppfostran i krigarstaten Sparta från det demokratiska Aten?",[["Militärsamhälle (kontra Atens demokrati/kultur)",["militärsamhäll","krigarstat","demokrati"]],["Pojkar togs vid 7 års ålder",["7 år","sju år","pojkar"]],["Utbildades till soldater under 10 år",["soldat","10 år","tio år","fostra"]],["Flickor fick hård fysisk träning (löpning/spjut)",["flickor","träning","löpning","spjut"]],["Föda friska och starka barn",["friska","starka","barn"]]]],
+            [256,14,"Syrakusa (Sicilien) – Grekisk kolonisering","256. Syrakusa (Grekisk koloni)","Sicilien, Italien • Överbefolkning och brist på åkermark drev greker att grunda kolonier","⛵",15.2866,37.0755,"En ökande befolkning i kombination med stor brist på odlingsbar åkermark tvingade grekerna att söka nytt land. De grundade därför kolonier för att föda befolkningen och skaffa råvaror.","Varför tvingades många greker ge sig av över havet för att grundlägga nya kolonier runt Medelhavet och Svarta havet?",[["Ökande befolkning (överbefolkning)",["befolkning","ökande"]],["Brist på odlingsbar åkermark",["brist","åkermark","odlingsbar","mark"]],["Söka nytt land runt Medelhavet & Svarta havet",["nytt land","medelhav","svarta havet"]],["Föda befolkningen (mat/spannmål)",["föda","mat","spannmål"]],["Skaffa råvaror & handel",["råvar","koloni"]]]],
+            [257,14,"Sardes (Lydien) – Myntets uppfinning 625 f.Kr.","257. Sardes (Myntets uppfinning)","Mindre Asien (Turkiet) • Här uppfann lyderna konsten att prägla mynt omkring 625 f.Kr.","🪙",28.0403,38.4883,"Konsten att prägla mynt uppfanns av lyderna i Mindre Asien omkring 625 f.Kr.. Mynten gjorde att rikedom inte längre behövde vara bunden i hus eller boskap, utan enkelt kunde transporteras och växlas utan att vägas vid varje köp.","Var uppfanns konsten att prägla mynt och varför underlättade myntet handeln i antikens Grekland?",[["Lyderna i Mindre Asien",["lyder","lydien","mindre asien"]],["Omkring 625 f.Kr.",["625"]],["Rikedom ej bunden i hus eller boskap",["hus","boskap","rikedom"]],["Enkelt transporteras och växlas",["transporter","växl"]],["Slapp väga metall vid varje köp",["väga","vägas","handel"]]]],
+            [258,14,"Miletos (Jonien) – Perserkrigens utbrott 499 f.Kr.","258. Miletos (Joniska upproret)","Mindre Asien • Grekiska städer gjorde uppror mot Persien med hjälp av skepp från Aten","🔥",27.2783,37.5308,"Kriget utlöstes av det joniska upproret år 499 f.Kr., där grekiska stadsstater i Jonien gjorde uppror mot det persiska styret och fick militär hjälp från Aten i form av skepp. Därefter beslöt den persiske kungen att skicka en straffexpedition för att straffa Aten.","Vad var den utlösande orsaken till att perserkrigen startade i början av 400-talet f.Kr.?",[["Joniska upproret år 499 f.Kr.",["joniska upproret","499","jonien"]],["Grekiska städer gjorde uppror mot Persien",["uppror","persien","persisk"]],["Militär hjälp med skepp från Aten",["skepp","aten","hjälp"]],["Persiske kungen skickade straffexpedition",["straffexpedition","straffa","kung"]],["Utlöste perserkrigen",["perserkrig"]]]],
+            [259,14,"Marathon & Salamis – Perserkrigens berömda slag","259. Marathon, Thermopyle & Salamis","Grekland • Avgörande segrar för de grekiska stadsstaterna mot det persiska riket","⚔️",23.9628,38.1531,"Några av de mest kända slagen var slaget vid Marathon (490 f.Kr.), slaget vid Thermopyle (480 f.Kr.), sjöslaget vid Salamis (480 f.Kr.) och slaget vid Plataiai (479 f.Kr.).","Vilka var några av de mest kända slagen under perserkrigen där de grekiska stadsstaterna kämpade mot det persiska riket?",[["Slaget vid Marathon (490 f.Kr.)",["marathon","490"]],["Slaget vid Thermopyle (480 f.Kr.)",["thermopyle","480"]],["Sjöslaget vid Salamis (480 f.Kr.)",["salamis"]],["Slaget vid Plataiai (479 f.Kr.)",["plataiai","479"]],["Grekland mot Persiska riket",["persisk","grek"]]]],
+            [260,14,"Plataiai – Hopliter och falangen","260. Plataiai (Hoplit & Falang)","Boiotien, Grekland • Tungt beväpnade fotsoldater stred i en tät sköldmur kallad falang","🛡️",23.2736,38.2156,"En tungt beväpnad fotsoldat kallades för hoplit. De ställde upp sig i flera täta led (vanligen åtta led) beväpnade med långa spjut och sköldar i en formation som kallas falang.","Vad kallades en tungt beväpnad grekisk fotsoldat och i vilken tät uppställning stred de på slagfältet?",[["Hoplit (tungt beväpnad fotsoldat)",["hoplit","fotsoldat"]],["Flera täta led (vanligen åtta led)",["täta led","åtta led","8 led"]],["Långa spjut",["spjut"]],["Sköldar",["sköld"]],["Formationen falang",["falang"]]]],
+            [261,14,"Decelea – Peloponnesiska kriget 431–404 f.Kr.","261. Peloponnesiska kriget","Grekland • 27 år långt krig mellan Aten och Sparta som slutade med Spartas seger 404 f.Kr.","⚔️",23.7900,38.1600,"Kriget utkämpades mellan Aten (med allierade) och Sparta (med allierade) mellan 431 och 404 f.Kr.. Kriget slutade med att Sparta besegrade Aten år 404 f.Kr..","Vilka två stadsstater var huvudmotståndare i det peloponnesiska kriget (431–404 f.Kr.) och vem stod som slutsegrare?",[["Aten (med allierade)",["aten"]],["Sparta (med allierade)",["sparta"]],["Åren 431–404 f.Kr.",["431","404"]],["Sparta stod som slutsegrare",["sparta besegrade","slutsegrare","vann"]],["Aten besegrades",["besegrade aten"]]]],
+            [262,14,"Alexandria – Alexander den store & Hellenismen","262. Alexandria (Hellenismen)","Egypten • Grekisk kultur spreds och blandades med asiatiska kulturer i Främre Orienten","🌍",29.9187,31.2001,"Hellenism är den blandkultur som uppstod när den grekiska kulturen spreds över Främre Orienten och blandades med asiatiska kulturer efter Alexander den stores erövringar.","Vad innebär begreppet hellenism som växte fram efter Alexander den stores omfattande erövringar?",[["Hellenism: Blandkultur",["hellenism","blandkultur"]],["Grekisk kultur spreds",["grekisk kultur","spreds"]],["Över Främre Orienten",["främre orienten","orienten"]],["Blandades med asiatiska kulturer",["asiatisk","blandades"]],["Efter Alexander den stores erövringar",["alexander","erövring"]]]],
+            [263,14,"Berget Olympen – Grekisk religion & Zeus","263. Berget Olympen (Zeus)","Norra Grekland • Gudarnas boning där överguden Zeus och de tolv gudarna härskade","⚡",22.3586,40.0856,"Grekerna trodde att de tolv viktigaste gudarna bodde på det höga berget Olympen (Olympos) i himlen. Gudarnas övergud var Zeus.","Var trodde grekerna att de tolv viktigaste gudarna bodde, och vem var deras övergud?",[["Berget Olympen (Olympos)",["olympen","olympos","berg"]],["I himlen",["himlen"]],["De tolv viktigaste gudarna",["tolv","12","gudar"]],["Överguden var Zeus",["zeus","övergud"]],["Grekisk mytologi / religion",["grek","religion"]]]],
+            [264,14,"Lykeion (Aten) – Sokrates, Platon & Aristoteles","264. Aten (Sokrates, Platon & Aristoteles)","Grekland • Filosoferna som förklarade naturen med förnuft och vetenskap","🧠",23.7436,37.9742,"De tre mest kända filosoferna var Sokrates, Platon och Aristoteles. Det epokgörande var synen att naturen gick att förstå för människor genom förnuft och vetenskap, snarare än att allt enbart styrs av gudarnas vilja.","Vilka är de tre mest kända filosoferna från Atens storhetstid, och vad var det epokgörande i grekernas nya syn på naturen?",[["Sokrates",["sokrates"]],["Platon",["platon"]],["Aristoteles",["aristoteles"]],["Förstå naturen genom förnuft & vetenskap",["förnuft","vetenskap","naturen"]],["Inte enbart gudarnas vilja",["gudarnas vilja","gudar"]]]],
+            [265,14,"Epidauros & Olympia – Arvet från antiken","265. Epidauros & Olympia (Arvet)","Grekland • Demokrati, vetenskap, teater, alfabet, olympiska spel och arkitektur lever vidare","🏛️",23.0792,37.5961,"Det viktigaste arvet inkluderar demokratins idé, vetenskapligt tänkande och filosofi. Dessutom har teater, litteratur, det grekiska alfabetet, idrott och de olympiska spelen samt arkitektoniska ideal präglat vår kultur.","Vilka är några av de viktigaste idéerna och kulturarven från antikens Grekland som präglar det västerländska samhället än idag?",[["Demokratins idé",["demokrati"]],["Vetenskapligt tänkande & filosofi",["vetenskap","filosofi"]],["Teater & litteratur",["teater","litteratur"]],["Grekiska alfabetet",["alfabet"]],["Olympiska spelen, idrott & arkitektur",["olympiska","idrott","arkitektur"]]]]
         ];
 
         const STATIONS = STATIONS_PACKED.map(d => {
@@ -1003,6 +1047,7 @@
             if (gameState.eraFilter === 'ww2') return STATIONS.filter(s => s.id >= 131 && s.id <= 180);
             if (gameState.eraFilter === 'cw') return STATIONS.filter(s => s.id >= 181 && s.id <= 200);
             if (gameState.eraFilter === 'ren') return STATIONS.filter(s => s.id >= 201 && s.id <= 225);
+            if (gameState.eraFilter === 'ant') return STATIONS.filter(s => s.id >= 226 && s.id <= 265);
             return STATIONS;
         }
 
@@ -1024,6 +1069,7 @@
             if (era === 'ww2') flyToRegion('ww2');
             if (era === 'cw') flyToRegion('cw');
             if (era === 'ren') flyToRegion('ren');
+            if (era === 'ant') flyToRegion('ant');
         }
 
         function populateStationDropdown() {
@@ -1080,6 +1126,7 @@
             else if (region === 'ww2') { targetStationId = 135; zoom = 4.6; }
             else if (region === 'cw') { targetStationId = 192; zoom = 4.8; }
             else if (region === 'ren') { targetStationId = 201; zoom = 5.2; }
+            else if (region === 'ant') { targetStationId = 226; zoom = 5.2; }
 
             const st = STATIONS.find(s => s.id === targetStationId) || STATIONS[0];
             gameState.player.x = st.x;
@@ -1718,9 +1765,11 @@
 
         function drawEraRoute(ctx, stationList, color) {
             if (stationList.length < 2) return;
+            const isAllMode = gameState.eraFilter === 'all';
             ctx.save();
+            ctx.globalAlpha = isAllMode ? 0.25 : 0.85;
             ctx.strokeStyle = color;
-            ctx.lineWidth = 2;
+            ctx.lineWidth = isAllMode ? 1.2 : 2.2;
             ctx.setLineDash([6, 6]);
             ctx.beginPath();
             stationList.forEach((st, idx) => {
@@ -1782,6 +1831,7 @@
             drawEraRoute(ctx, visibleStations.filter(s => s.id >= 131 && s.id <= 180), 'rgba(249, 115, 22, 0.68)');
             drawEraRoute(ctx, visibleStations.filter(s => s.id >= 181 && s.id <= 200), 'rgba(34, 211, 238, 0.72)');
             drawEraRoute(ctx, visibleStations.filter(s => s.id >= 201 && s.id <= 225), 'rgba(163, 230, 53, 0.75)');
+            drawEraRoute(ctx, visibleStations.filter(s => s.id >= 226 && s.id <= 265), 'rgba(250, 204, 21, 0.78)');
 
             // 3. Rita målmarkör vid klick
             const pScreen = worldToScreen(gameState.player.x, gameState.player.y);
@@ -1802,7 +1852,7 @@
                 ctx.setLineDash([]);
             }
 
-            // 4. Rita de 225 historiska städerna på kartan
+            // 4. Rita de 265 historiska städerna på kartan
             const time = Date.now() * 0.004;
             visibleStations.forEach(st => {
                 const pos = worldToScreen(st.x, st.y);
@@ -1823,8 +1873,8 @@
                 else if (st.eraIdx === 7) eraColor = '#fb7185';
                 else if (st.eraIdx === 8) eraColor = '#fb923c';
                 else if (st.eraIdx === 9) eraColor = '#22d3ee';
-                else if (st.eraIdx >= 10) eraColor = '#a3e635';
-
+                else if (st.eraIdx >= 10 && st.eraIdx <= 12) eraColor = '#a3e635';
+                else if (st.eraIdx >= 13) eraColor = '#facc15';
                 const pinColor = isComplete ? '#10b981' : eraColor;
                 const radius = isNear ? 16 : (zoom > 3.2 ? 12 : 9);
 
