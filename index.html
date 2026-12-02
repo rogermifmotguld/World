@@ -179,7 +179,7 @@
                         Nyfiken Resenär
                     </span>
                 </div>
-                <p id="version-subtitle" class="text-[11px] text-amber-300/90 font-medium">Världskarta • 200 städer (inkl. 181–200 Kalla kriget) • v5.9</p>
+                <p id="version-subtitle" class="text-[11px] text-amber-300/90 font-medium">Världskarta • 200 städer (inkl. 181–200 Kalla kriget) • v6.0</p>
             </div>
         </div>
 
@@ -246,12 +246,15 @@
         </div>
 
         <!-- Region & Koordinat-indikator uppe till vänster -->
-        <div id="region-box" class="hidden sm:flex absolute top-14 left-3 z-20 pointer-events-none items-center gap-2 bg-slate-950/92 px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs shadow">
+        <div id="region-box" class="hidden sm:flex absolute top-14 left-3 z-20 pointer-events-auto items-center gap-2.5 bg-slate-950/92 px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs shadow">
             <span id="region-flag" class="text-base">🇫🇷</span>
             <div>
                 <div id="region-title" class="font-bold text-slate-200">Europa • Frankrike</div>
                 <div id="region-sub" class="text-[10px] text-slate-400">Klicka på en stad eller dra/scrolla på kartan</div>
             </div>
+            <button type="button" onclick="flyToRegion('cw')" class="ml-1 px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-300 border border-cyan-400/40 font-bold text-[11px] cursor-pointer transition" title="Visa frågorna 181–200 om Kalla kriget direkt">
+                ❄️ Kalla kriget (181–200)
+            </button>
         </div>
 
         <!-- Spelcanvas (Världskarta) -->
@@ -900,8 +903,9 @@
         // ============================================================================
         // 4. SPELTILLSTÅND & LAGRING
         // ============================================================================
-        const SAVE_KEY = 'revolutionsresan_v15_save';
+        const SAVE_KEY = 'revolutionsresan_v16_save';
         const LEGACY_KEYS = [
+            'revolutionsresan_v15_save',
             'revolutionsresan_v14_save', 'revolutionsresan_v13_save',
             'revolutionsresan_v12_save', 'revolutionsresan_v11_save',
             'revolutionsresan_v10_save', 'revolutionsresan_v9_save',
@@ -2333,7 +2337,7 @@
             loadGame();
             resizeCanvas();
             const sub = document.getElementById('version-subtitle');
-            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} städer (inkl. 181–200 Kalla kriget) • v5.9`;
+            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} städer (inkl. 181–200 Kalla kriget) • v6.0`;
             updateTopUI();
             const lbl = document.getElementById('zoom-level-label');
             if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
