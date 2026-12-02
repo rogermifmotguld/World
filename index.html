@@ -179,7 +179,7 @@
                         Nyfiken Resenär
                     </span>
                 </div>
-                <p id="version-subtitle" class="text-[11px] text-slate-400 hidden md:block">Världskarta • 180 historiska städer (v5.6)</p>
+                <p id="version-subtitle" class="text-[11px] text-slate-400 hidden md:block">Världskarta • 200 historiska städer (v5.8)</p>
             </div>
         </div>
 
@@ -187,7 +187,7 @@
         <div class="flex items-center gap-3 bg-slate-900/90 px-3.5 py-1.5 rounded-full border border-slate-700/80">
             <div class="text-xs">
                 <span class="text-slate-400">Städer:</span>
-                <span id="progress-text" class="font-bold text-emerald-400">0 / 180</span>
+                <span id="progress-text" class="font-bold text-emerald-400">0 / 200</span>
             </div>
             <div class="w-16 sm:w-28 h-2 bg-slate-800 rounded-full overflow-hidden">
                 <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500" style="width: 0%"></div>
@@ -211,15 +211,16 @@
     <main id="map-container" class="relative flex-1 w-full overflow-hidden bg-[#0b192c] flex flex-col">
         
         <!-- Ren & kompakt epok- och stadsväljare högst upp -->
-        <div id="top-filter-bar" class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 w-[95%] max-w-4xl bg-slate-950/92 px-3 py-1.5 rounded-xl border border-slate-800/90 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+        <div id="top-filter-bar" class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 w-[95%] max-w-5xl bg-slate-950/92 px-3 py-1.5 rounded-xl border border-slate-800/90 flex flex-wrap items-center justify-between gap-2 shadow-lg">
             <div class="flex items-center gap-1 flex-wrap">
-                <button type="button" onclick="setEraFilter('all')" class="era-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 cursor-pointer" data-era="all">Alla (180)</button>
+                <button type="button" onclick="setEraFilter('all')" class="era-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 cursor-pointer" data-era="all">Alla (200)</button>
                 <button type="button" onclick="setEraFilter('rev')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-blue-300 hover:bg-slate-700 cursor-pointer" data-era="rev">1–26 Rev.</button>
                 <button type="button" onclick="setEraFilter('ind')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-amber-300 hover:bg-slate-700 cursor-pointer" data-era="ind">27–51 Ind.</button>
                 <button type="button" onclick="setEraFilter('slav')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-purple-300 hover:bg-slate-700 cursor-pointer" data-era="slav">52–75 Slav.</button>
                 <button type="button" onclick="setEraFilter('imp')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-teal-300 hover:bg-slate-700 cursor-pointer" data-era="imp">76–100 Imp.</button>
                 <button type="button" onclick="setEraFilter('ww1')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-rose-300 hover:bg-slate-700 cursor-pointer" data-era="ww1">101–130 VK1</button>
                 <button type="button" onclick="setEraFilter('ww2')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-orange-300 hover:bg-slate-700 cursor-pointer" data-era="ww2">131–180 VK2</button>
+                <button type="button" onclick="setEraFilter('cw')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-cyan-300 hover:bg-slate-700 cursor-pointer" data-era="cw">181–200 Kalla kriget</button>
             </div>
             <select id="station-select" onchange="if(this.value) jumpToStation(Number(this.value))" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1 outline-none focus:border-amber-400 max-w-[190px] sm:max-w-[230px] cursor-pointer">
                 <option value="">📍 Snabbhoppa till stad...</option>
@@ -241,6 +242,7 @@
             <button type="button" onclick="flyToRegion('empire')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-teal-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Suez, Indien & Australien (Imperialismen 76–100)">🌏</button>
             <button type="button" onclick="flyToRegion('ww1')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Centraleuropa & Balkan (Första världskriget 101–130)">🪖</button>
             <button type="button" onclick="flyToRegion('ww2')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-orange-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Europa & Stilla havet (Andra världskriget 131–180)">🎖️</button>
+            <button type="button" onclick="flyToRegion('cw')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-cyan-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Berlin, Kuba & Europa (Kalla kriget 181–200)">❄️</button>
         </div>
 
         <!-- Region & Koordinat-indikator uppe till vänster -->
@@ -423,82 +425,91 @@
 
     <script>
         // ============================================================================
-        // 1. VÄRLDSKARTANS PROJEKTION, LANDMASK & RIKTIGA KARTBRICKOR (ESRI)
+        // 1. KARTPROJEKTION (WEB MERCATOR 2400x2400), LANDMASK & KARTBRICKOR
         // ============================================================================
         const WORLD_W = 2400;
         const WORLD_H = 2400;
-        const BG_PAD = 600;
-        const MASK_SCALE = 0.5;
 
         function geoToWorld(lon, lat) {
-            const clampedLat = Math.max(-85.0511, Math.min(85.0511, lat));
+            const clampedLat = Math.max(-85.05112878, Math.min(85.05112878, lat));
             const x = ((lon + 180) / 360) * WORLD_W;
             const latRad = (clampedLat * Math.PI) / 180;
             const mercN = Math.log(Math.tan(Math.PI / 4 + latRad / 2));
-            const y = WORLD_H / 2 - (WORLD_W * mercN) / (2 * Math.PI);
+            const y = (WORLD_H / 2) - (WORLD_W * mercN) / (2 * Math.PI);
             return { x, y };
         }
 
         function worldToGeo(x, y) {
             const lon = (x / WORLD_W) * 360 - 180;
             const mercN = ((WORLD_H / 2 - y) * 2 * Math.PI) / WORLD_W;
-            const lat = ((2 * Math.atan(Math.exp(mercN)) - Math.PI / 2) * 180) / Math.PI;
+            const lat = (2 * Math.atan(Math.exp(mercN)) - Math.PI / 2) * (180 / Math.PI);
             return [lon, lat];
         }
 
-        // Inbyggda kontinenter för land/hav-detektion (gång vs segelfartyg) & reservkarta
-        const CONTINENT_POLYS = [
-            // Nordamerika
-            [[-168,66],[-140,70],[-110,74],[-82,73],[-65,62],[-55,52],[-66,44],[-75,38],[-81,25],[-90,21],[-97,26],[-97,18],[-84,10],[-78,8],[-88,16],[-105,20],[-114,31],[-124,40],[-130,54],[-152,60],[-166,60]],
-            // Grönland
-            [[-52,60],[-43,60],[-20,70],[-18,82],[-55,82],[-70,76],[-58,68]],
-            // Sydamerika
-            [[-78,9],[-62,10],[-50,1],[-35,-6],[-38,-15],[-48,-26],[-58,-38],[-68,-54],[-74,-52],[-72,-35],[-71,-18],[-81,-5],[-79,3]],
-            // Europa (fastlandet + Skandinavien + Medelhavet)
-            [[-9,36],[-9,43],[-2,48],[2,51],[8,54],[9,58],[5,61],[11,65],[20,70],[30,70],[42,67],[55,68],[60,55],[50,45],[40,42],[29,41],[26,38],[22,37],[16,38],[13,44],[9,44],[3,42],[-5,36]],
-            // Storbritannien & Irland
-            [[-6,50],[1.5,51],[0,54],[-3,58],[-5,57],[-5,52]],
-            [[-10,51.5],[-6,52],[-6,55],[-9.5,54.5]],
-            // Afrika
-            [[-17,15],[-6,35],[10,37],[32,31],[43,12],[51,11],[40,-5],[35,-24],[20,-35],[17,-29],[12,-6],[9,4],[2,6],[-8,5],[-16,11]],
-            // Madagaskar
-            [[44,-25],[49,-13],[50,-16],[47,-25]],
-            // Asien
-            [[28,41],[40,42],[52,38],[60,55],[65,72],[105,76],[140,72],[175,66],[162,55],[142,52],[135,35],[122,40],[121,25],[108,21],[109,12],[103,2],[98,16],[88,22],[80,8],[72,21],[62,25],[56,26],[48,30],[44,13],[35,28],[35,36]],
-            // Japan
-            [[130,31],[136,34],[141,41],[145,44],[140,43],[136,37],[131,34]],
-            // Filippinerna & Indonesien
-            [[120,18],[125,12],[125,6],[120,10]],
-            [[96,5],[105,-6],[115,-8],[120,-8],[117,-2],[109,1],[102,0]],
-            // Australien & Nya Zeeland
-            [[114,-22],[130,-12],[142,-11],[153,-28],[150,-37],[138,-35],[128,-32],[115,-34]],
-            [[172,-35],[178,-38],[174,-41],[168,-46],[167,-44],[173,-41]]
-        ];
-
+        // Landmask för att avgöra om spelaren går till fots eller seglar på världshaven
+        const MASK_SCALE = 0.5;
         const landMaskCanvas = document.createElement('canvas');
         landMaskCanvas.width = Math.floor(WORLD_W * MASK_SCALE);
         landMaskCanvas.height = Math.floor(WORLD_H * MASK_SCALE);
         const landMaskCtx = landMaskCanvas.getContext('2d');
-        landMaskCtx.fillStyle = '#000000';
-        landMaskCtx.fillRect(0, 0, landMaskCanvas.width, landMaskCanvas.height);
-        landMaskCtx.fillStyle = '#ffffff';
-        for (const poly of CONTINENT_POLYS) {
-            landMaskCtx.beginPath();
-            poly.forEach(([lon, lat], idx) => {
-                const p = geoToWorld(lon, lat);
-                const mx = p.x * MASK_SCALE;
-                const my = p.y * MASK_SCALE;
-                if (idx === 0) landMaskCtx.moveTo(mx, my);
-                else landMaskCtx.lineTo(mx, my);
-            });
-            landMaskCtx.closePath();
-            landMaskCtx.fill();
-        }
         let landMaskData = null;
-        try {
-            landMaskData = landMaskCtx.getImageData(0, 0, landMaskCanvas.width, landMaskCanvas.height).data;
-        } catch (_) {}
 
+        const CONTINENT_POLYGONS = [
+            // Nordamerika
+            [[-168,66],[-140,70],[-125,70],[-95,72],[-80,65],[-65,60],[-55,47],[-67,45],[-75,35],[-81,25],[-90,29],[-97,26],[-105,20],[-115,30],[-124,42],[-135,58],[-165,60]],
+            // Sydamerika
+            [[-80,10],[-62,10],[-50,0],[-35,-6],[-38,-15],[-48,-28],[-58,-38],[-68,-54],[-75,-50],[-72,-35],[-70,-18],[-81,-5]],
+            // Europa (inkl. Skandinavien & Medelhavshalvöar)
+            [[-10,36],[-9,43],[-4,48],[2,51],[8,54],[8,58],[5,62],[15,68],[28,71],[42,67],[58,68],[58,52],[40,45],[28,41],[24,37],[16,38],[12,44],[5,43],[-2,36]],
+            // Storbritannien & Irland
+            [[-6,50],[-5,55],[-3,58],[0,57],[2,52],[-1,50]],
+            [[-10,52],[-8,55],[-6,54],[-7,52]],
+            // Afrika
+            [[-17,15],[-12,28],[-5,35],[10,37],[25,32],[33,30],[43,12],[51,12],[41,-2],[40,-15],[35,-25],[28,-33],[18,-34],[14,-22],[12,-6],[9,4],[2,6],[-8,5],[-16,11]],
+            // Madagaskar
+            [[44,-25],[47,-25],[50,-15],[48,-13],[44,-20]],
+            // Asien
+            [[28,41],[42,45],[58,52],[58,68],[80,73],[110,74],[140,70],[170,66],[160,55],[140,52],[135,35],[122,40],[121,24],[109,20],[103,2],[98,16],[88,22],[80,8],[72,20],[62,25],[56,26],[48,30],[36,36]],
+            // Japan
+            [[130,31],[136,34],[141,38],[145,44],[141,45],[137,37],[131,34]],
+            // Australien & Nya Zeeland
+            [[114,-22],[122,-14],[136,-12],[142,-11],[150,-22],[153,-28],[147,-38],[137,-35],[129,-32],[115,-34]],
+            [[167,-46],[174,-41],[178,-37],[174,-35],[170,-42]]
+        ];
+
+        function buildLandMask() {
+            landMaskCtx.fillStyle = '#000000';
+            landMaskCtx.fillRect(0, 0, landMaskCanvas.width, landMaskCanvas.height);
+            landMaskCtx.fillStyle = '#ffffff';
+            for (const poly of CONTINENT_POLYGONS) {
+                landMaskCtx.beginPath();
+                poly.forEach(([lon, lat], idx) => {
+                    const p = geoToWorld(lon, lat);
+                    const mx = p.x * MASK_SCALE;
+                    const my = p.y * MASK_SCALE;
+                    if (idx === 0) landMaskCtx.moveTo(mx, my);
+                    else landMaskCtx.lineTo(mx, my);
+                });
+                landMaskCtx.closePath();
+                landMaskCtx.fill();
+            }
+            // Säkerställ att alla 200 historiska städer räknas som land
+            if (typeof STATIONS !== 'undefined') {
+                for (const st of STATIONS) {
+                    landMaskCtx.beginPath();
+                    landMaskCtx.arc(st.x * MASK_SCALE, st.y * MASK_SCALE, 6, 0, Math.PI * 2);
+                    landMaskCtx.fill();
+                }
+            }
+            try {
+                landMaskData = landMaskCtx.getImageData(0, 0, landMaskCanvas.width, landMaskCanvas.height).data;
+            } catch (_) {
+                landMaskData = null;
+            }
+        }
+
+        // Flimmerfri bakgrundsbuffert + skarpa Esri World Street Map-kartbrickor
+        const BG_PAD = 360;
         const bgCanvas = document.createElement('canvas');
         const bgCtx = bgCanvas.getContext('2d');
         let bgCenterX = null;
@@ -507,26 +518,23 @@
         let lastW = null;
         let lastH = null;
 
-        function renderCrispVectorBackground(W, H, centerX, centerY, zoom) {
-            bgCanvas.width = W + BG_PAD * 2;
-            bgCanvas.height = H + BG_PAD * 2;
-            const bw = bgCanvas.width;
-            const bh = bgCanvas.height;
-
-            const seaGrad = bgCtx.createLinearGradient(0, 0, 0, bh);
-            seaGrad.addColorStop(0, '#0a192f');
-            seaGrad.addColorStop(0.5, '#0f294a');
-            seaGrad.addColorStop(1, '#091526');
-            bgCtx.fillStyle = seaGrad;
+        function renderCrispVectorBackground(W, H, cx, cy, zoom) {
+            const bw = W + BG_PAD * 2;
+            const bh = H + BG_PAD * 2;
+            if (bgCanvas.width !== bw || bgCanvas.height !== bh) {
+                bgCanvas.width = bw;
+                bgCanvas.height = bh;
+            }
+            bgCtx.fillStyle = '#0b2545';
             bgCtx.fillRect(0, 0, bw, bh);
 
             bgCtx.save();
-            bgCtx.translate(bw / 2 - centerX * zoom, bh / 2 - centerY * zoom);
+            bgCtx.translate(bw / 2 - cx * zoom, bh / 2 - cy * zoom);
             bgCtx.scale(zoom, zoom);
 
-            // Gradnät
-            bgCtx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
-            bgCtx.lineWidth = 0.8 / zoom;
+            // Diskret gradnät medan kartbrickor laddas in
+            bgCtx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+            bgCtx.lineWidth = 1 / zoom;
             for (let lon = -180; lon <= 180; lon += 15) {
                 const p = geoToWorld(lon, 0);
                 bgCtx.beginPath();
@@ -534,7 +542,7 @@
                 bgCtx.lineTo(p.x, WORLD_H);
                 bgCtx.stroke();
             }
-            for (let lat = -60; lat <= 75; lat += 15) {
+            for (let lat = -75; lat <= 75; lat += 15) {
                 const p = geoToWorld(0, lat);
                 bgCtx.beginPath();
                 bgCtx.moveTo(0, p.y);
@@ -542,11 +550,11 @@
                 bgCtx.stroke();
             }
 
-            // Kontinenter som reserv under kartbrickorna
-            bgCtx.fillStyle = '#1e2f23';
-            bgCtx.strokeStyle = '#3b5943';
-            bgCtx.lineWidth = 1.4 / zoom;
-            for (const poly of CONTINENT_POLYS) {
+            // Kontinentsilhuetter som omedelbar reservbakgrund
+            bgCtx.fillStyle = '#1e3a2f';
+            bgCtx.strokeStyle = '#3b6e57';
+            bgCtx.lineWidth = 1.5 / zoom;
+            for (const poly of CONTINENT_POLYGONS) {
                 bgCtx.beginPath();
                 poly.forEach(([lon, lat], idx) => {
                     const p = geoToWorld(lon, lat);
@@ -557,75 +565,73 @@
                 bgCtx.fill();
                 bgCtx.stroke();
             }
-
             bgCtx.restore();
         }
 
-        // Riktiga geografiska kartbrickor (Esri World Street Map som alltid behålls som huvudkarta, med OSM som reserv per enskild bricka)
         const tileCache = new Map();
         const TILE_PROVIDERS = [
             (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`,
             (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`
         ];
 
-        function drawRealMapTiles(ctx, W, H, centerX, centerY, zoom) {
-            const worldPx = WORLD_W * zoom;
-            let tz = Math.round(Math.log2(worldPx / 256));
-            tz = Math.max(2, Math.min(12, tz));
+        function loadTile(key, z, x, y, providerIdx = 0) {
+            const entry = { img: new Image(), loaded: false, failed: false, providerIdx };
+            entry.img.referrerPolicy = 'no-referrer';
+            entry.img.onload = () => {
+                entry.loaded = true;
+            };
+            entry.img.onerror = () => {
+                if (providerIdx + 1 < TILE_PROVIDERS.length) {
+                    loadTile(key, z, x, y, providerIdx + 1);
+                } else {
+                    entry.failed = true;
+                }
+            };
+            entry.img.src = TILE_PROVIDERS[providerIdx](z, x, y);
+            tileCache.set(key, entry);
+            if (tileCache.size > 380) {
+                const oldestKey = tileCache.keys().next().value;
+                tileCache.delete(oldestKey);
+            }
+            return entry;
+        }
 
-            const n = Math.pow(2, tz);
-            const tileWorldSize = WORLD_W / n;
-            const tileScreenSize = tileWorldSize * zoom;
+        function drawRealMapTiles(ctx, W, H, centerX, centerY, zoom) {
+            const worldScreenW = WORLD_W * zoom;
+            let z = Math.round(Math.log2(worldScreenW / 256));
+            z = Math.max(2, Math.min(11, z));
+
+            const numTiles = 1 << z;
+            const tileWorldSize = WORLD_W / numTiles;
 
             const halfW = (W / 2) / zoom;
             const halfH = (H / 2) / zoom;
-            const minX = Math.max(0, centerX - halfW);
-            const maxX = Math.min(WORLD_W, centerX + halfW);
-            const minY = Math.max(0, centerY - halfH);
-            const maxY = Math.min(WORLD_H, centerY + halfH);
 
-            const txMin = Math.max(0, Math.floor(minX / tileWorldSize));
-            const txMax = Math.min(n - 1, Math.floor(maxX / tileWorldSize));
-            const tyMin = Math.max(0, Math.floor(minY / tileWorldSize));
-            const tyMax = Math.min(n - 1, Math.floor(maxY / tileWorldSize));
+            const minTx = Math.floor((centerX - halfW) / tileWorldSize);
+            const maxTx = Math.floor((centerX + halfW) / tileWorldSize);
+            const minTy = Math.max(0, Math.floor((centerY - halfH) / tileWorldSize));
+            const maxTy = Math.min(numTiles - 1, Math.floor((centerY + halfH) / tileWorldSize));
 
-            if ((txMax - txMin + 1) * (tyMax - tyMin + 1) > 90) return;
-
-            for (let tx = txMin; tx <= txMax; tx++) {
-                for (let ty = tyMin; ty <= tyMax; ty++) {
-                    const key = `${tz}_${tx}_${ty}`;
+            for (let ty = minTy; ty <= maxTy; ty++) {
+                for (let tx = minTx; tx <= maxTx; tx++) {
+                    const wrappedTx = ((tx % numTiles) + numTiles) % numTiles;
+                    const key = `${z}/${wrappedTx}/${ty}`;
                     let entry = tileCache.get(key);
                     if (!entry) {
-                        const img = new Image();
-                        entry = { img, loaded: false, providerIdx: 0 };
-                        img.onload = () => {
-                            if (img.naturalWidth > 0) entry.loaded = true;
-                        };
-                        img.onerror = () => {
-                            if (entry.providerIdx < TILE_PROVIDERS.length - 1) {
-                                entry.providerIdx++;
-                                img.src = TILE_PROVIDERS[entry.providerIdx](tz, tx, ty);
-                            }
-                        };
-                        img.src = TILE_PROVIDERS[0](tz, tx, ty);
-                        tileCache.set(key, entry);
-                        if (tileCache.size > 320) {
-                            const firstKey = tileCache.keys().next().value;
-                            tileCache.delete(firstKey);
-                        }
+                        entry = loadTile(key, z, wrappedTx, ty, 0);
                     }
-
-                    if (entry.loaded) {
+                    if (entry && entry.loaded && !entry.failed) {
                         const sx = W / 2 + (tx * tileWorldSize - centerX) * zoom;
                         const sy = H / 2 + (ty * tileWorldSize - centerY) * zoom;
-                        ctx.drawImage(entry.img, sx, sy, tileScreenSize + 0.6, tileScreenSize + 0.6);
+                        const sw = tileWorldSize * zoom + 0.6;
+                        ctx.drawImage(entry.img, sx, sy, sw, sw);
                     }
                 }
             }
         }
 
         // ============================================================================
-        // 2. ALLA 180 HISTORISKA STÄDER (KOMPAKT FORMAT)
+        // 2. ALLA 200 HISTORISKA STÄDER (KOMPAKT FORMAT)
         // ============================================================================
         const ERAS = [
             "Franska revolutionen",
@@ -636,7 +642,8 @@
             "Avkoloniseringen",
             "Imperialismen & Kolonialismen",
             "Första världskriget & Nationalismen",
-            "Andra världskriget & Förintelsen"
+            "Andra världskriget & Förintelsen",
+            "Kalla kriget"
         ];
 
         const STATIONS_PACKED = [
@@ -819,7 +826,27 @@
             [177,8,"Jalta – Jaltakonferensen i februari 1945","177. Jaltakonferensen 1945","Krim • Stalin, Roosevelt och Churchill drog upp linjerna för efterkrigstidens Europa","🤝",34.1667,44.4952,"Vid Jaltakonferensen i februari 1945 möttes de ’tre stora’ – Josef Stalin, Franklin D. Roosevelt och Winston Churchill. De beslutade att dela Tyskland i ockupationszoner, kräva krigsskadestånd, hålla fria val i Östeuropa samt grunda Förenta Nationerna (FN).","Hur drog de \"tre stora\" (Stalin, Roosevelt och Churchill) upp linjerna för Europas framtida maktfördelning 1945?",[["De tre stora: Stalin, Roosevelt & Churchill",["stalin","roosevelt","churchill","tre stora"]],["Dela Tyskland i ockupationszoner",["ockupationszon","dela","tyskland"]],["Krigsskadestånd",["skadestånd"]],["Löfte om fria val i Östeuropa",["fria val","val","östeuropa"]],["Grunda Förenta Nationerna (FN)",["fn","förenta nationerna","1945"]]]],
             [178,8,"Berlin (Brandenburger Tor) – Delningen 1949","178. Delningen av Tyskland","Tyskland • Fyra ockupationszoner som 1949 blev Västtyskland och Östtyskland (DDR)","🧱",13.3777,52.5163,"Efter krigsslutet delades både Tyskland och huvudstaden Berlin i fyra ockupationszoner mellan USA, Storbritannien, Frankrike och Sovjetunionen. Motsättningarna mellan väst och öst ledde 1949 till att två separata stater bildades: Västtyskland (BRD) och Östtyskland (DDR).","Hur delades Tyskland och Berlin i fyra ockupationszoner, vilket senare ledde till bildandet av Västtyskland och DDR?",[["Fyra ockupationszoner (Tyskland & Berlin)",["fyra","4","ockupationszon","berlin"]],["USA, Storbritannien, Frankrike & Sovjet",["usa","storbritannien","frankrike","sovjet"]],["Motsättningar mellan väst & öst",["motsättning","väst","öst"]],["Bildades år 1949",["1949"]],["Västtyskland och Östtyskland (DDR)",["västtyskland","östtyskland","ddr"]]]],
             [179,8,"Fulton & Prag – Kalla kriget & Järnridån","179. Järnridån & Kalla kriget","Centraleuropa • Sovjetiska lydstater i öst delade Europa i två ideologiska block","🚧",14.4378,50.0755,"De ideologiska motsättningarna mellan det kapitalistiska USA och det kommunistiska Sovjetunionen utlöste kalla kriget. Sovjetunionen etablerade kommunistiska lydstater i Östeuropa utan fria val, vilket Winston Churchill beskrev som en ’järnridå’ som delade Europa i två block.","Hur skapade de ideologiska motsättningarna mellan USA och Sovjetunionen den så kallade \"järnridån\"?",[["Ideologiska motsättningar (USA vs Sovjet)",["ideologisk","usa","sovjet","kalla kriget"]],["Sovjetiska lydstater i Östeuropa",["lydstat","östeuropa","kommunist"]],["Utan fria val",["utan fria val","diktatur","kontroll"]],["Churchill myntade begreppet ’järnridå’",["järnridå","churchill"]],["Delade Europa i två block",["två block","dela","europa"]]]],
-            [180,8,"San Francisco & Bonn – FN och Marshallplanen","180. FN & Marshallplanen","USA / Västeuropa • FN skulle bevara världsfreden och Marshallplanen återuppbygga Europa","🕊️",7.0982,50.7374,"Förenta Nationerna (FN) grundades 1945 för att bevara världsfreden, främja samarbete och förhindra nya världskrig. Samtidigt lanserade USA Marshallplanen som gav omfattande ekonomiskt stöd för att återuppbygga Västeuropas ekonomi och stoppa kommunismens spridning, medan Sovjetunionen förbjöd Östeuropa att delta.","Varför grundades Förenta Nationerna (FN) 1945 och hur fungerade Marshallplanen för Europas ekonomiska återuppbyggnad?",[["FN grundades 1945 för att bevara freden",["fn","förenta nationerna","1945","fred"]],["Förhindra nya världskrig",["förhindra","världskrig","samarbete"]],["Marshallplanen: Amerikanskt ekonomiskt stöd",["marshallplan","ekonomiskt stöd","lån","usa"]],["Återuppbygga Västeuropa",["återuppbygg","västeuropa"]],["Sovjet förbjöd Östeuropa att delta",["sovjet","förbjöd","östeuropa"]]]]
+            [180,8,"San Francisco & Bonn – FN och Marshallplanen","180. FN & Marshallplanen","USA / Västeuropa • FN skulle bevara världsfreden och Marshallplanen återuppbygga Europa","🕊️",7.0982,50.7374,"Förenta Nationerna (FN) grundades 1945 för att bevara världsfreden, främja samarbete och förhindra nya världskrig. Samtidigt lanserade USA Marshallplanen som gav omfattande ekonomiskt stöd för att återuppbygga Västeuropas ekonomi och stoppa kommunismens spridning, medan Sovjetunionen förbjöd Östeuropa att delta.","Varför grundades Förenta Nationerna (FN) 1945 och hur fungerade Marshallplanen för Europas ekonomiska återuppbyggnad?",[["FN grundades 1945 för att bevara freden",["fn","förenta nationerna","1945","fred"]],["Förhindra nya världskrig",["förhindra","världskrig","samarbete"]],["Marshallplanen: Amerikanskt ekonomiskt stöd",["marshallplan","ekonomiskt stöd","lån","usa"]],["Återuppbygga Västeuropa",["återuppbygg","västeuropa"]],["Sovjet förbjöd Östeuropa att delta",["sovjet","förbjöd","östeuropa"]]]],
+            [181,9,"Elbe (Torgau) – De två supermakterna","181. Supermakterna (USA & Sovjet)","Tyskland • Här möttes amerikanska och sovjetiska trupper i slutet av kriget innan rivaliteten bröt ut","🌐",13.0056,51.5603,"Efter andra världskriget framträdde två dominerande supermakter som stod mot varandra i en decennielång global maktkamp: USA och Sovjetunionen. Tillsammans formade de världspolitiken under hela kalla kriget.","Vilka var de två huvudsakliga supermakter som stod mot varandra under kalla kriget?",[["USA (Förenta staterna)",["usa","förenta staterna","amerika"]],["Sovjetunionen (USSR)",["sovjet"]],["Två dominerande supermakter",["supermakt","två"]],["Stod mot varandra efter 1945",["mot varandra","rival","maktkamp","1945"]],["Kalla kriget",["kalla kriget"]]]],
+            [182,9,"Berlin (Öst & Väst) – Två system i konflikt","182. Kapitalism vs Kommunism","Tyskland • Symbolen för kampen mellan västvärldens demokrati och östblockets diktatur","⚖️",13.3889,52.5170,"I konflikten under kalla kriget representerade USA och västvärlden en marknadsliberal ekonomi (kapitalism) och ett demokratiskt samhällssystem, medan Sovjetunionen och östblocket stod för en statligt styrd planekonomi och kommunistisk enpartidiktatur.","Vilka politiska och ekonomiska system ställdes mot varandra i konflikten mellan USA och Sovjetunionen?",[["USA/Väst: Marknadsliberal ekonomi / Kapitalism",["kapitalism","marknadsekonomi","marknadsliberal","fri handel"]],["USA/Väst: Demokratiskt samhällssystem",["demokrati","fria val"]],["Sovjet: Statligt styrd planekonomi",["planekonomi","statligt styrd"]],["Sovjet: Kommunistisk diktatur",["kommunism","kommunist","diktatur","enparti"]],["Ideologisk & ekonomisk systemkonflikt",["system","konflikt","ideologi"]]]],
+            [183,9,"Jalta & Potsdam – Toppmötena 1945","183. Jalta & Potsdam 1945","Krim & Tyskland • De två avgörande konferenserna där segrarmakternas motsättningar blev synliga","🤝",13.0419,52.4094,"Under år 1945 hölls två avgörande toppmöten mellan segrarmakterna: Jaltakonferensen i februari och Potsdamkonferensen i juli–augusti. Där planerades Europas och Tysklands framtid, men de djupa motsättningarna mellan västmakterna och Sovjetunionen kom öppet fram i ljuset.","Vid vilka två toppmöten under 1945 kom motsättningarna mellan stormakterna fram i ljuset inför planeringen av Europas framtid?",[["Toppmötet i Jalta (februari 1945)",["jalta"]],["Toppmötet i Potsdam (sommaren 1945)",["potsdam"]],["År 1945",["1945"]],["Planeringen av Europas & Tysklands framtid",["europa","tyskland","framtid","planering"]],["Motsättningar mellan stormakterna",["motsättning","stormakt","konflikt"]]]],
+            [184,9,"Moskva (1945–1947) – Traditionalistiska teorin","184. Traditionalistiska teorin","Sovjetunionen • Perspektivet som pekar ut Sovjets expansion i Östeuropa som kalla krigets orsak","📕",37.6204,55.7540,"Den traditionalistiska teorin om kalla krigets utbrott hävdar att Sovjetunionen var den aktiva, aggressiva och drivande parten genom sin expansiva politik och maktövertaganden i Östeuropa 1945–1947, medan USA till en början förhöll sig passivt innan man tvingades svara.","Vad innebär den så kallade traditionalistiska teorin gällande vilken part som orsakade kalla krigets utbrott?",[["Sovjetunionen var den drivande/aggressiva parten",["sovjet","drivande","aktiv","aggressiv","skuld"]],["Expansiv politik i Östeuropa (1945–1947)",["expansiv","östeuropa","1945","1947","maktövertagande"]],["USA förhöll sig passivt i början",["passiv","usa","avvakt"]],["USA tvingades svara för att försvara friheten",["svara","försvar","reager"]],["Orsakade kalla krigets utbrott",["orsak","utbrott","kalla kriget"]]]],
+            [185,9,"Washington (1945) – Revisionistiska teorin","185. Revisionistiska teorin","USA • Teorin som betonar Sovjets behov av en skyddszon och USA:s ekonomiska påtryckningar","📘",-77.0164,38.9048,"Den revisionistiska teorin vänder på perspektivet och menar att Sovjetunionen agerade defensivt för att skapa en ’skyddszon’ (buffertzon) i Östeuropa efter sina enorma krigsförluster, medan USA var den aggressiva parten som använde atombomben och Marshallplanen som påtryckningsmedel i ett ekonomiskt propagandakrig.","Vad hävdar den revisionistiska teorin om Sovjetunionens och USA:s agerande efter andra världskriget?",[["Sovjet agerade defensivt",["defensiv","försvar"]],["Skapa en ’skyddszon’ (buffertzon) i Östeuropa",["skyddszon","buffertzon","östeuropa","säkerhet"]],["USA var den aggressiva parten",["usa","aggressiv","drivande"]],["Atombomben & Marshallplanen som påtryckningsmedel",["atombomb","marshallplan","påtryckning"]],["Ekonomiskt propagandakrig / marknadsintressen",["propagandakrig","ekonomisk","kapital","marknad"]]]],
+            [186,9,"Uppsala & London – Postrevisionistiska teorin","186. Postrevisionistiska teorin","Europa • Historikerns mellanställning som analyserar båda supermakternas gemensamma ansvar","🔍",-0.1278,51.5074,"Den postrevisionistiska teorin intar en nyanserad mellanställning mellan de äldre modellerna. Den betonar supermakternas gemensamma ansvar och analyserar både USA:s och Sovjetunionens säkerhetsintressen, misstro och drivkrafter utan att ensidigt lägga skulden på ena sidan.","Hur skiljer sig den postrevisionistiska teorin från de två tidigare förklaringsmodellerna?",[["Intar en mellanställning (nyanserad syn)",["mellanställning","nyanserad","balanserad"]],["Supermakternas gemensamma ansvar",["gemensamt ansvar","båda","ömsesidig"]],["Analyserar bådas drivkrafter & misstro",["drivkraft","misstro","intressen","rädsla"]],["Lägger inte ensidig skuld på ena sidan",["skuld","ensidig","utan att"]],["Syntes av äldre teorier",["syntes","tidigare","modell"]]]],
+            [187,9,"Aten – Trumandoktrinen (Mars 1947)","187. Trumandoktrinen 1947","Grekland • Här omsattes USA:s löfte att stödja fria folk mot kommunistiskt maktövertagande","🛡️",23.7275,37.9838,"Trumandoktrinen presenterades av USA:s president Harry S. Truman i mars 1947. Dess huvudsakliga syfte var att ge ekonomiskt och militärt stöd till fria folk och regeringar (initialt Grekland och Turkiet) som hotades av kommunismen, och därmed uppdämma Sovjetunionens inflytande i världen.","Vad var det huvudsakliga syftet med den amerikanska Trumandoktrinen?",[["Mars 1947 (President Harry S. Truman)",["1947","truman","mars"]],["Hjälpa fria folk & regeringar",["fria folk","regering","hjälp","stöd"]],["Hotade av kommunismen (t.ex. Grekland & Turkiet)",["kommunism","hot","grekland","turkiet"]],["Förhindra Sovjetunionens inflytande",["sovjet","inflytande","uppdäm","stoppa"]],["Hejdade kommunismens spridning i världen",["spridning","världen"]]]],
+            [188,9,"Paris (OEEC) – Marshallplanen för Europa","188. Marshallplanen","Frankrike • Högkvarteret för fördelningen av USA:s miljardstöd till Västeuropas återuppbyggnad","💵",2.2750,48.8615,"Marshallplanen (lanserad 1947 av utrikesminister George Marshall) var ett omfattande amerikanskt låne- och biståndsprogram för att återuppbygga Europa efter kriget. USA ville skapa ekonomisk och politisk stabilitet, stärka demokratin och inlemma Västeuropa i den kapitalistiska marknadsekonomin för att stoppa kommunismens spridning.","Vad var Marshallplanen och vad ville USA uppnå med detta ekonomiska stöd till Europa?",[["Ekonomiskt låne- och biståndsprogram från USA",["låne","bistånd","ekonomiskt stöd","pengar","usa"]],["Återuppbygga Europa efter kriget",["återuppbygg","europa"]],["Skapa ekonomisk & politisk stabilitet",["stabilitet","ekonomisk","politisk"]],["Stödja demokratin & marknadsekonomin",["demokrati","marknadsekonomi","kapitalist"]],["Stoppa kommunismens spridning",["stoppa","kommunism","spridning"]]]],
+            [189,9,"Tempelhof (Västberlin) – Berlinblockaden 1948–1949","189. Luftbron till Västberlin","Västberlin • Gigantisk luftbro med flygplan räddade stadens försörjning under Sovjets blockad","✈️",13.4039,52.4730,"När Sovjetunionen spärrade av alla land- och vattenvägar till Västberlin under Berlinblockaden 1948–1949 svarade västmakterna genom att upprätta en gigantisk luftbro. Under nästan ett år flög allierade plan in mat, kol och förnödenheter dygnet runt tills Sovjet tvingades häva blockaden.","Hur lyckades västmakterna häva Sovjetunionens avspärrning under Berlinblockaden 1948–1949?",[["Gigantisk luftbro (flygplan)",["luftbro","flyg","plan"]],["Flög in förnödenheter (mat & kol)",["förnödenhet","mat","kol","bränsle"]],["Till det avspärrade Västberlin",["västberlin","berlin","avspärr"]],["Berlinblockaden 1948–1949",["1948","1949","blockad"]],["Sovjet tvingades häva blockaden",["häva","gav upp","stoppa"]]]],
+            [190,9,"Bryssel & Warszawa – NATO (1949) & Warszawapakten (1955)","190. NATO & Warszawapakten","Europa • Väst- och östblockets två stora militära försvarsallianser under kalla kriget","⚔️",4.3517,50.8503,"Kalla kriget delade världen i två beväpnade militärblock: västblocket bildade försvarsalliansen NATO år 1949 (med USA och Västeuropa), varpå Sovjetunionen och de östeuropeiska staterna svarade med att bilda den rivaliserande Warszawapakten år 1955.","Vilka två stora militära försvarsallianser bildades av väst- respektive östblocket 1949 och 1955?",[["Västblocket bildade NATO",["nato"]],["NATO grundades år 1949",["1949"]],["Östblocket bildade Warszawapakten",["warszawapakt"]],["Warszawapakten grundades år 1955",["1955"]],["Två militära försvarsallianser",["försvarsallians","allians","militär"]]]],
+            [191,9,"Omaha (SAC) – Terrorbalansen (MAD)","191. Terrorbalans (MAD)","Nebraska, USA • Strategiskt kärnvapenkommando där ömsesidig förstörelse avskräckte från storkrig","☢️",-95.9345,41.2565,"Begreppet terrorbalans (på engelska Mutually Assured Destruction, MAD) innebär att både USA och Sovjetunionen innehade så enorma kärnvapenarsenaler att ett kärnvapenanfall från den ena sidan omedelbart skulle besvaras och leda till ömsesidig total förstörelse – vilket avskräckte båda parter från att starta ett direkt krig.","Vad innebär begreppet terrorbalans under kalla kriget?",[["Enorma kärnvapenarsenaler på båda sidor",["kärnvapen","atombomb","arsenal","vapen"]],["Ömsesidig total förstörelse (MAD)",["ömsesidig","total förstörelse","mad","förint"]],["Anfall leder till motanfall",["motanfall","besvar","vedergäll"]],["Avskräckte från att starta krig",["avskräck","hindr","fred","balans"]],["USA och Sovjetunionen",["usa","sovjet"]]]],
+            [192,9,"Checkpoint Charlie (Berlin) – Berlinmuren 1961","192. Berlinmuren byggs 1961","Berlin • Östtyskland (DDR) byggde muren i augusti 1961 för att stoppa massflykten till väst","🧱",13.3904,52.5074,"I augusti 1961 lät den kommunistiska östtyska regimen (DDR) med sovjetiskt stöd uppföra Berlinmuren rakt genom staden. Syftet var att stoppa den omfattande massflykten av miljontals östtyskar – särskilt unga och högutbildade – som flydde till frihet och välstånd i väst via Västberlin.","Av vilken anledning lät den östtyska regimen (DDR) bygga Berlinmuren år 1961?",[["Stoppa den omfattande massflykten till väst",["massflykt","flykt","fly","stoppa"]],["Särskilt unga och utbildade (arbetskraft)",["unga","utbildad","arbetskraft","läkare","ingenjör"]],["Flydde via Västberlin",["västberlin","berlin"]],["Östtyska regimen (DDR)",["ddr","östtysk"]],["Augusti 1961",["1961","augusti"]]]],
+            [193,9,"Havanna & San Cristóbal – Kubakrisen 1962","193. Kubakrisen 1962","Kuba • Kalla krigets hetaste ögonblick i oktober 1962 när sovjetiska kärnvapenmissiler placerades på Kuba","🚀",-82.3666,23.1136,"Kubakrisen i oktober 1962 var kalla krigets hetaste ögonblick då världen stod på randen till kärnvapenkrig. Krisen utbröt när amerikanskt spaningsflyg upptäckte att Sovjetunionen höll på att bygga uppskjutningsramper för kärnvapenmissiler på Kuba, bara 15 mil från USA:s kust.","Vilken kris i oktober 1962 brukar betecknas som kalla krigets hetaste ögonblick då världen var närmast ett kärnvapenkrig?",[["Kubakrisen",["kubakris","kuba"]],["Oktober 1962",["1962","oktober"]],["Sovjetiska kärnvapenmissiler på Kuba",["kärnvapen","missil","robot","uppskjutningsramp"]],["Upptäcktes av USA (Kennedy vs Chrusjtjov)",["usa","upptäck","kennedy","chrusjtjov"]],["Närmast kärnvapenkrig (blockad/uppgörelse)",["kärnvapenkrig","närmast","blockad"]]]],
+            [194,9,"Kabul – Sovjets invasion av Afghanistan 1979","194. Afghanistan 1979–1989","Afghanistan • Sovjetunionen invaderade landet 1979 och fastnade i ett nioårigt gerillakrig","⛰️",69.2075,34.5553,"År 1979 invaderade Sovjetunionen grannlandet Afghanistan för att rädda landets vacklande kommuniststyrda regim. Invasionen utlöste ett nioårigt och blodigt krig mot den muslimska motståndsrörelsen mujahedin (som fick vapenstöd av USA), vilket dränerade Sovjetunionen ekonomiskt och militärt.","Vilket land invaderades av Sovjetunionen år 1979, vilket ledde till ett nioårigt och blodigt krig?",[["Afghanistan",["afghanistan"]],["År 1979",["1979"]],["Stödja den kommuniststyrda regimen",["kommunist","regering","regim","stödja"]],["Motståndsrörelsen mujahedin",["mujahedin","gerilla","motstånd"]],["Nioårigt blodigt krig (till 1989)",["nioår","9 år","blodig","1989"]]]],
+            [195,9,"Mons (SHAPE) – Övningen Able Archer 83","195. Able Archer 83","Belgien • NATO-övningen i november 1983 som nästan utlöste ett sovjetiskt kärnvapensvar","🚨",3.9523,50.4542,"I november 1983 genomförde NATO den omfattande militärövningen Able Archer 83, som realistiskt simulerade alla steg fram till ett fullskaligt kärnvapenkrig. Den spända stämningen fick den sovjetiska ledningen att tro att övningen var en täckmantel för ett verkligt kärnvapenanfall och satte sina kärnvapenstyrkor i högsta beredskap.","Vilken omfattande NATO-militärövning i november 1983 fick den sovjetiska ledningen att frukta ett omedelbart kärnvapenanfall?",[["Able Archer 83",["able archer"]],["November 1983",["1983","november"]],["Omfattande NATO-militärövning",["nato","militärövning","övning"]],["Simulerade ett fullskaligt kärnvapenkrig",["simuler","kärnvapenkrig","steg"]],["Sovjet fruktade verkligt anfall (högsta beredskap)",["sovjet","frukt","verklig","beredskap","täckmantel"]]]],
+            [196,9,"Kreml (Moskva) – Perestrojka & Glasnost","196. Perestrojka & Glasnost","Sovjetunionen • Michail Gorbatjovs reformer för omstrukturering och öppenhet","🕊️",37.6176,55.7520,"När Michail Gorbatjov blev Sovjetunionens ledare 1985 lanserade han två avgörande reformprogram för att rädda landet ur krisen: perestrojka, som betyder ’omstrukturering’ (ekonomiska och politiska reformer), och glasnost, som betyder ’öppenhet’ (yttrandefrihet, minskad censur och ökad demokratisering).","Vad betyder de ryska begreppen perestrojka och glasnost som lanserades av Michail Gorbatjov?",[["Michail Gorbatjov",["gorbatjov"]],["Perestrojka = Omstrukturering",["perestrojka","omstrukturering"]],["Ekonomiska & politiska reformer",["ekonomisk","politisk","reform"]],["Glasnost = Öppenhet",["glasnost","öppenhet"]],["Demokratisering & yttrandefrihet",["demokratisering","yttrandefrihet","censur"]]]],
+            [197,9,"Bornholmer Straße (Berlin) – Murens fall 1989","197. Berlinmurens fall 1989","Berlin • Den 9 november 1989 öppnades gränsövergångarna och muren föll","🎉",13.3986,52.5547,"Efter folkliga protester i Östeuropa och felaktiga besked vid en presskonferens strömmade tiotusentals berlinare till gränsövergångarna. Kvällen den 9 november 1989 öppnades Berlinmuren, vilket blev den mest kända symbolen och vändpunkten för kalla krigets slut.","Vilket datum öppnades Berlinmuren, vilket blev en av kalla krigets mest kända vändpunkter?",[["9 november 1989",["9 november","1989","november"]],["Berlinmuren öppnades / föll",["berlinmuren","muren","öppnades","föll"]],["Gränsövergångarna öppnades för folket",["gräns","övergång","folk"]],["Folkliga protester i Östtyskland (DDR)",["protest","ddr","östtysk"]],["Vändpunkt mot kalla krigets slut",["vändpunkt","slut","kalla kriget"]]]],
+            [198,9,"Riksdagshuset (Berlin) – Tysklands återförening 1990","198. Tysklands återförening","Berlin • Den 3 oktober 1990 förenades Västtyskland och DDR igen till en stat","🇩🇪",13.3762,52.5186,"Knappt ett år efter Berlinmurens fall upphörde Östtyskland (DDR) att existera. Den 3 oktober 1990 återförenades Tyskland officiellt till en enda demokratisk stat – ett datum som idag firas som Tysklands nationaldag.","När återförenades Tyskland officiellt efter murens fall?",[["3 oktober 1990",["3 oktober","oktober","1990"]],["Tyskland återförenades officiellt",["återfören","tyskland","officiell"]],["Västtyskland (BRD) & Östtyskland (DDR) slogs ihop",["västtyskland","östtyskland","ddr","ihop"]],["Knappt ett år efter murens fall",["murens fall","efter"]],["En enda demokratisk stat (nationaldag)",["stat","nationaldag","demokratisk"]]]],
+            [199,9,"Moskva (25 dec 1991) – Sovjetunionens upplösning","199. Sovjetunionens fall 1991","Ryssland • På juldagen den 25 december 1991 avgick Gorbatjov och Sovjetunionen upplöstes","🏁",37.6156,55.7522,"Sedan delrepublikerna förklarat sig självständiga avgick Michail Gorbatjov som president på juldagen, den 25 december 1991. Dagen därpå halades den röda sovjetflaggan över Kreml för gott, vilket markerade den formella upplösningen av Sovjetunionen och det definitiva slutet på kalla kriget.","Vilket datum avgick Michail Gorbatjov, vilket markerade den formella upplösningen av Sovjetunionen?",[["25 december 1991 (Juldagen)",["25 december","juldagen","december","1991"]],["Michail Gorbatjov avgick som president",["gorbatjov","avgick","president"]],["Sovjetunionen upplöstes formellt",["sovjetunionen","upplös","föll"]],["Delrepublikerna blev självständiga (t.ex. Ryssland)",["delrepublik","självständig","ryssland"]],["Definitiva slutet på kalla kriget",["slut","kalla kriget"]]]],
+            [200,9,"Stockholm & Helsingfors – Norden under kalla kriget","200. Norden i kalla kriget","Norden • Finlands vänskapsavtal, Sveriges dolda USA-samarbete samt Danmarks och Norges NATO-medlemskap","🇸🇪",18.0686,59.3293,"De nordiska länderna valde olika säkerhetspolitiska linjer under kalla kriget: Finland tvingades skriva under ett vänskapsavtal (VSB-pakten) med Sovjetunionen som begränsade dess utrikespolitiska handlingsfrihet; Sverige var officiellt neutralt och alliansfritt men upprätthöll ett hemligt försvarssamarbete med USA; medan Danmark och Norge blev medlemmar i NATO vid bildandet 1949.","Hur skiljde sig de nordiska ländernas (Sveriges, Finlands, Danmarks och Norges) säkerhetspolitiska linjer åt under kalla kriget?",[["Finland: Vänskapsavtal med Sovjet (begränsad frihet)",["finland","vänskapsavtal","sovjet","begränsad","vsb"]],["Sverige: Officiellt neutralt / alliansfritt",["sverige","neutral","alliansfri"]],["Sverige: Hemligt försvarssamarbete med USA",["hemlig","usa","försvarssamarbete","samarbete"]],["Danmark & Norge: Medlemmar i NATO (1949)",["danmark","norge","nato","1949"]],["Olika säkerhetspolitiska vägval i Norden",["norden","nordisk","säkerhetspolitik"]]]]
         ];
 
         const STATIONS = STATIONS_PACKED.map(r => {
@@ -1035,6 +1062,10 @@
             } else if (reg === 'ww2') {
                 setEraFilter('ww2');
                 target = geoToWorld(13.4, 51.5);
+                state.zoom = 4.6;
+            } else if (reg === 'cw') {
+                setEraFilter('cw');
+                target = geoToWorld(13.4, 52.5);
                 state.zoom = 4.6;
             } else {
                 state.zoom = 5.2;
@@ -1629,7 +1660,8 @@
             if (state.eraFilter === 'slav') return st.id >= 52 && st.id <= 75;
             if (state.eraFilter === 'imp') return st.id >= 76 && st.id <= 100;
             if (state.eraFilter === 'ww1') return st.id >= 101 && st.id <= 130;
-            if (state.eraFilter === 'ww2') return st.id >= 131;
+            if (state.eraFilter === 'ww2') return st.id >= 131 && st.id <= 180;
+            if (state.eraFilter === 'cw') return st.id >= 181;
             return true;
         }
 
@@ -1639,7 +1671,8 @@
             if (id <= 75) return '#c084fc';
             if (id <= 100) return '#2dd4bf';
             if (id <= 130) return '#fb7185';
-            return '#f97316';
+            if (id <= 180) return '#f97316';
+            return '#22d3ee';
         }
 
         function updateAndDraw(now) {
@@ -1828,7 +1861,7 @@
                 inView.push({ st, d, isNear: d < activateRadius });
             }
 
-            // Klustra endast när man är kraftigt utzoomad (zoom < 2.8) så att alla städer 1–180 syns tydligt i Europa och världen
+            // Klustra endast när man är kraftigt utzoomad (zoom < 2.8) så att alla städer 1–200 syns tydligt i Europa och världen
             const clusterDist = zoom < 2.8 ? (28 / zoom) : 0;
             const singles = [];
             const clusters = [];
@@ -1985,7 +2018,8 @@
                 if (state.eraFilter === 'slav' && (st.id < 52 || st.id > 75)) return;
                 if (state.eraFilter === 'imp' && (st.id < 76 || st.id > 100)) return;
                 if (state.eraFilter === 'ww1' && (st.id < 101 || st.id > 130)) return;
-                if (state.eraFilter === 'ww2' && st.id < 131) return;
+                if (state.eraFilter === 'ww2' && (st.id < 131 || st.id > 180)) return;
+                if (state.eraFilter === 'cw' && st.id < 181) return;
 
                 const prog = state.stationProgress[st.id] || { matched: [] };
                 const statusIcon = prog.matched.length === 5 ? '✓ ' : prog.matched.length > 0 ? '⏳ ' : '';
@@ -2010,7 +2044,8 @@
             document.getElementById('progress-bar').style.width = `${(completedCount / STATIONS.length) * 100}%`;
 
             const badge = document.getElementById('player-rank-badge');
-            if (completedCount >= 165) badge.textContent = 'Världshistoriens Stormästare';
+            if (completedCount >= 185) badge.textContent = 'Världshistoriens Stormästare';
+            else if (completedCount >= 155) badge.textContent = 'Kalla krigets Strateg';
             else if (completedCount >= 130) badge.textContent = 'Andra världskrigets Kännare';
             else if (completedCount >= 95) badge.textContent = 'Imperiernas & Krigens Kännare';
             else if (completedCount >= 70) badge.textContent = 'Människorättens Förkämpe';
@@ -2294,10 +2329,11 @@
         }
 
         function initGame() {
+            buildLandMask();
             loadGame();
             resizeCanvas();
             const sub = document.getElementById('version-subtitle');
-            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v5.6)`;
+            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v5.8)`;
             updateTopUI();
             const lbl = document.getElementById('zoom-level-label');
             if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
