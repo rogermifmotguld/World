@@ -51,11 +51,11 @@
         #avatar-overlay {
             position: absolute;
             left: 50%;
-            top: 46%;
+            top: 50%;
             width: 80px;
             height: 80px;
             margin-left: -40px;
-            margin-top: -54px;
+            margin-top: -64px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -176,7 +176,7 @@
                         Nyfiken Resenär
                     </span>
                 </div>
-                <p id="version-subtitle" class="text-[11px] text-slate-400 hidden md:block">Världskarta • 130 historiska städer (v4.8)</p>
+                <p id="version-subtitle" class="text-[11px] text-slate-400 hidden md:block">Världskarta • 180 historiska städer (v5.1)</p>
             </div>
         </div>
 
@@ -184,7 +184,7 @@
         <div class="flex items-center gap-3 bg-slate-900/90 px-3.5 py-1.5 rounded-full border border-slate-700/80">
             <div class="text-xs">
                 <span class="text-slate-400">Städer:</span>
-                <span id="progress-text" class="font-bold text-emerald-400">0 / 130</span>
+                <span id="progress-text" class="font-bold text-emerald-400">0 / 180</span>
             </div>
             <div class="w-16 sm:w-28 h-2 bg-slate-800 rounded-full overflow-hidden">
                 <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500" style="width: 0%"></div>
@@ -208,14 +208,15 @@
     <main id="map-container" class="relative flex-1 w-full overflow-hidden bg-[#0b192c] flex flex-col">
         
         <!-- Ren & kompakt epok- och stadsväljare högst upp -->
-        <div id="top-filter-bar" class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 w-[95%] max-w-3xl bg-slate-950/92 px-3 py-1.5 rounded-xl border border-slate-800/90 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+        <div id="top-filter-bar" class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 w-[95%] max-w-4xl bg-slate-950/92 px-3 py-1.5 rounded-xl border border-slate-800/90 flex flex-wrap items-center justify-between gap-2 shadow-lg">
             <div class="flex items-center gap-1 flex-wrap">
-                <button type="button" onclick="setEraFilter('all')" class="era-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 cursor-pointer" data-era="all">Alla (130)</button>
+                <button type="button" onclick="setEraFilter('all')" class="era-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 cursor-pointer" data-era="all">Alla (180)</button>
                 <button type="button" onclick="setEraFilter('rev')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-blue-300 hover:bg-slate-700 cursor-pointer" data-era="rev">1–26 Rev.</button>
                 <button type="button" onclick="setEraFilter('ind')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-amber-300 hover:bg-slate-700 cursor-pointer" data-era="ind">27–51 Ind.</button>
                 <button type="button" onclick="setEraFilter('slav')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-purple-300 hover:bg-slate-700 cursor-pointer" data-era="slav">52–75 Slav.</button>
                 <button type="button" onclick="setEraFilter('imp')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-teal-300 hover:bg-slate-700 cursor-pointer" data-era="imp">76–100 Imp.</button>
                 <button type="button" onclick="setEraFilter('ww1')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-rose-300 hover:bg-slate-700 cursor-pointer" data-era="ww1">101–130 VK1</button>
+                <button type="button" onclick="setEraFilter('ww2')" class="era-filter-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-orange-300 hover:bg-slate-700 cursor-pointer" data-era="ww2">131–180 VK2</button>
             </div>
             <select id="station-select" onchange="if(this.value) jumpToStation(Number(this.value))" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1 outline-none focus:border-amber-400 max-w-[190px] sm:max-w-[230px] cursor-pointer">
                 <option value="">📍 Snabbhoppa till stad...</option>
@@ -418,277 +419,211 @@
 
     <script>
         // ============================================================================
-        // 1. RIKTIG GEOGRAFISK VÄRLDSKARTA (KARTBRICKOR + NATURAL EARTH TOPOJSON)
+        // 1. VÄRLDSKARTANS PROJEKTION, LANDMASK & RIKTIGA KARTBRICKOR (ESRI)
         // ============================================================================
         const WORLD_W = 2400;
-        const WORLD_H = 1600;
+        const WORLD_H = 2400;
         const BG_PAD = 600;
-
-        // Reserv-kontinenter endast om både kartbrickor och Natural Earth blockeras
-        const FALLBACK_CONTINENTS = [
-            [[-168,66],[-140,70],[-95,72],[-78,63],[-64,45],[-75,38],[-81,25],[-97,26],[-88,18],[-84,10],[-79,9],[-92,15],[-105,20],[-117,32],[-124,48],[-138,59],[-168,66]],
-            [[-55,60],[-43,60],[-20,70],[-22,82],[-60,81],[-72,76],[-55,60]],
-            [[-78,9],[-62,10],[-50,0],[-35,-6],[-38,-15],[-48,-28],[-58,-38],[-68,-54],[-74,-52],[-71,-30],[-71,-18],[-81,-5],[-78,9]],
-            [[-6,50],[1.8,51.2],[1.5,52.8],[-1.5,55],[-3,58.6],[-5.5,57.5],[-4.8,54.5],[-5.2,51.8],[-6,50]],
-            [[-10.2,51.8],[-6.2,52.2],[-6,54.8],[-9.5,54.5],[-10.2,51.8]],
-            [[-9,37],[-9,43],[-1.5,43.5],[-4.5,48.3],[2,51],[5,53.5],[8.5,54],[9.5,57],[11,54.5],[15,54.5],[20,55],[24,59.5],[28,60.5],[21,63.5],[24,65.8],[19,63.5],[17.5,60.5],[18,59],[15.5,56.2],[13,55.5],[11,58],[10.5,59.8],[5.5,59],[5.2,62],[11,65],[16,69],[28,71],[42,67],[58,69],[60,55],[48,46],[39,45],[29,41],[26,40],[23,37],[20,40],[14,45.5],[16,41],[18,40],[15.5,38],[12.5,41.8],[9,44],[5,43.3],[3,42.5],[-2,36.8],[-9,37]],
-            [[-6,35.8],[10,37],[11,33],[25,31.5],[32.5,31.2],[43,11.5],[51,11.8],[40,-4],[40,-15],[35,-24],[31,-30],[18.5,-34.4],[15,-27],[12,-16],[12,-5],[9,4],[2,6],[-8,4.5],[-17,14.7],[-17,21],[-10,29],[-6,35.8]],
-            [[44,-25],[47,-25],[50,-13],[46,-16],[44,-25]],
-            [[27,41],[36,36.5],[35,31.5],[33,28],[43,13],[55,17],[59,22.5],[48,30],[52,27],[62,25],[70,22],[73,19],[77.5,8.2],[80.5,13],[88.5,22.5],[93,20],[98,16],[103,1.5],[105,9],[109,12],[107,21],[114,22.5],[121.5,31],[118,39],[124,40],[129,35],[129,42],[135,44],[141,53],[160,60],[178,66],[140,73],[105,77],[70,73],[60,69],[60,55],[48,46],[39,45],[27,41]],
-            [[131,32],[136,34],[140,36],[141,41],[145,44],[140,43],[137,37],[131,32]],
-            [[114,-22],[122,-18],[131,-12],[136,-12],[142,-11],[146,-19],[153,-28],[150,-37],[141,-38.5],[136,-35],[130,-32],[115,-34],[114,-22]],
-            [[167,-46],[174,-41],[178,-37],[173,-35],[174,-41],[167,-46]]
-        ];
+        const MASK_SCALE = 0.5;
 
         function geoToWorld(lon, lat) {
-            const scale = 370;
-            const rad = Math.PI / 180;
-            const x = (lon - 10) * rad * scale + WORLD_W / 2;
-            const latRad = Math.max(-85, Math.min(85, lat)) * rad;
+            const clampedLat = Math.max(-85.0511, Math.min(85.0511, lat));
+            const x = ((lon + 180) / 360) * WORLD_W;
+            const latRad = (clampedLat * Math.PI) / 180;
             const mercN = Math.log(Math.tan(Math.PI / 4 + latRad / 2));
-            const centerMerc = Math.log(Math.tan(Math.PI / 4 + (22 * rad) / 2));
-            const y = (WORLD_H / 2 + 60) - (mercN - centerMerc) * scale;
+            const y = WORLD_H / 2 - (WORLD_W * mercN) / (2 * Math.PI);
             return { x, y };
         }
 
-        function worldToGeo(wx, wy) {
-            const scale = 370;
-            const rad = Math.PI / 180;
-            const lon = ((wx - WORLD_W / 2) / scale) / rad + 10;
-            const centerMerc = Math.log(Math.tan(Math.PI / 4 + (22 * rad) / 2));
-            const mercN = centerMerc - (wy - (WORLD_H / 2 + 60)) / scale;
-            const lat = (2 * Math.atan(Math.exp(mercN)) - Math.PI / 2) / rad;
+        function worldToGeo(x, y) {
+            const lon = (x / WORLD_W) * 360 - 180;
+            const mercN = ((WORLD_H / 2 - y) * 2 * Math.PI) / WORLD_W;
+            const lat = ((2 * Math.atan(Math.exp(mercN)) - Math.PI / 2) * 180) / Math.PI;
             return [lon, lat];
         }
 
-        // Högupplöst Natural Earth GeoJSON (laddas asynkront som grundkarta under kartbrickorna)
-        let realWorldPolygons = null;
-
-        function extractGeoPolygons(geo) {
-            const polys = [];
-            function walk(geom) {
-                if (!geom) return;
-                if (geom.type === 'FeatureCollection') geom.features.forEach(walk);
-                else if (geom.type === 'Feature') walk(geom.geometry);
-                else if (geom.type === 'GeometryCollection') geom.geometries.forEach(walk);
-                else if (geom.type === 'Polygon') polys.push(geom.coordinates[0]);
-                else if (geom.type === 'MultiPolygon') geom.coordinates.forEach(p => polys.push(p[0]));
-            }
-            walk(geo);
-            return polys;
-        }
-
-        // Ladda riktig detaljerad Natural Earth 50m världskarta i bakgrunden utan att blockera spelet
-        fetch('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson')
-            .then(r => r.ok ? r.json() : null)
-            .then(data => {
-                if (!data) return;
-                const extracted = extractGeoPolygons(data);
-                if (extracted.length > 20) {
-                    realWorldPolygons = extracted;
-                    buildLandMask();
-                    bgCenterX = null;
-                }
-            })
-            .catch(() => {});
-
-        // Riktiga kartbrickor (Esri World Physical & Esri NatGeo/Street – 100 % utan API-nyckel)
-        const tileCache = new Map();
-        const TILE_PROVIDERS = [
-            (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/${z}/${y}/${x}`,
-            (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`
+        // Inbyggda kontinenter för land/hav-detektion (gång vs segelfartyg) & reservkarta
+        const CONTINENT_POLYS = [
+            // Nordamerika
+            [[-168,66],[-140,70],[-110,74],[-82,73],[-65,62],[-55,52],[-66,44],[-75,38],[-81,25],[-90,21],[-97,26],[-97,18],[-84,10],[-78,8],[-88,16],[-105,20],[-114,31],[-124,40],[-130,54],[-152,60],[-166,60]],
+            // Grönland
+            [[-52,60],[-43,60],[-20,70],[-18,82],[-55,82],[-70,76],[-58,68]],
+            // Sydamerika
+            [[-78,9],[-62,10],[-50,1],[-35,-6],[-38,-15],[-48,-26],[-58,-38],[-68,-54],[-74,-52],[-72,-35],[-71,-18],[-81,-5],[-79,3]],
+            // Europa (fastlandet + Skandinavien + Medelhavet)
+            [[-9,36],[-9,43],[-2,48],[2,51],[8,54],[9,58],[5,61],[11,65],[20,70],[30,70],[42,67],[55,68],[60,55],[50,45],[40,42],[29,41],[26,38],[22,37],[16,38],[13,44],[9,44],[3,42],[-5,36]],
+            // Storbritannien & Irland
+            [[-6,50],[1.5,51],[0,54],[-3,58],[-5,57],[-5,52]],
+            [[-10,51.5],[-6,52],[-6,55],[-9.5,54.5]],
+            // Afrika
+            [[-17,15],[-6,35],[10,37],[32,31],[43,12],[51,11],[40,-5],[35,-24],[20,-35],[17,-29],[12,-6],[9,4],[2,6],[-8,5],[-16,11]],
+            // Madagaskar
+            [[44,-25],[49,-13],[50,-16],[47,-25]],
+            // Asien
+            [[28,41],[40,42],[52,38],[60,55],[65,72],[105,76],[140,72],[175,66],[162,55],[142,52],[135,35],[122,40],[121,25],[108,21],[109,12],[103,2],[98,16],[88,22],[80,8],[72,21],[62,25],[56,26],[48,30],[44,13],[35,28],[35,36]],
+            // Japan
+            [[130,31],[136,34],[141,41],[145,44],[140,43],[136,37],[131,34]],
+            // Filippinerna & Indonesien
+            [[120,18],[125,12],[125,6],[120,10]],
+            [[96,5],[105,-6],[115,-8],[120,-8],[117,-2],[109,1],[102,0]],
+            // Australien & Nya Zeeland
+            [[114,-22],[130,-12],[142,-11],[153,-28],[150,-37],[138,-35],[128,-32],[115,-34]],
+            [[172,-35],[178,-38],[174,-41],[168,-46],[167,-44],[173,-41]]
         ];
-        let activeTileProvider = 0;
 
-        function getTileImage(z, x, y) {
-            const maxTile = 1 << z;
-            const wrappedX = ((x % maxTile) + maxTile) % maxTile;
-            if (y < 0 || y >= maxTile) return null;
-
-            const key = `${activeTileProvider}_${z}_${wrappedX}_${y}`;
-            if (tileCache.has(key)) return tileCache.get(key);
-
-            const img = new Image();
-            const entry = { img, loaded: false, error: false };
-            tileCache.set(key, entry);
-
-            if (tileCache.size > 400) {
-                const firstKey = tileCache.keys().next().value;
-                tileCache.delete(firstKey);
-            }
-
-            img.onload = () => {
-                entry.loaded = true;
-            };
-            img.onerror = () => {
-                entry.error = true;
-                if (activeTileProvider === 0) {
-                    activeTileProvider = 1;
-                }
-            };
-            img.src = TILE_PROVIDERS[activeTileProvider](z, wrappedX, y);
-            return entry;
+        const landMaskCanvas = document.createElement('canvas');
+        landMaskCanvas.width = Math.floor(WORLD_W * MASK_SCALE);
+        landMaskCanvas.height = Math.floor(WORLD_H * MASK_SCALE);
+        const landMaskCtx = landMaskCanvas.getContext('2d');
+        landMaskCtx.fillStyle = '#000000';
+        landMaskCtx.fillRect(0, 0, landMaskCanvas.width, landMaskCanvas.height);
+        landMaskCtx.fillStyle = '#ffffff';
+        for (const poly of CONTINENT_POLYS) {
+            landMaskCtx.beginPath();
+            poly.forEach(([lon, lat], idx) => {
+                const p = geoToWorld(lon, lat);
+                const mx = p.x * MASK_SCALE;
+                const my = p.y * MASK_SCALE;
+                if (idx === 0) landMaskCtx.moveTo(mx, my);
+                else landMaskCtx.lineTo(mx, my);
+            });
+            landMaskCtx.closePath();
+            landMaskCtx.fill();
         }
+        let landMaskData = null;
+        try {
+            landMaskData = landMaskCtx.getImageData(0, 0, landMaskCanvas.width, landMaskCanvas.height).data;
+        } catch (_) {}
 
-        function drawRealMapTiles(targetCtx, W, H, centerX, centerY, zoom) {
-            const worldPxPerRad = 370 * zoom;
-            const exactZ = Math.log2((worldPxPerRad * 2 * Math.PI) / 256);
-            const z = Math.max(2, Math.min(9, Math.round(exactZ)));
-            const n = 1 << z;
-
-            const topLeftGeo = worldToGeo(
-                centerX - (W / 2) / zoom,
-                centerY - (H / 2) / zoom
-            );
-            const bottomRightGeo = worldToGeo(
-                centerX + (W / 2) / zoom,
-                centerY + (H / 2) / zoom
-            );
-
-            const lonToTileX = (lon) => Math.floor(((lon + 180) / 360) * n);
-            const latToTileY = (lat) => {
-                const rad = Math.max(-85, Math.min(85, lat)) * Math.PI / 180;
-                return Math.floor((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * n);
-            };
-            const tileXToLon = (tx) => (tx / n) * 360 - 180;
-            const tileYToLat = (ty) => {
-                const k = Math.PI - (2 * Math.PI * ty) / n;
-                return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(k) - Math.exp(-k)));
-            };
-
-            const minTx = lonToTileX(topLeftGeo[0]) - 1;
-            const maxTx = lonToTileX(bottomRightGeo[0]) + 1;
-            const minTy = Math.max(0, latToTileY(topLeftGeo[1]) - 1);
-            const maxTy = Math.min(n - 1, latToTileY(bottomRightGeo[1]) + 1);
-
-            if ((maxTx - minTx) * (maxTy - minTy) > 100) return;
-
-            targetCtx.save();
-            targetCtx.translate(W / 2 - centerX * zoom, H / 2 - centerY * zoom);
-            targetCtx.scale(zoom, zoom);
-            targetCtx.imageSmoothingEnabled = true;
-            targetCtx.imageSmoothingQuality = 'high';
-
-            let drewAny = false;
-            for (let tx = minTx; tx <= maxTx; tx++) {
-                const lon1 = tileXToLon(tx);
-                const lon2 = tileXToLon(tx + 1);
-                const wx1 = geoToWorld(lon1, 0).x;
-                const wx2 = geoToWorld(lon2, 0).x;
-                const tileW = wx2 - wx1;
-
-                for (let ty = minTy; ty <= maxTy; ty++) {
-                    const entry = getTileImage(z, tx, ty);
-                    if (!entry || !entry.loaded || entry.error) continue;
-
-                    const lat1 = tileYToLat(ty);
-                    const lat2 = tileYToLat(ty + 1);
-                    const wy1 = geoToWorld(0, lat1).y;
-                    const wy2 = geoToWorld(0, lat2).y;
-                    const tileH = wy2 - wy1;
-
-                    targetCtx.drawImage(entry.img, wx1, wy1, tileW + 0.15 / zoom, tileH + 0.15 / zoom);
-                    drewAny = true;
-                }
-            }
-
-            if (drewAny) {
-                targetCtx.fillStyle = 'rgba(7, 16, 30, 0.16)';
-                targetCtx.fillRect(
-                    centerX - (W / 2) / zoom,
-                    centerY - (H / 2) / zoom,
-                    W / zoom,
-                    H / zoom
-                );
-            }
-
-            targetCtx.restore();
-        }
-
-        let bgCanvas = document.createElement('canvas');
-        let bgCtx = bgCanvas.getContext('2d');
+        const bgCanvas = document.createElement('canvas');
+        const bgCtx = bgCanvas.getContext('2d');
         let bgCenterX = null;
         let bgCenterY = null;
         let lastZoom = null;
-        let lastW = 0;
-        let lastH = 0;
-
-        const MASK_SCALE = 0.5;
-        let landMaskCanvas = document.createElement('canvas');
-        landMaskCanvas.width = Math.floor(WORLD_W * MASK_SCALE);
-        landMaskCanvas.height = Math.floor(WORLD_H * MASK_SCALE);
-        let landMaskData = null;
-
-        function buildLandMask() {
-            const mctx = landMaskCanvas.getContext('2d');
-            mctx.fillStyle = '#000000';
-            mctx.fillRect(0, 0, landMaskCanvas.width, landMaskCanvas.height);
-            mctx.save();
-            mctx.scale(MASK_SCALE, MASK_SCALE);
-            mctx.fillStyle = '#ffffff';
-            const sourcePolys = realWorldPolygons || FALLBACK_CONTINENTS;
-            sourcePolys.forEach(poly => {
-                mctx.beginPath();
-                poly.forEach((pt, idx) => {
-                    const p = geoToWorld(pt[0], pt[1]);
-                    if (idx === 0) mctx.moveTo(p.x, p.y);
-                    else mctx.lineTo(p.x, p.y);
-                });
-                mctx.closePath();
-                mctx.fill();
-            });
-            mctx.restore();
-            landMaskData = mctx.getImageData(0, 0, landMaskCanvas.width, landMaskCanvas.height).data;
-        }
-
-        buildLandMask();
+        let lastW = null;
+        let lastH = null;
 
         function renderCrispVectorBackground(W, H, centerX, centerY, zoom) {
-            const bw = Math.max(100, Math.floor(W + BG_PAD * 2));
-            const bh = Math.max(100, Math.floor(H + BG_PAD * 2));
-            if (bgCanvas.width !== bw || bgCanvas.height !== bh) {
-                bgCanvas.width = bw;
-                bgCanvas.height = bh;
-            }
+            bgCanvas.width = W + BG_PAD * 2;
+            bgCanvas.height = H + BG_PAD * 2;
+            const bw = bgCanvas.width;
+            const bh = bgCanvas.height;
 
-            bgCtx.imageSmoothingEnabled = true;
-            bgCtx.imageSmoothingQuality = 'high';
-
-            const oceanGrad = bgCtx.createLinearGradient(0, 0, 0, bh);
-            oceanGrad.addColorStop(0, '#0a192f');
-            oceanGrad.addColorStop(0.5, '#112a4a');
-            oceanGrad.addColorStop(1, '#091526');
-            bgCtx.fillStyle = oceanGrad;
+            const seaGrad = bgCtx.createLinearGradient(0, 0, 0, bh);
+            seaGrad.addColorStop(0, '#0a192f');
+            seaGrad.addColorStop(0.5, '#0f294a');
+            seaGrad.addColorStop(1, '#091526');
+            bgCtx.fillStyle = seaGrad;
             bgCtx.fillRect(0, 0, bw, bh);
 
             bgCtx.save();
             bgCtx.translate(bw / 2 - centerX * zoom, bh / 2 - centerY * zoom);
             bgCtx.scale(zoom, zoom);
 
-            // Rita riktig högdetaljerad Natural Earth-karta som grund (alltid skarp på alla zoomnivåer)
-            const sourcePolys = realWorldPolygons || FALLBACK_CONTINENTS;
-            bgCtx.lineJoin = 'round';
-            bgCtx.lineCap = 'round';
-            bgCtx.fillStyle = '#243b32';
-            bgCtx.strokeStyle = '#6ee7b7';
-            bgCtx.lineWidth = (realWorldPolygons ? 0.9 : 1.4) / zoom;
-            sourcePolys.forEach(poly => {
+            // Gradnät
+            bgCtx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+            bgCtx.lineWidth = 0.8 / zoom;
+            for (let lon = -180; lon <= 180; lon += 15) {
+                const p = geoToWorld(lon, 0);
                 bgCtx.beginPath();
-                poly.forEach((pt, idx) => {
-                    const p = geoToWorld(pt[0], pt[1]);
+                bgCtx.moveTo(p.x, 0);
+                bgCtx.lineTo(p.x, WORLD_H);
+                bgCtx.stroke();
+            }
+            for (let lat = -60; lat <= 75; lat += 15) {
+                const p = geoToWorld(0, lat);
+                bgCtx.beginPath();
+                bgCtx.moveTo(0, p.y);
+                bgCtx.lineTo(WORLD_W, p.y);
+                bgCtx.stroke();
+            }
+
+            // Kontinenter som reserv under kartbrickorna
+            bgCtx.fillStyle = '#1e2f23';
+            bgCtx.strokeStyle = '#3b5943';
+            bgCtx.lineWidth = 1.4 / zoom;
+            for (const poly of CONTINENT_POLYS) {
+                bgCtx.beginPath();
+                poly.forEach(([lon, lat], idx) => {
+                    const p = geoToWorld(lon, lat);
                     if (idx === 0) bgCtx.moveTo(p.x, p.y);
                     else bgCtx.lineTo(p.x, p.y);
                 });
                 bgCtx.closePath();
                 bgCtx.fill();
                 bgCtx.stroke();
-            });
+            }
 
             bgCtx.restore();
         }
 
+        // Riktiga geografiska kartbrickor (Esri World Street Map / World Imagery / OSM – full detaljrikedom i alla zoomnivåer utan API-nyckel)
+        const tileCache = new Map();
+        const TILE_PROVIDERS = [
+            (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`,
+            (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/NatGeo_World_Map/MapServer/tile/${z}/${y}/${x}`,
+            (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`
+        ];
+        let activeTileProvider = 0;
+
+        function drawRealMapTiles(ctx, W, H, centerX, centerY, zoom) {
+            const worldPx = WORLD_W * zoom;
+            let tz = Math.round(Math.log2(worldPx / 256));
+            tz = Math.max(2, Math.min(12, tz));
+
+            const n = Math.pow(2, tz);
+            const tileWorldSize = WORLD_W / n;
+            const tileScreenSize = tileWorldSize * zoom;
+
+            const halfW = (W / 2) / zoom;
+            const halfH = (H / 2) / zoom;
+            const minX = Math.max(0, centerX - halfW);
+            const maxX = Math.min(WORLD_W, centerX + halfW);
+            const minY = Math.max(0, centerY - halfH);
+            const maxY = Math.min(WORLD_H, centerY + halfH);
+
+            const txMin = Math.max(0, Math.floor(minX / tileWorldSize));
+            const txMax = Math.min(n - 1, Math.floor(maxX / tileWorldSize));
+            const tyMin = Math.max(0, Math.floor(minY / tileWorldSize));
+            const tyMax = Math.min(n - 1, Math.floor(maxY / tileWorldSize));
+
+            if ((txMax - txMin + 1) * (tyMax - tyMin + 1) > 90) return;
+
+            for (let tx = txMin; tx <= txMax; tx++) {
+                for (let ty = tyMin; ty <= tyMax; ty++) {
+                    const key = `${activeTileProvider}_${tz}_${tx}_${ty}`;
+                    let entry = tileCache.get(key);
+                    if (!entry) {
+                        const img = new Image();
+                        entry = { img, loaded: false, failed: false };
+                        img.onload = () => {
+                            if (img.naturalWidth > 0) entry.loaded = true;
+                        };
+                        img.onerror = () => {
+                            entry.failed = true;
+                            if (activeTileProvider < TILE_PROVIDERS.length - 1) {
+                                activeTileProvider++;
+                            }
+                        };
+                        img.src = TILE_PROVIDERS[activeTileProvider](tz, tx, ty);
+                        tileCache.set(key, entry);
+                        if (tileCache.size > 320) {
+                            const firstKey = tileCache.keys().next().value;
+                            tileCache.delete(firstKey);
+                        }
+                    }
+
+                    if (entry.loaded) {
+                        const sx = W / 2 + (tx * tileWorldSize - centerX) * zoom;
+                        const sy = H / 2 + (ty * tileWorldSize - centerY) * zoom;
+                        ctx.drawImage(entry.img, sx, sy, tileScreenSize + 0.6, tileScreenSize + 0.6);
+                    }
+                }
+            }
+        }
+
         // ============================================================================
-        // 2. ALLA 130 HISTORISKA STÄDER (KOMPAKT FORMAT)
+        // 2. ALLA 180 HISTORISKA STÄDER (KOMPAKT FORMAT)
         // ============================================================================
         const ERAS = [
             "Franska revolutionen",
@@ -698,7 +633,8 @@
             "Medborgarrättsrörelsen",
             "Avkoloniseringen",
             "Imperialismen & Kolonialismen",
-            "Första världskriget & Nationalismen"
+            "Första världskriget & Nationalismen",
+            "Andra världskriget & Förintelsen"
         ];
 
         const STATIONS_PACKED = [
@@ -831,7 +767,57 @@
             [127,7,"Edinburgh – Ernest Gellner & industrialismen","127. Edinburgh","Skottland • Universitetet där Ernest Gellner kopplade nationalismen till industrialismen","🏭",-3.1883,55.9533,"Ernest Gellner hävdar att industrialismens framväxt krävde en rörlig, läskunnig arbetskraft och ett gemensamt språk för att fabriks- och skolsamhället skulle fungera. Nationalismen skapades som ett verktyg för att svetsa samman splittrade lokalsamhällen till nationalstater.","Enligt Ernest Gellners teorier, vilken koppling finns det mellan industrialismen och nationalismens uppkomst?",[["Industrialismen krävde rörlig arbetskraft",["rörlig","arbetskraft","industrialism"]],["Läskunnig befolkning & skolsamhälle",["läskunnig","skol","utbildning"]],["Gemensamt språk",["språk","gemensam"]],["Verktyg för att svetsa samman",["verktyg","svetsa","ena"]],["Enhetliga nationalstater",["nationalstat"]]]],
             [128,7,"Ithaca – Benedict Anderson: Föreställd gemenskap","128. Ithaca","Cornell University, USA • Här skrev Benedict Anderson om nationen som en ’föreställd gemenskap’","📰",-76.4735,42.4534,"Benedict Anderson definierar nationen som en ’föreställd gemenskap’ eftersom medborgarna aldrig träffar de flesta landsmän men ändå känner samhörighet i sitt medvetande – något som möjliggjorts av det tryckta ordet och massmedia.","Vad menas med Benedict Andersons begrepp om nationen som en \"föreställd gemenskap\"?",[["Medborgarna träffar aldrig de flesta landsmän",["träffa","aldrig","landsmän"]],["Känner samhörighet i sitt medvetande",["samhörighet","medvetande","tänkt"]],["Det tryckta ordet (böcker/tidningar)",["tryckta ordet","tidning","bok","tryck"]],["Massmedia",["massmedia","media"]],["Gemensam bild av historia & kultur",["historia","kultur","gemensam"]]]],
             [129,7,"Verdun – Utnötningsslaget & Den heliga vägen","129. Verdun","Nordöstra Frankrike • Utnötningsslaget 1916 där Pétain räddade försvaret via ’Den heliga vägen’","🛡️",5.3878,49.1599,"Tysklands mål under von Falkenhayn var att blöda ut den franska armén i ett utnötningsslag vid Verdun. General Philippe Pétain räddade försvaret genom att rusta upp försörjningsvägen ’Den heliga vägen’ (över 6 000 lastbilar dagligen) och införa ett 15-dagars rotationssystem.","Beskriv syftet med den tyska attacken vid Verdun och hur general Pétain organiserade stadens försvar.",[["Utnötningsslag / Blöda ut franska armén",["utnötning","blöda ut","köttkvarn","falkenhayn"]],["Symboliskt viktig fästningsstad",["symbol","fästning","verdun"]],["Philippe Pétain",["pétain","petain"]],["Den heliga vägen (6 000 lastbilar/dag)",["heliga vägen","lastbil","6 000","försörjning"]],["Rotationssystem (avlösning efter 15 dagar)",["rotation","15 dagar","avlös"]]]],
-            [130,7,"Västervik & Kogrund – Sverige 1914–1918","130. Sverige 1914–1918","Sverige • Mineringen av Kogrundsrännan och hungerkravallerna 1917 mot ’Hungerskjöld’","🇸🇪",16.6371,57.7584,"Sverige förklarade sig neutralt men bröt mot neutraliteten, bland annat genom att minera Kogrundsrännan på tyskt krav. Sjöblockader och missväxt gav svår matbrist, vilket utlöste hungerkravallerna 1917 riktade mot statsminister Hammarskjöld (’Hungerskjöld’).","Hur påverkades Sverige av kriget gällande neutralitetspolitik, militär beredskap och de så kallade hungerkravallerna 1917?",[["Neutralitetspolitik men avsteg gjordes",["neutral","avsteg","bröt"]],["Mineringen av Kogrundsrännan (tyskt krav)",["kogrundsrännan","miner","tysk"]],["Sjöblockader & dåliga skördar gav matbrist",["matbrist","sjöblockad","skörd","ransonering"]],["Hungerkravallerna 1917",["hungerkravall","1917","demonstration"]],["Statsminister Hammarskjöld (’Hungerskjöld’)",["hammarskjöld","hungerskjöld"]]]]
+            [130,7,"Västervik & Kogrund – Sverige 1914–1918","130. Sverige 1914–1918","Sverige • Mineringen av Kogrundsrännan och hungerkravallerna 1917 mot ’Hungerskjöld’","🇸🇪",16.6371,57.7584,"Sverige förklarade sig neutralt men bröt mot neutraliteten, bland annat genom att minera Kogrundsrännan på tyskt krav. Sjöblockader och missväxt gav svår matbrist, vilket utlöste hungerkravallerna 1917 riktade mot statsminister Hammarskjöld (’Hungerskjöld’).","Hur påverkades Sverige av kriget gällande neutralitetspolitik, militär beredskap och de så kallade hungerkravallerna 1917?",[["Neutralitetspolitik men avsteg gjordes",["neutral","avsteg","bröt"]],["Mineringen av Kogrundsrännan (tyskt krav)",["kogrundsrännan","miner","tysk"]],["Sjöblockader & dåliga skördar gav matbrist",["matbrist","sjöblockad","skörd","ransonering"]],["Hungerkravallerna 1917",["hungerkravall","1917","demonstration"]],["Statsminister Hammarskjöld (’Hungerskjöld’)",["hammarskjöld","hungerskjöld"]]]],
+            [131,8,"Versailles (1919) – Skuldparagrafen & Krisen","131. Versaillesfreden 1919","Frankrike • Fredsfördraget som lade krigsskulden på Tyskland och skapade hämndlystnad","📜",2.1260,48.8035,"Versaillesfreden 1919 förklarade Tyskland ensamt ansvarigt för första världskriget genom den så kallade skuldparagrafen. Det enorma krigsskadeståndet ledde till ekonomisk kollaps och hyperinflationen 1923, samtidigt som landet tvingades avstå områden som Elsass och Lothringen samt kolonier och rusta ned militären kraftigt, vilket skapade en djup hämndlystnad som Adolf Hitler utnyttjade.","Hur bidrog fredsfördraget i Versailles 1919 till ekonomisk kris i Tyskland och uppkomsten av ideologisk hämndlystnad?",[["Ensamt ansvarigt (Skuldparagrafen)",["skuldparagraf","ansvar","ensam","skuld"]],["Krigsskadestånd & hyperinflation (1923)",["krigsskadestånd","skadestånd","hyperinflation","1923","ekonom"]],["Avstå områden (Elsass-Lothringen) & kolonier",["elsass","lothringen","koloni","avstå","landområd"]],["Militär nedrustning",["rusta ned","nedrust","militär","armé"]],["Hämndlystnad som Hitler utnyttjade",["hämnd","hitler","förnedr"]]]],
+            [132,8,"Landsberg – Lebensraum & Expansion i öst","132. Landsberg (Lebensraum)","Bayern, Tyskland • Fästningen där Hitler formulerade ideologin om ’livsrum’ i Östeuropa","🗺️",10.8794,48.0510,"Den nazistiska ideologin om ’livsrum’ (Lebensraum) byggde på tanken att det tyska ’herrefolket’ behövde nytt territorium och råvaror för sin befolkning. Hitler siktade särskilt mot Östeuropa och Sovjetunionen för att förinta kommunismen och göra Tyskland självförsörjande, medan de slaviska folken betraktades som underlägsna och skulle fördrivas eller utnyttjas som arbetskraft.","Vad innebar den nazistiska ideologin om \"livsrum\" (Lebensraum) och varför riktades tysk expansion särskilt mot Östeuropa och de slaviska folken?",[["Herrefolket behövde nytt territorium & resurser",["herrefolk","territori","resurs","råvar","livsrum","lebensraum"]],["Expansion mot Östeuropa & Sovjetunionen",["östeuropa","sovjet","öst"]],["Förinta kommunismen",["kommunism","bolsjev"]],["Göra Tyskland självförsörjande",["självförsörj"]],["Slaviska folk underlägsna (fördrivas/arbetskraft)",["slavisk","underlägs","fördriv","arbetskraft"]]]],
+            [133,8,"München – Eftergiftspolitiken 1938","133. Münchenkonferensen","Tyskland • Här lät västmakterna Hitler annektera Sudetlandet i hopp om fred","🤝",11.5820,48.1351,"Vid Münchenkonferensen 1938 lät västmakterna under ledning av Storbritanniens premiärminister Neville Chamberlain Tyskland annektera det tjeckoslovakiska Sudetlandet i hopp om att undvika ett nytt storkrig. Eftergiftspolitiken stärkte dock Hitlers övertygelse om att västmakterna var svaga, varpå han invaderade resten av Tjeckoslovakien och ställde krav på Polen.","Hur förklaras västmakternas eftergiftspolitik vid Münchenkonferensen 1938 och vad blev effekten på Hitlers utrikespolitik?",[["Neville Chamberlain & västmakterna",["chamberlain","västmakt","storbritannien"]],["Annektera Sudetlandet (Tjeckoslovakien)",["sudet","tjeckoslovak","annekter"]],["Hoppet att undvika ett nytt storkrig",["undvika","fred","storkrig","eftergift"]],["Stärkte Hitlers tro att väst var svagt",["svag","ingripa","övertyg"]],["Invaderade resten av Tjeckoslovakien & krav på Polen",["polen","resten","invader"]]]],
+            [134,8,"Moskva – Molotov-Ribbentrop-pakten 1939","134. Molotov-Ribbentrop","Sovjetunionen • Hemligt protokoll som delade upp Östeuropa i intressesfärer i augusti 1939","🖋️",37.6173,55.7558,"I det hemliga tilläggsprotokollet till Molotov-Ribbentrop-pakten i augusti 1939 delade Tyskland och Sovjetunionen upp Östeuropa i intressesfärer. Sovjetunionen fick fritt spelrum i Baltikum, Finland och östra Polen, medan Tyskland fick grönt ljus att invadera västra Polen utan risk för ett sovjetiskt tvåfrontskrig.","Vad kom Tyskland och Sovjetunionen överens om i det hemliga tilläggsprotokollet i augusti 1939?",[["Delade upp Östeuropa i intressesfärer",["intressesfär","östeuropa","dela"]],["Sovjet fick Baltikum & Finland",["baltikum","finland","sovjet"]],["Polen delades (östra till Sovjet, västra till Tyskland)",["polen","östra","västra"]],["Grönt ljus för tysk invasion",["grönt ljus","invader","anfall"]],["Undvika sovjetiskt tvåfrontskrig",["tvåfrontskrig","icke-angrepp"]]]],
+            [135,8,"Westerplatte (Danzig) – Krigsutbrottet 1939","135. Westerplatte 1939","Polen • Den 1 september 1939 korsade tyska trupper gränsen och världskriget bröt ut","💥",18.6714,54.4075,"Den 1 september 1939 korsade tyska trupper gränsen till Polen under förevändning om fingerade polska angrepp. Två dagar senare, den 3 september, svarade Storbritannien och Frankrike med krigsförklaringar mot Tyskland, vilket markerade starten på andra världskriget.","Hur iscensattes den utlösande orsaken till krigsutbrottet i Polen och hur reagerade Storbritannien och Frankrike?",[["1 september 1939",["1 september","september","1939"]],["Tyska trupper korsade polska gränsen",["gräns","polen","korsade","invader"]],["Fingerade polska angrepp (förevändning)",["fingerad","förevändning","låtsas","angrepp"]],["Storbritannien & Frankrike förklarade krig (3 september)",["storbritannien","frankrike","krigsförklaring","3 september"]],["Starten på andra världskriget",["andra världskrig","start","början"]]]],
+            [136,8,"Nürnberg (Partidagarna) – Dolkstötslegenden","136. Dolkstötslegenden","Tyskland • Nazistisk valpropaganda om att armén förråtts på hemmaplan 1918","🗡️",11.1140,49.4250,"Dolkstötslegenden var en konspirationsteori om att den tyska armén var obesegrad vid fronten 1918 men blev förrådd (’stucken i ryggen’) av hemmavarande politiker, socialister och judar. Nazisterna utnyttjade myten flitigt i sin valpropaganda för att rikta hatet mot syndabockar och undergräva Weimarrepublikens demokrati.","Vilken roll spelade myten om \"dolkstöten\" för nazisternas valpropaganda under mellankrigstiden?",[["Konspirationsteori om obesegrad armé (1918)",["obesegrad","konspiration","myt","1918"]],["Förrådd / ’Stucken i ryggen’ på hemmaplan",["dolk","ryggen","förrådd","hemmaplan"]],["Beskyllde politiker, socialister & judar",["politiker","socialist","jud"]],["Syndabockar i valpropagandan",["syndabock","propaganda","hat"]],["Undergräva Weimarrepublikens demokrati",["weimar","demokrati","undergräv"]]]],
+            [137,8,"Gleiwitz (Gliwice) – Fingerad radiostationsattack","137. Gleiwitz-incidenten","Tysk-polska gränsen • Här iscensatte SS ett falskt polskt överfall på en radiostation","📻",18.6766,50.2945,"Inför invasionen av Polen klädde SS ut fångar från koncentrationsläger i polska uniformer och avrättade dem vid en tysk radiostation i Gleiwitz. Syftet var att skapa falska bevis på polsk aggression och motivera anfallet inför den tyska allmänheten.","Hur använde den tyska säkerhetstjänsten en fingerad attack mot en radiostation som svepskäl för invasionen av Polen?",[["SS klädde ut fångar i polska uniformer",["ss","fång","uniform","polsk"]],["Avrättades vid tysk radiostation i Gleiwitz",["radiostation","gleiwitz","avrätt"]],["Falska bevis på polsk aggression",["falsk","bevis","aggression","fingerad"]],["Svepskäl för invasionen",["svepskäl","invasion","anfall"]],["Motivera kriget inför tyska allmänheten",["allmänhet","folk","motiver"]]]],
+            [138,8,"Suomussalmi – Finska vinterkriget 1939–1940","138. Finska vinterkriget","Finland • Här ringade finska skidförband in sovjetiska kolonner med ’mottitaktik’","⛷️",28.9125,64.8842,"Sovjetunionen angrep Finland i november 1939 sedan Finland vägrat avstå landområden på Karelska näset för att skydda Leningrad. Finländarna utnyttjade kyla och skogsterräng genom ’mottitaktik’, där snabba skidförband skar av och ringade in långa sovjetiska kolumner i mindre, isolerade grupper (’mottis’).","Varför angrep Sovjetunionen Finland i november 1939 och hur använde det finska försvaret den så kallade \"mottitaktiken\"?",[["Krav på Karelska näset (skydda Leningrad)",["karelska","leningrad","landområd","skydda"]],["Finland vägrade (november 1939)",["vägrade","1939","november"]],["Utnyttjade kyla & terräng",["kyla","terräng","vinter","skog"]],["Mottitaktik (snabba skidförband)",["motti","skid"]],["Skar av & ringade in sovjetiska kolumner",["ringa in","skar av","kolonn","isoler"]]]],
+            [139,8,"Maginotlinjen (Metz) – Låtsaskriget 1939–1940","139. Låtsaskriget","Fransk-tyska gränsen • Stiltje på västfronten bakom Maginotlinjen fram till april 1940","🏰",6.1757,49.1193,"Den lugna perioden på västfronten mellan september 1939 och april 1940 kallas ’låtsaskriget’ (the phoney war). Västmakterna höll en defensiv linje bakom den befästa Maginotlinjen och byggde upp sina styrkor, tills lugnet abrupt avbröts när Tyskland anföll Danmark och Norge i april 1940.","Vad kallas den relativt lugna perioden på västfronten mellan september 1939 och april 1940 och varför rådde det stiltje där?",[["Låtsaskriget (The Phoney War)",["låtsaskrig","phoney war"]],["September 1939 till april 1940",["1939","1940","april"]],["Defensiv hållning bakom Maginotlinjen",["maginot","defensiv","försvarslinje"]],["Byggde upp sina styrkor",["bygg","styrk","förbered"]],["Avbröts vid anfallet mot Danmark & Norge",["danmark","norge","avbröt"]]]],
+            [140,8,"Narvik – Operation Weserübung & Järnmalmen","140. Narvik (Weserübung)","Norra Norge • Isfri hamn avgörande för Tysklands import av svensk järnmalm","⚓",17.4272,68.4385,"Ockupationen av Danmark och Norge i april 1940 (Operation Weserübung) var strategiskt avgörande för att säkra transporterna av svensk järnmalm via den isfria norska hamnen i Narvik under vintern, samt för att ge Tyskland viktiga ubåts- och flygbaser vid Atlanten.","Varför var ockupationen av Danmark och Norge i april 1940 så strategiskt viktig för den tyska krigsekonomin och järnmalmstransporterna från Sverige?",[["Säkra svensk järnmalm",["järnmalm","malm","svensk","sverige"]],["Isfria hamnen i Narvik under vintern",["narvik","isfri","vinter","hamn"]],["Krigsekonomin / Vapenproduktion",["krigsekonomi","industri","ekonom"]],["Ubåts- och flygbaser vid Atlanten",["ubåt","flygbas","atlant","bas"]],["April 1940 (Operation Weserübung)",["1940","april","weserübung"]]]],
+            [141,8,"Sedan (Meuse) – Blixtkriget & Guderian","141. Sedan (Blixtkriget)","Nordöstra Frankrike • Här bröt Guderians pansar igenom med radio och flygunderstöd","⚡",4.9403,49.7019,"Blixtkriget (Blitzkrieg) samordnade flyg, stridsvagnar och motoriserat infanteri för snabba genombrott genom fiendens linjer. Radiokommunikation var avgörande för att pansarchefer som general Heinz Guderian snabbt skulle kunna dirigera om styrkor och tillkalla flygunderstöd i hög hastighet.","Vilka var de viktigaste principerna i blixtkriget och vilken roll spelade radiokommunikation och pansarstyrkor under ledning av general Heinz Guderian?",[["Samordning av flyg, stridsvagnar & infanteri",["flyg","stridsvagn","pansar","infanteri","samordn"]],["Snabba genombrott",["genombrott","snabb","blixtkrig"]],["Radiokommunikation avgörande",["radio","kommunikation"]],["General Heinz Guderian",["guderian","heinz"]],["Dirigera styrkor & tillkalla flygunderstöd",["diriger","flygunderstöd","hastighet"]]]],
+            [142,8,"Dunkerque – Operation Dynamo våren 1940","142. Undret vid Dunkerque","Norra Frankrike • Här räddades 338 000 allierade soldater av krigsfartyg och civila småbåtar","🚤",2.3768,51.0344,"Genom Operation Dynamo våren 1940 sattes en armada av militära krigsfartyg och tusentals civila småbåtar in över Engelska kanalen. När de tyska pansartrupperna tillfälligt haltade kunde över 338 000 brittiska och franska soldater evakueras till Storbritannien.","Hur lyckades de allierade evakuera över 338 000 soldater från Frankrike under Operation Dynamo våren 1940?",[["Operation Dynamo (våren 1940)",["dynamo","1940","evakuer"]],["Militära krigsfartyg",["krigsfartyg","flott","jagare"]],["Tusentals civila småbåtar",["småbåt","civil","fiskebåt"]],["Tyska pansartrupper stoppades tillfälligt",["pansar","stopp","halt","paus"]],["338 000 soldater över Engelska kanalen",["338 000","338000","engelska kanalen","storbritannien"]]]],
+            [143,8,"Vichy – Vichyregimen & Marskalk Pétain","143. Vichyregimen","Centrala Frankrike • Huvudstad för Pétains tyskvänliga marionettregering i söder","🏛️",3.4268,46.1278,"Efter Frankrikes kapitulation 1940 ockuperades norra delen direkt av Tyskland medan södra Frankrike styrdes av Vichyregimen under marskalk Philippe Pétain. Det var en auktoritär och tyskvänlig marionettregering som samarbetade med nazisterna och genomförde egna antisemitiska deportationer.","Hur delades Frankrike upp efter kapitulationen 1940 och vad kännetecknade marionettregeringen i söder under marskalk Pétain?",[["Norra Frankrike ockuperades av Tyskland",["norr","ockuper"]],["Södra Frankrike styrdes av Vichyregimen",["söder","vichy"]],["Marskalk Philippe Pétain",["pétain","petain"]],["Tyskvänlig marionettregering (samarbete)",["marionett","tyskvänlig","samarbet"]],["Egna antisemitiska lagar & deportationer",["antisemit","deport","jud"]]]],
+            [144,8,"Coventry & London – Slaget om Storbritannien","144. Slaget om Storbritannien","England • Radar, Spitfire-plan och tysk terrorbombning (Blitzen) hejdade invasionen","✈️",-1.5197,52.4068,"Under luftslaget om Storbritannien 1940 använde britterna avancerad radarteknologi för att upptäcka tyska plan i god tid och satte in jaktplan som Spitfire. När Tyskland gick över till att terrorbomba brittiska städer (Blitzen) kunde RAF återhämta sig och den planerade invasionen ställdes in.","Hur hejdade det brittiska flygvapnet (RAF) tyskarnas invasionstaktik under luftslaget om Storbritannien 1940?",[["Avancerad radarteknologi",["radar"]],["Jaktplan som Spitfire (RAF)",["spitfire","jaktplan","raf"]],["Upptäckte tyska plan i god tid",["tid","upptäck","varn"]],["Tyskland gick över till terrorbombning (Blitzen)",["blitzen","terrorbomb","städer","london"]],["RAF återhämtade sig & invasionen ställdes in",["återhämt","invasion","ställdes in","avblås"]]]],
+            [145,8,"Smolensk – Operation Barbarossa 1941","145. Operation Barbarossa","Västra Sovjetunionen • Tysklands storanfall mot Moskva som hejdades av lera och vinterkyla","❄️",32.0453,54.7826,"I juni 1941 inledde Hitler Operation Barbarossa mot Sovjetunionen med målet att förinta kommunismen, utrota judar och skaffa Lebensraum i öst. Den tyska slutoffensiven mot Moskva stannade dock av på grund av utsträckta underhållslinjer, höstlera och extrem rysk vinterkyla.","Vilka var Hitlers främsta motiv för att anfalla Sovjetunionen i juni 1941 och varför misslyckades den tyska slutoffensiven mot Moskva?",[["Förinta kommunismen & utrota judar",["kommunism","utrota","jud"]],["Skaffa Lebensraum (livsrum) i öst",["lebensraum","livsrum","öst"]],["Utsträckta underhållslinjer",["underhåll","försörjning","avstånd"]],["Höstlera (rasputitsa)",["lera","regn"]],["Extrem vinterkyla utanför Moskva",["vinter","kyla","moskva","snö"]]]],
+            [146,8,"Leningrad – Den 900 dagar långa belägringen","146. Leningrads belägring","Sovjetunionen • Över en miljon civila dog av svält och kyla under belägringen","🕯️",30.3141,59.9386,"Under den 900 dagar långa tyska belägringen omringades Leningrad för att svältas ut. Över en miljon civila dog av svält och kyla, och de instängda invånarna tvingades äta allt från läder och råttor till tapetklister för att överleva.","Hur påverkades civilbefolkningen i Leningrad under den 900 dagar långa tyska belägringen?",[["900 dagar lång belägring / omringning",["900","omring","belägr"]],["Målet att svälta ut staden",["svält"]],["Över en miljon civila dog",["miljon","civil","dog","död"]],["Extrem kyla & brist på mat",["kyla","matbrist"]],["Åt råttor, läder & tapetklister",["rått","tapetklister","läder","överlev"]]]],
+            [147,8,"Pearl Harbor – Attacken 7 december 1941","147. Pearl Harbor 1941","Oahu, Hawaii • Japans överraskningsattack mot USA:s Stillahavsflotta drog in USA i kriget","🔥",-157.9500,21.3650,"Den 7 december 1941 genomförde Japan en överraskningsattack mot den amerikanska flottbasen Pearl Harbor för att slå ut USA:s Stillahavsflotta och hindra USA från att stoppa Japans expansion i Sydostasien. Dagen efter förklarade USA krig mot Japan, varpå Tyskland och Italien förklarade krig mot USA.","Varför genomförde Japan sin överraskningsattack mot den amerikanska flottbasen i Hawaii och hur drogs USA därmed in i kriget?",[["Slå ut USA:s Stillahavsflotta",["stillahavsflott","flott","fartyg"]],["Hindra USA stoppa expansion i Sydostasien",["sydostasien","expansion","hindr"]],["Överraskningsattack 7 december 1941",["7 december","1941","överrask"]],["USA förklarade krig mot Japan",["förklarade krig","japan"]],["Tyskland & Italien förklarade krig mot USA",["tyskland","italien"]]]],
+            [148,8,"Stalingrad (Volgograd) – Vändpunkten i öst","148. Slaget om Stalingrad","Vid floden Volga, Sovjetunionen • Inringningen av tyska 6:e armén vände kriget","⭐",44.5133,48.7080,"Vid Stalingrad (1942–1943) genomförde Sovjetunionen motoffensiven Operation Uranus och inringade den tyska 6:e armén. Den tyska kapitulationen i februari 1943 innebar att Tyskland definitivt förlorade det strategiska initiativet på östfronten och tvingades till ständig reträtt.","Varför betraktas inringningen av den tyska 6:e armén vid Stalingrad som den avgörande vändpunkten på östfronten?",[["Sovjetisk inringning (Operation Uranus)",["inring","uranus","omring"]],["Tyska 6:e armén",["6:e armé","sjätte armé","paulus"]],["Kapitulation i februari 1943",["kapituler","1943","februari"]],["Tyskland förlorade initiativet i öst",["initiativ","förlorade","vändpunkt"]],["Början på ständig tysk reträtt",["reträtt","tillbaka"]]]],
+            [149,8,"El Alamein – Vändpunkten i Nordafrika","149. Slaget vid El Alamein","Egypten • Montgomerys seger räddade Suezkanalen och Mellanösterns oljefält","🏜️",28.9550,30.8333,"Den brittiska segern under general Bernard Montgomery vid El Alamein 1942 stoppade axelmakternas och Rommels framryckning i Nordafrika. Segern säkrade kontrollen över den livsviktiga Suezkanalen och förhindrade att tyskarna nådde Mellanösterns oljefält.","Vilken betydelse hade den brittiska segern under Montgomery i Nordafrika 1942 för kontrollen över Suezkanalen och oljefälten?",[["General Bernard Montgomery",["montgomery"]],["Stoppade axelmakternas framryckning i Nordafrika",["nordafrika","stoppade","rommel","axelmakterna"]],["Säkrade Suezkanalen",["suezkanal","suez"]],["Hindrade tyskarna nå Mellanösterns oljefält",["oljefält","olja","mellanöstern"]],["Avgörande vändpunkt (1942)",["1942","vändpunkt","seger"]]]],
+            [150,8,"Midway – Bakhållet i Stilla havet 1942","150. Slaget vid Midway","Stilla havet • USA knäckte den japanska koden och sänkte fyra japanska hangarfartyg","🚢",-177.3750,28.2072,"Vid slaget vid Midway 1942 lyckades USA knäcka den japanska radiokoden och lägga ut ett bakhåll med sin flotta. Sänkningen av fyra japanska hangarfartyg vände krigslyckan i Stilla havet, stoppade Japans expansion och tvingade dem över på defensiven.","Hur vände krigslyckan i Stilla havet 1942 när den amerikanska flottan sänkte fyra japanska hangarfartyg?",[["USA knäckte den japanska koden",["kod","knäck","underrättelse"]],["Lade ut ett bakhåll",["bakhåll","överrask"]],["Sänkte fyra japanska hangarfartyg",["fyra","4","hangarfartyg","sänk"]],["Stoppade Japans expansion",["stoppade","expansion"]],["Tvingade Japan till defensiven (1942)",["defensiv","1942","vände"]]]],
+            [151,8,"Normandie (Omaha Beach) – D-dagen 1944","151. D-dagen 6 juni 1944","Norra Frankrike • Operation Overlord öppnade en andra front i Västeuropa","🪖",-0.8886,49.3697,"Den 6 juni 1944 (D-dagen) genomförde de allierade historiens största amfibieinvasion i Normandie under kodnamnet Operation Overlord. Landstigningen öppnade en ny västfront, vilket tvingade Tyskland att strida på två fronter samtidigt och påskyndade krigsslutet.","Vad innebar landstigningen i Normandie (Operation Overlord) för att öppna en andra front mot Nazityskland i väst?",[["6 juni 1944 (Operation Overlord)",["6 juni","1944","overlord"]],["Historiens största amfibieinvasion",["amfibie","landstigning","invasion","normandie"]],["Öppnade en västfront (andra front)",["västfront","andra front","ny front"]],["Tyskland tvingades strida på två fronter",["två fronter","splittra"]],["Påskyndade krigsslutet",["påskynda","slut","seger"]]]],
+            [152,8,"Bastogne – Ardenneroffensiven 1944–1945","152. Ardenneroffensiven","Belgien • Hitlers sista överraskningsoffensiv mot Antwerpen hejdades i snön","❄️",5.7184,50.0005,"Vid Ardenneroffensiven vintern 1944–1945 var Hitlers mål att bryta igenom de allierades linjer, återta den viktiga hamnen i Antwerpen och tvinga västmakterna till separatfred. Anfallet misslyckades dock på grund av akut tysk bränsle- och resursbrist samt allierat luftövertag.","Vad var Hitlers mål med sin sista stora överraskningsoffensiv i Belgiska Ardennerna?",[["Bryta igenom allierade linjer",["bryta igenom","genombrott","överrask"]],["Återta hamnen i Antwerpen",["antwerpen","hamn"]],["Tvinga västmakterna till separatfred",["separatfred","fred","splittra"]],["Misslyckades p.g.a. resurs- & bränslebrist",["resursbrist","bränsle","bensin","brist"]],["Allierat luftövertag",["luftövertag","flyg"]]]],
+            [153,8,"München (Feldherrnhalle) – Antisemitismens rötter","153. Antisemitismens rötter","Tyskland • Hur nazismen förenade gamla fördomar med pseudovetenskaplig rasbiologi","🧬",11.5775,48.1417,"Den nazistiska ideologin kombinerade äldre religiösa och ekonomiska fördomar mot judar med 1800- och 1900-talets pseudosvetenskapliga rasbiologi. Judarna utmålades som en ’lägre ras’ och ett hot som bar skulden för Tysklands alla kriser och motgångar.","Hur utnyttjade den nazistiska ideologin historiska fördomar och rasbiologi för att rikta hatet mot judarna?",[["Äldre religiösa & ekonomiska fördomar",["religiös","ekonom","fördom","historisk"]],["Pseudovetenskaplig rasbiologi",["rasbiologi","pseudovetenskap","vetenskap"]],["Utmålades som en ’lägre ras’",["lägre ras","undermännisk","ras"]],["Gjordes till syndabock för Tysklands motgångar",["skuld","motgång","syndabock","kris"]],["Rättfärdigade hat & förföljelse",["hat","förfölj"]]]],
+            [154,8,"Nürnberg (1935) – Nürnberglagarna","154. Nürnberglagarna 1935","Tyskland • Lagar som berövade judar medborgarskap och förbjöd blandäktenskap","⚖️",11.0767,49.4521,"Nürnberglagarna som antogs 1935 tog ifrån tyska judar deras medborgarskap och medborgerliga rättigheter. Lagarna förbjöd också äktenskap och sexuella relationer mellan judar och personer av ’ariskt’ blod i syfte att hålla den tyska rasen ’ren’.","På vilket sätt berövade Nürnberglagarna judarna deras medborgarskap och förbjöd äktenskap med personer av \"ariskt\" blod?",[["Antogs år 1935",["1935"]],["Tog ifrån judar deras medborgarskap",["medborgarskap","beröv"]],["Berövade medborgerliga rättigheter",["rättighet","rösträtt"]],["Förbjöd äktenskap & relationer med ’arier’",["äktenskap","relation","arisk","arier"]],["Hålla rasen ’ren’",["ren","ras"]]]],
+            [155,8,"Berlin (Oranienburger Straße) – Kristallnatten 1938","155. Kristallnatten 1938","Tyskland • Natten 9–10 november 1938 brändes synagogor och 30 000 judar greps","🔥",13.3944,52.5250,"Under Kristallnatten (novemberpogromen) natten mellan 9 och 10 november 1938 brände nazisterna hundratals synagogor, slog sönder judiska affärer och hem, mördade ett hundratal personer och skickade omkring 30 000 judiska män till koncentrationsläger.","Vad inträffade under Kristallnatten och hur markerade den en våldsam upptrappning av statligt organiserad judeförföljelse?",[["Natten 9–10 november 1938",["9","10 november","1938","november"]],["Brände hundratals synagogor",["synagog","bränd"]],["Förstörde judiska affärer & hem",["affär","butik","förstör","kross"]],["Mördade ett hundratal personer",["mörd","död","hundratal"]],["30 000 judiska män till koncentrationsläger",["30 000","30000","koncentrationsläger","läger"]]]],
+            [156,8,"Warszawa (Gettot) – Inrättandet av ghetton","156. Warszawas getto","Polen • Här spärrades hundratusentals judar in bakom murar i svält och sjukdom","🧱",20.9960,52.2480,"Nazisterna inrättade isolerade och muromgärdade ghetton, som det i Warszawa, för att skilja ut, plundra och kontrollera den judiska befolkningen. I de överbefolkade stadsdelarna spreds svält och sjukdomar inför de framtida storskaliga deportationerna till förintelselägren.","Vilket syfte tjänade isolerade ghetton, som det i Warszawa, i nazisternas planering före de storskaliga deportationerna?",[["Isolera & kontrollera judar bakom murar",["isoler","kontroll","mur","stänga in"]],["Plundra egendom & tillgångar",["plundr","egendom","värdesak"]],["Trånga & överbefolkade stadsdelar",["trång","överbefolk","stadsdel"]],["Svält och sjukdomar (t.ex. tyfus)",["svält","sjukdom","tyfus"]],["Förberedelse inför deportationer till dödsläger",["deport","dödsläger","förintelseläger"]]]],
+            [157,8,"Babi Jar (Kiev) – Einsatzgruppen i Östeuropa","157. Einsatzgruppen","Ukraina • Mobila SS-utrotningsgrupper som utförde massarkebuseringar vid massgravar","🕯️",30.4486,50.4714,"Einsatzgruppen var särskilda mobila SS- och polisförband som följde direkt efter den tyska armén i Östeuropa från och med 1941. Deras uppgift var att systematiskt genomföra massavrättningar genom arkebusering av judar, romer och kommunister vid stora massgravar.","Vilken roll spelade de mobila utrotningsgrupperna vid massavrättningarna i Östeuropa från och med 1941?",[["Mobila SS-förband bakom armén (från 1941)",["ss","mobil","1941","armén","östeuropa"]],["Massavrättningar / Arkebusering",["massavrättning","arkebuser","skjuta","sköt"]],["Judar, romer och kommunister",["jud","romer","kommunist"]],["Vid stora massgravar",["massgrav","grav"]],["Systematisk utrotning",["systematisk","utrot"]]]],
+            [158,8,"Wannsee – Wannseekonferensen 1942","158. Wannseekonferensen","Utanför Berlin, Tyskland • Här samordnades ’den slutgiltiga lösningen’ för 11 miljoner judar","📋",13.1656,52.4328,"Under Wannseekonferensen i januari 1942 samlades ledande nazistiska ämbetsmän och SS-chefer för att samordna den administrativa, logistiska och industriella planen för ’den slutgiltiga lösningen av judefrågan’ – att deportera och utrota alla Europas uppskattningsvis 11 miljoner judar.","Vad beslutades under konferensen i Wannsee angående organiseringen av \"den slutgiltiga lösningen av judefrågan\"?",[["Januari 1942",["1942","januari"]],["Nazistiska ämbetsmän & SS samordnade planen",["ämbetsm","samordn","plan","administrativ"]],["Den slutgiltiga lösningen av judefrågan",["slutgiltiga lösningen","judefrågan"]],["Industriell utrotning & deportationer",["industriell","utrot","deport"]],["Alla Europas ca 11 miljoner judar",["11 miljoner","europa"]]]],
+            [159,8,"Treblinka – Arbetsläger vs Utrotningsläger","159. Treblinka (Dödsläger)","Polen • Ett av de sex renodlade förintelselägren byggt för omedelbart mördande i gaskammare","🏭",22.0453,52.6311,"Det fanns en avgörande skillnad mellan arbetsläger och utrotningsläger. I vanliga koncentrationsläger utnyttjades fångar till hårt slavarbete, medan de sex renodlade förintelselägren i Polen (som Treblinka, Sobibor och Belzec) var byggda enbart för omedelbart och industriellt mördande i gaskammare.","Vad var den funktionella skillnaden mellan arbetslägrens slavarbete och de sex renodlade förintelselägren i Polen?",[["Koncentrationsläger: Slavarbete",["slavarbete","arbetsläger","arbete"]],["Sex renodlade förintelseläger i Polen",["sex","6","förintelseläger","utrotningsläger","polen"]],["Treblinka, Sobibor, Belzec m.fl.",["treblinka","sobibor","belzec"]],["Omedelbart & industriellt mördande",["omedelbar","industriell","mörd"]],["Gaskammare",["gaskammare","gas"]]]],
+            [160,8,"Oświęcim – Auschwitz-Birkenau & Zyklon B","160. Auschwitz-Birkenau","Polen • Historiens största förintelseläger med selektering och giftgasen Zyklon B","⛓️",19.1783,50.0358,"Auschwitz-Birkenau var historiens största förintelseläger och kombinerade slavarbete med industriell utrotning. Nyanlända deporterade selekterades direkt på järnvägsperrongen: de som ansågs arbetsföra sattes i slavarbete medan majoriteten – inklusive barn, äldre och sjuka – fördes direkt till gaskamrarna där giftgasen Zyklon B användes.","Hur fungerade det industriella mördandet med gasen Zyklon B i historiens största förintelseläger?",[["Kombinerade slavarbete & utrotning",["slavarbete","utrotning","kombiner"]],["Selektering på perrongen",["selekter","perrong","sortera"]],["Majoriteten fördes direkt till gaskammare",["gaskammare","direkt","barn","äldre"]],["Giftgasen Zyklon B",["zyklon","giftgas","gas"]],["Industriellt massmord",["industriell","massmord","krematori"]]]],
+            [161,8,"Muranów (Warszawa) – Gettoupproret 1943","161. Gettoupproret 1943","Warszawa, Polen • Invånarna bjöd väpnat motstånd i nästan fem veckor våren 1943","✊",20.9930,52.2495,"Våren 1943 gjorde de kvarvarande invånarna i Warszawas getto väpnat uppror mot tyskarnas sista stora deportationer. Trots brist på vapen bjöd motståndskämparna hårt motstånd i nästan fem veckor innan SS slog ned upproret och brände ned hela gettot byggnad för byggnad.","Hur genomförde invånarna i Warszawas getto sitt väpnade motstånd mot tyskarnas deportationer?",[["Våren 1943",["1943","våren"]],["Väpnat uppror mot deportationer",["väpnad","uppror","vapen","deport"]],["Motstånd i nästan fem veckor",["fem veckor","5 veckor","månad"]],["SS slog ned upproret",["ss","slog ned","krossa"]],["Brände ned gettot byggnad för byggnad",["brände","byggnad","nedbränd"]]]],
+            [162,8,"Amsterdam (Prinsengracht) – Anne Franks dagbok","162. Anne Franks hus","Nederländerna • Gömstället i gårdshuset där Anne Frank skrev sin världsberömda dagbok","📓",4.8840,52.3752,"Anne Franks dagbok skildrar hennes familjs två år i ett hemligt gömställe i Amsterdam innan de förråddes och deporterades. Dagboken har blivit en av världens mest spridda symboler för Förintelsen eftersom den ger ett personligt, ungt och mänskligt ansikte åt de miljontals offren före hennes död i Bergen-Belsen 1945.","Varför har Anne Franks dagbok blivit en av världens mest spridda symboler för Förintelsens offer?",[["Två år i gömställe i Amsterdam",["gömställe","amsterdam","två år","2 år"]],["Personligt & mänskligt ansikte åt offren",["personlig","mänsklig","ansikte","röst"]],["Skildrar vardag, rädsla & hopp",["vardag","rädsla","hopp","dagbok"]],["Dog i Bergen-Belsen 1945",["bergen-belsen","1945","dog"]],["Symbol för Förintelsens offer",["symbol","förintelse","offer"]]]],
+            [163,8,"Budapest (Svenska legationen) – Raoul Wallenberg","163. Raoul Wallenberg","Ungern • Räddade tiotusentals judar genom svenska skyddspass och skyddade hus","🇸🇪",19.0350,47.4980,"Den svenske diplomaten Raoul Wallenberg räddade tiotusentals judar i Budapest under krigets slutskede 1944–1945. Han utfärdade officiella svenska skyddspass (Schutz-Pass) och köpte eller hyrde fastigheter som förklarades stå under svenskt diplomatiskt beskydd för att hindra deportationer.","Hur lyckades den svenske diplomaten rädda tiotusentals judar i Budapest under krigets slutskede?",[["Svensk diplomat i Budapest (1944–1945)",["diplomat","budapest","1944"]],["Utfärdade svenska skyddspass (Schutz-Pass)",["skyddspass","schutz-pass","pass"]],["Köpte fastigheter som svenskt territorium",["fastighet","hus","territori","beskydd"]],["Räddade tiotusentals judar",["tiotusentals","rädda","jud"]],["Hindrade deportationer",["deport","hindr"]]]],
+            [164,8,"Lviv – Raphael Lemkin & Begreppet Folkmord","164. Begreppet Folkmord","Nuvarande Ukraina • Här studerade juristen Raphael Lemkin som myntade ordet ’genocide’ 1944","⚖️",24.0297,49.8397,"Den polsk-judiske juristen Raphael Lemkin myntade begreppet ’genocide’ (folkmord) år 1944 för att beskriva avsiktliga försök att helt eller delvis utrota en nationell, etnisk, rasmässig eller religiös grupp. Hans arbete lade den direkta grunden för FN:s folkmordskonvention år 1948.","Hur myntade juristen Raphael Lemkin begreppet \"genocide\" 1944 och vad ledde det till inom internationell rätt?",[["Juristen Raphael Lemkin (1944)",["lemkin","raphael","1944"]],["Myntade ordet ’genocide’ / folkmord",["genocide","folkmord"]],["Avsiktlig utrotning av en folkgrupp",["avsiktlig","utrot","grupp","etnisk","religiös"]],["Internationell rätt / Brott",["internationell","rätt","brott"]],["FN:s folkmordskonvention 1948",["fn","folkmordskonvention","1948"]]]],
+            [165,8,"Nürnberg (Justitiepalatset) – Nürnbergrättegångarna","165. Nürnbergrättegångarna","Tyskland • Internationell domstol som dömde nazistledare för brott mot mänskligheten","🏛️",11.0485,49.4543,"Efter krigsslutet upprättade segrarmakterna en internationell militärtribunal i Nürnberg (1945–1946). Där ställdes ledande nazistiska politiker och militärer inför rätta och dömdes för brott mot freden, krigsförbrytelser och brott mot mänskligheten.","Hur ställdes nazistledarna inför rätta efter kriget för brott mot mänskligheten och krigsförbrytelser?",[["Internationell domstol i Nürnberg",["internationell","domstol","tribunal","nürnberg"]],["Segrarmakterna (1945–1946)",["segrarmakt","1945","1946"]],["Nazistiska ledare & militärer",["nazistledare","ledare","militär"]],["Brott mot mänskligheten",["brott mot mänskligheten","mänsklighet"]],["Krigsförbrytelser & dödsdomar/fängelse",["krigsförbrytelse","dömd","straff"]]]],
+            [166,8,"Bletchley Park – Enigmamaskinen knäcks","166. Bletchley Park","Buckinghamshire, England • Här knäckte Alan Turing och kodknäckarna tyskarnas Enigma","🔐",-0.7407,51.9977,"Britterna vid Bletchley Park (med matematiker som Alan Turing) lyckades knäcka den tyska krypteringsmaskinen Enigma. Det gav de allierade ovärderlig förhandsinformation om fientliga trupprörelser, ubåtslägen i Atlanten och tyska anfallsplaner vid bland annat El Alamein.","Hur påverkades krigets förlopp av att britterna lyckades knäcka den tyska krypteringsmaskinen Enigma?",[["Kodknäckarna vid Bletchley Park (Alan Turing)",["bletchley","turing","kodknäck"]],["Knäckte krypteringsmaskinen Enigma",["enigma","krypter","chiffer"]],["Förhandsinformation om trupprörelser",["förhandsinformation","trupprörelse","planer"]],["Avslöjade ubåtslägen i Atlanten",["ubåt","atlant","konvoj"]],["Avgörande vid t.ex. El Alamein",["el alamein","avgörande","fördel"]]]],
+            [167,8,"Dollis Hill (London) – Datorn Colossus","167. Datorn Colossus","Norra London, England • Världens första programmerbara elektroniska dator för kodknäckning","💻",-0.2370,51.5550,"Datorn Colossus utvecklades i Storbritannien under ledning av Tommy Flowers för att snabbt knäcka tyska överkommandots komplicerade Lorenz-chiffer. Colossus blev världens första programmerbara elektroniska dator och lade grunden för efterkrigstidens moderna datorteknik.","Vilken betydelse fick utvecklingen av den första programmerbara datorn Colossus för kodknäckning och framtidens datorteknik?",[["Knäcka komplicerade tyska chiffer",["chiffer","kod","lorenz","knäck"]],["Världens första programmerbara elektroniska dator",["programmerbar","elektronisk","dator","första"]],["Snabbare avkodning under kriget",["snabb","avkod","underlätt"]],["Lade grunden för modern datorteknik",["datorteknik","utveckling","framtid"]],["Hemligstämplad i decennier",["hemlig","flowers","bletchley"]]]],
+            [168,8,"Dover (Chain Home) – Radarteknologin","168. Chain Home Radar","Sydöstra England • Kustradarn som gav tidig varning om tyska bombplan över kanalen","📡",1.3230,51.1290,"Det brittiska kustradarsystemet (Chain Home) skickade ut radiovågor som gav tidiga varningar om inkommande tyska bombplan långt innan de nådde kusten. Därmed kunde jaktflyget dirigeras exakt dit det behövdes utan att slösa bränsle på att patrullera i blindo.","Hur bidrog det brittiska radarsystemet till att upptäcka fientliga bombplan i tid under slaget om Storbritannien?",[["Kustradar (Chain Home)",["kustradar","radar","radiovåg"]],["Tidig varning om inkommande bombplan",["tidig varning","varning","inkommande","bombplan"]],["Dirigera jaktflyget exakt rätt",["diriger","jaktflyg","exakt","rätt plats"]],["Slapp patrullera i blindo",["blindo","patrull","bränsle"]],["Avgörande i slaget om Storbritannien",["slaget om storbritannien","fördel"]]]],
+            [169,8,"Peenemünde – V1- och V2-raketerna","169. Peenemünde (V1 & V2)","Östersjökusten, Tyskland • Här utvecklade Wernher von Braun Hitlers vedergällningsvapen","🚀",13.7700,54.1400,"V1 var en obemannad flygande bomb och V2 världens första ballistiska långdistansraket, utvecklade vid Peenemünde för att terrorbomba London och Antwerpen. Konstruktören Wernher von Braun rekryterades efter kriget av USA och ledde bygget av Saturnus V-raketen som tog människan till månen.","Vad kännetecknade Hitlers vedergällningsvapen V1 och V2 och vilken roll fick V2-konstruktören Wernher von Braun senare i USA:s rymdprogram?",[["V1: Flygande bomb",["v1","flygande bomb"]],["V2: Första ballistiska raketen",["v2","ballistisk","raket"]],["Vedergällningsvapen mot städer",["vedergällning","terror","london"]],["Konstruktören Wernher von Braun",["wernher von braun","von braun"]],["USA:s rymdprogram / Saturnus V till månen",["rymdprogram","saturnus","månen","nasa","usa"]]]],
+            [170,8,"Los Alamos – Manhattanprojektet","170. Los Alamos","New Mexico, USA • Hemligt forskningslaboratorium där Oppenheimer och Groves byggde atombomben","⚛️",-106.3031,35.8800,"Manhattanprojektet var USA:s topphemliga projekt för att utveckla världens första atombomb under andra världskriget. General Leslie Groves skötte den militära organisationen och logistiken medan fysikern J. Robert Oppenheimer ledde forskarlaget i laboratoriet i Los Alamos.","Hur organiserades USA:s topphemliga atombombsprojekt under ledning av Robert Oppenheimer och general Groves?",[["Topphemligt atombombsprojekt",["topphemlig","hemlig","atombomb","kärnvapen"]],["General Leslie Groves (organisation/logistik)",["groves","general","organisation"]],["J. Robert Oppenheimer (vetenskaplig ledare)",["oppenheimer","fysiker","forskare"]],["Laboratoriet i Los Alamos",["los alamos"]],["Utveckla världens första kärnvapen",["första","utveckl","bomb"]]]],
+            [171,8,"Kungälv & Princeton – Fission & Vetenskapligt dilemma","171. Fission & Samvetsnöd","Sverige / USA • Lise Meitner förklarade kärnklyvningen och Einstein varnade för atombomben","🧠",11.9746,57.8710,"Efter att Lise Meitner och Otto Frisch förklarat kärnklyvningen (fission) i Kungälv 1938 varnade fysiker som Albert Einstein president Roosevelt för risken att Nazityskland skulle bygga en atombomb först. Senare kände många forskare stark samvetsfasa och tvekan inför vapnets enorma civila förstörelsekraft.","Varför kände forskare som Albert Einstein och Lise Meitner samvetsfasa eller tvekan inför kärnvapnets sprängkraft?",[["Upptäckten av kärnklyvning (fission)",["kärnklyvning","fission","meitner"]],["Varnade att Hitler kunde bygga bomb först",["hitler","tyskland","först","einstein","varn"]],["Enorm civil förstörelsekraft",["förstörelsekraft","sprängkraft","civil","massförstörelse"]],["Samvetsfasa & moralisk tvekan",["samvets","tvekan","moral","ånger"]],["Hot mot mänsklighetens framtid",["mänsklighet","framtid","kapprust"]]]],
+            [172,8,"Hiroshima & Nagasaki – Atombomberna 1945","172. Hiroshima & Nagasaki","Japan • Atombomberna i augusti 1945 tvingade fram kapitulation och visade makt mot Sovjet","☢️",132.4553,34.3853,"I augusti 1945 släppte USA atombomber över Hiroshima (6 augusti) och Nagasaki (9 augusti). Det primära motivet var att tvinga Japan till omedelbar kapitulation utan en blodig amerikansk landinvasion, medan det sekundära motivet var att demonstrera militär överlägsenhet inför Sovjetunionen.","Vilka var de primära och demonstrativa motiven när USA släppte atombomberna i augusti 1945?",[["Augusti 1945 (Hiroshima & Nagasaki)",["1945","augusti","hiroshima","nagasaki"]],["Primärt: Tvinga Japan till kapitulation",["kapitulation","japan","tvinga","slut"]],["Undvika blodig landinvasion",["landinvasion","invasion","amerikanska liv","förlust"]],["Sekundärt: Demonstrera makt inför Sovjet",["sovjet","demonstrer","överlägsen","makt"]],["Inledde kärnvapenåldern",["kärnvapen","atombomb"]]]],
+            [173,8,"Shinkolobwe (Kongo) – Kolonialmakternas råvaror","173. Shinkolobwe (Kongo)","Belgiska Kongo • Gruvan varifrån uran till Manhattanprojektet och krigsråvaror hämtades","⛏️",26.5500,-11.0167,"Afrikanska och asiatiska kolonier försörjde stormakterna med livsviktiga råvaror under kriget – exempelvis uran från Shinkolobwe i Belgiska Kongo till atombomben, samt tenn, gummi, olja och livsmedel – ofta genom hårt tvångsarbete och exploatering.","Hur nyttjades råvaror från afrikanska och asiatiska kolonier (t.ex. uran från Kongo) för stormakternas krigföring?",[["Uran från Kongo (till atombomben)",["uran","kongo"]],["Tenn, gummi & olja från kolonier",["tenn","gummi","olja","råvar"]],["Livsmedel & jordbruksprodukter",["livsmedel","mat"]],["Afrikanska & asiatiska kolonier",["afrika","asien","koloni"]],["Hård exploatering & tvångsarbete",["exploater","tvång","utnyttj"]]]],
+            [174,8,"Dakar & New Delhi – Soldater från tredje världen","174. Koloniala soldater","Västafrika & Indien • Över två miljoner indier och hundratusentals afrikaner stred i kriget","🪖",-17.4677,14.7167,"Över två miljoner indiska soldater och hundratusentals afrikaner (bland annat franska Tirailleurs Sénégalais och brittiska kolonialtrupper) stred på fronter i Europa, Afrika och Asien. De rekryterades genom frivillighet, ekonomisk nöd eller direkt tvång.","Hur rekryterades och utnyttjades miljontals afrikanska och indiska soldater i striderna på båda sidor?",[["Över två miljoner indiska soldater",["två miljoner","2 miljoner","indie"]],["Hundratusentals afrikanska soldater",["afrikan","hundratusen"]],["Stred på flera fronter (Europa, Afrika, Asien)",["front","europa","afrika","asien"]],["Rekryterades via nöd, tvång eller frivillighet",["tvång","nöd","frivillig","rekryter"]],["Avgörande insatser för kolonialmakterna",["kolonialmakt","insats","stred"]]]],
+            [175,8,"Paris (Champs-Élysées 1944) – Rasism i leden","175. Segerparaden 1944","Frankrike • Svarta kolonialsoldater plockades bort från segerparaden i Paris 1944","🚫",2.3075,48.8698,"Icke-vita kolonialsoldater drabbades av systematisk rasism, lägre lön och sämre utrustning. Inför segerparaden i det befriade Paris i augusti 1944 krävde befälen att svarta afrikanska soldater skulle plockas bort och ersättas av vita soldater för att ge intryck av en enbart vit befrielsearmé.","Ge exempel på hur icke-vita soldater drabbades av rasism, lägre lön och osynliggörande – exempelvis under segerparaden i Paris 1944?",[["Lägre lön & sämre utrustning",["lön","utrustning","sämre"]],["Systematisk rasism & diskriminering",["rasism","diskriminer"]],["Segerparaden i Paris 1944",["segerparad","parad","paris","1944"]],["Svarta soldater plockades bort",["plockades bort","ersatt","svarta"]],["Intryck av en enbart vit armé (osynliggörande)",["vit armé","osynlig","vita"]]]],
+            [176,8,"Bandung & Indien – Vägen mot självständighet","176. Avkoloniseringens gnista","Indien & Sydostasien • Kriget krossade myten om européernas oövervinnelighet","🌅",72.8347,18.9220,"De koloniserade folkens krigsinsatser och Japans tidiga segrar slog sönder myten om de europeiska kolonialmakternas oövervinnelighet. Efter kriget ställde folken i Asien och Afrika starka krav på nationell självständighet som motprestation för sitt deltagande.","På vilket sätt påskyndade kriget och de koloniserade folkens insatser kampen för nationell självständighet i Asien och Afrika?",[["Slog sönder myten om oövervinnelighet",["myt","oövervinnelig","svag"]],["Krigsinsatser & uppoffringar",["krigsinsats","insats","deltag"]],["Krav på självständighet som motprestation",["självständighet","motprestation","krav","frihet"]],["Asien och Afrika",["asien","afrika"]],["Påskyndade avkoloniseringen",["avkoloniser","påskynda"]]]],
+            [177,8,"Jalta – Jaltakonferensen i februari 1945","177. Jaltakonferensen 1945","Krim • Stalin, Roosevelt och Churchill drog upp linjerna för efterkrigstidens Europa","🤝",34.1667,44.4952,"Vid Jaltakonferensen i februari 1945 möttes de ’tre stora’ – Josef Stalin, Franklin D. Roosevelt och Winston Churchill. De beslutade att dela Tyskland i ockupationszoner, kräva krigsskadestånd, hålla fria val i Östeuropa samt grunda Förenta Nationerna (FN).","Hur drog de \"tre stora\" (Stalin, Roosevelt och Churchill) upp linjerna för Europas framtida maktfördelning 1945?",[["De tre stora: Stalin, Roosevelt & Churchill",["stalin","roosevelt","churchill","tre stora"]],["Dela Tyskland i ockupationszoner",["ockupationszon","dela","tyskland"]],["Krigsskadestånd",["skadestånd"]],["Löfte om fria val i Östeuropa",["fria val","val","östeuropa"]],["Grunda Förenta Nationerna (FN)",["fn","förenta nationerna","1945"]]]],
+            [178,8,"Berlin (Brandenburger Tor) – Delningen 1949","178. Delningen av Tyskland","Tyskland • Fyra ockupationszoner som 1949 blev Västtyskland och Östtyskland (DDR)","🧱",13.3777,52.5163,"Efter krigsslutet delades både Tyskland och huvudstaden Berlin i fyra ockupationszoner mellan USA, Storbritannien, Frankrike och Sovjetunionen. Motsättningarna mellan väst och öst ledde 1949 till att två separata stater bildades: Västtyskland (BRD) och Östtyskland (DDR).","Hur delades Tyskland och Berlin i fyra ockupationszoner, vilket senare ledde till bildandet av Västtyskland och DDR?",[["Fyra ockupationszoner (Tyskland & Berlin)",["fyra","4","ockupationszon","berlin"]],["USA, Storbritannien, Frankrike & Sovjet",["usa","storbritannien","frankrike","sovjet"]],["Motsättningar mellan väst & öst",["motsättning","väst","öst"]],["Bildades år 1949",["1949"]],["Västtyskland och Östtyskland (DDR)",["västtyskland","östtyskland","ddr"]]]],
+            [179,8,"Fulton & Prag – Kalla kriget & Järnridån","179. Järnridån & Kalla kriget","Centraleuropa • Sovjetiska lydstater i öst delade Europa i två ideologiska block","🚧",14.4378,50.0755,"De ideologiska motsättningarna mellan det kapitalistiska USA och det kommunistiska Sovjetunionen utlöste kalla kriget. Sovjetunionen etablerade kommunistiska lydstater i Östeuropa utan fria val, vilket Winston Churchill beskrev som en ’järnridå’ som delade Europa i två block.","Hur skapade de ideologiska motsättningarna mellan USA och Sovjetunionen den så kallade \"järnridån\"?",[["Ideologiska motsättningar (USA vs Sovjet)",["ideologisk","usa","sovjet","kalla kriget"]],["Sovjetiska lydstater i Östeuropa",["lydstat","östeuropa","kommunist"]],["Utan fria val",["utan fria val","diktatur","kontroll"]],["Churchill myntade begreppet ’järnridå’",["järnridå","churchill"]],["Delade Europa i två block",["två block","dela","europa"]]]],
+            [180,8,"San Francisco & Bonn – FN och Marshallplanen","180. FN & Marshallplanen","USA / Västeuropa • FN skulle bevara världsfreden och Marshallplanen återuppbygga Europa","🕊️",7.0982,50.7374,"Förenta Nationerna (FN) grundades 1945 för att bevara världsfreden, främja samarbete och förhindra nya världskrig. Samtidigt lanserade USA Marshallplanen som gav omfattande ekonomiskt stöd för att återuppbygga Västeuropas ekonomi och stoppa kommunismens spridning, medan Sovjetunionen förbjöd Östeuropa att delta.","Varför grundades Förenta Nationerna (FN) 1945 och hur fungerade Marshallplanen för Europas ekonomiska återuppbyggnad?",[["FN grundades 1945 för att bevara freden",["fn","förenta nationerna","1945","fred"]],["Förhindra nya världskrig",["förhindra","världskrig","samarbete"]],["Marshallplanen: Amerikanskt ekonomiskt stöd",["marshallplan","ekonomiskt stöd","lån","usa"]],["Återuppbygga Västeuropa",["återuppbygg","västeuropa"]],["Sovjet förbjöd Östeuropa att delta",["sovjet","förbjöd","östeuropa"]]]]
         ];
 
         const STATIONS = STATIONS_PACKED.map(r => {
@@ -1636,7 +1622,8 @@
             if (state.eraFilter === 'ind') return st.id >= 27 && st.id <= 51;
             if (state.eraFilter === 'slav') return st.id >= 52 && st.id <= 75;
             if (state.eraFilter === 'imp') return st.id >= 76 && st.id <= 100;
-            if (state.eraFilter === 'ww1') return st.id >= 101;
+            if (state.eraFilter === 'ww1') return st.id >= 101 && st.id <= 130;
+            if (state.eraFilter === 'ww2') return st.id >= 131;
             return true;
         }
 
@@ -1645,7 +1632,8 @@
             if (id <= 51) return '#fbbf24';
             if (id <= 75) return '#c084fc';
             if (id <= 100) return '#2dd4bf';
-            return '#fb7185';
+            if (id <= 130) return '#fb7185';
+            return '#f97316';
         }
 
         function updateAndDraw(now) {
@@ -1990,7 +1978,8 @@
                 if (state.eraFilter === 'ind' && (st.id < 27 || st.id > 51)) return;
                 if (state.eraFilter === 'slav' && (st.id < 52 || st.id > 75)) return;
                 if (state.eraFilter === 'imp' && (st.id < 76 || st.id > 100)) return;
-                if (state.eraFilter === 'ww1' && st.id < 101) return;
+                if (state.eraFilter === 'ww1' && (st.id < 101 || st.id > 130)) return;
+                if (state.eraFilter === 'ww2' && st.id < 131) return;
 
                 const prog = state.stationProgress[st.id] || { matched: [] };
                 const statusIcon = prog.matched.length === 5 ? '✓ ' : prog.matched.length > 0 ? '⏳ ' : '';
@@ -2015,7 +2004,8 @@
             document.getElementById('progress-bar').style.width = `${(completedCount / STATIONS.length) * 100}%`;
 
             const badge = document.getElementById('player-rank-badge');
-            if (completedCount >= 120) badge.textContent = 'Världshistoriens Mästare';
+            if (completedCount >= 165) badge.textContent = 'Världshistoriens Stormästare';
+            else if (completedCount >= 130) badge.textContent = 'Andra världskrigets Kännare';
             else if (completedCount >= 95) badge.textContent = 'Imperiernas & Krigens Kännare';
             else if (completedCount >= 70) badge.textContent = 'Människorättens Förkämpe';
             else if (completedCount >= 45) badge.textContent = 'Industrins & Frihetens Mästare';
@@ -2301,7 +2291,7 @@
             loadGame();
             resizeCanvas();
             const sub = document.getElementById('version-subtitle');
-            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v4.8)`;
+            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v5.2)`;
             updateTopUI();
             const lbl = document.getElementById('zoom-level-label');
             if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
