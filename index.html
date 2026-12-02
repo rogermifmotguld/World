@@ -179,7 +179,7 @@
                         Nyfiken Resenär
                     </span>
                 </div>
-                <p id="version-subtitle" class="text-[11px] text-slate-400 hidden md:block">Världskarta • 180 historiska städer (v5.4)</p>
+                <p id="version-subtitle" class="text-[11px] text-slate-400 hidden md:block">Världskarta • 180 historiska städer (v5.6)</p>
             </div>
         </div>
 
@@ -240,6 +240,7 @@
             <button type="button" onclick="flyToRegion('southafrica')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-orange-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Södra Afrika (Boerkriget, Rhodes & Apartheid 87–92)">🦁</button>
             <button type="button" onclick="flyToRegion('empire')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-teal-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Suez, Indien & Australien (Imperialismen 76–100)">🌏</button>
             <button type="button" onclick="flyToRegion('ww1')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Centraleuropa & Balkan (Första världskriget 101–130)">🪖</button>
+            <button type="button" onclick="flyToRegion('ww2')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-orange-900/60 text-sm flex items-center justify-center cursor-pointer" title="Res till Europa & Stilla havet (Andra världskriget 131–180)">🎖️</button>
         </div>
 
         <!-- Region & Koordinat-indikator uppe till vänster -->
@@ -1031,6 +1032,10 @@
             } else if (reg === 'ww1') {
                 target = geoToWorld(10.5, 48.8);
                 state.zoom = 4.5;
+            } else if (reg === 'ww2') {
+                setEraFilter('ww2');
+                target = geoToWorld(13.4, 51.5);
+                state.zoom = 4.6;
             } else {
                 state.zoom = 5.2;
             }
@@ -1823,8 +1828,8 @@
                 inView.push({ st, d, isNear: d < activateRadius });
             }
 
-            // Klustra tätt liggande städer när zoom < 14 så att kartan aldrig blir grötig
-            const clusterDist = zoom < 16 ? (34 / zoom) : 0;
+            // Klustra endast när man är kraftigt utzoomad (zoom < 2.8) så att alla städer 1–180 syns tydligt i Europa och världen
+            const clusterDist = zoom < 2.8 ? (28 / zoom) : 0;
             const singles = [];
             const clusters = [];
             const used = new Array(inView.length).fill(false);
@@ -1900,14 +1905,14 @@
                 ctx.fillText(isDone ? '✓' : st.id, st.x, st.y);
             }
 
-            // Rita namnskyltar bara när man zoomat in ordentligt (zoom >= 6.5) eller står precis vid staden
-            if (zoom >= 6.5 || singles.some(v => v.isNear)) {
+            // Rita namnskyltar redan från zoom >= 4.2 eller när spelaren står vid staden
+            if (zoom >= 4.2 || singles.some(v => v.isNear)) {
                 const placedBoxes = [];
                 const sortedForLabels = [...singles].sort((a, b) => a.d - b.d);
 
                 for (let i = 0; i < sortedForLabels.length; i++) {
                     const { st, isNear } = sortedForLabels[i];
-                    if (zoom < 6.5 && !isNear) continue;
+                    if (zoom < 4.2 && !isNear) continue;
 
                     const prog = state.stationProgress[st.id] || { matched: [] };
                     const isDone = prog.matched.length === 5;
@@ -2292,7 +2297,7 @@
             loadGame();
             resizeCanvas();
             const sub = document.getElementById('version-subtitle');
-            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v5.4)`;
+            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v5.6)`;
             updateTopUI();
             const lbl = document.getElementById('zoom-level-label');
             if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
