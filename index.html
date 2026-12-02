@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>Revolutionsresan – Historisk Världskarta</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -176,7 +179,7 @@
                         Nyfiken Resenär
                     </span>
                 </div>
-                <p id="version-subtitle" class="text-[11px] text-slate-400 hidden md:block">Världskarta • 180 historiska städer (v5.1)</p>
+                <p id="version-subtitle" class="text-[11px] text-slate-400 hidden md:block">Världskarta • 180 historiska städer (v5.4)</p>
             </div>
         </div>
 
@@ -557,14 +560,12 @@
             bgCtx.restore();
         }
 
-        // Riktiga geografiska kartbrickor (Esri World Street Map / World Imagery / OSM – full detaljrikedom i alla zoomnivåer utan API-nyckel)
+        // Riktiga geografiska kartbrickor (Esri World Street Map som alltid behålls som huvudkarta, med OSM som reserv per enskild bricka)
         const tileCache = new Map();
         const TILE_PROVIDERS = [
             (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`,
-            (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/NatGeo_World_Map/MapServer/tile/${z}/${y}/${x}`,
             (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`
         ];
-        let activeTileProvider = 0;
 
         function drawRealMapTiles(ctx, W, H, centerX, centerY, zoom) {
             const worldPx = WORLD_W * zoom;
@@ -591,21 +592,21 @@
 
             for (let tx = txMin; tx <= txMax; tx++) {
                 for (let ty = tyMin; ty <= tyMax; ty++) {
-                    const key = `${activeTileProvider}_${tz}_${tx}_${ty}`;
+                    const key = `${tz}_${tx}_${ty}`;
                     let entry = tileCache.get(key);
                     if (!entry) {
                         const img = new Image();
-                        entry = { img, loaded: false, failed: false };
+                        entry = { img, loaded: false, providerIdx: 0 };
                         img.onload = () => {
                             if (img.naturalWidth > 0) entry.loaded = true;
                         };
                         img.onerror = () => {
-                            entry.failed = true;
-                            if (activeTileProvider < TILE_PROVIDERS.length - 1) {
-                                activeTileProvider++;
+                            if (entry.providerIdx < TILE_PROVIDERS.length - 1) {
+                                entry.providerIdx++;
+                                img.src = TILE_PROVIDERS[entry.providerIdx](tz, tx, ty);
                             }
                         };
-                        img.src = TILE_PROVIDERS[activeTileProvider](tz, tx, ty);
+                        img.src = TILE_PROVIDERS[0](tz, tx, ty);
                         tileCache.set(key, entry);
                         if (tileCache.size > 320) {
                             const firstKey = tileCache.keys().next().value;
@@ -2291,7 +2292,7 @@
             loadGame();
             resizeCanvas();
             const sub = document.getElementById('version-subtitle');
-            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v5.2)`;
+            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v5.4)`;
             updateTopUI();
             const lbl = document.getElementById('zoom-level-label');
             if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
