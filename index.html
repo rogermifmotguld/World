@@ -179,7 +179,7 @@
                         Nyfiken Resenär
                     </span>
                 </div>
-                <p id="version-subtitle" class="text-[11px] text-slate-400 hidden md:block">Världskarta • 200 historiska städer (v5.8)</p>
+                <p id="version-subtitle" class="text-[11px] text-amber-300/90 font-medium">Världskarta • 200 städer (inkl. 181–200 Kalla kriget) • v5.9</p>
             </div>
         </div>
 
@@ -2333,7 +2333,7 @@
             loadGame();
             resizeCanvas();
             const sub = document.getElementById('version-subtitle');
-            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} historiska städer laddade (v5.8)`;
+            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} städer (inkl. 181–200 Kalla kriget) • v5.9`;
             updateTopUI();
             const lbl = document.getElementById('zoom-level-label');
             if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
