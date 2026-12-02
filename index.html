@@ -179,7 +179,7 @@
                         Nyfiken Resenär
                     </span>
                 </div>
-                <p id="version-subtitle" class="text-[11px] text-amber-300/90 font-medium">Världskarta • 200 städer (inkl. 181–200 Kalla kriget) • v6.1</p>
+                <p id="version-subtitle" class="text-[11px] text-amber-300/90 font-medium">Världskarta • 200 städer (inkl. 181–200 Kalla kriget) • v6.2</p>
             </div>
         </div>
 
@@ -196,11 +196,6 @@
 
         <!-- Poäng & Stilbutik -->
         <div class="flex items-center gap-2 sm:gap-3">
-            <button type="button" onclick="downloadGitHubHtml()" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 transition text-white font-semibold px-3 py-1.5 sm:py-2 rounded-xl shadow-lg border border-emerald-400/30 text-xs sm:text-sm cursor-pointer" title="Ladda ner hela denna fil som index.html för att ladda upp direkt på GitHub">
-                <span>⬇️</span>
-                <span class="hidden md:inline">Ladda ner index.html</span>
-                <span class="md:hidden">GitHub-fil</span>
-            </button>
             <div class="flex items-center gap-1.5 bg-slate-900 border border-amber-500/40 px-3 py-1.5 rounded-xl shadow">
                 <span class="text-base">🪙</span>
                 <span id="coin-display" class="font-bold text-amber-300 text-sm sm:text-base">0</span>
@@ -1392,20 +1387,6 @@
             ctx.restore();
         }
 
-        function downloadGitHubHtml() {
-            const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'index.html';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-        }
-        window.downloadGitHubHtml = downloadGitHubHtml;
-
         const avatarOverlayEl = document.getElementById('avatar-overlay');
         let lastAvatarStateKey = '';
 
@@ -2356,7 +2337,7 @@
             loadGame();
             resizeCanvas();
             const sub = document.getElementById('version-subtitle');
-            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} städer (inkl. 181–200 Kalla kriget) • v6.1`;
+            if (sub) sub.textContent = `Världskarta • ${STATIONS.length} städer (inkl. 181–200 Kalla kriget) • v6.2`;
             updateTopUI();
             const lbl = document.getElementById('zoom-level-label');
             if (lbl) lbl.textContent = `${state.zoom.toFixed(1)}x`;
