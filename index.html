@@ -186,10 +186,10 @@
         /* Flytande kontrollrad under HUD */
         #sub-controls {
             position: fixed;
-            top: 84px;
+            top: 96px;
             left: 12px;
             right: 12px;
-            z-index: 18;
+            z-index: 25;
             display: flex;
             align-items: flex-start;
             justify-content: space-between;
@@ -1124,7 +1124,7 @@
 
         @media (max-width: 640px) {
             .brand-title { font-size: 0.9rem; }
-            #sub-controls { top: 82px; }
+            #sub-controls { top: 118px; }
             #region-box { display: none; }
             .g27-steps { grid-template-columns: 1fr; }
             .g27-cast-grid { grid-template-columns: 1fr; }
@@ -4979,10 +4979,20 @@
         }
 
         // Starta spelet
+        function syncSubControlsPosition() {
+            const hud = document.getElementById('top-hud');
+            const sub = document.getElementById('sub-controls');
+            if (hud && sub) {
+                sub.style.top = (hud.offsetHeight + 8) + 'px';
+            }
+        }
+        window.addEventListener('resize', syncSubControlsPosition);
+
         buildEraBar();
         populateCitySelect();
         updateRegionBox();
         updateHudStats();
+        syncSubControlsPosition();
         requestAnimationFrame(gameLoop);
     </script>
 </body>
