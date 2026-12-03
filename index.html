@@ -211,52 +211,32 @@
             align-items: center;
             gap: 6px;
             flex-wrap: wrap;
+            position: relative;
+            z-index: 35;
         }
 
         #city-select {
-            background: rgba(15, 23, 42, 0.92);
+            display: inline-block;
+            appearance: auto;
+            -webkit-appearance: menulist;
+            background-color: #0f172a;
             color: #f8fafc;
-            border: 1px solid rgba(251, 191, 36, 0.4);
+            border: 1px solid rgba(251, 191, 36, 0.55);
             border-radius: 10px;
             padding: 6px 10px;
             font-size: 0.78rem;
             font-family: inherit;
-            max-width: 275px;
+            min-width: 220px;
+            max-width: 285px;
+            min-height: 32px;
             cursor: pointer;
-            backdrop-filter: blur(8px);
+            pointer-events: auto;
+            user-select: auto;
+            -webkit-user-select: auto;
         }
 
-        #region-box {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            background: rgba(15, 23, 42, 0.92);
-            border: 1px solid rgba(251, 191, 36, 0.35);
-            border-radius: 12px;
-            padding: 8px 12px;
-            backdrop-filter: blur(8px);
-        }
-
-        .region-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        #region-flag {
-            font-size: 1.3rem;
-        }
-
-        .region-texts {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-
-        #region-title {
-            font-size: 0.82rem;
-            font-weight: 700;
+        #city-select option {
+            background-color: #0f172a;
             color: #f8fafc;
         }
 
@@ -4983,16 +4963,20 @@
             const hud = document.getElementById('top-hud');
             const sub = document.getElementById('sub-controls');
             if (hud && sub) {
-                sub.style.top = (hud.offsetHeight + 8) + 'px';
+                const h = hud.getBoundingClientRect().height || hud.offsetHeight || 88;
+                sub.style.top = Math.max(76, Math.round(h + 8)) + 'px';
             }
         }
         window.addEventListener('resize', syncSubControlsPosition);
+        window.addEventListener('load', syncSubControlsPosition);
 
         buildEraBar();
         populateCitySelect();
         updateRegionBox();
         updateHudStats();
         syncSubControlsPosition();
+        setTimeout(syncSubControlsPosition, 120);
+        setTimeout(syncSubControlsPosition, 500);
         requestAnimationFrame(gameLoop);
     </script>
 </body>
