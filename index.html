@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="referrer" content="no-referrer-when-downgrade">
     <title>Revolutionsresan – Historisk Världskarta (300 städer)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1017,7 +1018,7 @@
         <div class="hud-row-main">
             <div class="brand-group">
                 <span class="brand-title">🧭 REVOLUTIONS- & HISTORIESPELET</span>
-                <span class="version-badge">v9.3 • 300 städer + Historiebok</span>
+                <span class="version-badge">v9.4 • 300 städer + GitHub Pages</span>
             </div>
             <div class="stats-group">
                 <div class="stat-pill">🏛️ Klarade: <strong id="solved-count">0</strong> / 300</div>
@@ -1182,6 +1183,25 @@
     <div class="toast-msg" id="toast-msg"></div>
 
     <script>
+        // Säkerställ att CanvasRenderingContext2D.roundRect alltid finns
+        if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+                const radius = typeof r === 'number' ? r : (Array.isArray(r) ? r[0] : 0);
+                this.beginPath();
+                this.moveTo(x + radius, y);
+                this.lineTo(x + w - radius, y);
+                this.quadraticCurveTo(x + w, y, x + w, y + radius);
+                this.lineTo(x + w, y + h - radius);
+                this.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+                this.lineTo(x + radius, y + h);
+                this.quadraticCurveTo(x, y + h, x, y + h - radius);
+                this.lineTo(x, y + radius);
+                this.quadraticCurveTo(x, y, x + radius, y);
+                this.closePath();
+                return this;
+            };
+        }
+
         // =========================================================================
         // 1. VÄRLDSKARTANS KOORDINATSYSTEM (WEB MERCATOR XYZ)
         // =========================================================================
@@ -3213,9 +3233,13 @@
         ];
 
         // =========================================================================
-        // 4. SPELSTATUS & LOCALSTORAGE
+        // 4. SPELSTATUS & ISOLERAD LOCALSTORAGE FÖR GITHUB PAGES
         // =========================================================================
-        const STORAGE_KEY = 'rev_game_300_v93_state';
+        const PATH_SCOPE = (typeof window !== 'undefined' && window.location && window.location.pathname)
+            ? window.location.pathname
+            : '/';
+        const STORAGE_KEY = 'rev_game_300_' + PATH_SCOPE;
+
         let saveState = {
             coins: 120,
             solved: {},
@@ -3263,8 +3287,8 @@
         const canvas = document.getElementById('game-canvas');
         const ctx = canvas.getContext('2d');
 
-        let viewW = window.innerWidth;
-        let viewH = window.innerHeight;
+        let viewW = window.innerWidth || document.documentElement.clientWidth || 1024;
+        let viewH = window.innerHeight || document.documentElement.clientHeight || 768;
 
         const camera = {
             x: lonToWorldX(15),
@@ -3294,14 +3318,20 @@
 
         function resizeCanvas() {
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            viewW = window.innerWidth;
-            viewH = window.innerHeight;
+            const w = window.innerWidth || document.documentElement.clientWidth || 1024;
+            const h = window.innerHeight || document.documentElement.clientHeight || 768;
+            if (w <= 0 || h <= 0) return;
+            viewW = w;
+            viewH = h;
             canvas.width = Math.floor(viewW * dpr);
             canvas.height = Math.floor(viewH * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
         window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('load', resizeCanvas);
         resizeCanvas();
+        setTimeout(resizeCanvas, 50);
+        setTimeout(resizeCanvas, 250);
 
         function screenToWorld(sx, sy) {
             return {
@@ -3323,7 +3353,7 @@
         }
 
         // =========================================================================
-        // 6. KART-TILES RENDERING
+        // 6. KART-TILES RENDERING (ANPASSAD FÖR HTTPS / GITHUB PAGES)
         // =========================================================================
         function getTileImage(styleKey, z, x, y) {
             const maxTiles = 1 << z;
@@ -3344,7 +3374,6 @@
                     return;
                 }
                 const img = new Image();
-                img.crossOrigin = 'anonymous';
                 img.onload = () => {
                     entry.img = img;
                     entry.loaded = true;
@@ -3393,6 +3422,7 @@
                 }
             }
 
+            // Vektor-fallback för kontinenterna medan kartbilder laddas eller om nätverket blockerar tiles
             if (!anyTileDrawn) {
                 const startWrap = Math.floor(topLeft.x / WORLD_W);
                 const endWrap = Math.floor(botRight.x / WORLD_W);
@@ -3887,7 +3917,7 @@
                     <div class="g27-stage-box">
                         <div class="g27-instruction">
                             <strong>Utmaning 2 – Smält järnmalmen i masugnen:</strong><br>
-                            Nu har du <strong>ren, porös koks</strong>! Koks brinner vid <em>högre värme</em> än träkol och bär upp tung malm. Starta masugnen och klicka på <strong>"Blås luft i masugnen"</strong> för att hålla värmen i den gröna smältzonen tills järnmalmen smälter!
+                            Nu har du <strong>ren, porös koks</strong>! Koks brinner vid <em>högre värme</em> än träkol och bär upp tung malm. Starta masugnen och klicka på <strong>"Blås luft med bälgen"</strong> för att hålla värmen i den gröna smältzonen tills järnmalmen smälter!
                         </div>
                         <div class="g27-meter-labels">
                             <span>Masugnens temperatur (mål: grön zon 62–86%):</span>
@@ -4105,9 +4135,6 @@
                         saveState.game27.step1Done = false;
                         saveState.game27.step2Done = false;
                         saveState.game27.castedItems = [];
-                        // Behåll step3Done eller låt spelaren öva utan dubbelutbetalning av mynt:
-                        // Vi låter spelaren spela igen som träning genom att nollställa stegen men ge 0 extra mynt om redan klarad,
-                        // eller tydligt visa att mynten redan tjänats in:
                         saveState.game27.step3Done = false;
                         persistSave();
                         renderCoalbrookdaleGame27();
@@ -4587,18 +4614,21 @@
         });
 
         // =========================================================================
-        // 12. HUVUDLOOP
+        // 12. FELSÄKER HUVUDLOOP
         // =========================================================================
         let lastTime = performance.now();
         function gameLoop(now) {
-            const dt = Math.min(0.05, (now - lastTime) / 1000);
-            lastTime = now;
+            try {
+                const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+                lastTime = now;
 
-            updateSimulation(dt);
-            drawWorldMap();
-            drawRoutesAndCities();
-            drawAvatar();
-
+                updateSimulation(dt);
+                drawWorldMap();
+                drawRoutesAndCities();
+                drawAvatar();
+            } catch (err) {
+                console.error('Fel i spelloppen:', err);
+            }
             requestAnimationFrame(gameLoop);
         }
 
