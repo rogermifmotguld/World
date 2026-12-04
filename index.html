@@ -1587,6 +1587,129 @@
             .g31-compare-grid, .g31-slots-row, .g31-parts-tray, .g31-shift-grid { grid-template-columns: 1fr; }
             .g31-river-layout, .g31-clock-header { flex-direction: column; align-items: stretch; }
         }
+
+        /* =====================================================================
+           INBÄDDAT MINISPEL FÖR FRÅGA 32: LIVERPOOL–MANCHESTER & THE ROCKET (1830)
+           ===================================================================== */
+        #game-32-container {
+            display: none;
+            background: linear-gradient(160deg, rgba(32, 24, 22, 0.98), rgba(15, 23, 42, 0.99));
+            border: 1px solid rgba(251, 146, 60, 0.55);
+            border-left: 4px solid #f97316;
+            border-radius: 14px;
+            padding: 14px 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+        }
+
+        .g32-track-arena {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(251, 146, 60, 0.35);
+            border-radius: 12px;
+            padding: 11px;
+            margin-bottom: 10px;
+        }
+
+        .g32-rail-lane {
+            position: relative;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(180deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            margin-bottom: 8px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+        }
+
+        .g32-rail-sleepers {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 4px;
+            height: 6px;
+            background: repeating-linear-gradient(
+                90deg,
+                #94a3b8 0px,
+                #94a3b8 8px,
+                transparent 8px,
+                transparent 16px
+            );
+            opacity: 0.45;
+        }
+
+        .g32-rail-sleepers.moving {
+            animation: g32SleepersMove 0.45s linear infinite;
+        }
+
+        @keyframes g32SleepersMove {
+            from { background-position: 0 0; }
+            to { background-position: -16px 0; }
+        }
+
+        .g32-runner {
+            position: absolute;
+            top: 4px;
+            font-size: 1.25rem;
+            line-height: 24px;
+            transition: left 0.06s linear;
+            z-index: 2;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+        }
+
+        .g32-finish-flag {
+            position: absolute;
+            right: 8px;
+            top: 5px;
+            font-size: 1.1rem;
+            z-index: 1;
+        }
+
+        .g32-switch-board {
+            position: relative;
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(251, 146, 60, 0.35);
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 8px;
+        }
+
+        .g32-route-ends {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #fde68a;
+            margin-bottom: 6px;
+        }
+
+        .g32-branch-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .g32-branch-box {
+            border-radius: 10px;
+            padding: 8px;
+            border: 2px solid rgba(148, 163, 184, 0.28);
+            background: rgba(15, 23, 42, 0.85);
+            font-size: 0.74rem;
+            text-align: center;
+            transition: all 0.15s ease;
+        }
+
+        .g32-branch-box.selected {
+            border-color: #fbbf24;
+            background: rgba(245, 158, 11, 0.18);
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
+        }
+
+        @media (max-width: 640px) {
+            .g32-branch-grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
@@ -1701,6 +1824,9 @@
 
             <!-- Inbäddat pedagogiskt minispel enbart för fråga 31 (Richard Arkwright & Cromford Mill 1771) -->
             <div id="game-31-container" aria-label="Interaktivt minispel för fråga 31"></div>
+
+            <!-- Inbäddat pedagogiskt minispel enbart för fråga 32 (Liverpool–Manchester & The Rocket 1830) -->
+            <div id="game-32-container" aria-label="Interaktivt minispel för fråga 32"></div>
 
             <!-- Själva frågan -->
             <div class="question-box">
@@ -3822,7 +3948,8 @@
             g27Done: false,
             g28Done: false,
             g29Done: false,
-            g31Done: false
+            g31Done: false,
+            g32Done: false
         };
 
         let state = { ...defaultState };
@@ -5696,6 +5823,544 @@
             }
         }
 
+        // =====================================================================
+        // INBÄDDAT MINISPEL FÖR FRÅGA 32: LIVERPOOL–MANCHESTER & THE ROCKET (1830)
+        // Fokus: Skillnaden mellan häst/kanalbåt och ånglok på järnväg med rörliga delar
+        // =====================================================================
+        const g32State = {
+            step: 1,                  // 1 = Bygg & trycktesta The Rocket, 2 = Rainhill-loppet mot hästkärran, 3 = Invig järnvägslinjen med spårväxel
+            completed: false,
+            loopTimer: null,
+            transitionTimer: null,
+            // Steg 1: Pussla ihop The Rocket + rörlig trycknål
+            installedParts: [],
+            partsReady: false,
+            boilerNeedle: 12,
+            boilerDir: 1,
+            step1Msg: '',
+            step1Type: '',
+            // Steg 2: Rainhill-tävlingen i realtid
+            raceActive: false,
+            rocketDist: 2,
+            horseDist: 2,
+            boilerHeat: 50,
+            rocketSpeed: 0,
+            raceFinished: false,
+            step2Msg: '',
+            step2Type: '',
+            // Steg 3: Spårväxel mellan Liverpool och Manchester
+            deliveriesDone: 0,
+            selectedBranch: 'freight', // 'freight' | 'passenger'
+            trainPos: 4,
+            trainMoving: false,
+            step3Msg: '',
+            step3Type: ''
+        };
+
+        const G32_PARTS = [
+            { id: 'tubes', icon: '🔥', name: 'Flerrörig ångpanna', desc: 'Kokar vatten snabbt med många värmerör' },
+            { id: 'blastpipe', icon: '💨', name: 'Blåsrör i skorstenen', desc: 'Ökar draget i elden ju fortare loket kör' },
+            { id: 'cylinders', icon: '⚙️', name: 'Direktkopplade cylindrar', desc: 'Driver hjulen effektivt utan tunga växlar' },
+            { id: 'horsehitch', icon: '🐴', name: 'Hästsele & träkärra', desc: 'Gammal vägtransport – fastnar i lera!' }
+        ];
+
+        const G32_DELIVERIES = [
+            { id: 'cotton', branch: 'freight', label: '📦 Tunga bomullsbalar (Liverpools hamn → Manchesters fabriker)', targetText: 'Godskajen (Spår A)' },
+            { id: 'people', branch: 'passenger', label: '🧳 Passagerare på tidtabell (Liverpool ↔ Manchester)', targetText: 'Passagerarperrongen (Spår B)' },
+            { id: 'cloth', branch: 'freight', label: '🧵 Färdiga bomullstyger (Manchester → Exporthamnen i Liverpool)', targetText: 'Godskajen (Spår A)' }
+        ];
+
+        function stopG32Timer() {
+            if (g32State.loopTimer) {
+                clearInterval(g32State.loopTimer);
+                g32State.loopTimer = null;
+            }
+            if (g32State.transitionTimer) {
+                clearTimeout(g32State.transitionTimer);
+                g32State.transitionTimer = null;
+            }
+        }
+
+        function resetG32Progress() {
+            stopG32Timer();
+            g32State.step = 1;
+            g32State.completed = false;
+            g32State.installedParts = [];
+            g32State.partsReady = false;
+            g32State.boilerNeedle = 12;
+            g32State.boilerDir = 1;
+            g32State.step1Msg = '';
+            g32State.step1Type = '';
+            g32State.raceActive = false;
+            g32State.rocketDist = 2;
+            g32State.horseDist = 2;
+            g32State.boilerHeat = 52;
+            g32State.rocketSpeed = 0;
+            g32State.raceFinished = false;
+            g32State.step2Msg = '';
+            g32State.step2Type = '';
+            g32State.deliveriesDone = 0;
+            g32State.selectedBranch = 'freight';
+            g32State.trainPos = 4;
+            g32State.trainMoving = false;
+            g32State.step3Msg = '';
+            g32State.step3Type = '';
+        }
+
+        function startG32ActiveLoop() {
+            stopG32Timer();
+            if (g32State.completed) return;
+
+            if (g32State.step === 1 && g32State.partsReady) {
+                g32State.loopTimer = setInterval(() => {
+                    if (g32State.step !== 1 || !g32State.partsReady || g32State.completed) {
+                        stopG32Timer();
+                        return;
+                    }
+                    g32State.boilerNeedle += g32State.boilerDir * 3.4;
+                    if (g32State.boilerNeedle >= 92) {
+                        g32State.boilerNeedle = 92;
+                        g32State.boilerDir = -1;
+                    } else if (g32State.boilerNeedle <= 4) {
+                        g32State.boilerNeedle = 4;
+                        g32State.boilerDir = 1;
+                    }
+                    const needleEl = document.getElementById('g32-boiler-needle');
+                    if (needleEl) needleEl.style.left = g32State.boilerNeedle + '%';
+                }, 45);
+            } else if (g32State.step === 2 && g32State.raceActive && !g32State.raceFinished) {
+                g32State.loopTimer = setInterval(() => {
+                    if (g32State.step !== 2 || !g32State.raceActive || g32State.raceFinished) {
+                        stopG32Timer();
+                        return;
+                    }
+                    // Naturlig avkylning i pannan så eleven aktivt måste skyffla/reglera
+                    g32State.boilerHeat = Math.max(10, g32State.boilerHeat - 1.55);
+
+                    let speed = 0.25;
+                    let statusHtml = '';
+                    let statusType = 'info';
+
+                    if (g32State.boilerHeat >= 40 && g32State.boilerHeat <= 84) {
+                        speed = 1.65;
+                        statusType = 'ok';
+                        statusHtml = '🚂 <strong>Toppfart i Rainhill!</strong> George Stephensons ånglok "The Rocket" susar fram över järnvägsrälsen!';
+                    } else if (g32State.boilerHeat > 84) {
+                        speed = 0.35;
+                        statusHtml = '🔥 <strong>Överhettning (> 84 %)!</strong> Säkerhetsventilen blåser ut ånga – klicka på <em>"💨 Släpp på ånga"</em> för att kyla ner!';
+                        if (g32State.boilerHeat >= 96) {
+                            g32State.boilerHeat = 55;
+                            g32State.rocketDist = Math.max(2, g32State.rocketDist - 9);
+                            statusHtml = '💥 <strong>Pannstopp!</strong> Trycket blev för högt och "The Rocket" tappade fart!';
+                        }
+                    } else {
+                        speed = 0.35;
+                        statusHtml = '❄️ <strong>Lågt ångtryck (< 40 %)!</strong> Hästkärran knappar in – klicka på <em>"🪨 Skyffla kol"</em>!';
+                    }
+
+                    g32State.rocketDist = Math.min(92, g32State.rocketDist + speed);
+                    g32State.horseDist = Math.min(92, g32State.horseDist + 0.88);
+
+                    const rEl = document.getElementById('g32-rocket-runner');
+                    const hEl = document.getElementById('g32-horse-runner');
+                    const heatFill = document.getElementById('g32-heat-fill');
+                    const heatVal = document.getElementById('g32-heat-val');
+                    const fb2 = document.getElementById('g32-fb-2');
+
+                    if (rEl) rEl.style.left = g32State.rocketDist + '%';
+                    if (hEl) hEl.style.left = g32State.horseDist + '%';
+                    if (heatFill) {
+                        heatFill.style.width = Math.round(g32State.boilerHeat) + '%';
+                        heatFill.style.backgroundColor = (g32State.boilerHeat >= 40 && g32State.boilerHeat <= 84)
+                            ? '#22c55e'
+                            : (g32State.boilerHeat > 84 ? '#ef4444' : '#f59e0b');
+                    }
+                    if (heatVal) heatVal.textContent = `${Math.round(g32State.boilerHeat)} %`;
+                    if (fb2) {
+                        fb2.className = `g27-feedback ${statusType}`;
+                        fb2.innerHTML = statusHtml;
+                    }
+
+                    if (g32State.rocketDist >= 92 || g32State.horseDist >= 92) {
+                        stopG32Timer();
+                        g32State.raceActive = false;
+                        if (g32State.rocketDist >= g32State.horseDist) {
+                            g32State.raceFinished = true;
+                            g32State.step2Type = 'ok';
+                            g32State.step2Msg = '🏆 <strong>"The Rocket" vann i Rainhill!</strong> George Stephensons ånglok krossade både hästtransporter och rivaler och visade järnvägens enorma hastighet!';
+                            renderGame32();
+                            g32State.transitionTimer = setTimeout(() => {
+                                g32State.step = 3;
+                                renderGame32();
+                            }, 1300);
+                        } else {
+                            g32State.step2Type = 'info';
+                            g32State.step2Msg = '🐴 <strong>Hästkärran hann först den här gången!</strong> Håll pannvärmen i den gröna zonen (40–84 %) och försök igen!';
+                            renderGame32();
+                        }
+                    }
+                }, 65);
+            } else if (g32State.step === 3 && g32State.trainMoving) {
+                g32State.loopTimer = setInterval(() => {
+                    if (g32State.step !== 3 || !g32State.trainMoving) {
+                        stopG32Timer();
+                        return;
+                    }
+                    const prevPos = g32State.trainPos;
+                    g32State.trainPos += 2.2;
+                    const trainEl = document.getElementById('g32-dispatch-train');
+                    if (trainEl) trainEl.style.left = Math.min(90, g32State.trainPos) + '%';
+
+                    const currentTask = G32_DELIVERIES[g32State.deliveriesDone];
+                    // Kontrollera spårväxeln när tåget passerar växelpunkten (58 %)
+                    if (prevPos < 58 && g32State.trainPos >= 58 && currentTask) {
+                        if (g32State.selectedBranch !== currentTask.branch) {
+                            stopG32Timer();
+                            g32State.trainMoving = false;
+                            g32State.trainPos = 4;
+                            g32State.step3Type = 'info';
+                            g32State.step3Msg = `💥 <strong>Fel spårväxel!</strong> Tåget körde mot fel kaj istället för <em>${currentTask.targetText}</em>. Ändra växeln och skicka tåget igen!`;
+                            renderGame32();
+                            return;
+                        }
+                    }
+
+                    if (g32State.trainPos >= 90) {
+                        stopG32Timer();
+                        g32State.trainMoving = false;
+                        g32State.trainPos = 4;
+                        g32State.deliveriesDone++;
+                        g32State.step3Type = 'ok';
+                        g32State.step3Msg = `✅ <strong>Leverans framme (${g32State.deliveriesDone}/3)!</strong> Snabb och billig transport längs järnvägen Liverpool–Manchester!`;
+
+                        if (g32State.deliveriesDone >= 3) {
+                            g32State.completed = true;
+                            if (!state.g32Done) {
+                                state.g32Done = true;
+                                state.coins += 25;
+                                saveState();
+                                updateHudStats();
+                                showToast('🚂 Järnvägen Liverpool–Manchester invigd! +25 bonusmynt!');
+                            }
+                        }
+                        renderGame32();
+                    }
+                }, 55);
+            }
+        }
+
+        function renderGame32() {
+            const container = document.getElementById('game-32-container');
+            if (!container) return;
+
+            const step1Done = g32State.step > 1 || g32State.completed;
+            const step2Done = g32State.step > 2 || g32State.completed;
+            const step3Done = g32State.completed;
+
+            const compareBanner = `
+                <div class="g31-compare-grid">
+                    <div class="g31-compare-card old">
+                        <span class="g31-compare-title">🐴 Före: Hästkärra & Kanalpråm</span>
+                        <ul class="g31-compare-list">
+                            <li>• Långsam frakt mellan hamn och fabrik</li>
+                            <li>• Begränsad last & höga transportkostnader</li>
+                            <li>• Beroende av väder, väglag & hästbyten</li>
+                        </ul>
+                    </div>
+                    <div class="g31-compare-card new">
+                        <span class="g31-compare-title">🚂 Nu: Järnväg Liverpool–Manchester (1830)</span>
+                        <ul class="g31-compare-list">
+                            <li>${step1Done ? '✅' : '⏳'} <strong>George Stephensons</strong> snabba <strong>ånglok "The Rocket"</strong></li>
+                            <li>${step2Done ? '✅' : '⏳'} Överlägsen hastighet på <strong>järnväg</strong> vid Rainhill</li>
+                            <li>${step3Done ? '✅' : '⏳'} Regelbundna <strong>transporter</strong> av bomull & passagerare</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            let stageHtml = '';
+
+            if (g32State.completed) {
+                stageHtml = `
+                    <div class="g32-track-arena" style="text-align:center;">
+                        <div style="font-size:2rem;margin-bottom:6px;">🚂💨📦🧳</div>
+                        <div style="font-size:0.95rem;font-weight:800;color:#4ade80;margin-bottom:6px;">
+                            Världens första passagerarjärnväg 1830 är invigd!
+                        </div>
+                        <p style="font-size:0.82rem;color:#e2e8f0;line-height:1.55;margin-bottom:10px;">
+                            Du har nu testat varför <strong>George Stephensons</strong> ånglok <strong>"The Rocket"</strong> segrade i Rainhill och startade en revolution för <strong>transporter</strong> på <strong>järnväg</strong> mellan Liverpool och Manchester – mycket snabbare och billigare än häst och kanalbåt!
+                        </p>
+                        <button type="button" class="g27-btn" id="g32-replay-btn" style="margin:0 auto;display:inline-flex;align-items:center;border-color:#fb923c;">
+                            🔄 Spela om järnvägsspelet
+                        </button>
+                    </div>
+                `;
+            } else if (g32State.step === 1) {
+                stageHtml = `
+                    <div class="g27-instruction">
+                        <strong>Uppdrag 1/3 – Bygg & trycktesta George Stephensons "The Rocket":</strong><br>
+                        ${!g32State.partsReady
+                            ? `Montera de <strong>3 uppfinningarna</strong> som gör "The Rocket" till ett rekord-ånglok (${g32State.installedParts.length}/3) – och undvik den gamla hästtransporten!`
+                            : 'Alla delar är monterade! Tryck på <strong>"⚡ Testa ångtrycket!"</strong> när mätaren passerar den <strong>gröna zonen</strong> för att godkänna loket till Rainhill-tävlingen!'}
+                    </div>
+                    <div class="g32-track-arena">
+                        <div class="g31-slots-row" style="margin-bottom:8px;">
+                            ${['tubes', 'blastpipe', 'cylinders'].map((reqId, idx) => {
+                                const installed = g32State.installedParts.includes(reqId);
+                                const pObj = G32_PARTS.find(p => p.id === reqId);
+                                return `
+                                    <div class="g31-slot-box ${installed ? 'filled' : ''}" style="min-height:66px;cursor:default;">
+                                        <span style="font-size:0.64rem;font-weight:800;color:#94a3b8;">Del ${idx + 1}</span>
+                                        <div style="font-size:1.3rem;">${installed ? pObj.icon : '🔧'}</div>
+                                        <div style="font-size:0.71rem;font-weight:700;color:#fff;">${installed ? pObj.name : 'Väntar på montering'}</div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                        ${!g32State.partsReady ? `
+                            <div class="g31-parts-tray">
+                                ${G32_PARTS.map(p => {
+                                    const used = g32State.installedParts.includes(p.id);
+                                    return `
+                                        <button type="button" class="g31-part-btn" data-g32-part="${p.id}" ${used ? 'disabled' : ''}>
+                                            ${p.icon} ${p.name}
+                                            <small>${p.desc}</small>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        ` : `
+                            <div class="g28-loom-lane" style="margin:8px 0;">
+                                <div class="g28-loom-zone" style="left:52%;width:30%;"></div>
+                                <div class="g28-shuttle" id="g32-boiler-needle" style="left:${g32State.boilerNeedle}%;">🔥</div>
+                            </div>
+                            <button type="button" class="g27-btn action-fire" id="g32-pressure-btn" style="width:100%;">
+                                ⚡ Testa ångtrycket i "The Rocket"!
+                            </button>
+                        `}
+                    </div>
+                    <div class="g27-feedback ${g32State.step1Type}" id="g32-fb-1">${g32State.step1Msg}</div>
+                `;
+            } else if (g32State.step === 2) {
+                stageHtml = `
+                    <div class="g27-instruction">
+                        <strong>Uppdrag 2/3 – Lokomotivtävlingen i Rainhill: "The Rocket" vs Hästkärra!</strong><br>
+                        Starta loppet och håll pannvärmen i den <strong>gröna driftzonen (40–84 %)</strong> med <em>Skyffla kol</em> och <em>Släpp på ånga</em> så att "The Rocket" vinner över gammal hästtransport!
+                    </div>
+                    <div class="g32-track-arena">
+                        <div style="font-size:0.71rem;font-weight:700;color:#fbbf24;margin-bottom:3px;">🚂 Järnvägsspår: George Stephensons "The Rocket"</div>
+                        <div class="g32-rail-lane">
+                            <div class="g32-rail-sleepers ${g32State.raceActive ? 'moving' : ''}"></div>
+                            <div class="g32-runner" id="g32-rocket-runner" style="left:${g32State.rocketDist}%;">🚂💨</div>
+                            <div class="g32-finish-flag">🏁</div>
+                        </div>
+
+                        <div style="font-size:0.71rem;font-weight:700;color:#94a3b8;margin-bottom:3px;">🐴 Landsväg: Traditionell hästkärra</div>
+                        <div class="g32-rail-lane" style="background:rgba(30,41,59,0.55);">
+                            <div class="g32-runner" id="g32-horse-runner" style="left:${g32State.horseDist}%;">🐎🛒</div>
+                            <div class="g32-finish-flag">🏁</div>
+                        </div>
+
+                        <div class="g27-meter-wrap" style="margin-top:8px;">
+                            <div class="g27-meter-labels">
+                                <span>Lågt tryck (&lt;40 %)</span>
+                                <span style="color:#4ade80;font-weight:700;">Optimal fart (40–84 %) • <span id="g32-heat-val">${Math.round(g32State.boilerHeat)} %</span></span>
+                                <span>Överhettat (&gt;84 %)</span>
+                            </div>
+                            <div class="g27-meter-track">
+                                <div class="g27-meter-target" style="left:40%;width:44%;"></div>
+                                <div class="g27-meter-fill" id="g32-heat-fill" style="width:${Math.round(g32State.boilerHeat)}%;background:#22c55e;"></div>
+                            </div>
+                        </div>
+
+                        ${!g32State.raceActive && !g32State.raceFinished ? `
+                            <button type="button" class="g27-btn action-fire" id="g32-start-race-btn" style="width:100%;">
+                                🚩 Starta tävlingen i Rainhill!
+                            </button>
+                        ` : `
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <button type="button" class="g27-btn action-fire" id="g32-coal-btn" style="flex:1;" ${g32State.raceFinished ? 'disabled' : ''}>🪨 Skyffla kol (+16 %)</button>
+                                <button type="button" class="g27-btn" id="g32-vent-btn" style="flex:1;align-items:center;justify-content:center;text-align:center;border-color:#38bdf8;" ${g32State.raceFinished ? 'disabled' : ''}>💨 Släpp på ånga (-18 %)</button>
+                            </div>
+                        `}
+                    </div>
+                    <div class="g27-feedback ${g32State.step2Type}" id="g32-fb-2">${g32State.step2Msg}</div>
+                `;
+            } else {
+                const task = G32_DELIVERIES[Math.min(g32State.deliveriesDone, G32_DELIVERIES.length - 1)];
+                stageHtml = `
+                    <div class="g27-instruction">
+                        <strong>Uppdrag 3/3 – Trafikledare på järnvägen Liverpool–Manchester (${g32State.deliveriesDone}/3):</strong><br>
+                        Ställ om <strong>spårväxeln</strong> till rätt slutspår för nästa leverans och klicka sedan på <strong>"🟢 Skicka iväg The Rocket!"</strong>! Du kan också ändra växeln medan tåget rullar innan det når växelpunkten (58 %).
+                    </div>
+                    <div class="g32-switch-board">
+                        <div style="background:rgba(249,115,22,0.16);border:1px solid rgba(251,146,60,0.45);border-radius:9px;padding:8px 10px;margin-bottom:8px;font-size:0.8rem;color:#ffedd5;">
+                            <strong>Aktuell tidtabell #${g32State.deliveriesDone + 1}:</strong> ${task.label}<br>
+                            <span style="font-size:0.72rem;color:#fde68a;">Mål: <strong>${task.targetText}</strong></span>
+                        </div>
+                        <div class="g32-route-ends">
+                            <span>⚓ Liverpool (Hamn)</span>
+                            <span style="color:#fbbf24;">🔀 Växelpunkt (58 %)</span>
+                            <span>🏭 Manchester (Stad & Fabriker)</span>
+                        </div>
+                        <div class="g32-rail-lane">
+                            <div class="g32-rail-sleepers ${g32State.trainMoving ? 'moving' : ''}"></div>
+                            <div style="position:absolute;left:58%;top:0;bottom:0;width:3px;background:#fbbf24;opacity:0.8;"></div>
+                            <div class="g32-runner" id="g32-dispatch-train" style="left:${g32State.trainPos}%;">🚂${task.branch === 'freight' ? '📦' : '🚃'}</div>
+                        </div>
+
+                        <div class="g32-branch-grid">
+                            <button type="button" class="g32-branch-box ${g32State.selectedBranch === 'freight' ? 'selected' : ''}" data-g32-branch="freight" style="color:#fff;cursor:pointer;">
+                                <strong>🔀 Spår A: Godskajen</strong><br>
+                                <small style="color:#cbd5e1;">För tunga bomullsbalar & färdiga tyger</small>
+                            </button>
+                            <button type="button" class="g32-branch-box ${g32State.selectedBranch === 'passenger' ? 'selected' : ''}" data-g32-branch="passenger" style="color:#fff;cursor:pointer;">
+                                <strong>🔀 Spår B: Passagerarperrongen</strong><br>
+                                <small style="color:#cbd5e1;">För regelbundna persontåg</small>
+                            </button>
+                        </div>
+
+                        <button type="button" class="g27-btn action-fire" id="g32-dispatch-btn" style="width:100%;margin-top:8px;" ${g32State.trainMoving ? 'disabled' : ''}>
+                            ${g32State.trainMoving ? '🚂 "The Rocket" rullar längs järnvägen...' : '🟢 Skicka iväg "The Rocket" längs linjen!'}
+                        </button>
+                    </div>
+                    <div class="g27-feedback ${g32State.step3Type}" id="g32-fb-3">${g32State.step3Msg}</div>
+                `;
+            }
+
+            container.innerHTML = `
+                <div class="g27-header">
+                    <span class="g27-badge" style="color:#fb923c;">🚂 Interaktiv järnväg: Liverpool–Manchester & "The Rocket" (1830)</span>
+                    <span class="g27-coin-pill">${state.g32Done ? '✅ Bonus +25 🪙 hämtad' : '🎁 Klara järnvägen: +25 🪙'}</span>
+                </div>
+                ${compareBanner}
+                <div class="g27-steps">
+                    <div class="g27-step-tab ${g32State.step === 1 && !step3Done ? 'active' : step1Done ? 'done' : ''}">1. Bygg The Rocket</div>
+                    <div class="g27-step-tab ${g32State.step === 2 && !step3Done ? 'active' : step2Done ? 'done' : ''}">2. Rainhill-loppet</div>
+                    <div class="g27-step-tab ${g32State.step === 3 && !step3Done ? 'active' : step3Done ? 'done' : ''}">3. Invigning & växling</div>
+                </div>
+                <div class="g27-stage-box">${stageHtml}</div>
+            `;
+
+            bindGame32Events();
+        }
+
+        function bindGame32Events() {
+            const container = document.getElementById('game-32-container');
+            if (!container) return;
+
+            const replayBtn = document.getElementById('g32-replay-btn');
+            if (replayBtn) {
+                replayBtn.addEventListener('click', () => {
+                    resetG32Progress();
+                    renderGame32();
+                });
+            }
+
+            // Steg 1: Montera delar + trycktest
+            container.querySelectorAll('[data-g32-part]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const pId = btn.getAttribute('data-g32-part');
+                    if (pId === 'horsehitch') {
+                        g32State.step1Type = 'info';
+                        g32State.step1Msg = '🐴 <strong>Fel dragkraft!</strong> Hästkärror hörde till tiden före järnvägen och var alldeles för långsamma och dyra för massfrakt. Välj ånglokets delar!';
+                        renderGame32();
+                        return;
+                    }
+                    if (!g32State.installedParts.includes(pId)) {
+                        g32State.installedParts.push(pId);
+                        if (g32State.installedParts.length >= 3) {
+                            g32State.partsReady = true;
+                            g32State.step1Type = 'ok';
+                            g32State.step1Msg = '⚙️ <strong>Delarna monterade!</strong> Tryck på "⚡ Testa ångtrycket!" när nålen är i den gröna zonen!';
+                            renderGame32();
+                            startG32ActiveLoop();
+                        } else {
+                            g32State.step1Type = 'ok';
+                            g32State.step1Msg = `✅ Monterad (${g32State.installedParts.length}/3)! Fortsätt med nästa del till George Stephensons ånglok.`;
+                            renderGame32();
+                        }
+                    }
+                });
+            });
+
+            const pressureBtn = document.getElementById('g32-pressure-btn');
+            if (pressureBtn) {
+                pressureBtn.addEventListener('click', () => {
+                    const fb = document.getElementById('g32-fb-1');
+                    if (g32State.boilerNeedle >= 50 && g32State.boilerNeedle <= 84) {
+                        pressureBtn.disabled = true;
+                        stopG32Timer();
+                        if (fb) {
+                            fb.className = 'g27-feedback ok';
+                            fb.innerHTML = '🔥 <strong>Perfekt ångtryck!</strong> "The Rocket" är redo för lokomotivtävlingen i Rainhill!';
+                        }
+                        g32State.transitionTimer = setTimeout(() => {
+                            g32State.step = 2;
+                            renderGame32();
+                        }, 1100);
+                    } else {
+                        g32State.step1Type = 'info';
+                        g32State.step1Msg = '💨 <strong>Trycket pyste förbi!</strong> Sikta när eldsymbolen 🔥 är inne i den gröna zonen!';
+                        if (fb) {
+                            fb.className = 'g27-feedback info';
+                            fb.innerHTML = g32State.step1Msg;
+                        }
+                    }
+                });
+            }
+
+            // Steg 2: Rainhill-loppet
+            const startRaceBtn = document.getElementById('g32-start-race-btn');
+            if (startRaceBtn) {
+                startRaceBtn.addEventListener('click', () => {
+                    g32State.rocketDist = 2;
+                    g32State.horseDist = 2;
+                    g32State.boilerHeat = 55;
+                    g32State.raceActive = true;
+                    g32State.raceFinished = false;
+                    g32State.step2Msg = '';
+                    renderGame32();
+                    startG32ActiveLoop();
+                });
+            }
+
+            const coalBtn = document.getElementById('g32-coal-btn');
+            const ventBtn = document.getElementById('g32-vent-btn');
+            if (coalBtn) {
+                coalBtn.addEventListener('click', () => {
+                    g32State.boilerHeat = Math.min(100, g32State.boilerHeat + 16);
+                });
+            }
+            if (ventBtn) {
+                ventBtn.addEventListener('click', () => {
+                    g32State.boilerHeat = Math.max(10, g32State.boilerHeat - 18);
+                });
+            }
+
+            // Steg 3: Växla spår & skicka tåg
+            container.querySelectorAll('[data-g32-branch]').forEach(bBtn => {
+                bBtn.addEventListener('click', () => {
+                    g32State.selectedBranch = bBtn.getAttribute('data-g32-branch');
+                    container.querySelectorAll('[data-g32-branch]').forEach(el => {
+                        el.classList.toggle('selected', el.getAttribute('data-g32-branch') === g32State.selectedBranch);
+                    });
+                });
+            });
+
+            const dispatchBtn = document.getElementById('g32-dispatch-btn');
+            if (dispatchBtn) {
+                dispatchBtn.addEventListener('click', () => {
+                    if (g32State.trainMoving) return;
+                    g32State.trainPos = 4;
+                    g32State.trainMoving = true;
+                    g32State.step3Msg = '';
+                    renderGame32();
+                    startG32ActiveLoop();
+                });
+            }
+        }
+
         function openQuestionModal(city) {
             currentModalCity = city;
             bgBlurred = false;
@@ -5707,7 +6372,7 @@
             renderModalBackgroundText(city);
             document.getElementById('toggle-bg-visibility').textContent = '🙈 Dölj (Utmaningsläge)';
 
-            // Visa minispel enbart för fråga 27, fråga 28, fråga 29 respektive fråga 31
+            // Visa minispel enbart för fråga 27, fråga 28, fråga 29, fråga 31 respektive fråga 32
             const g27Box = document.getElementById('game-27-container');
             stopG27Timer();
             if (city.id === 27 && g27Box) {
@@ -5744,6 +6409,16 @@
                 if (!g31State.completed) startG31ActiveLoop();
             } else if (g31Box) {
                 g31Box.style.display = 'none';
+            }
+
+            const g32Box = document.getElementById('game-32-container');
+            stopG32Timer();
+            if (city.id === 32 && g32Box) {
+                g32Box.style.display = 'block';
+                renderGame32();
+                if (!g32State.completed) startG32ActiveLoop();
+            } else if (g32Box) {
+                g32Box.style.display = 'none';
             }
 
             document.getElementById('modal-question').textContent = city.question;
@@ -5797,6 +6472,7 @@
             stopG27Timer();
             stopG28Timer();
             stopG31Timer();
+            stopG32Timer();
             document.getElementById('question-modal').classList.remove('open');
         });
 
