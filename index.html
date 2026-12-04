@@ -2396,6 +2396,40 @@
             cursor: pointer;
             touch-action: manipulation;
         }
+
+        /* =====================================================================
+           INBÄDDAT MINISPEL FÖR FRÅGA 50: PANAMAKANALEN ÖPPNAR 1914
+           Med utvecklad HTML5 Canvas 2D-grafik
+           ===================================================================== */
+        #game-50-container {
+            display: none;
+            background: linear-gradient(160deg, rgba(16, 40, 36, 0.98), rgba(15, 23, 42, 0.99));
+            border: 1px solid rgba(52, 211, 153, 0.56);
+            border-left: 4px solid #10b981;
+            border-radius: 14px;
+            padding: 14px 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+        }
+
+        .g50-canvas-wrap {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            background: #0a1f1c;
+            margin-bottom: 9px;
+            box-shadow: inset 0 0 24px rgba(16, 185, 129, 0.16);
+        }
+
+        #g50-canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 600 / 220;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
     </style>
 </head>
 <body>
@@ -2564,6 +2598,9 @@
 
             <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 49 (Suezkanalen invigs 1869) -->
             <div id="game-49-container" aria-label="Interaktivt minispel för fråga 49"></div>
+
+            <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 50 (Panamakanalen öppnar 1914) -->
+            <div id="game-50-container" aria-label="Interaktivt minispel för fråga 50"></div>
 
             <!-- Själva frågan -->
             <div class="question-box">
@@ -4703,7 +4740,8 @@
             g46Done: false,
             g47Done: false,
             g48Done: false,
-            g49Done: false
+            g49Done: false,
+            g50Done: false
         };
 
         let state = { ...defaultState };
@@ -19550,6 +19588,703 @@
             }
         }
 
+        // =========================================================================
+        // MINISPEL FÖR FRÅGA 50 (PANAMAKANALEN 1914: ATLANTEN <-> STILLA HAVET)
+        // =========================================================================
+        const g50State = {
+            step: 1,
+            completed: false,
+            rafId: null,
+            transitionTimer: null,
+            lastTime: 0,
+            // Steg 1: Lyft fartyg med slussar över Centralamerikas bergsrygg
+            lockNeedle: 0.16,
+            lockDir: 1,
+            locksRaised: 0,
+            lockMisses: 0,
+            step1Msg: '',
+            step1Type: '',
+            // Steg 2: Styr sjöfarten genom bergsskärningen till Stilla havet
+            shipY: 0.5,
+            cutItems: [],
+            spawnTimer2: 0.35,
+            passagesDone: 0,
+            slideHits: 0,
+            step2Msg: '',
+            step2Type: '',
+            // Steg 3: Ny global handelsväg (Panama vs Kap Horn)
+            activeRoute: 1,
+            vessels: [],
+            spawnTimer3: 0.35,
+            tradesCleared: 0,
+            hornHits: 0,
+            step3Msg: '',
+            step3Type: '',
+            // Slutscen
+            scenePhase: 0,
+            particles: []
+        };
+
+        function stopG50Timer() {
+            if (g50State.rafId !== null) {
+                cancelAnimationFrame(g50State.rafId);
+                g50State.rafId = null;
+            }
+            if (g50State.transitionTimer !== null) {
+                clearTimeout(g50State.transitionTimer);
+                g50State.transitionTimer = null;
+            }
+        }
+
+        function resetG50Progress() {
+            stopG50Timer();
+            g50State.step = 1;
+            g50State.completed = false;
+            g50State.lockNeedle = 0.16;
+            g50State.lockDir = 1;
+            g50State.locksRaised = 0;
+            g50State.lockMisses = 0;
+            g50State.step1Msg = '';
+            g50State.step1Type = '';
+            g50State.shipY = 0.5;
+            g50State.cutItems = [];
+            g50State.spawnTimer2 = 0.35;
+            g50State.passagesDone = 0;
+            g50State.slideHits = 0;
+            g50State.step2Msg = '';
+            g50State.step2Type = '';
+            g50State.activeRoute = 1;
+            g50State.vessels = [];
+            g50State.spawnTimer3 = 0.35;
+            g50State.tradesCleared = 0;
+            g50State.hornHits = 0;
+            g50State.step3Msg = '';
+            g50State.step3Type = '';
+            g50State.scenePhase = 0;
+            g50State.particles = [];
+        }
+
+        function spawnG50Particles(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 28 + Math.random() * 72;
+                g50State.particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 14,
+                    life: 0.48 + Math.random() * 0.42,
+                    maxLife: 0.9,
+                    color,
+                    r: 2 + Math.random() * 2.5
+                });
+            }
+        }
+
+        function updateG50FeedbackDom(id, type, html) {
+            const el = document.getElementById(id);
+            if (el && html) {
+                el.className = `g27-feedback ${type || 'info'}`;
+                el.innerHTML = html;
+            }
+        }
+
+        function startG50Loop() {
+            stopG50Timer();
+            g50State.lastTime = performance.now();
+
+            function tick(now) {
+                const box = document.getElementById('game-50-container');
+                if (!box || box.style.display === 'none') {
+                    stopG50Timer();
+                    return;
+                }
+                const dt = Math.min(0.05, (now - g50State.lastTime) / 1000);
+                g50State.lastTime = now;
+
+                updateG50Simulation(dt);
+                drawG50Canvas(now / 1000);
+
+                g50State.rafId = requestAnimationFrame(tick);
+            }
+            g50State.rafId = requestAnimationFrame(tick);
+        }
+
+        function updateG50Simulation(dt) {
+            g50State.particles = g50State.particles.filter(p => {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 50 * dt;
+                p.life -= dt;
+                return p.life > 0;
+            });
+
+            if (g50State.completed) {
+                g50State.scenePhase = (g50State.scenePhase + dt * 60) % 660;
+                return;
+            }
+
+            if (g50State.step === 1 && !g50State.transitionTimer) {
+                const spd = 1.08 + g50State.locksRaised * 0.25;
+                g50State.lockNeedle += g50State.lockDir * spd * dt;
+                if (g50State.lockNeedle >= 0.96) {
+                    g50State.lockNeedle = 0.96;
+                    g50State.lockDir = -1;
+                } else if (g50State.lockNeedle <= 0.04) {
+                    g50State.lockNeedle = 0.04;
+                    g50State.lockDir = 1;
+                }
+            } else if (g50State.step === 2 && !g50State.transitionTimer) {
+                g50State.spawnTimer2 -= dt;
+                if (g50State.spawnTimer2 <= 0 && g50State.cutItems.length < 4) {
+                    g50State.spawnTimer2 = 1.0;
+                    const isGood = Math.random() < 0.65;
+                    g50State.cutItems.push({
+                        x: 590,
+                        yNorm: 0.16 + Math.random() * 0.68,
+                        vx: -(134 + g50State.passagesDone * 12),
+                        good: isGood,
+                        label: isGood ? '⚓ Stilla havet' : '🪨 Bergsskred'
+                    });
+                }
+
+                const shipPxY = 34 + g50State.shipY * 144;
+                const nextCut = [];
+                for (const it of g50State.cutItems) {
+                    it.x += it.vx * dt;
+                    const itPxY = 34 + it.yNorm * 144;
+                    if (it.x <= 156 && it.x >= 84 && Math.abs(itPxY - shipPxY) < 26) {
+                        if (it.good) {
+                            g50State.passagesDone++;
+                            spawnG50Particles(124, shipPxY, '#34d399', 15);
+                            g50State.step2Type = 'ok';
+                            g50State.step2Msg = `🚢 <strong>Sjöfarten passerade bergsryggen mot Stilla havet (${g50State.passagesDone}/4)!</strong>`;
+                            updateG50FeedbackDom('g50-fb-2', g50State.step2Type, g50State.step2Msg);
+
+                            if (g50State.passagesDone >= 4) {
+                                g50State.cutItems = [];
+                                g50State.step2Msg = '🌊 <strong>Framme i Stilla havet!</strong> Nu förenas <strong>Atlanten</strong> och <strong>Stilla havet</strong> till en global <strong>handelsväg</strong>!';
+                                updateG50FeedbackDom('g50-fb-2', 'ok', g50State.step2Msg);
+                                g50State.transitionTimer = setTimeout(() => {
+                                    g50State.transitionTimer = null;
+                                    g50State.step = 3;
+                                    renderGame50();
+                                    startG50Loop();
+                                }, 1350);
+                                return;
+                            }
+                        } else {
+                            g50State.slideHits++;
+                            spawnG50Particles(124, shipPxY, '#ef4444', 14);
+                            g50State.step2Type = 'info';
+                            if (g50State.slideHits >= 3) {
+                                g50State.passagesDone = 0;
+                                g50State.slideHits = 0;
+                                g50State.cutItems = [];
+                                g50State.step2Msg = '🪨 <strong>3 jordskred i bergskanalen!</strong> Styr fartyget till ⚓ Stilla havet och undvik röda skred!';
+                            } else {
+                                g50State.step2Msg = `🪨 <strong>Bergsskred (${g50State.slideHits}/3)!</strong> Styr sjöfarten förbi skreden!`;
+                            }
+                            updateG50FeedbackDom('g50-fb-2', g50State.step2Type, g50State.step2Msg);
+                        }
+                        continue;
+                    }
+                    if (it.x > -70) nextCut.push(it);
+                }
+                g50State.cutItems = nextCut;
+            } else if (g50State.step === 3 && !g50State.transitionTimer) {
+                g50State.spawnTimer3 -= dt;
+                if (g50State.spawnTimer3 <= 0 && g50State.vessels.length < 3) {
+                    g50State.spawnTimer3 = 1.06;
+                    const isGood = Math.random() < 0.68;
+                    g50State.vessels.push({
+                        lane: Math.floor(Math.random() * 3),
+                        x: 28,
+                        vx: 124 + g50State.tradesCleared * 12,
+                        good: isGood,
+                        label: isGood ? '🚢 Handelsväg Panama' : '🌊 Storm vid Kap Horn'
+                    });
+                }
+
+                const nextVessels = [];
+                for (const vs of g50State.vessels) {
+                    vs.x += vs.vx * dt;
+                    if (vs.x >= 445) {
+                        if (vs.lane === g50State.activeRoute) {
+                            if (vs.good) {
+                                g50State.tradesCleared++;
+                                spawnG50Particles(460, 52 + vs.lane * 56, '#34d399', 16);
+                                g50State.step3Type = 'ok';
+                                g50State.step3Msg = `🌐 <strong>Handelsfartyg knöt samman Atlanten och Stilla havet (${g50State.tradesCleared}/4)!</strong>`;
+                                updateG50FeedbackDom('g50-fb-3', g50State.step3Type, g50State.step3Msg);
+
+                                if (g50State.tradesCleared >= 4) {
+                                    g50State.vessels = [];
+                                    g50State.completed = true;
+                                    if (!state.g50Done) {
+                                        state.g50Done = true;
+                                        state.coins += 25;
+                                        saveState();
+                                        updateHudStats();
+                                        showToast('🚢 Panamakanalen 1914 klar! +25 bonusmynt!');
+                                    }
+                                    renderGame50();
+                                    startG50Loop();
+                                    return;
+                                }
+                            } else {
+                                g50State.hornHits++;
+                                g50State.tradesCleared = Math.max(0, g50State.tradesCleared - 1);
+                                spawnG50Particles(460, 52 + vs.lane * 56, '#ef4444', 14);
+                                g50State.step3Type = 'info';
+                                if (g50State.hornHits >= 3) {
+                                    g50State.tradesCleared = 0;
+                                    g50State.hornHits = 0;
+                                    g50State.vessels = [];
+                                    g50State.step3Msg = '🌊 <strong>3 fartyg fastnade vid Kap Horn!</strong> Välj enbart 🚢 Handelsväg Panama!';
+                                } else {
+                                    g50State.step3Msg = `🌊 <strong>Omväg runt Kap Horn (${g50State.hornHits}/3)!</strong> Flytta slussporten till Panamakanalen!`;
+                                }
+                                updateG50FeedbackDom('g50-fb-3', g50State.step3Type, g50State.step3Msg);
+                            }
+                        }
+                        continue;
+                    }
+                    nextVessels.push(vs);
+                }
+                g50State.vessels = nextVessels;
+            }
+        }
+
+        function triggerG50Lock() {
+            if (g50State.step !== 1 || g50State.completed || g50State.transitionTimer) return;
+            const inZone = g50State.lockNeedle >= 0.36 && g50State.lockNeedle <= 0.64;
+            if (inZone) {
+                g50State.locksRaised++;
+                spawnG50Particles(135, 114, '#34d399', 18);
+                g50State.step1Type = 'ok';
+                g50State.step1Msg = `🚰 <strong>Sluss lyfte fartyget upp mot bergssjön (${g50State.locksRaised}/3)!</strong>`;
+                updateG50FeedbackDom('g50-fb-1', g50State.step1Type, g50State.step1Msg);
+
+                if (g50State.locksRaised >= 3) {
+                    g50State.step1Msg = '⛰️ <strong>Slussarna lyfte fartyget över Centralamerikas bergsrygg!</strong> Nu styr du <strong>sjöfarten</strong> ut mot <strong>Stilla havet</strong>!';
+                    updateG50FeedbackDom('g50-fb-1', 'ok', g50State.step1Msg);
+                    g50State.transitionTimer = setTimeout(() => {
+                        g50State.transitionTimer = null;
+                        g50State.step = 2;
+                        renderGame50();
+                        startG50Loop();
+                    }, 1350);
+                }
+            } else {
+                g50State.lockMisses++;
+                spawnG50Particles(135, 114, '#ef4444', 12);
+                g50State.step1Type = 'info';
+                if (g50State.lockMisses >= 3) {
+                    g50State.locksRaised = 0;
+                    g50State.lockMisses = 0;
+                    g50State.step1Msg = '⚠️ <strong>3 felaktiga slussvattningar!</strong> Klicka exakt när visaren står i det gröna fältet!';
+                } else {
+                    g50State.step1Msg = `⚠️ <strong>Fel vattennivå i slussen (${g50State.lockMisses}/3)!</strong> Vänta tills visaren är i grönt fält!`;
+                }
+                updateG50FeedbackDom('g50-fb-1', g50State.step1Type, g50State.step1Msg);
+            }
+        }
+
+        function drawG50Canvas(t) {
+            const canvas = document.getElementById('g50-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetW = 600 * dpr;
+            const targetH = 220 * dpr;
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
+            }
+
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            const W = 600;
+            const H = 220;
+
+            if (g50State.completed) {
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#0f172a');
+                bg.addColorStop(0.68, '#134e4a');
+                bg.addColorStop(1, '#0a1f1c');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Atlanten (vänster), 3 upphöjda slussar + bergssjö i mitten, Stilla havet (höger)
+                ctx.fillStyle = '#0284c7';
+                ctx.fillRect(0, 140, 145, 50);
+                ctx.fillStyle = '#0ea5e9';
+                ctx.fillRect(145, 122, 65, 68);
+                ctx.fillRect(210, 102, 180, 88);
+                ctx.fillRect(390, 122, 65, 68);
+                ctx.fillStyle = '#0369a1';
+                ctx.fillRect(455, 140, 145, 50);
+
+                // Fartyg som passerar över slussarna från Atlanten till Stilla havet
+                const sx = (g50State.scenePhase % 620) - 40;
+                const sy = sx < 145 ? 126 : sx < 210 ? 108 : sx < 390 ? 88 : sx < 455 ? 108 : 126;
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(sx, sy, 48, 14);
+                ctx.fillStyle = '#34d399';
+                ctx.fillRect(sx + 16, sy - 9, 12, 9);
+
+                ctx.fillStyle = '#a7f3d0';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('ATLANTEN', 72, 130);
+                ctx.fillText('SLUSSAR ÖVER BERGSRYGGEN', 300, 74);
+                ctx.fillText('STILLA HAVET', 528, 130);
+
+                ctx.fillStyle = '#6ee7b7';
+                ctx.font = 'bold 14px Cinzel, serif';
+                ctx.fillText('PANAMAKANALEN 1914: ATLANTEN – STILLA HAVET', W / 2, 34);
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Slussar lyfte fartygen över Panama och halverade sjövägen mellan USA:s kuster!', W / 2, 206);
+            } else if (g50State.step === 1) {
+                // Steg 1: Slussar som lyfter fartyget
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#0f172a');
+                bg.addColorStop(1, '#1e293b');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Trappstegs-slussar till vänster
+                for (let s = 0; s < 3; s++) {
+                    const active = s < g50State.locksRaised;
+                    ctx.fillStyle = active ? '#10b981' : '#334155';
+                    ctx.fillRect(36 + s * 64, 134 - s * 22, 58, 34 + s * 22);
+                }
+                const shipStep = Math.min(2, g50State.locksRaised);
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(46 + shipStep * 64, 118 - shipStep * 22, 38, 14);
+
+                ctx.fillStyle = '#6ee7b7';
+                ctx.font = 'bold 11px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Trappstegsslussar', 132, 188);
+
+                // Slussmätare till höger
+                const barX = 270;
+                const barY = 76;
+                const barW = 295;
+                const barH = 34;
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, barW, barH, 8);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(34, 197, 94, 0.42)';
+                ctx.fillRect(barX + barW * 0.36, barY + 2, barW * 0.28, barH - 4);
+                ctx.strokeStyle = '#4ade80';
+                ctx.strokeRect(barX + barW * 0.36, barY + 2, barW * 0.28, barH - 4);
+
+                const nx = barX + g50State.lockNeedle * barW;
+                ctx.fillStyle = '#10b981';
+                ctx.fillRect(nx - 4, barY - 5, 8, barH + 10);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = 'bold 11.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Fyll slussen när visaren är i grönt!', barX, 62);
+                ctx.fillStyle = '#a7f3d0';
+                ctx.fillText(`Slussnivåer: ${g50State.locksRaised}/3  •  Fel: ${g50State.lockMisses}/3`, barX, 142);
+            } else if (g50State.step === 2) {
+                // Steg 2: Sjöfarten genom bergsryggen mot Stilla havet
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#0a2e2a');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                const shipPxY = 34 + g50State.shipY * 144;
+                ctx.fillStyle = '#059669';
+                ctx.strokeStyle = '#a7f3d0';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(76, shipPxY - 14, 92, 28, 8);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('🚢 HANDELSFARTYG', 122, shipPxY + 4);
+
+                for (const it of g50State.cutItems) {
+                    const iy = 34 + it.yNorm * 144;
+                    ctx.fillStyle = it.good ? 'rgba(5, 150, 105, 0.94)' : 'rgba(220, 38, 38, 0.94)';
+                    ctx.strokeStyle = it.good ? '#a7f3d0' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(it.x - 52, iy - 13, 104, 26, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.fillText(it.label, it.x, iy + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(14, 10, 315, 22, 6);
+                ctx.fill();
+                ctx.fillStyle = '#6ee7b7';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Mot Stilla havet: ${g50State.passagesDone}/4  •  Bergsskred: ${g50State.slideHits}/3`, 22, 25);
+            } else if (g50State.step === 3) {
+                // Steg 3: Global handelsväg Atlanten <-> Stilla havet
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#0a1f1c');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                for (let lane = 0; lane < 3; lane++) {
+                    const ly = 30 + lane * 56;
+                    const active = g50State.activeRoute === lane;
+                    ctx.fillStyle = active ? 'rgba(16, 185, 129, 0.16)' : 'rgba(30, 41, 59, 0.55)';
+                    ctx.strokeStyle = active ? '#10b981' : 'rgba(148, 163, 184, 0.25)';
+                    ctx.lineWidth = active ? 2 : 1;
+                    ctx.beginPath();
+                    ctx.roundRect(14, ly, W - 28, 46, 9);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    if (active) {
+                        ctx.fillStyle = 'rgba(16, 185, 129, 0.32)';
+                        ctx.strokeStyle = '#a7f3d0';
+                        ctx.beginPath();
+                        ctx.roundRect(445, ly + 5, 134, 36, 8);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = '#fff';
+                        ctx.font = 'bold 10.5px Inter, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('🌐 PANAMALED', 512, ly + 27);
+                    }
+                }
+
+                for (const vs of g50State.vessels) {
+                    const vy = 53 + vs.lane * 56;
+                    ctx.fillStyle = vs.good ? 'rgba(5, 150, 105, 0.94)' : 'rgba(220, 38, 38, 0.94)';
+                    ctx.strokeStyle = vs.good ? '#a7f3d0' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(vs.x - 58, vy - 13, 116, 26, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(vs.label, vs.x, vy + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(14, 6, 315, 20, 6);
+                ctx.fill();
+                ctx.fillStyle = '#6ee7b7';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Handelsväg öppen: ${g50State.tradesCleared}/4  •  Kap Horn-storm: ${g50State.hornHits}/3`, 22, 20);
+            }
+
+            for (const p of g50State.particles) {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            ctx.restore();
+        }
+
+        function renderGame50() {
+            const container = document.getElementById('game-50-container');
+            if (!container) return;
+
+            const step1Done = g50State.step > 1 || g50State.completed;
+            const step2Done = g50State.step > 2 || g50State.completed;
+            const step3Done = g50State.completed;
+
+            const compareBanner = `
+                <div class="g31-compare-grid">
+                    <div class="g31-compare-card old" style="border-left-color:#94a3b8;">
+                        <span class="g31-compare-title">🌊 Före 1914: Runt Kap Horn</span>
+                        <ul class="g31-compare-list">
+                            <li>• Lång omväg runt Sydamerikas sydspets</li>
+                            <li>• Hårda stormar & månader till havs</li>
+                            <li>• Två världshav skilda åt av bergsrygg</li>
+                        </ul>
+                    </div>
+                    <div class="g31-compare-card new" style="border-left-color:#10b981;background:rgba(16,185,129,0.12);">
+                        <span class="g31-compare-title">🚢 Panamakanalen 1914: Ny handelsväg</span>
+                        <ul class="g31-compare-list">
+                            <li>${step1Done ? '✅' : '⏳'} Gigantiska <strong>slussar</strong> lyfter fartygen</li>
+                            <li>${step2Done ? '✅' : '⏳'} <strong>Atlanten</strong> binds samman med <strong>Stilla havet</strong></li>
+                            <li>${step3Done ? '✅' : '⏳'} Halverad <strong>sjöfart</strong> & global <strong>handelsväg</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            let instructionHtml = '';
+            let controlsHtml = '';
+            let fbId = 'g50-fb-1';
+            let fbType = g50State.step1Type;
+            let fbMsg = g50State.step1Msg;
+
+            if (g50State.completed) {
+                instructionHtml = `
+                    <strong>🎉 Panamakanalen förenar Atlanten och Stilla havet!</strong><br>
+                    Med gigantiska <strong>slussar</strong> som lyfte fartygen över Centralamerikas bergsrygg knöt Panamakanalen samman <strong>Atlanten</strong> och <strong>Stilla havet</strong> till en snabb <strong>handelsväg</strong> för världens <strong>sjöfart</strong>.
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g50-replay-btn" style="border-color:#10b981;">🔄 Spela om Panamakanalen</button>
+                    </div>
+                `;
+                fbId = 'g50-fb-done';
+                fbType = 'ok';
+                fbMsg = '✅ Använd nu orden <strong>Atlanten, Stilla havet, slussar, sjöfart</strong> och <strong>handelsväg</strong> i svarsrutan nedan!';
+            } else if (g50State.step === 1) {
+                instructionHtml = `
+                    <strong>Steg 1/3 – Lyft fartyget genom slussarna:</strong><br>
+                    Klicka på knappen (eller i canvasen) precis när visaren står i det <strong>gröna fältet</strong> för att fylla 3 <strong>slussar</strong>!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g50-lock-btn" style="border-color:#10b981;">🚰 Fyll sluss & lyft fartyget!</button>
+                    </div>
+                `;
+                fbId = 'g50-fb-1';
+                fbType = g50State.step1Type || 'info';
+                fbMsg = g50State.step1Msg || '🚰 Pricka det gröna fältet 3 gånger för att lyfta fartyget över bergsryggen!';
+            } else if (g50State.step === 2) {
+                instructionHtml = `
+                    <strong>Steg 2/3 – Styr sjöfarten mot Stilla havet:</strong><br>
+                    För musen/fingret upp och ner (eller använd knapparna) för att styra fartyget till 4 <strong>⚓ Stilla havet</strong> och undvik <strong>🪨 Bergsskred</strong>!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g50-ship-up" style="border-color:#10b981;">⬆️ Styr uppåt</button>
+                        <button type="button" class="g27-btn" id="g50-ship-down" style="border-color:#10b981;">⬇️ Styr nedåt</button>
+                    </div>
+                `;
+                fbId = 'g50-fb-2';
+                fbType = g50State.step2Type || 'info';
+                fbMsg = g50State.step2Msg || '🚢 Lotsa handelsfartyget genom Panama mot Stilla havet!';
+            } else {
+                instructionHtml = `
+                    <strong>Steg 3/3 – Global handelsväg mellan två världshav:</strong><br>
+                    Klicka på en led (eller knapparna) för att slussa 4 <strong>🚢 Handelsväg Panama</strong> och undvik <strong>🌊 Storm vid Kap Horn</strong>!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" data-g50-route="0" style="border-color:#10b981;">⬆️ Led 1</button>
+                        <button type="button" class="g27-btn" data-g50-route="1" style="border-color:#10b981;">➡️ Led 2</button>
+                        <button type="button" class="g27-btn" data-g50-route="2" style="border-color:#10b981;">⬇️ Led 3</button>
+                    </div>
+                `;
+                fbId = 'g50-fb-3';
+                fbType = g50State.step3Type || 'info';
+                fbMsg = g50State.step3Msg || '🌐 Öppna den nya handelsvägen mellan Atlanten och Stilla havet!';
+            }
+
+            container.innerHTML = `
+                <div class="g27-header">
+                    <span class="g27-title">🚢 PANAMAKANALEN 1914: ATLANTEN MÖTER STILLA HAVET</span>
+                    <span class="g27-badge">${g50State.completed ? '✅ Klar (+25 🪙)' : `Steg ${g50State.step}/3`}</span>
+                </div>
+                ${compareBanner}
+                <div class="g27-instruction">${instructionHtml}</div>
+                <div class="g50-canvas-wrap">
+                    <canvas id="g50-canvas" width="600" height="220"></canvas>
+                </div>
+                ${controlsHtml}
+                <div class="g27-feedback ${fbType}" id="${fbId}">${fbMsg}</div>
+            `;
+
+            bindGame50Events();
+            drawG50Canvas(performance.now() / 1000);
+        }
+
+        function bindGame50Events() {
+            const container = document.getElementById('game-50-container');
+            if (!container) return;
+
+            const canvas = document.getElementById('g50-canvas');
+            if (canvas) {
+                const steerShip = (clientY) => {
+                    if (g50State.step !== 2 || g50State.completed) return;
+                    const rect = canvas.getBoundingClientRect();
+                    if (!rect.height) return;
+                    const relY = ((clientY - rect.top) / rect.height) * 220;
+                    g50State.shipY = Math.max(0.08, Math.min(0.9, (relY - 34) / 144));
+                };
+                canvas.addEventListener('pointermove', (e) => steerShip(e.clientY));
+                canvas.addEventListener('pointerdown', (e) => {
+                    if (g50State.completed) return;
+                    if (g50State.step === 1) {
+                        triggerG50Lock();
+                    } else if (g50State.step === 2) {
+                        steerShip(e.clientY);
+                    } else if (g50State.step === 3) {
+                        const rect = canvas.getBoundingClientRect();
+                        const relY = rect.height ? ((e.clientY - rect.top) / rect.height) * 220 : 110;
+                        if (relY < 80) g50State.activeRoute = 0;
+                        else if (relY < 138) g50State.activeRoute = 1;
+                        else g50State.activeRoute = 2;
+                    }
+                });
+            }
+
+            const lockBtn = document.getElementById('g50-lock-btn');
+            if (lockBtn) {
+                lockBtn.addEventListener('click', triggerG50Lock);
+            }
+
+            const shipUp = document.getElementById('g50-ship-up');
+            if (shipUp) {
+                shipUp.addEventListener('click', () => {
+                    if (g50State.step !== 2 || g50State.completed) return;
+                    g50State.shipY = Math.max(0.08, g50State.shipY - 0.16);
+                });
+            }
+
+            const shipDown = document.getElementById('g50-ship-down');
+            if (shipDown) {
+                shipDown.addEventListener('click', () => {
+                    if (g50State.step !== 2 || g50State.completed) return;
+                    g50State.shipY = Math.min(0.9, g50State.shipY + 0.16);
+                });
+            }
+
+            container.querySelectorAll('[data-g50-route]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    g50State.activeRoute = Number(btn.getAttribute('data-g50-route'));
+                });
+            });
+
+            const replayBtn = document.getElementById('g50-replay-btn');
+            if (replayBtn) {
+                replayBtn.addEventListener('click', () => {
+                    resetG50Progress();
+                    renderGame50();
+                    startG50Loop();
+                });
+            }
+        }
+
         function openQuestionModal(city) {
             currentModalCity = city;
             bgBlurred = false;
@@ -19780,6 +20515,16 @@
                 g49Box.style.display = 'none';
             }
 
+            const g50Box = document.getElementById('game-50-container');
+            stopG50Timer();
+            if (city.id === 50 && g50Box) {
+                g50Box.style.display = 'block';
+                renderGame50();
+                startG50Loop();
+            } else if (g50Box) {
+                g50Box.style.display = 'none';
+            }
+
             document.getElementById('modal-question').textContent = city.question;
             document.getElementById('answer-input').value = '';
             const fb = document.getElementById('feedback-area');
@@ -19849,6 +20594,7 @@
             stopG47Timer();
             stopG48Timer();
             stopG49Timer();
+            stopG50Timer();
             document.getElementById('question-modal').classList.remove('open');
         });
 
