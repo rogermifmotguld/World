@@ -1886,6 +1886,40 @@
             flex-wrap: wrap;
             align-items: center;
         }
+
+        /* =====================================================================
+           INBÄDDAT MINISPEL FÖR FRÅGA 35: LONDON (CRYSTAL PALACE 1851)
+           Med utvecklad HTML5 Canvas 2D-grafik
+           ===================================================================== */
+        #game-35-container {
+            display: none;
+            background: linear-gradient(160deg, rgba(12, 34, 56, 0.98), rgba(15, 23, 42, 0.99));
+            border: 1px solid rgba(56, 189, 248, 0.55);
+            border-left: 4px solid #38bdf8;
+            border-radius: 14px;
+            padding: 14px 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+        }
+
+        .g35-canvas-wrap {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(125, 211, 252, 0.45);
+            background: #0b1528;
+            margin-bottom: 9px;
+            box-shadow: inset 0 0 24px rgba(14, 165, 233, 0.16);
+        }
+
+        #g35-canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 600 / 220;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
     </style>
 </head>
 <body>
@@ -2009,6 +2043,9 @@
 
             <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 34 (Peterloo 1819) -->
             <div id="game-34-container" aria-label="Interaktivt minispel för fråga 34"></div>
+
+            <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 35 (London – Crystal Palace 1851) -->
+            <div id="game-35-container" aria-label="Interaktivt minispel för fråga 35"></div>
 
             <!-- Själva frågan -->
             <div class="question-box">
@@ -4133,7 +4170,8 @@
             g31Done: false,
             g32Done: false,
             g33Done: false,
-            g34Done: false
+            g34Done: false,
+            g35Done: false
         };
 
         let state = { ...defaultState };
@@ -7805,6 +7843,823 @@
             }
         }
 
+        // =====================================================================
+        // MINISPEL FÖR FRÅGA 35: LONDON (CRYSTAL PALACE 1851) – CANVAS 2D
+        // =====================================================================
+        const g35State = {
+            step: 1,
+            completed: false,
+            rafId: null,
+            transitionTimer: null,
+            lastTime: 0,
+            // Steg 1: Lyft & passa in prefabricerat stål och glas i Hyde Park
+            cranePos: 0.2,
+            craneDir: 1,
+            modulesBuilt: 0,
+            buildMisses: 0,
+            step1Msg: '',
+            step1Type: '',
+            // Steg 2: Kalibrera uppfinningar i "världens verkstad"
+            inventionIdx: 0,
+            steamLevel: 38,
+            calibProgress: 0,
+            overheats: 0,
+            gearAngle: 0,
+            step2Msg: '',
+            step2Type: '',
+            // Steg 3: Imperiets varuflöde (råvaror till fabrik, uppfinningar till utställning)
+            switchToPalace: true,
+            crates: [],
+            spawnTimer3: 0.4,
+            routedOk: 0,
+            routedBad: 0,
+            step3Msg: '',
+            step3Type: '',
+            particles: []
+        };
+
+        const g35Modules = [
+            { name: 'Stålbalkar', icon: '🔩', desc: 'Prefabricerat järn & stål bär hela stommen' },
+            { name: 'Järnvalv', icon: '🏛️', desc: 'Lätta moduler monteras på bråkdelen av vanlig tid' },
+            { name: 'Glaspaneler', icon: '🪟', desc: 'Tusentals serietillverkade glasrutor släpper in dagsljus' }
+        ];
+
+        const g35Inventions = [
+            { name: 'Ånghammare', icon: '⚒️', targetMin: 46, targetMax: 72, drift: -15 },
+            { name: 'Elektrisk telegraf', icon: '📡', targetMin: 52, targetMax: 76, drift: -18 },
+            { name: 'Snabbtryckpress', icon: '🗞️', targetMin: 56, targetMax: 78, drift: -21 }
+        ];
+
+        function stopG35Timer() {
+            if (g35State.rafId) {
+                cancelAnimationFrame(g35State.rafId);
+                g35State.rafId = null;
+            }
+            if (g35State.transitionTimer) {
+                clearTimeout(g35State.transitionTimer);
+                g35State.transitionTimer = null;
+            }
+        }
+
+        function resetG35Progress() {
+            stopG35Timer();
+            g35State.step = 1;
+            g35State.completed = false;
+            g35State.cranePos = 0.2;
+            g35State.craneDir = 1;
+            g35State.modulesBuilt = 0;
+            g35State.buildMisses = 0;
+            g35State.step1Msg = '';
+            g35State.step1Type = '';
+            g35State.inventionIdx = 0;
+            g35State.steamLevel = 38;
+            g35State.calibProgress = 0;
+            g35State.overheats = 0;
+            g35State.gearAngle = 0;
+            g35State.step2Msg = '';
+            g35State.step2Type = '';
+            g35State.switchToPalace = true;
+            g35State.crates = [];
+            g35State.spawnTimer3 = 0.4;
+            g35State.routedOk = 0;
+            g35State.routedBad = 0;
+            g35State.step3Msg = '';
+            g35State.step3Type = '';
+            g35State.particles = [];
+        }
+
+        function spawnG35Particles(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 25 + Math.random() * 68;
+                g35State.particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 16,
+                    life: 0.55 + Math.random() * 0.4,
+                    maxLife: 0.95,
+                    color,
+                    r: 2 + Math.random() * 2.5
+                });
+            }
+        }
+
+        function updateG35FeedbackDom(id, type, html) {
+            const el = document.getElementById(id);
+            if (el && html) {
+                el.className = `g27-feedback ${type || 'info'}`;
+                el.innerHTML = html;
+            }
+        }
+
+        function startG35Loop() {
+            stopG35Timer();
+            g35State.lastTime = performance.now();
+
+            function tick(now) {
+                const box = document.getElementById('game-35-container');
+                if (!box || box.style.display === 'none') {
+                    stopG35Timer();
+                    return;
+                }
+                const dt = Math.min(0.05, (now - g35State.lastTime) / 1000);
+                g35State.lastTime = now;
+
+                updateG35Simulation(dt);
+                drawG35Canvas(now / 1000);
+
+                g35State.rafId = requestAnimationFrame(tick);
+            }
+            g35State.rafId = requestAnimationFrame(tick);
+        }
+
+        function triggerG35CraneDrop() {
+            if (g35State.completed || g35State.step !== 1 || g35State.transitionTimer) return;
+            const inTarget = g35State.cranePos >= 0.39 && g35State.cranePos <= 0.61;
+            if (inTarget) {
+                const builtMod = g35Modules[g35State.modulesBuilt];
+                g35State.modulesBuilt++;
+                spawnG35Particles(300, 145 - g35State.modulesBuilt * 22, '#7dd3fc', 16);
+                g35State.step1Type = 'ok';
+                if (g35State.modulesBuilt >= 3) {
+                    g35State.step1Msg = '🏛️ <strong>Crystal Palace rest i Hyde Park!</strong> Prefabricerat <strong>stål</strong> och <strong>glas</strong> gjorde att jättepalatset byggdes på bara månader i stället för år!';
+                    updateG35FeedbackDom('g35-fb-1', g35State.step1Type, g35State.step1Msg);
+                    g35State.transitionTimer = setTimeout(() => {
+                        g35State.transitionTimer = null;
+                        g35State.step = 2;
+                        renderGame35();
+                        startG35Loop();
+                    }, 1350);
+                } else {
+                    g35State.step1Msg = `${builtMod.icon} <strong>${builtMod.name} monterade (${g35State.modulesBuilt}/3)!</strong> ${builtMod.desc}.`;
+                    renderGame35();
+                    startG35Loop();
+                }
+            } else {
+                g35State.buildMisses++;
+                spawnG35Particles(80 + g35State.cranePos * 440, 120, '#ef4444', 10);
+                g35State.step1Type = 'info';
+                if (g35State.buildMisses >= 3) {
+                    g35State.modulesBuilt = 0;
+                    g35State.buildMisses = 0;
+                    g35State.step1Msg = '⚠️ <strong>3 felpassningar!</strong> Stål- och glasmodulerna måste sänkas rakt över palatsgrunden – försök igen!';
+                } else {
+                    g35State.step1Msg = `⚠️ <strong>Utanför byggzonen (${g35State.buildMisses}/3)!</strong> Släpp när kranvagnen är i den gröna mittzonen!`;
+                }
+                renderGame35();
+                startG35Loop();
+            }
+        }
+
+        function updateG35Simulation(dt) {
+            g35State.particles = g35State.particles.filter(p => {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 60 * dt;
+                p.life -= dt;
+                return p.life > 0;
+            });
+
+            if (g35State.completed) return;
+
+            if (g35State.step === 1 && !g35State.transitionTimer) {
+                const speed = 0.62 + g35State.modulesBuilt * 0.14;
+                g35State.cranePos += g35State.craneDir * dt * speed;
+                if (g35State.cranePos >= 0.9) {
+                    g35State.cranePos = 0.9;
+                    g35State.craneDir = -1;
+                } else if (g35State.cranePos <= 0.1) {
+                    g35State.cranePos = 0.1;
+                    g35State.craneDir = 1;
+                }
+            } else if (g35State.step === 2 && !g35State.transitionTimer) {
+                const inv = g35Inventions[g35State.inventionIdx];
+                g35State.steamLevel = Math.max(5, Math.min(100, g35State.steamLevel + inv.drift * dt));
+                const inBand = g35State.steamLevel >= inv.targetMin && g35State.steamLevel <= inv.targetMax;
+                if (inBand) {
+                    g35State.calibProgress = Math.min(100, g35State.calibProgress + dt * 42);
+                    g35State.gearAngle += dt * 4.2;
+                    if (g35State.calibProgress >= 100) {
+                        spawnG35Particles(300, 110, '#fde68a', 18);
+                        g35State.inventionIdx++;
+                        g35State.calibProgress = 0;
+                        if (g35State.inventionIdx >= g35Inventions.length) {
+                            g35State.step2Type = 'ok';
+                            g35State.step2Msg = '⚙️ <strong>Alla 3 brittiska uppfinningar i gång!</strong> Nu förstår du hur Storbritannien blev <strong>"världens verkstad"</strong>. Vidare till imperiets handel!';
+                            updateG35FeedbackDom('g35-fb-2', g35State.step2Type, g35State.step2Msg);
+                            g35State.transitionTimer = setTimeout(() => {
+                                g35State.transitionTimer = null;
+                                g35State.step = 3;
+                                renderGame35();
+                                startG35Loop();
+                            }, 1350);
+                        } else {
+                            const nextInv = g35Inventions[g35State.inventionIdx];
+                            g35State.steamLevel = 35;
+                            g35State.step2Type = 'ok';
+                            g35State.step2Msg = `✅ <strong>${inv.name} kalibrerad!</strong> Nästa uppfinning: ${nextInv.icon} <strong>${nextInv.name}</strong>.`;
+                            renderGame35();
+                            startG35Loop();
+                        }
+                    }
+                } else if (g35State.steamLevel >= 92) {
+                    g35State.overheats++;
+                    g35State.steamLevel = 42;
+                    g35State.calibProgress = Math.max(0, g35State.calibProgress - 25);
+                    spawnG35Particles(165, 115, '#ef4444', 14);
+                    g35State.step2Type = 'info';
+                    if (g35State.overheats >= 3) {
+                        g35State.inventionIdx = 0;
+                        g35State.calibProgress = 0;
+                        g35State.overheats = 0;
+                        g35State.step2Msg = '💥 <strong>3 överhettningar!</strong> Ångpannan slog ifrån – håll trycket inne i det gröna fältet för varje uppfinning!';
+                        renderGame35();
+                        startG35Loop();
+                    } else {
+                        g35State.step2Msg = `🔥 <strong>Överhettning (${g35State.overheats}/3)!</strong> Släpp ut ångtryck när mätaren når rött!`;
+                        updateG35FeedbackDom('g35-fb-2', g35State.step2Type, g35State.step2Msg);
+                    }
+                } else {
+                    g35State.gearAngle += dt * 0.9;
+                }
+            } else if (g35State.step === 3 && !g35State.transitionTimer) {
+                g35State.spawnTimer3 -= dt;
+                if (g35State.spawnTimer3 <= 0 && g35State.crates.length < 2) {
+                    g35State.spawnTimer3 = 2.05;
+                    const pool = [
+                        { label: '🌿 Bomull (Indien)', toPalace: false },
+                        { label: '⚙️ Ångmaskin', toPalace: true },
+                        { label: '🛞 Rågummi (Koloni)', toPalace: false },
+                        { label: '📡 Telegraf', toPalace: true },
+                        { label: '🍵 Te (Asien)', toPalace: false },
+                        { label: '🔩 Stålräls', toPalace: true }
+                    ];
+                    const item = pool[Math.floor(Math.random() * pool.length)];
+                    g35State.crates.push({
+                        x: 24,
+                        vx: 105 + g35State.routedOk * 10,
+                        label: item.label,
+                        toPalace: item.toPalace,
+                        decided: false,
+                        branchY: 112
+                    });
+                }
+
+                const nextCrates = [];
+                for (const c of g35State.crates) {
+                    c.x += c.vx * dt;
+                    if (!c.decided && c.x >= 355) {
+                        c.decided = true;
+                        const sentToPalace = g35State.switchToPalace;
+                        c.targetY = sentToPalace ? 66 : 162;
+                        if (sentToPalace === c.toPalace) {
+                            g35State.routedOk++;
+                            spawnG35Particles(360, c.targetY, '#4ade80', 14);
+                            g35State.step3Type = 'ok';
+                            g35State.step3Msg = c.toPalace
+                                ? `🏛️ <strong>Rätt! ${c.label}</strong> ställs ut i Crystal Palace (${g35State.routedOk}/4)!`
+                                : `🏭 <strong>Rätt! ${c.label}</strong> från kolonierna går till Storbritanniens fabriker (${g35State.routedOk}/4)!`;
+                            updateG35FeedbackDom('g35-fb-3', g35State.step3Type, g35State.step3Msg);
+
+                            if (g35State.routedOk >= 4) {
+                                g35State.crates = [];
+                                g35State.completed = true;
+                                if (!state.g35Done) {
+                                    state.g35Done = true;
+                                    state.coins += 25;
+                                    saveState();
+                                    updateHudStats();
+                                    showToast('🏛️ Crystal Palace 1851 klart! +25 bonusmynt!');
+                                }
+                                renderGame35();
+                                return;
+                            }
+                        } else {
+                            g35State.routedBad++;
+                            spawnG35Particles(360, c.targetY, '#ef4444', 14);
+                            g35State.step3Type = 'info';
+                            if (g35State.routedBad >= 3) {
+                                g35State.routedOk = 0;
+                                g35State.routedBad = 0;
+                                g35State.crates = [];
+                                g35State.step3Msg = '⚠️ <strong>3 felväxlingar!</strong> Kom ihåg: råvaror från <strong>imperialismen</strong> går till <strong>🏭 Fabrik</strong>, färdiga <strong>uppfinningar</strong> till <strong>🏛️ Crystal Palace</strong>!';
+                            } else {
+                                g35State.step3Msg = `⚠️ <strong>Fel spår (${g35State.routedBad}/3)!</strong> ${c.toPalace ? 'Uppfinningar ska visas i 🏛️ Crystal Palace!' : 'Koloniala råvaror ska först till 🏭 Brittisk fabrik!'}`;
+                            }
+                            updateG35FeedbackDom('g35-fb-3', g35State.step3Type, g35State.step3Msg);
+                        }
+                    }
+                    if (c.decided) {
+                        c.branchY += (c.targetY - c.branchY) * Math.min(1, dt * 9);
+                    }
+                    if (c.x < 575) nextCrates.push(c);
+                }
+                if (!g35State.completed) g35State.crates = nextCrates;
+            }
+        }
+
+        function drawG35Canvas(t) {
+            const canvas = document.getElementById('g35-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetW = 600 * dpr;
+            const targetH = 220 * dpr;
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
+            }
+
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            const W = 600;
+            const H = 220;
+
+            if (g35State.completed) {
+                const sky = ctx.createLinearGradient(0, 0, 0, H);
+                sky.addColorStop(0, '#0c4a6e');
+                sky.addColorStop(0.65, '#0284c7');
+                sky.addColorStop(1, '#14532d');
+                ctx.fillStyle = sky;
+                ctx.fillRect(0, 0, W, H);
+
+                // Glittrande Crystal Palace i Hyde Park
+                ctx.fillStyle = 'rgba(186, 230, 253, 0.35)';
+                ctx.strokeStyle = '#e0f2fe';
+                ctx.lineWidth = 2;
+                ctx.fillRect(110, 108, 380, 74);
+                ctx.strokeRect(110, 108, 380, 74);
+                ctx.beginPath();
+                ctx.arc(300, 108, 62, Math.PI, 0);
+                ctx.fill();
+                ctx.stroke();
+
+                for (let x = 140; x <= 460; x += 40) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 108);
+                    ctx.lineTo(x, 182);
+                    ctx.stroke();
+                }
+
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 16px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('CRYSTAL PALACE 1851 – VÄRLDENS VERKSTAD', W / 2, 36);
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('Prefabricerat stål & glas • Nya uppfinningar • Råvaror från hela imperiet', W / 2, 204);
+            } else if (g35State.step === 1) {
+                // Steg 1: Hyde Park & kran som bygger Crystal Palace i stål och glas
+                const sky = ctx.createLinearGradient(0, 0, 0, H);
+                sky.addColorStop(0, '#0f172a');
+                sky.addColorStop(0.7, '#1e3a5f');
+                sky.addColorStop(1, '#14532d');
+                ctx.fillStyle = sky;
+                ctx.fillRect(0, 0, W, H);
+
+                // Gräsmark i Hyde Park
+                ctx.fillStyle = '#166534';
+                ctx.fillRect(0, 178, W, 42);
+
+                // Grön byggzon i mitten
+                ctx.fillStyle = 'rgba(34, 197, 94, 0.16)';
+                ctx.strokeStyle = '#4ade80';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([5, 4]);
+                ctx.strokeRect(245, 58, 110, 122);
+                ctx.fillRect(245, 58, 110, 122);
+                ctx.setLineDash([]);
+
+                // Redan byggda delar av Crystal Palace
+                if (g35State.modulesBuilt >= 1) {
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.lineWidth = 3;
+                    for (let i = 0; i < 6; i++) {
+                        ctx.beginPath();
+                        ctx.moveTo(185 + i * 46, 178);
+                        ctx.lineTo(185 + i * 46, 128);
+                        ctx.stroke();
+                    }
+                    ctx.strokeRect(185, 128, 230, 50);
+                }
+                if (g35State.modulesBuilt >= 2) {
+                    ctx.strokeStyle = '#cbd5e1';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(300, 128, 52, Math.PI, 0);
+                    ctx.stroke();
+                }
+                if (g35State.modulesBuilt >= 3) {
+                    ctx.fillStyle = 'rgba(125, 211, 252, 0.42)';
+                    ctx.fillRect(185, 128, 230, 50);
+                }
+
+                // Kranbalk överst + rörlig vagn
+                ctx.fillStyle = '#f59e0b';
+                ctx.fillRect(45, 22, 510, 7);
+                const craneX = 80 + g35State.cranePos * 440;
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillRect(craneX - 18, 18, 36, 15);
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(craneX, 33);
+                ctx.lineTo(craneX, 68);
+                ctx.stroke();
+
+                const activeMod = g35Modules[Math.min(g35State.modulesBuilt, 2)];
+                const aligned = g35State.cranePos >= 0.39 && g35State.cranePos <= 0.61;
+                ctx.fillStyle = aligned ? 'rgba(22, 163, 74, 0.92)' : 'rgba(14, 165, 233, 0.9)';
+                ctx.strokeStyle = aligned ? '#86efac' : '#bae6fd';
+                ctx.beginPath();
+                ctx.roundRect(craneX - 54, 68, 108, 28, 7);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${activeMod.icon} ${activeMod.name}`, craneX, 86);
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+                ctx.beginPath();
+                ctx.roundRect(12, 184, 245, 24, 6);
+                ctx.fill();
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Moduler: ${g35State.modulesBuilt}/3  •  Missar: ${g35State.buildMisses}/3`, 20, 200);
+            } else if (g35State.step === 2) {
+                // Steg 2: Uppfinningssalen inne i Crystal Palace
+                const hall = ctx.createLinearGradient(0, 0, 0, H);
+                hall.addColorStop(0, '#0f2942');
+                hall.addColorStop(1, '#1e293b');
+                ctx.fillStyle = hall;
+                ctx.fillRect(0, 0, W, H);
+
+                // Glastak-mönster i bakgrunden
+                ctx.strokeStyle = 'rgba(125, 211, 252, 0.22)';
+                ctx.lineWidth = 1.5;
+                for (let i = 0; i < 10; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(i * 65, 0);
+                    ctx.lineTo(i * 65, H);
+                    ctx.stroke();
+                }
+
+                const inv = g35Inventions[Math.min(g35State.inventionIdx, g35Inventions.length - 1)];
+
+                // Snurrande maskinkugghjul
+                ctx.save();
+                ctx.translate(155, 118);
+                ctx.rotate(g35State.gearAngle);
+                ctx.strokeStyle = '#fbbf24';
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(0, 0, 38, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                for (let k = 0; k < 8; k++) {
+                    const a = (k * Math.PI) / 4;
+                    ctx.beginPath();
+                    ctx.moveTo(Math.cos(a) * 35, Math.sin(a) * 35);
+                    ctx.lineTo(Math.cos(a) * 46, Math.sin(a) * 46);
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '26px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(inv.icon, 155, 127);
+
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 14px Cinzel, serif';
+                ctx.fillText(`${inv.name} (${g35State.inventionIdx + 1}/3)`, 155, 42);
+
+                // Ångtrycksmätare till höger
+                const barX = 285;
+                const barY = 58;
+                const barW = 275;
+                const barH = 30;
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, barW, barH, 8);
+                ctx.fill();
+
+                // Grön målzon
+                const zLeft = barX + (inv.targetMin / 100) * barW;
+                const zWidth = ((inv.targetMax - inv.targetMin) / 100) * barW;
+                ctx.fillStyle = 'rgba(34, 197, 94, 0.38)';
+                ctx.fillRect(zLeft, barY + 2, zWidth, barH - 4);
+                ctx.strokeStyle = '#4ade80';
+                ctx.strokeRect(zLeft, barY + 2, zWidth, barH - 4);
+
+                // Röd överhettningszon (>88%)
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
+                ctx.fillRect(barX + barW * 0.88, barY + 2, barW * 0.12, barH - 4);
+
+                // Aktuell ångnål
+                const needleX = barX + (g35State.steamLevel / 100) * barW;
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(needleX - 3, barY - 4, 6, barH + 8);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Ångtryck: ${Math.round(g35State.steamLevel)}% (Håll i grön zon)`, barX, 46);
+
+                // Kalibreringsprogress
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.roundRect(barX, 130, barW, 22, 8);
+                ctx.fill();
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.roundRect(barX + 2, 132, Math.max(0, (barW - 4) * (g35State.calibProgress / 100)), 18, 6);
+                ctx.fill();
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillText(`Kalibrering: ${Math.round(g35State.calibProgress)}%  •  Överhettningar: ${g35State.overheats}/3`, barX, 118);
+            } else if (g35State.step === 3) {
+                // Steg 3: Imperiets varuflöde och växling mellan Brittisk fabrik & Crystal Palace
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#0c1b33');
+                bg.addColorStop(1, '#1e293b');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Huvudspår från kolonier -> växel
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.moveTo(20, 112);
+                ctx.lineTo(355, 112);
+                ctx.stroke();
+
+                // Övre spår -> Crystal Palace
+                ctx.strokeStyle = g35State.switchToPalace ? '#38bdf8' : 'rgba(100, 116, 139, 0.45)';
+                ctx.lineWidth = g35State.switchToPalace ? 6 : 3;
+                ctx.beginPath();
+                ctx.moveTo(355, 112);
+                ctx.lineTo(445, 66);
+                ctx.lineTo(575, 66);
+                ctx.stroke();
+
+                // Undre spår -> Brittisk fabrik
+                ctx.strokeStyle = !g35State.switchToPalace ? '#f59e0b' : 'rgba(100, 116, 139, 0.45)';
+                ctx.lineWidth = !g35State.switchToPalace ? 6 : 3;
+                ctx.beginPath();
+                ctx.moveTo(355, 112);
+                ctx.lineTo(445, 162);
+                ctx.lineTo(575, 162);
+                ctx.stroke();
+
+                // Destinationskort till höger
+                ctx.fillStyle = g35State.switchToPalace ? 'rgba(14, 165, 233, 0.28)' : 'rgba(15, 23, 42, 0.78)';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(450, 38, 138, 52, 8);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#e0f2fe';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('🏛️ Crystal Palace', 519, 59);
+                ctx.font = '10px Inter, sans-serif';
+                ctx.fillText('Uppfinningar hit!', 519, 76);
+
+                ctx.fillStyle = !g35State.switchToPalace ? 'rgba(245, 158, 11, 0.28)' : 'rgba(15, 23, 42, 0.78)';
+                ctx.strokeStyle = '#f59e0b';
+                ctx.beginPath();
+                ctx.roundRect(450, 136, 138, 52, 8);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillText('🏭 Brittisk fabrik', 519, 157);
+                ctx.font = '10px Inter, sans-serif';
+                ctx.fillText('Koloniala råvaror hit!', 519, 174);
+
+                // Växelknutpunkt
+                ctx.fillStyle = g35State.switchToPalace ? '#38bdf8' : '#f59e0b';
+                ctx.beginPath();
+                ctx.arc(355, 112, 11, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Lådor på väg
+                for (const c of g35State.crates) {
+                    ctx.fillStyle = c.toPalace ? 'rgba(14, 165, 233, 0.94)' : 'rgba(217, 119, 6, 0.94)';
+                    ctx.strokeStyle = c.toPalace ? '#bae6fd' : '#fde68a';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(c.x - 58, c.branchY - 14, 116, 28, 7);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(c.label, c.x, c.branchY + 4);
+                }
+
+                // Toppstatus
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+                ctx.beginPath();
+                ctx.roundRect(12, 10, 265, 24, 6);
+                ctx.fill();
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Rätt växlat: ${g35State.routedOk}/4  •  Fel: ${g35State.routedBad}/3`, 20, 26);
+            }
+
+            for (const p of g35State.particles) {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            ctx.restore();
+        }
+
+        function renderGame35() {
+            const container = document.getElementById('game-35-container');
+            if (!container) return;
+
+            const step1Done = g35State.step > 1 || g35State.completed;
+            const step2Done = g35State.step > 2 || g35State.completed;
+            const step3Done = g35State.completed;
+
+            const compareBanner = `
+                <div class="g31-compare-grid">
+                    <div class="g31-compare-card old" style="border-left-color:#94a3b8;">
+                        <span class="g31-compare-title">🧱 Före: Traditionellt bygge & hantverk</span>
+                        <ul class="g31-compare-list">
+                            <li>• Handmurat tegel & trä tar <strong>flera år</strong></li>
+                            <li>• Små verkstäder utan kraftfulla maskiner</li>
+                            <li>• Begränsad lokal råvarutillgång</li>
+                        </ul>
+                    </div>
+                    <div class="g31-compare-card new" style="border-left-color:#38bdf8;background:rgba(14,165,233,0.12);">
+                        <span class="g31-compare-title">🏛️ 1851: Crystal Palace (London)</span>
+                        <ul class="g31-compare-list">
+                            <li>${step1Done ? '✅' : '⏳'} Prefabricerat <strong>stål</strong> & <strong>glas</strong> (snabbmonterat)</li>
+                            <li>${step2Done ? '✅' : '⏳'} <strong>"Världens verkstad"</strong> med nya <strong>uppfinningar</strong></li>
+                            <li>${step3Done ? '✅' : '⏳'} Global <strong>imperialism</strong> (råvaror in, varor ut)</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            let instructionHtml = '';
+            let controlsHtml = '';
+            let fbId = 'g35-fb-1';
+            let fbType = g35State.step1Type;
+            let fbMsg = g35State.step1Msg;
+
+            if (g35State.completed) {
+                instructionHtml = `
+                    <strong>🎉 Världsutställningen i Crystal Palace 1851 är öppnad!</strong><br>
+                    Du har rest palatset av prefabricerat <strong>stål</strong> och <strong>glas</strong>, startat Storbritanniens industriella <strong>uppfinningar</strong> och styrt det globala varuflödet där <strong>imperialismen</strong> försåg <strong>"världens verkstad"</strong> med råvaror.
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g35-replay-btn" style="border-color:#38bdf8;">🔄 Spela om Crystal Palace-spelet</button>
+                    </div>
+                `;
+                fbId = 'g35-fb-done';
+                fbType = 'ok';
+                fbMsg = '✅ Använd nu orden <strong>världens verkstad, uppfinningar, stål, glas</strong> och <strong>imperialism</strong> i svarsrutan nedan!';
+            } else if (g35State.step === 1) {
+                const mod = g35Modules[Math.min(g35State.modulesBuilt, 2)];
+                instructionHtml = `
+                    <strong>Steg 1/3 – Bygg Crystal Palace i Hyde Park (Stål & Glas):</strong><br>
+                    Till skillnad från gamla stenhus byggdes Crystal Palace av serietillverkade moduler! Klicka <strong>"🏗️ Släpp modul"</strong> (eller klicka direkt på ritningen) när kranvagnen passerar den gröna byggzonen i mitten för att montera <strong>${mod.icon} ${mod.name}</strong> (${g35State.modulesBuilt}/3).
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g35-drop-btn" style="border-color:#38bdf8;">🏗️ Släpp modul nu!</button>
+                    </div>
+                `;
+                fbId = 'g35-fb-1';
+                fbType = g35State.step1Type || 'info';
+                fbMsg = g35State.step1Msg || '🏗️ Tajma kranen över den gröna zonen för att resa palatset i <strong>stål</strong> och <strong>glas</strong>!';
+            } else if (g35State.step === 2) {
+                const inv = g35Inventions[Math.min(g35State.inventionIdx, g35Inventions.length - 1)];
+                instructionHtml = `
+                    <strong>Steg 2/3 – Kalibrera "Världens verkstad" (Uppfinningar):</strong><br>
+                    Storbritannien leder världens industri! Håll ångtrycket inom det <strong>gröna fältet</strong> för <strong>${inv.icon} ${inv.name}</strong> (${g35State.inventionIdx + 1}/3). Akta så att pannan inte överhettas!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g35-steam-up-btn" style="border-color:#38bdf8;">🔥 Pumpa ånga (+14%)</button>
+                        <button type="button" class="g27-btn" id="g35-steam-down-btn" style="border-color:#94a3b8;">❄️ Släpp ut tryck (-14%)</button>
+                    </div>
+                `;
+                fbId = 'g35-fb-2';
+                fbType = g35State.step2Type || 'info';
+                fbMsg = g35State.step2Msg || `⚙️ Pumpa lagom med ånga så att <strong>${inv.name}</strong> kalibreras till 100%!`;
+            } else {
+                instructionHtml = `
+                    <strong>Steg 3/3 – Imperiets handelsväxel (Imperialism & Export):</strong><br>
+                    Lådor rullar från imperiets hamnar! Klicka på växelknappen (eller direkt på banan) för att skicka <strong>koloniala råvaror</strong> (bomull, te, rågummi) till <strong>🏭 Brittisk fabrik</strong> och <strong>färdiga uppfinningar</strong> till <strong>🏛️ Crystal Palace</strong> (${g35State.routedOk}/4).
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g35-switch-btn" style="border-color:${g35State.switchToPalace ? '#38bdf8' : '#f59e0b'};">
+                            🔀 Aktiv växel: ${g35State.switchToPalace ? '🏛️ Crystal Palace (Uppfinningar)' : '🏭 Brittisk fabrik (Råvaror)'}
+                        </button>
+                    </div>
+                `;
+                fbId = 'g35-fb-3';
+                fbType = g35State.step3Type || 'info';
+                fbMsg = g35State.step3Msg || '🚢 Växla spår i tid innan varje låda når knutpunkten!';
+            }
+
+            container.innerHTML = `
+                <div class="g27-header">
+                    <span class="g27-title">🏛️ VÄRLDSUTSTÄLLNINGEN 1851: CRYSTAL PALACE</span>
+                    <span class="g27-badge">${g35State.completed ? '✅ Klar (+25 🪙)' : `Steg ${g35State.step}/3`}</span>
+                </div>
+                ${compareBanner}
+                <div class="g27-instruction">${instructionHtml}</div>
+                <div class="g35-canvas-wrap">
+                    <canvas id="g35-canvas" width="600" height="220"></canvas>
+                </div>
+                ${controlsHtml}
+                <div class="g27-feedback ${fbType}" id="${fbId}">${fbMsg}</div>
+            `;
+
+            bindGame35Events();
+            drawG35Canvas(performance.now() / 1000);
+        }
+
+        function bindGame35Events() {
+            const container = document.getElementById('game-35-container');
+            if (!container) return;
+
+            const canvas = document.getElementById('g35-canvas');
+            if (canvas) {
+                canvas.addEventListener('click', () => {
+                    if (g35State.step === 1 && !g35State.completed) {
+                        triggerG35CraneDrop();
+                    } else if (g35State.step === 3 && !g35State.completed) {
+                        g35State.switchToPalace = !g35State.switchToPalace;
+                        const swBtn = document.getElementById('g35-switch-btn');
+                        if (swBtn) {
+                            swBtn.style.borderColor = g35State.switchToPalace ? '#38bdf8' : '#f59e0b';
+                            swBtn.textContent = `🔀 Aktiv växel: ${g35State.switchToPalace ? '🏛️ Crystal Palace (Uppfinningar)' : '🏭 Brittisk fabrik (Råvaror)'}`;
+                        }
+                    }
+                });
+            }
+
+            const dropBtn = document.getElementById('g35-drop-btn');
+            if (dropBtn) {
+                dropBtn.addEventListener('click', triggerG35CraneDrop);
+            }
+
+            const steamUpBtn = document.getElementById('g35-steam-up-btn');
+            if (steamUpBtn) {
+                steamUpBtn.addEventListener('click', () => {
+                    if (g35State.step !== 2 || g35State.completed || g35State.transitionTimer) return;
+                    g35State.steamLevel = Math.min(100, g35State.steamLevel + 14);
+                });
+            }
+
+            const steamDownBtn = document.getElementById('g35-steam-down-btn');
+            if (steamDownBtn) {
+                steamDownBtn.addEventListener('click', () => {
+                    if (g35State.step !== 2 || g35State.completed || g35State.transitionTimer) return;
+                    g35State.steamLevel = Math.max(5, g35State.steamLevel - 14);
+                });
+            }
+
+            const switchBtn = document.getElementById('g35-switch-btn');
+            if (switchBtn) {
+                switchBtn.addEventListener('click', () => {
+                    if (g35State.step !== 3 || g35State.completed) return;
+                    g35State.switchToPalace = !g35State.switchToPalace;
+                    switchBtn.style.borderColor = g35State.switchToPalace ? '#38bdf8' : '#f59e0b';
+                    switchBtn.textContent = `🔀 Aktiv växel: ${g35State.switchToPalace ? '🏛️ Crystal Palace (Uppfinningar)' : '🏭 Brittisk fabrik (Råvaror)'}`;
+                });
+            }
+
+            const replayBtn = document.getElementById('g35-replay-btn');
+            if (replayBtn) {
+                replayBtn.addEventListener('click', () => {
+                    resetG35Progress();
+                    renderGame35();
+                    startG35Loop();
+                });
+            }
+        }
+
         function openQuestionModal(city) {
             currentModalCity = city;
             bgBlurred = false;
@@ -7885,6 +8740,16 @@
                 g34Box.style.display = 'none';
             }
 
+            const g35Box = document.getElementById('game-35-container');
+            stopG35Timer();
+            if (city.id === 35 && g35Box) {
+                g35Box.style.display = 'block';
+                renderGame35();
+                startG35Loop();
+            } else if (g35Box) {
+                g35Box.style.display = 'none';
+            }
+
             document.getElementById('modal-question').textContent = city.question;
             document.getElementById('answer-input').value = '';
             const fb = document.getElementById('feedback-area');
@@ -7939,6 +8804,7 @@
             stopG32Timer();
             stopG33Timer();
             stopG34Timer();
+            stopG35Timer();
             document.getElementById('question-modal').classList.remove('open');
         });
 
