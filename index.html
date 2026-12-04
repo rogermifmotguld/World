@@ -2542,6 +2542,79 @@
             color: #fde68a;
         }
 
+        .auth-email-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: left;
+            margin-bottom: 14px;
+        }
+
+        .auth-input-label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #fde68a;
+            margin-bottom: 4px;
+        }
+
+        .auth-text-input {
+            width: 100%;
+            background: #0b1220;
+            border: 1.5px solid rgba(251, 191, 36, 0.5);
+            border-radius: 12px;
+            padding: 11px 13px;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.95rem;
+            user-select: text;
+            -webkit-user-select: text;
+            pointer-events: auto;
+        }
+
+        .auth-text-input:focus {
+            outline: none;
+            border-color: #fbbf24;
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
+        }
+
+        .auth-submit-btn {
+            width: 100%;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #052e16;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.12s ease, filter 0.12s ease;
+        }
+
+        .auth-submit-btn:hover {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 12px 0;
+            color: #94a3b8;
+            font-size: 0.76rem;
+            font-weight: 600;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(148, 163, 184, 0.28);
+        }
+
         .auth-status-box {
             margin-top: 12px;
             padding: 10px 12px;
@@ -3125,9 +3198,11 @@
             <div class="summary-list" id="summary-preview-list"></div>
 
             <div class="modal-actions">
-                <button class="action-btn submit" id="confirm-send-summary-btn">✉️ Bekräfta &amp; skicka e-post nu</button>
-                <button class="action-btn submit" id="reauth-send-btn" style="display:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;">🔐 Förnya inloggning &amp; skicka</button>
+                <button class="action-btn submit" id="confirm-send-summary-btn">✉️ Skicka direkt via Gmail</button>
+                <button class="action-btn submit" id="reauth-send-btn" style="display:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;">🔐 Förnya Gmail-behörighet &amp; skicka</button>
+                <a class="action-btn" id="mailto-summary-link" href="#" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">📨 Öppna i e-postapp</a>
                 <button class="action-btn" id="copy-summary-btn">📋 Kopiera text</button>
+                <button class="action-btn" id="download-summary-btn">💾 Ladda ner (.txt)</button>
                 <button class="action-btn" id="summary-continue-btn">Fortsätt spela</button>
             </div>
         </div>
@@ -3137,22 +3212,31 @@
     <div id="auth-gate-overlay" class="open" role="dialog" aria-modal="true" aria-labelledby="auth-gate-title">
         <div class="auth-gate-card">
             <span class="auth-gate-badge">Revolutionsresan • 60-minutersutmaning</span>
-            <h1 class="auth-gate-title" id="auth-gate-title">🧭 Logga in för att starta</h1>
+            <h1 class="auth-gate-title" id="auth-gate-title">🧭 Logga in med din mail</h1>
             <p class="auth-gate-sub">
-                Alla som öppnar länken behöver logga in med sin e-postadress innan resan på världskartan börjar.
+                Alla som öppnar länken måste logga in med sin e-postadress innan resan på världskartan börjar.
             </p>
             <div class="auth-gate-steps">
-                <div>1. <strong>Logga in med din e-post</strong> via Google-kontot nedan.</div>
-                <div>2. <strong>Svara på frågor i 60 minuter</strong> — en nedräkning startar automatiskt och sparar alla dina svar.</div>
-                <div>3. <strong>Få komplett sammanfattning:</strong> När 60 minuter har gått sammanställs varje besvarad fråga (bakgrund, fråga, facit och ditt svar) för utskick till <strong>din mailadress</strong> samt kopia till <strong>roger.ferbe@kunskapscompaniet.se</strong>.</div>
+                <div>1. <strong>Skriv in din e-postadress</strong> nedan (eller logga in med Google).</div>
+                <div>2. <strong>Svara på frågor i 60 minuter</strong> — timern startar automatiskt och sparar alla dina svar.</div>
+                <div>3. <strong>Komplett sammanfattning:</strong> När 60 minuter har gått sammanställs varje besvarad fråga (bakgrund, fråga, facit och ditt svar) för utskick till <strong>din mailadress</strong> samt kopia till <strong>roger.ferbe@kunskapscompaniet.se</strong>.</div>
             </div>
 
-            <div id="auth-loading-state" class="auth-loading-row">
-                <span class="auth-spinner"></span>
-                <span>Förbereder säker inloggning...</span>
-            </div>
+            <form id="email-login-form" class="auth-email-form" novalidate>
+                <div>
+                    <label class="auth-input-label" for="login-email-input">Din e-postadress (obligatorisk)</label>
+                    <input type="email" id="login-email-input" class="auth-text-input" placeholder="t.ex. fornamn.efternamn@edu.kunskapscompaniet.se" autocomplete="email" required>
+                </div>
+                <div>
+                    <label class="auth-input-label" for="login-name-input">Ditt namn (valfritt)</label>
+                    <input type="text" id="login-name-input" class="auth-text-input" placeholder="För- och efternamn" autocomplete="name">
+                </div>
+                <button type="submit" class="auth-submit-btn" id="email-signin-submit-btn">🚀 Logga in &amp; starta 60-minuterspasset</button>
+            </form>
 
-            <div id="auth-signin-actions" style="display:none;">
+            <div class="auth-divider">eller</div>
+
+            <div id="auth-signin-actions">
                 <button type="button" class="gsi-material-button" id="google-signin-btn">
                     <div class="gsi-material-button-state"></div>
                     <div class="gsi-material-button-content-wrapper">
@@ -3165,7 +3249,7 @@
                                 <path fill="none" d="M0 0h48v48H0z"></path>
                             </svg>
                         </div>
-                        <span class="gsi-material-button-contents">Logga in med Google (e-post)</span>
+                        <span class="gsi-material-button-contents">Logga in med Google</span>
                     </div>
                 </button>
             </div>
@@ -22503,11 +22587,25 @@
                 }).join('');
             }
 
+            const mailtoEl = document.getElementById('mailto-summary-link');
+            if (mailtoEl) {
+                const subject = `Revolutionsresan – Sammanfattning av svar (${entries.length} frågor) – ${currentUserEmail}`;
+                const fullText = buildPlainTextSummary();
+                const bodyForMailto = fullText.length > 1550
+                    ? fullText.slice(0, 1500) + '\n\n[Sammanfattningen är lång – klicka på "Kopiera text" i spelet och klistra in hela texten här om något kapades.]'
+                    : fullText;
+                mailtoEl.href = `mailto:${encodeURIComponent(currentUserEmail)}?cc=${encodeURIComponent(TEACHER_COPY_EMAIL)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyForMailto)}`;
+            }
+
             document.getElementById('summary-send-modal').classList.add('open');
         }
 
         async function executeSummaryEmailSend(forceRefreshToken = false) {
-            if (!currentUserEmail || !window.__revAuth) return;
+            if (!currentUserEmail) return;
+            if (!window.__revAuth) {
+                setSummaryStatus('error', '⚠️ Gmail-tjänsten laddas fortfarande eller blockeras av webbläsaren. Använd <strong>📨 Öppna i e-postapp</strong> eller <strong>📋 Kopiera text</strong> nedan.');
+                return;
+            }
             const confirmBtn = document.getElementById('confirm-send-summary-btn');
             const reauthBtn = document.getElementById('reauth-send-btn');
             confirmBtn.disabled = true;
@@ -22545,10 +22643,10 @@
                 if (err && (err.code === 'TOKEN_EXPIRED' || err.code === 'NO_TOKEN')) {
                     confirmBtn.style.display = 'none';
                     reauthBtn.style.display = 'inline-flex';
-                    setSummaryStatus('error', '⚠️ Din tillfälliga Gmail-behörighet har gått ut (normalt efter 60 minuter). Klicka på <strong>🔐 Förnya inloggning &amp; skicka</strong> nedan — alla dina sparade svar finns kvar.');
+                    setSummaryStatus('error', '⚠️ Din tillfälliga Gmail-behörighet har gått ut (normalt efter 60 minuter). Klicka på <strong>🔐 Förnya Gmail-behörighet &amp; skicka</strong>, eller använd <strong>📨 Öppna i e-postapp</strong> / <strong>📋 Kopiera text</strong>.');
                 } else {
                     const detail = err && err.message ? err.message : 'Okänt fel vid e-postutskick.';
-                    setSummaryStatus('error', `❌ Kunde inte skicka e-post: ${escapeHtml(detail)}. Kontrollera att du godkände Gmail-behörigheten eller kopiera texten med knappen nedan.`);
+                    setSummaryStatus('error', `❌ Direktutskick via Gmail blockerades (${escapeHtml(detail)}). Du kan direkt klicka på <strong>📨 Öppna i e-postapp</strong> eller <strong>📋 Kopiera text</strong> / <strong>💾 Ladda ner (.txt)</strong> nedan för att skicka till dig själv och ${escapeHtml(TEACHER_COPY_EMAIL)}.`);
                 }
             }
         }
@@ -22576,9 +22674,60 @@
                 showToast('Kunde inte kopiera automatiskt.');
             }
         });
+        document.getElementById('download-summary-btn').addEventListener('click', () => {
+            const text = buildPlainTextSummary();
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `revolutionsresan-sammanfattning-${(currentUserEmail || 'elev').replace(/[^a-z0-9]/gi, '_')}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('💾 Sammanfattningen laddades ner!');
+        });
+
+        const ACTIVE_SESSION_KEY = 'revolutionsresan_v9_6_active_session';
+
+        function saveStoredEmailSession(email, displayName = '', method = 'email') {
+            try {
+                localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify({
+                    email: String(email || '').trim().toLowerCase(),
+                    displayName: String(displayName || '').trim(),
+                    method
+                }));
+            } catch (e) {}
+        }
+
+        function getStoredEmailSession() {
+            try {
+                const raw = localStorage.getItem(ACTIVE_SESSION_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed.email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(parsed.email.trim())) {
+                    return {
+                        email: parsed.email.trim().toLowerCase(),
+                        displayName: parsed.displayName || '',
+                        method: parsed.method || 'email'
+                    };
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        function clearStoredEmailSession() {
+            try {
+                localStorage.removeItem(ACTIVE_SESSION_KEY);
+            } catch (e) {}
+        }
 
         function activateUserSession(user) {
-            currentUserEmail = user.email;
+            const normalizedEmail = String(user.email || '').trim().toLowerCase();
+            if (!normalizedEmail) return;
+            const alreadySameUser = currentUserEmail === normalizedEmail;
+
+            currentUserEmail = normalizedEmail;
             currentUserName = user.displayName || '';
             state = loadStateForUser(currentUserEmail);
             if (!state.sessionStartMs) {
@@ -22609,7 +22758,7 @@
                 state.summaryExpiredPrompted = true;
                 saveState();
                 openSummaryModal(true);
-            } else {
+            } else if (!alreadySameUser) {
                 showToast(`Välkommen ${currentUserEmail}! 60-minutersrundan är igång.`);
             }
         }
@@ -22637,38 +22786,66 @@
             }
         }
 
+        document.getElementById('email-login-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const emailInput = document.getElementById('login-email-input');
+            const nameInput = document.getElementById('login-name-input');
+            const email = (emailInput.value || '').trim().toLowerCase();
+            const name = (nameInput.value || '').trim();
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+                setAuthError('Skriv in en giltig e-postadress (t.ex. namn@edu.kunskapscompaniet.se).');
+                emailInput.focus();
+                return;
+            }
+
+            setAuthError('');
+            saveStoredEmailSession(email, name, 'email');
+            activateUserSession({ email, displayName: name });
+        });
+
         window.addEventListener('rev-auth-changed', e => {
             const detail = e.detail || {};
-            const loadingEl = document.getElementById('auth-loading-state');
-            const actionsEl = document.getElementById('auth-signin-actions');
-            if (loadingEl) loadingEl.style.display = 'none';
-            if (actionsEl) actionsEl.style.display = 'block';
-
             if (detail.initError) {
-                setAuthError(detail.initError);
-                deactivateUserSession();
+                if (!getStoredEmailSession() && !currentUserEmail) {
+                    // Visa inte blockerat fel innan användaren själv trycker på Google-knappen
+                }
                 return;
             }
 
             if (detail.user && detail.user.email) {
                 setAuthError('');
+                saveStoredEmailSession(detail.user.email, detail.user.displayName || '', 'google');
                 activateUserSession(detail.user);
             } else {
-                deactivateUserSession();
+                const stored = getStoredEmailSession();
+                if (stored) {
+                    activateUserSession(stored);
+                } else {
+                    deactivateUserSession();
+                }
             }
         });
 
         document.getElementById('google-signin-btn').addEventListener('click', async () => {
-            if (!window.__revAuth) return;
+            if (!window.__revAuth) {
+                setAuthError('Google-inloggning är inte redo än. Skriv in din e-postadress i fältet ovan för att logga in direkt!');
+                return;
+            }
             const btn = document.getElementById('google-signin-btn');
             btn.disabled = true;
             setAuthError('');
             try {
-                await window.__revAuth.signIn();
+                const user = await window.__revAuth.signIn();
+                if (user && user.email) {
+                    saveStoredEmailSession(user.email, user.displayName || '', 'google');
+                    activateUserSession(user);
+                }
             } catch (err) {
-                const msg = (err && err.code === 'auth/popup-closed-by-user')
-                    ? 'Inloggningsfönstret stängdes innan inloggningen slutfördes. Försök igen.'
-                    : `Inloggning misslyckades: ${(err && err.message) ? err.message : 'Okänt fel'}`;
+                const code = err && err.code ? err.code : '';
+                const msg = code === 'auth/popup-closed-by-user'
+                    ? 'Google-fönstret stängdes innan inloggningen blev klar. Du kan även skriva in din e-postadress i fältet ovan.'
+                    : `Google-inloggning gick inte (${(err && err.message) ? err.message : 'okänt fel'}). Skriv in din e-postadress i fältet ovan istället så startar spelet direkt!`;
                 setAuthError(msg);
             } finally {
                 btn.disabled = false;
@@ -22676,21 +22853,27 @@
         });
 
         document.getElementById('logout-btn').addEventListener('click', async () => {
-            if (!window.__revAuth) return;
-            try {
-                await window.__revAuth.signOut();
-            } catch (err) {
-                showToast('Kunde inte logga ut just nu.');
+            clearStoredEmailSession();
+            if (window.__revAuth) {
+                try {
+                    await window.__revAuth.signOut();
+                } catch (err) {}
             }
+            deactivateUserSession();
         });
 
-        // Starta UI och huvudloop
-        updateHudStats();
-        updateTimerDisplay();
-        buildEraBar();
-        setActiveEra(state.activeEra || 'all');
-        document.getElementById('map-style-btn').textContent = (MAP_STYLES[state.mapStyle] || MAP_STYLES.voyager).label;
-        document.getElementById('toggle-routes-btn').textContent = state.routeMode === 'era' ? '〰️ Linjer: Epok' : '〰️ Linjer: Av';
+        // Starta UI och huvudloop (aktivera ev. tidigare inloggad e-post direkt)
+        const initialStoredSession = getStoredEmailSession();
+        if (initialStoredSession) {
+            activateUserSession(initialStoredSession);
+        } else {
+            updateHudStats();
+            updateTimerDisplay();
+            buildEraBar();
+            setActiveEra(state.activeEra || 'all');
+            document.getElementById('map-style-btn').textContent = (MAP_STYLES[state.mapStyle] || MAP_STYLES.voyager).label;
+            document.getElementById('toggle-routes-btn').textContent = state.routeMode === 'era' ? '〰️ Linjer: Epok' : '〰️ Linjer: Av';
+        }
 
         let lastTime = performance.now();
         function gameLoop(now) {
@@ -22719,12 +22902,15 @@
         let auth = null;
         let currentUser = null;
         let cachedAccessToken = null; // Lagras enbart i RAM-minne, aldrig i localStorage/sessionStorage
+        let cachedHasGmailSend = false;
 
-        function createGoogleProvider(loginHintEmail = '') {
+        function createGoogleProvider(loginHintEmail = '', includeGmailSend = false) {
             const provider = new GoogleAuthProvider();
-            provider.addScope('https://www.googleapis.com/auth/gmail.send');
             provider.addScope('https://www.googleapis.com/auth/userinfo.email');
-            const params = { prompt: loginHintEmail ? 'consent' : 'select_account' };
+            if (includeGmailSend) {
+                provider.addScope('https://www.googleapis.com/auth/gmail.send');
+            }
+            const params = { prompt: includeGmailSend ? 'consent' : 'select_account' };
             if (loginHintEmail) params.login_hint = loginHintEmail;
             provider.setCustomParameters(params);
             return provider;
@@ -22785,34 +22971,32 @@
 
         window.__revAuth = {
             getCurrentUser: () => currentUser,
-            hasToken: () => Boolean(cachedAccessToken),
+            hasToken: () => Boolean(cachedAccessToken && cachedHasGmailSend),
             signIn: async () => {
                 if (!auth) throw new Error('Autentisering är inte initierad.');
-                const result = await signInWithPopup(auth, createGoogleProvider());
-                const cred = GoogleAuthProvider.credentialFromResult(result);
-                if (cred && cred.accessToken) {
-                    cachedAccessToken = cred.accessToken;
-                }
+                const result = await signInWithPopup(auth, createGoogleProvider('', false));
                 return result.user;
             },
             refreshToken: async (loginHintEmail = '') => {
                 if (!auth) throw new Error('Autentisering är inte initierad.');
-                const result = await signInWithPopup(auth, createGoogleProvider(loginHintEmail));
+                const result = await signInWithPopup(auth, createGoogleProvider(loginHintEmail, true));
                 const cred = GoogleAuthProvider.credentialFromResult(result);
                 if (!cred || !cred.accessToken) {
                     throw new Error('Kunde inte hämta Gmail-behörighet.');
                 }
                 cachedAccessToken = cred.accessToken;
+                cachedHasGmailSend = true;
                 return result.user;
             },
             signOut: async () => {
                 cachedAccessToken = null;
+                cachedHasGmailSend = false;
                 if (auth) {
                     await signOut(auth);
                 }
             },
             sendEmail: async ({ to, cc, subject, htmlBody, textBody }) => {
-                if (!cachedAccessToken) {
+                if (!cachedAccessToken || !cachedHasGmailSend) {
                     const err = new Error('Ingen aktiv Gmail-behörighet.');
                     err.code = 'NO_TOKEN';
                     throw err;
@@ -22829,6 +23013,7 @@
 
                 if (res.status === 401 || res.status === 403) {
                     cachedAccessToken = null;
+                    cachedHasGmailSend = false;
                     const err = new Error('Gmail-behörigheten har löpt ut eller saknas.');
                     err.code = 'TOKEN_EXPIRED';
                     throw err;
@@ -22863,6 +23048,7 @@
                     } else {
                         currentUser = null;
                         cachedAccessToken = null;
+                        cachedHasGmailSend = false;
                     }
                     window.dispatchEvent(new CustomEvent('rev-auth-changed', {
                         detail: { user: currentUser }
