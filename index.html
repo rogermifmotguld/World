@@ -1954,6 +1954,74 @@
             cursor: pointer;
             touch-action: manipulation;
         }
+
+        /* =====================================================================
+           INBÄDDAT MINISPEL FÖR FRÅGA 37: LOWELL-FABRIKERNA I NEW ENGLAND
+           Med utvecklad HTML5 Canvas 2D-grafik
+           ===================================================================== */
+        #game-37-container {
+            display: none;
+            background: linear-gradient(160deg, rgba(44, 24, 34, 0.98), rgba(15, 23, 42, 0.99));
+            border: 1px solid rgba(244, 114, 182, 0.55);
+            border-left: 4px solid #ec4899;
+            border-radius: 14px;
+            padding: 14px 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+        }
+
+        .g37-canvas-wrap {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(244, 114, 182, 0.42);
+            background: #140f1d;
+            margin-bottom: 9px;
+            box-shadow: inset 0 0 24px rgba(236, 72, 153, 0.16);
+        }
+
+        #g37-canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 600 / 220;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        /* =====================================================================
+           INBÄDDAT MINISPEL FÖR FRÅGA 38: PITTSBURGH (CARNEGIE & STÅL)
+           Med utvecklad HTML5 Canvas 2D-grafik
+           ===================================================================== */
+        #game-38-container {
+            display: none;
+            background: linear-gradient(160deg, rgba(46, 22, 16, 0.98), rgba(15, 23, 42, 0.99));
+            border: 1px solid rgba(251, 146, 60, 0.58);
+            border-left: 4px solid #f97316;
+            border-radius: 14px;
+            padding: 14px 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+        }
+
+        .g38-canvas-wrap {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(251, 146, 60, 0.45);
+            background: #1a100c;
+            margin-bottom: 9px;
+            box-shadow: inset 0 0 24px rgba(249, 115, 22, 0.18);
+        }
+
+        #g38-canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 600 / 220;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
     </style>
 </head>
 <body>
@@ -2083,6 +2151,12 @@
 
             <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 36 (Rochdale 1844 – Kooperationen) -->
             <div id="game-36-container" aria-label="Interaktivt minispel för fråga 36"></div>
+
+            <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 37 (Lowell-fabrikerna i New England) -->
+            <div id="game-37-container" aria-label="Interaktivt minispel för fråga 37"></div>
+
+            <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 38 (Pittsburgh – Andrew Carnegie & stålindustrin) -->
+            <div id="game-38-container" aria-label="Interaktivt minispel för fråga 38"></div>
 
             <!-- Själva frågan -->
             <div class="question-box">
@@ -4209,7 +4283,9 @@
             g33Done: false,
             g34Done: false,
             g35Done: false,
-            g36Done: false
+            g36Done: false,
+            g37Done: false,
+            g38Done: false
         };
 
         let state = { ...defaultState };
@@ -9526,6 +9602,1472 @@
             }
         }
 
+        // =====================================================================
+        // MINISPEL FÖR FRÅGA 37: LOWELL-FABRIKERNA I NEW ENGLAND – CANVAS 2D
+        // =====================================================================
+        const g37State = {
+            step: 1,
+            completed: false,
+            rafId: null,
+            transitionTimer: null,
+            lastTime: 0,
+            // Steg 1: Unga kvinnor från New England till Lowells textilfabriker (3 banor)
+            guideLane: 1,
+            walkers: [],
+            spawnTimer1: 0.3,
+            recruited: 0,
+            contractHits: 0,
+            step1Msg: '',
+            step1Type: '',
+            // Steg 2: 12-14 timmars arbetsdag i bullrig textilfabrik (3 vävstolar)
+            loomShuttles: [0.2, 0.5, 0.8],
+            loomDirs: [1, -1, 1],
+            loomJammed: [false, false, false],
+            jamTimer: 0.7,
+            hourProgress: 5, // 05:00 till 19:00 (14 timmar)
+            fixesDone: 0,
+            jamMisses: 0,
+            step2Msg: '',
+            step2Type: '',
+            // Steg 3: Strejk ("Turn Out!") förbi fabriksägaren
+            rallyPos: 0.15,
+            rallyDir: 1,
+            bossX: 0.78,
+            bossDir: -1,
+            strikersRallied: 0,
+            strikeMisses: 0,
+            step3Msg: '',
+            step3Type: '',
+            particles: []
+        };
+
+        function stopG37Timer() {
+            if (g37State.rafId) {
+                cancelAnimationFrame(g37State.rafId);
+                g37State.rafId = null;
+            }
+            if (g37State.transitionTimer) {
+                clearTimeout(g37State.transitionTimer);
+                g37State.transitionTimer = null;
+            }
+        }
+
+        function resetG37Progress() {
+            stopG37Timer();
+            g37State.step = 1;
+            g37State.completed = false;
+            g37State.guideLane = 1;
+            g37State.walkers = [];
+            g37State.spawnTimer1 = 0.3;
+            g37State.recruited = 0;
+            g37State.contractHits = 0;
+            g37State.step1Msg = '';
+            g37State.step1Type = '';
+            g37State.loomShuttles = [0.2, 0.5, 0.8];
+            g37State.loomDirs = [1, -1, 1];
+            g37State.loomJammed = [false, false, false];
+            g37State.jamTimer = 0.7;
+            g37State.hourProgress = 5;
+            g37State.fixesDone = 0;
+            g37State.jamMisses = 0;
+            g37State.step2Msg = '';
+            g37State.step2Type = '';
+            g37State.rallyPos = 0.15;
+            g37State.rallyDir = 1;
+            g37State.bossX = 0.78;
+            g37State.bossDir = -1;
+            g37State.strikersRallied = 0;
+            g37State.strikeMisses = 0;
+            g37State.step3Msg = '';
+            g37State.step3Type = '';
+            g37State.particles = [];
+        }
+
+        function spawnG37Particles(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 25 + Math.random() * 68;
+                g37State.particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 16,
+                    life: 0.55 + Math.random() * 0.4,
+                    maxLife: 0.95,
+                    color,
+                    r: 2 + Math.random() * 2.5
+                });
+            }
+        }
+
+        function updateG37FeedbackDom(id, type, html) {
+            const el = document.getElementById(id);
+            if (el && html) {
+                el.className = `g27-feedback ${type || 'info'}`;
+                el.innerHTML = html;
+            }
+        }
+
+        function startG37Loop() {
+            stopG37Timer();
+            g37State.lastTime = performance.now();
+
+            function tick(now) {
+                const box = document.getElementById('game-37-container');
+                if (!box || box.style.display === 'none') {
+                    stopG37Timer();
+                    return;
+                }
+                const dt = Math.min(0.05, (now - g37State.lastTime) / 1000);
+                g37State.lastTime = now;
+
+                updateG37Simulation(dt);
+                drawG37Canvas(now / 1000);
+
+                g37State.rafId = requestAnimationFrame(tick);
+            }
+            g37State.rafId = requestAnimationFrame(tick);
+        }
+
+        function triggerG37FixLoom(laneIdx) {
+            if (g37State.completed || g37State.step !== 2 || g37State.transitionTimer) return;
+            if (!g37State.loomJammed[laneIdx]) {
+                g37State.step2Type = 'info';
+                g37State.step2Msg = `ℹ️ Vävstol ${laneIdx + 1} går redan – klicka på en <strong>röd vävstol med trådbrott</strong>!`;
+                updateG37FeedbackDom('g37-fb-2', g37State.step2Type, g37State.step2Msg);
+                return;
+            }
+            g37State.loomJammed[laneIdx] = false;
+            g37State.fixesDone++;
+            g37State.hourProgress = Math.min(19, 5 + (g37State.fixesDone / 5) * 14);
+            spawnG37Particles(300, 62 + laneIdx * 52, '#4ade80', 14);
+
+            if (g37State.fixesDone >= 5) {
+                g37State.loomJammed = [false, false, false];
+                g37State.step2Type = 'ok';
+                g37State.step2Msg = '⏰ <strong>Kl. 19:00 – 14 timmars lång arbetsdag avslutad!</strong> Men ägarna sänker ändå lönerna med 15 %! Nu reser sig kvinnorna till <strong>strejk</strong>!';
+                updateG37FeedbackDom('g37-fb-2', g37State.step2Type, g37State.step2Msg);
+                g37State.transitionTimer = setTimeout(() => {
+                    g37State.transitionTimer = null;
+                    g37State.step = 3;
+                    renderGame37();
+                    startG37Loop();
+                }, 1450);
+            } else {
+                g37State.step2Type = 'ok';
+                g37State.step2Msg = `🧵 <strong>Vävstol ${laneIdx + 1} lagad (${g37State.fixesDone}/5)!</strong> Klockan är nu ${String(Math.floor(g37State.hourProgress)).padStart(2, '0')}:00 i de bullriga <strong>textilfabrikerna</strong>...`;
+                updateG37FeedbackDom('g37-fb-2', g37State.step2Type, g37State.step2Msg);
+            }
+        }
+
+        function triggerG37StrikeRally() {
+            if (g37State.completed || g37State.step !== 3 || g37State.transitionTimer) return;
+            const inGreen = g37State.rallyPos >= 0.36 && g37State.rallyPos <= 0.64;
+            const bossBlocking = Math.abs(g37State.bossX - 0.5) < 0.14;
+
+            if (inGreen && !bossBlocking) {
+                g37State.strikersRallied++;
+                spawnG37Particles(300, 120, '#f472b6', 18);
+                g37State.step3Type = 'ok';
+                g37State.step3Msg = `✊ <strong>Avdelning ${g37State.strikersRallied}/4 tågade ut i strejk!</strong> "Turn Out!" ekar genom Lowell!`;
+                updateG37FeedbackDom('g37-fb-3', g37State.step3Type, g37State.step3Msg);
+
+                if (g37State.strikersRallied >= 4) {
+                    g37State.completed = true;
+                    if (!state.g37Done) {
+                        state.g37Done = true;
+                        state.coins += 25;
+                        saveState();
+                        updateHudStats();
+                        showToast('✊ Lowell-strejken genomförd! +25 bonusmynt!');
+                    }
+                    renderGame37();
+                }
+            } else {
+                g37State.strikeMisses++;
+                spawnG37Particles(300, 145, '#ef4444', 12);
+                g37State.step3Type = 'info';
+                if (g37State.strikeMisses >= 3) {
+                    g37State.strikersRallied = 0;
+                    g37State.strikeMisses = 0;
+                    g37State.step3Msg = '🎩 <strong>Fabriksägaren stoppade strejkmötet (3 missar)!</strong> Tajma den gröna zonen när 🎩 Direktören har gått åt sidan!';
+                } else if (bossBlocking) {
+                    g37State.step3Msg = `🎩 <strong>Direktören blockerade porten (${g37State.strikeMisses}/3)!</strong> Vänta tills 🎩 går bort från mitten!`;
+                } else {
+                    g37State.step3Msg = `⚠️ <strong>Utanför solidaritetszonen (${g37State.strikeMisses}/3)!</strong> Tryck när markören är inne i den gröna zonen!`;
+                }
+                updateG37FeedbackDom('g37-fb-3', g37State.step3Type, g37State.step3Msg);
+            }
+        }
+
+        function updateG37Simulation(dt) {
+            g37State.particles = g37State.particles.filter(p => {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 60 * dt;
+                p.life -= dt;
+                return p.life > 0;
+            });
+
+            if (g37State.completed) return;
+
+            if (g37State.step === 1 && !g37State.transitionTimer) {
+                g37State.spawnTimer1 -= dt;
+                if (g37State.spawnTimer1 <= 0 && g37State.walkers.length < 3) {
+                    g37State.spawnTimer1 = 1.15;
+                    const isWorker = Math.random() < 0.65;
+                    const goodLabels = ['👩‍🌾 Bonddotter', '🧳 Till internat', '🧵 Ny arbeterska'];
+                    const badLabels = ['📜 Straffkontrakt', '💸 Bötesskuld'];
+                    g37State.walkers.push({
+                        lane: Math.floor(Math.random() * 3),
+                        x: 24,
+                        vx: 118 + g37State.recruited * 10,
+                        good: isWorker,
+                        label: isWorker
+                            ? goodLabels[Math.floor(Math.random() * goodLabels.length)]
+                            : badLabels[Math.floor(Math.random() * badLabels.length)]
+                    });
+                }
+
+                const nextWalkers = [];
+                for (const w of g37State.walkers) {
+                    w.x += w.vx * dt;
+                    if (w.x >= 435) {
+                        if (w.lane === g37State.guideLane) {
+                            if (w.good) {
+                                g37State.recruited++;
+                                spawnG37Particles(445, 50 + w.lane * 56, '#4ade80', 14);
+                                g37State.step1Type = 'ok';
+                                g37State.step1Msg = `👩‍🌾 <strong>Ung kvinna från New England välkomnad (${g37State.recruited}/4)</strong> till internatet i Lowell!`;
+                                updateG37FeedbackDom('g37-fb-1', g37State.step1Type, g37State.step1Msg);
+
+                                if (g37State.recruited >= 4) {
+                                    g37State.walkers = [];
+                                    g37State.step1Msg = '🏭 <strong>Tusentals unga kvinnor från New England arbetar nu i Lowells textilfabriker!</strong> Dags för ett 14-timmarsskift...';
+                                    updateG37FeedbackDom('g37-fb-1', g37State.step1Type, g37State.step1Msg);
+                                    g37State.transitionTimer = setTimeout(() => {
+                                        g37State.transitionTimer = null;
+                                        g37State.step = 2;
+                                        renderGame37();
+                                        startG37Loop();
+                                    }, 1350);
+                                    return;
+                                }
+                            } else {
+                                g37State.contractHits++;
+                                g37State.recruited = Math.max(0, g37State.recruited - 1);
+                                spawnG37Particles(445, 50 + w.lane * 56, '#ef4444', 14);
+                                g37State.step1Type = 'info';
+                                if (g37State.contractHits >= 3) {
+                                    g37State.recruited = 0;
+                                    g37State.contractHits = 0;
+                                    g37State.walkers = [];
+                                    g37State.step1Msg = '📜 <strong>För många hårda straffkontrakt (3 träffar)!</strong> Flytta internatguiden så att bara unga kvinnor tas emot!';
+                                } else {
+                                    g37State.step1Msg = `📜 <strong>Straffkontrakt (${g37State.contractHits}/3)!</strong> Släpp bara in unga kvinnor till rätt spår!`;
+                                }
+                                updateG37FeedbackDom('g37-fb-1', g37State.step1Type, g37State.step1Msg);
+                            }
+                        }
+                        continue;
+                    }
+                    nextWalkers.push(w);
+                }
+                g37State.walkers = nextWalkers;
+            } else if (g37State.step === 2 && !g37State.transitionTimer) {
+                for (let i = 0; i < 3; i++) {
+                    if (!g37State.loomJammed[i]) {
+                        g37State.loomShuttles[i] += g37State.loomDirs[i] * dt * (1.2 + i * 0.2);
+                        if (g37State.loomShuttles[i] >= 0.9) {
+                            g37State.loomShuttles[i] = 0.9;
+                            g37State.loomDirs[i] = -1;
+                        } else if (g37State.loomShuttles[i] <= 0.1) {
+                            g37State.loomShuttles[i] = 0.1;
+                            g37State.loomDirs[i] = 1;
+                        }
+                    }
+                }
+
+                g37State.jamTimer -= dt;
+                if (g37State.jamTimer <= 0) {
+                    g37State.jamTimer = 1.45 - Math.min(0.45, g37State.fixesDone * 0.08);
+                    const freeIndices = [0, 1, 2].filter(i => !g37State.loomJammed[i]);
+                    if (freeIndices.length > 0) {
+                        const pick = freeIndices[Math.floor(Math.random() * freeIndices.length)];
+                        g37State.loomJammed[pick] = true;
+                        spawnG37Particles(300, 62 + pick * 52, '#ef4444', 8);
+
+                        // Om alla 3 vävstolar står stilla samtidigt blir det fabrikshaveri
+                        if (g37State.loomJammed.every(Boolean)) {
+                            g37State.jamMisses++;
+                            g37State.loomJammed = [false, false, false];
+                            g37State.step2Type = 'info';
+                            if (g37State.jamMisses >= 2) {
+                                g37State.fixesDone = 0;
+                                g37State.hourProgress = 5;
+                                g37State.jamMisses = 0;
+                                g37State.step2Msg = '💥 <strong>Hela textilhallen stannade av trötthet!</strong> Under 14 timmars pass måste du laga vävstolarna innan alla 3 låser sig!';
+                            } else {
+                                g37State.step2Msg = `⚠️ <strong>Alla 3 vävstolar låste sig (${g37State.jamMisses}/2)!</strong> Laga trådbrott snabbare i bullret!`;
+                            }
+                            updateG37FeedbackDom('g37-fb-2', g37State.step2Type, g37State.step2Msg);
+                        }
+                    }
+                }
+            } else if (g37State.step === 3 && !g37State.transitionTimer) {
+                g37State.rallyPos += g37State.rallyDir * dt * 0.85;
+                if (g37State.rallyPos >= 0.92) {
+                    g37State.rallyPos = 0.92;
+                    g37State.rallyDir = -1;
+                } else if (g37State.rallyPos <= 0.08) {
+                    g37State.rallyPos = 0.08;
+                    g37State.rallyDir = 1;
+                }
+
+                g37State.bossX += g37State.bossDir * dt * 0.56;
+                if (g37State.bossX >= 0.84) {
+                    g37State.bossX = 0.84;
+                    g37State.bossDir = -1;
+                } else if (g37State.bossX <= 0.16) {
+                    g37State.bossX = 0.16;
+                    g37State.bossDir = 1;
+                }
+            }
+        }
+
+        function drawG37Canvas(t) {
+            const canvas = document.getElementById('g37-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetW = 600 * dpr;
+            const targetH = 220 * dpr;
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
+            }
+
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            const W = 600;
+            const H = 220;
+
+            if (g37State.completed) {
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#3b102f');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Tegelfabrik i Lowell + strejkande kvinnor med plakat
+                ctx.fillStyle = '#7c2d12';
+                ctx.fillRect(55, 86, 175, 102);
+                ctx.fillStyle = '#fbbf24';
+                for (let r = 0; r < 2; r++) {
+                    for (let c = 0; c < 4; c++) {
+                        ctx.fillRect(72 + c * 38, 104 + r * 30, 20, 18);
+                    }
+                }
+
+                // Tåg av strejkande kvinnor till höger
+                for (let i = 0; i < 6; i++) {
+                    const px = 270 + i * 48;
+                    ctx.fillStyle = '#f472b6';
+                    ctx.beginPath();
+                    ctx.arc(px, 148, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ec4899';
+                    ctx.fillRect(px - 6, 154, 12, 24);
+                }
+
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 15px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('LOWELL MILL GIRLS – NEW ENGLANDS FÖRSTA STREJKER', W / 2, 34);
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11.5px Inter, sans-serif';
+                ctx.fillText('Unga kvinnor • Textilfabriker • 12–14 timmars arbetsdagar • Gemensam strejk', W / 2, 204);
+            } else if (g37State.step === 1) {
+                // Steg 1: 3 banor från New Englands bondgårdar till Lowells internat
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#1e1b2e');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                for (let lane = 0; lane < 3; lane++) {
+                    const ly = 30 + lane * 56;
+                    const active = g37State.guideLane === lane;
+                    ctx.fillStyle = active ? 'rgba(236, 72, 153, 0.16)' : 'rgba(30, 41, 59, 0.55)';
+                    ctx.strokeStyle = active ? '#f472b6' : 'rgba(148, 163, 184, 0.25)';
+                    ctx.lineWidth = active ? 2 : 1;
+                    ctx.beginPath();
+                    ctx.roundRect(14, ly, W - 28, 46, 9);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    if (active) {
+                        ctx.fillStyle = 'rgba(236, 72, 153, 0.28)';
+                        ctx.strokeStyle = '#fbcfe8';
+                        ctx.beginPath();
+                        ctx.roundRect(435, ly + 5, 138, 36, 8);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = '#fff';
+                        ctx.font = 'bold 10.5px Inter, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('🏠 Lowell-internat', 504, ly + 27);
+                    }
+                }
+
+                for (const w of g37State.walkers) {
+                    const wy = 53 + w.lane * 56;
+                    ctx.fillStyle = w.good ? 'rgba(16, 185, 129, 0.92)' : 'rgba(220, 38, 38, 0.92)';
+                    ctx.strokeStyle = w.good ? '#6ee7b7' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(w.x - 54, wy - 13, 108, 26, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(w.label, w.x, wy + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(16, 6, 260, 20, 6);
+                ctx.fill();
+                ctx.fillStyle = '#fbcfe8';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Unga kvinnor i Lowell: ${g37State.recruited}/4  •  Kontrakt: ${g37State.contractHits}/3`, 24, 20);
+            } else if (g37State.step === 2) {
+                // Steg 2: Bullrig textilfabrik med 3 vävstolar och 14-timmarsklocka
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#261420');
+                bg.addColorStop(1, '#111827');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Klocka & skiftstatus överst
+                const hourStr = `${String(Math.floor(g37State.hourProgress)).padStart(2, '0')}:00`;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(14, 8, 572, 26, 7);
+                ctx.fill();
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`⏰ Klocka: ${hourStr} / 19:00 (14h pass)   •   Lagade vävstolar: ${g37State.fixesDone}/5   •   Stopp: ${g37State.jamMisses}/2`, 24, 25);
+
+                // 3 vävstolsbanor
+                for (let i = 0; i < 3; i++) {
+                    const ly = 44 + i * 54;
+                    const jammed = g37State.loomJammed[i];
+                    ctx.fillStyle = jammed ? 'rgba(220, 38, 38, 0.24)' : 'rgba(30, 41, 59, 0.72)';
+                    ctx.strokeStyle = jammed ? '#ef4444' : '#64748b';
+                    ctx.lineWidth = jammed ? 2.5 : 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(20, ly, W - 40, 44, 9);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Varptrådar
+                    ctx.strokeStyle = jammed ? 'rgba(252, 165, 165, 0.35)' : 'rgba(244, 114, 182, 0.45)';
+                    ctx.lineWidth = 1;
+                    for (let x = 40; x < 430; x += 22) {
+                        ctx.beginPath();
+                        ctx.moveTo(x, ly + 8);
+                        ctx.lineTo(x, ly + 36);
+                        ctx.stroke();
+                    }
+
+                    // Vävskyttel
+                    const sx = 50 + g37State.loomShuttles[i] * 355;
+                    ctx.fillStyle = jammed ? '#ef4444' : '#fbbf24';
+                    ctx.beginPath();
+                    ctx.roundRect(sx - 20, ly + 13, 40, 18, 6);
+                    ctx.fill();
+
+                    ctx.fillStyle = jammed ? '#fecaca' : '#cbd5e1';
+                    ctx.font = 'bold 11px Inter, sans-serif';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(jammed ? '⚠️ TRÅDBROTT! KLICKA HÄR!' : `Vävstol ${i + 1} (OK)`, 566, ly + 26);
+                }
+            } else if (g37State.step === 3) {
+                // Steg 3: Strejk utanför fabriksporten i Lowell
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#2b1228');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Fabriksport i mitten
+                ctx.fillStyle = '#7c2d12';
+                ctx.fillRect(235, 36, 130, 82);
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(272, 66, 56, 52);
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('LOWELL MILL PORT', 300, 54);
+
+                // Patrulerande fabriksägare
+                const bx = g37State.bossX * W;
+                ctx.fillStyle = 'rgba(220, 38, 38, 0.94)';
+                ctx.strokeStyle = '#fca5a5';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(bx - 52, 92, 104, 28, 7);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillText('🎩 Direktör', bx, 110);
+
+                // Solidaritetsmätare längst ner
+                const barX = 48;
+                const barY = 148;
+                const barW = 504;
+                const barH = 26;
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, barW, barH, 9);
+                ctx.fill();
+
+                // Grön zon (0.36..0.64)
+                ctx.fillStyle = 'rgba(34, 197, 94, 0.36)';
+                ctx.fillRect(barX + barW * 0.36, barY + 2, barW * 0.28, barH - 4);
+                ctx.strokeStyle = '#4ade80';
+                ctx.strokeRect(barX + barW * 0.36, barY + 2, barW * 0.28, barH - 4);
+
+                const markerX = barX + g37State.rallyPos * barW;
+                ctx.fillStyle = '#f472b6';
+                ctx.beginPath();
+                ctx.arc(markerX, barY + barH / 2, 11, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fff';
+                ctx.font = '12px sans-serif';
+                ctx.fillText('✊', markerX, barY + barH / 2 + 4);
+
+                ctx.fillStyle = '#fbcfe8';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Strejkande avdelningar: ${g37State.strikersRallied}/4  •  Stoppade: ${g37State.strikeMisses}/3`, 20, 24);
+            }
+
+            for (const p of g37State.particles) {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            ctx.restore();
+        }
+
+        function renderGame37() {
+            const container = document.getElementById('game-37-container');
+            if (!container) return;
+
+            const step1Done = g37State.step > 1 || g37State.completed;
+            const step2Done = g37State.step > 2 || g37State.completed;
+            const step3Done = g37State.completed;
+
+            const compareBanner = `
+                <div class="g31-compare-grid">
+                    <div class="g31-compare-card old" style="border-left-color:#94a3b8;">
+                        <span class="g31-compare-title">🌾 Före: Gårdsarbete i New England</span>
+                        <ul class="g31-compare-list">
+                            <li>• Bonddöttrar väver hemma i egen takt</li>
+                            <li>• Arbete styrs av dagsljus och årstider</li>
+                            <li>• Ingen fabriksklocka eller övervakat internat</li>
+                        </ul>
+                    </div>
+                    <div class="g31-compare-card new" style="border-left-color:#ec4899;background:rgba(236,72,153,0.12);">
+                        <span class="g31-compare-title">🏭 1820–1840-talet: Lowell (New England)</span>
+                        <ul class="g31-compare-list">
+                            <li>${step1Done ? '✅' : '⏳'} Tusentals <strong>unga kvinnor</strong> i internat</li>
+                            <li>${step2Done ? '✅' : '⏳'} <strong>Långa arbetsdagar</strong> (12–14 h) i <strong>textilfabriker</strong></li>
+                            <li>${step3Done ? '✅' : '⏳'} Lönesänkning → gemensam <strong>strejk</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            let instructionHtml = '';
+            let controlsHtml = '';
+            let fbId = 'g37-fb-1';
+            let fbType = g37State.step1Type;
+            let fbMsg = g37State.step1Msg;
+
+            if (g37State.completed) {
+                instructionHtml = `
+                    <strong>🎉 Lowell-uppdraget är slutfört!</strong><br>
+                    Du har sett hur <strong>unga kvinnor</strong> från bondgårdar i <strong>New England</strong> värvades till bullriga <strong>textilfabriker</strong> med <strong>långa arbetsdagar</strong> (12–14 timmar) och till sist gick samman i <strong>strejk</strong> när lönerna sänktes.
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g37-replay-btn" style="border-color:#ec4899;">🔄 Spela om Lowell-spelet</button>
+                    </div>
+                `;
+                fbId = 'g37-fb-done';
+                fbType = 'ok';
+                fbMsg = '✅ Använd nu orden <strong>unga kvinnor, textilfabriker, långa arbetsdagar, strejk</strong> och <strong>New England</strong> i svarsrutan nedan!';
+            } else if (g37State.step === 1) {
+                instructionHtml = `
+                    <strong>Steg 1/3 – Från New England till Lowells internat (Unga kvinnor):</strong><br>
+                    Klicka på en bana (eller knapparna nedan) för att ta emot 4 <strong>unga kvinnor</strong> från <strong>New England</strong> och samtidigt undvika hårda straffkontrakt!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" data-g37-lane="0" style="border-color:#f472b6;">⬆️ Bana 1</button>
+                        <button type="button" class="g27-btn" data-g37-lane="1" style="border-color:#f472b6;">➡️ Bana 2</button>
+                        <button type="button" class="g27-btn" data-g37-lane="2" style="border-color:#f472b6;">⬇️ Bana 3</button>
+                    </div>
+                `;
+                fbId = 'g37-fb-1';
+                fbType = g37State.step1Type || 'info';
+                fbMsg = g37State.step1Msg || '👩‍🌾 Välkomna 4 bonddöttrar från <strong>New England</strong> till Lowells internat!';
+            } else if (g37State.step === 2) {
+                instructionHtml = `
+                    <strong>Steg 2/3 – 14 timmar i textilfabrikerna (Långa arbetsdagar):</strong><br>
+                    Arbetsdagen varar från 05:00 till 19:00! Klicka direkt på en röd <strong>vävstol med trådbrott</strong> (eller på knapparna nedan) för att laga 5 fel innan alla 3 vävstolar stannar samtidigt!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" data-g37-loom="0" style="border-color:#f472b6;">🧵 Laga Vävstol 1</button>
+                        <button type="button" class="g27-btn" data-g37-loom="1" style="border-color:#f472b6;">🧵 Laga Vävstol 2</button>
+                        <button type="button" class="g27-btn" data-g37-loom="2" style="border-color:#f472b6;">🧵 Laga Vävstol 3</button>
+                    </div>
+                `;
+                fbId = 'g37-fb-2';
+                fbType = g37State.step2Type || 'info';
+                fbMsg = g37State.step2Msg || '🧵 Håll alla vävstolar i gång genom hela det 14 timmar långa passet!';
+            } else {
+                instructionHtml = `
+                    <strong>Steg 3/3 – "Turn Out!" – Gå samman i strejk:</strong><br>
+                    Trots 14 timmars slit sänker fabriksägaren lönerna! Klicka <strong>"✊ Utlys strejk!"</strong> (eller på bilden) när ✊-markören är inne i den <strong>gröna zonen</strong> OCH 🎩 Direktören inte står framför porten (${g37State.strikersRallied}/4).
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g37-strike-btn" style="border-color:#ec4899;">✊ Utlys strejk nu!</button>
+                    </div>
+                `;
+                fbId = 'g37-fb-3';
+                fbType = g37State.step3Type || 'info';
+                fbMsg = g37State.step3Msg || '✊ Tajma den gröna solidaritetszonen när direktören är borta från porten!';
+            }
+
+            container.innerHTML = `
+                <div class="g27-header">
+                    <span class="g27-title">🏭 LOWELL-FABRIKERNA: FRÅN GÅRD TILL STREJK</span>
+                    <span class="g27-badge">${g37State.completed ? '✅ Klar (+25 🪙)' : `Steg ${g37State.step}/3`}</span>
+                </div>
+                ${compareBanner}
+                <div class="g27-instruction">${instructionHtml}</div>
+                <div class="g37-canvas-wrap">
+                    <canvas id="g37-canvas" width="600" height="220"></canvas>
+                </div>
+                ${controlsHtml}
+                <div class="g27-feedback ${fbType}" id="${fbId}">${fbMsg}</div>
+            `;
+
+            bindGame37Events();
+            drawG37Canvas(performance.now() / 1000);
+        }
+
+        function bindGame37Events() {
+            const container = document.getElementById('game-37-container');
+            if (!container) return;
+
+            const canvas = document.getElementById('g37-canvas');
+            if (canvas) {
+                canvas.addEventListener('pointerdown', (e) => {
+                    if (g37State.completed) return;
+                    const rect = canvas.getBoundingClientRect();
+                    const relY = rect.height ? ((e.clientY - rect.top) / rect.height) * 220 : 110;
+                    if (g37State.step === 1) {
+                        if (relY < 80) g37State.guideLane = 0;
+                        else if (relY < 138) g37State.guideLane = 1;
+                        else g37State.guideLane = 2;
+                    } else if (g37State.step === 2) {
+                        if (relY < 94) triggerG37FixLoom(0);
+                        else if (relY < 148) triggerG37FixLoom(1);
+                        else triggerG37FixLoom(2);
+                    } else if (g37State.step === 3) {
+                        triggerG37StrikeRally();
+                    }
+                });
+            }
+
+            container.querySelectorAll('[data-g37-lane]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    g37State.guideLane = Number(btn.getAttribute('data-g37-lane'));
+                });
+            });
+
+            container.querySelectorAll('[data-g37-loom]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    triggerG37FixLoom(Number(btn.getAttribute('data-g37-loom')));
+                });
+            });
+
+            const strikeBtn = document.getElementById('g37-strike-btn');
+            if (strikeBtn) {
+                strikeBtn.addEventListener('click', triggerG37StrikeRally);
+            }
+
+            const replayBtn = document.getElementById('g37-replay-btn');
+            if (replayBtn) {
+                replayBtn.addEventListener('click', () => {
+                    resetG37Progress();
+                    renderGame37();
+                    startG37Loop();
+                });
+            }
+        }
+
+        // =====================================================================
+        // MINISPEL FÖR FRÅGA 38: PITTSBURGH (CARNEGIE & STÅLINDUSTRIN) – CANVAS
+        // =====================================================================
+        const g38State = {
+            step: 1,
+            completed: false,
+            rafId: null,
+            transitionTimer: null,
+            lastTime: 0,
+            // Steg 1: Samla kol & järnmalm vid Pittsburghs floder (2 kol + 2 järnmalm)
+            craneX: 0.5,
+            coalCaught: 0,
+            oreCaught: 0,
+            slagHits: 0,
+            riverItems: [],
+            spawnTimer1: 0.25,
+            step1Msg: '',
+            step1Type: '',
+            // Steg 2: Bessemerprocessen (blås syre i rätt temperaturzon)
+            airHeat: 35,
+            blasting: false,
+            batchIdx: 0,
+            batchProgress: 0,
+            overblows: 0,
+            step2Msg: '',
+            step2Type: '',
+            // Steg 3: Valsa fram stålbalkar för USA:s järnvägar & skyskrapor
+            billetPos: 0.12,
+            billetDir: 1,
+            beamsRolled: 0,
+            rollMisses: 0,
+            step3Msg: '',
+            step3Type: '',
+            particles: []
+        };
+
+        const g38BeamTargets = [
+            '🚂 Järnvägsräls västerut',
+            '🌉 Stålbro över floden',
+            '🏙️ Skyskrapa i Chicago',
+            '🏙️ Skyskrapa i New York'
+        ];
+
+        function stopG38Timer() {
+            if (g38State.rafId) {
+                cancelAnimationFrame(g38State.rafId);
+                g38State.rafId = null;
+            }
+            if (g38State.transitionTimer) {
+                clearTimeout(g38State.transitionTimer);
+                g38State.transitionTimer = null;
+            }
+        }
+
+        function resetG38Progress() {
+            stopG38Timer();
+            g38State.step = 1;
+            g38State.completed = false;
+            g38State.craneX = 0.5;
+            g38State.coalCaught = 0;
+            g38State.oreCaught = 0;
+            g38State.slagHits = 0;
+            g38State.riverItems = [];
+            g38State.spawnTimer1 = 0.25;
+            g38State.step1Msg = '';
+            g38State.step1Type = '';
+            g38State.airHeat = 35;
+            g38State.blasting = false;
+            g38State.batchIdx = 0;
+            g38State.batchProgress = 0;
+            g38State.overblows = 0;
+            g38State.step2Msg = '';
+            g38State.step2Type = '';
+            g38State.billetPos = 0.12;
+            g38State.billetDir = 1;
+            g38State.beamsRolled = 0;
+            g38State.rollMisses = 0;
+            g38State.step3Msg = '';
+            g38State.step3Type = '';
+            g38State.particles = [];
+        }
+
+        function spawnG38Particles(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 28 + Math.random() * 72;
+                g38State.particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 18,
+                    life: 0.55 + Math.random() * 0.4,
+                    maxLife: 0.95,
+                    color,
+                    r: 2 + Math.random() * 2.5
+                });
+            }
+        }
+
+        function updateG38FeedbackDom(id, type, html) {
+            const el = document.getElementById(id);
+            if (el && html) {
+                el.className = `g27-feedback ${type || 'info'}`;
+                el.innerHTML = html;
+            }
+        }
+
+        function startG38Loop() {
+            stopG38Timer();
+            g38State.lastTime = performance.now();
+
+            function tick(now) {
+                const box = document.getElementById('game-38-container');
+                if (!box || box.style.display === 'none') {
+                    stopG38Timer();
+                    return;
+                }
+                const dt = Math.min(0.05, (now - g38State.lastTime) / 1000);
+                g38State.lastTime = now;
+
+                updateG38Simulation(dt);
+                drawG38Canvas(now / 1000);
+
+                g38State.rafId = requestAnimationFrame(tick);
+            }
+            g38State.rafId = requestAnimationFrame(tick);
+        }
+
+        function triggerG38RollBeam() {
+            if (g38State.completed || g38State.step !== 3 || g38State.transitionTimer) return;
+            const inZone = g38State.billetPos >= 0.39 && g38State.billetPos <= 0.61;
+            if (inZone) {
+                const builtLabel = g38BeamTargets[g38State.beamsRolled];
+                g38State.beamsRolled++;
+                spawnG38Particles(300, 140, '#fb923c', 18);
+                g38State.step3Type = 'ok';
+                g38State.step3Msg = `🏗️ <strong>${builtLabel} byggd med starkt stål (${g38State.beamsRolled}/4)!</strong>`;
+                updateG38FeedbackDom('g38-fb-3', g38State.step3Type, g38State.step3Msg);
+
+                if (g38State.beamsRolled >= 4) {
+                    g38State.completed = true;
+                    if (!state.g38Done) {
+                        state.g38Done = true;
+                        state.coins += 25;
+                        saveState();
+                        updateHudStats();
+                        showToast('🔥 Pittsburghs stålverk klart! +25 bonusmynt!');
+                    }
+                    renderGame38();
+                }
+            } else {
+                g38State.rollMisses++;
+                spawnG38Particles(50 + g38State.billetPos * 500, 145, '#ef4444', 12);
+                g38State.step3Type = 'info';
+                if (g38State.rollMisses >= 3) {
+                    g38State.beamsRolled = 0;
+                    g38State.rollMisses = 0;
+                    g38State.step3Msg = '⚠️ <strong>3 felvalsningar!</strong> Stålbalkarna sprack utanför pressen – tajma den gröna vals-zonen i mitten!';
+                } else {
+                    g38State.step3Msg = `⚠️ <strong>Utanför pressen (${g38State.rollMisses}/3)!</strong> Klicka när det glödande stålet passerar den gröna mitten!`;
+                }
+                updateG38FeedbackDom('g38-fb-3', g38State.step3Type, g38State.step3Msg);
+            }
+        }
+
+        function updateG38Simulation(dt) {
+            g38State.particles = g38State.particles.filter(p => {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 65 * dt;
+                p.life -= dt;
+                return p.life > 0;
+            });
+
+            if (g38State.completed) return;
+
+            if (g38State.step === 1 && !g38State.transitionTimer) {
+                g38State.spawnTimer1 -= dt;
+                if (g38State.spawnTimer1 <= 0) {
+                    g38State.spawnTimer1 = 0.88;
+                    const needCoal = g38State.coalCaught < 2;
+                    const needOre = g38State.oreCaught < 2;
+                    let kind = 'slag';
+                    const r = Math.random();
+                    if (r < 0.7) {
+                        if (needCoal && needOre) kind = Math.random() < 0.5 ? 'coal' : 'ore';
+                        else if (needCoal) kind = 'coal';
+                        else if (needOre) kind = 'ore';
+                    }
+                    g38State.riverItems.push({
+                        x: 65 + Math.random() * 470,
+                        y: -14,
+                        vy: 78 + Math.random() * 34,
+                        kind,
+                        label: kind === 'coal' ? '⚫ Kol' : (kind === 'ore' ? '🪨 Järnmalm' : '🚫 Slagg')
+                    });
+                }
+
+                const cranePx = g38State.craneX * 600;
+                const cranePy = 186;
+                const nextItems = [];
+                for (const it of g38State.riverItems) {
+                    it.y += it.vy * dt;
+                    const caught = it.y >= cranePy - 14 && it.y <= cranePy + 18 && Math.abs(it.x - cranePx) < 54;
+                    if (caught) {
+                        if (it.kind === 'coal') {
+                            if (g38State.coalCaught < 2) g38State.coalCaught++;
+                            spawnG38Particles(it.x, cranePy, '#fbbf24', 12);
+                            g38State.step1Type = 'ok';
+                            g38State.step1Msg = `⚫ <strong>Kol lastat (${g38State.coalCaught}/2)!</strong> Pittsburgh ligger rakt ovanpå väldiga kolfält. (Järnmalm: ${g38State.oreCaught}/2)`;
+                        } else if (it.kind === 'ore') {
+                            if (g38State.oreCaught < 2) g38State.oreCaught++;
+                            spawnG38Particles(it.x, cranePy, '#fb923c', 12);
+                            g38State.step1Type = 'ok';
+                            g38State.step1Msg = `🪨 <strong>Järnmalm via flodpråm lastad (${g38State.oreCaught}/2)!</strong> (Kol: ${g38State.coalCaught}/2)`;
+                        } else {
+                            g38State.slagHits++;
+                            spawnG38Particles(it.x, cranePy, '#ef4444', 12);
+                            g38State.step1Type = 'info';
+                            if (g38State.slagHits >= 3) {
+                                g38State.coalCaught = 0;
+                                g38State.oreCaught = 0;
+                                g38State.slagHits = 0;
+                                g38State.riverItems = [];
+                                g38State.step1Msg = '🚫 <strong>3 slaggträffar!</strong> Orenheter förstör ugnen – samla 2 ⚫ Kol och 2 🪨 Järnmalm!';
+                            } else {
+                                g38State.step1Msg = `🚫 <strong>Slaggsten (${g38State.slagHits}/3)!</strong> Undvik slagg och samla kol & järnmalm!`;
+                            }
+                        }
+
+                        updateG38FeedbackDom('g38-fb-1', g38State.step1Type, g38State.step1Msg);
+                        if (g38State.coalCaught >= 2 && g38State.oreCaught >= 2) {
+                            g38State.riverItems = [];
+                            g38State.step1Msg = '🏭 <strong>Kol och järnmalm möts i Pittsburgh!</strong> Nu tar <strong>Andrew Carnegie</strong> i bruk den nya <strong>Bessemer</strong>-ugnen!';
+                            updateG38FeedbackDom('g38-fb-1', 'ok', g38State.step1Msg);
+                            g38State.transitionTimer = setTimeout(() => {
+                                g38State.transitionTimer = null;
+                                g38State.step = 2;
+                                renderGame38();
+                                startG38Loop();
+                            }, 1350);
+                            break;
+                        }
+                        continue;
+                    }
+                    if (it.y < 235) nextItems.push(it);
+                }
+                if (g38State.coalCaught < 2 || g38State.oreCaught < 2) g38State.riverItems = nextItems;
+            } else if (g38State.step === 2 && !g38State.transitionTimer) {
+                const delta = g38State.blasting ? 34 : -22;
+                g38State.airHeat = Math.max(8, Math.min(100, g38State.airHeat + delta * dt));
+                const inZone = g38State.airHeat >= 45 && g38State.airHeat <= 78;
+
+                if (inZone && g38State.blasting) {
+                    g38State.batchProgress = Math.min(100, g38State.batchProgress + dt * 55);
+                    if (Math.random() < 0.45) {
+                        spawnG38Particles(155 + (Math.random() - 0.5) * 26, 68, '#fde68a', 2);
+                    }
+                    if (g38State.batchProgress >= 100) {
+                        g38State.batchIdx++;
+                        g38State.batchProgress = 0;
+                        g38State.blasting = false;
+                        spawnG38Particles(155, 86, '#fb923c', 18);
+
+                        if (g38State.batchIdx >= 3) {
+                            g38State.step2Type = 'ok';
+                            g38State.step2Msg = '🔥 <strong>3 satser billigt, starkt Bessemer-stål färdiga på minuter!</strong> Jämför med gamla ugnar som tog dagar! Vidare till valsverket...';
+                            updateG38FeedbackDom('g38-fb-2', g38State.step2Type, g38State.step2Msg);
+                            g38State.transitionTimer = setTimeout(() => {
+                                g38State.transitionTimer = null;
+                                g38State.step = 3;
+                                renderGame38();
+                                startG38Loop();
+                            }, 1350);
+                        } else {
+                            g38State.step2Type = 'ok';
+                            g38State.step2Msg = `✅ <strong>Stålsats ${g38State.batchIdx}/3 klar!</strong> Blås in syre i nästa sats i den gröna Bessemer-zonen!`;
+                            updateG38FeedbackDom('g38-fb-2', g38State.step2Type, g38State.step2Msg);
+                        }
+                    }
+                } else if (g38State.airHeat >= 92) {
+                    g38State.overblows++;
+                    g38State.blasting = false;
+                    g38State.airHeat = 48;
+                    g38State.batchProgress = Math.max(0, g38State.batchProgress - 30);
+                    spawnG38Particles(155, 76, '#ef4444', 18);
+                    g38State.step2Type = 'info';
+                    if (g38State.overblows >= 3) {
+                        g38State.batchIdx = 0;
+                        g38State.batchProgress = 0;
+                        g38State.overblows = 0;
+                        g38State.step2Msg = '💥 <strong>3 överhettade blåsningar!</strong> Stålet brann upp – pausa luftblåset innan rött fält!';
+                    } else {
+                        g38State.step2Msg = `💥 <strong>För hett (${g38State.overblows}/3)!</strong> Klicka "⏸️ Pausa blåsning" så att temperaturen stannar i grönt!`;
+                    }
+                    updateG38FeedbackDom('g38-fb-2', g38State.step2Type, g38State.step2Msg);
+                    renderGame38();
+                    startG38Loop();
+                }
+            } else if (g38State.step === 3 && !g38State.transitionTimer) {
+                const spd = 0.72 + g38State.beamsRolled * 0.16;
+                g38State.billetPos += g38State.billetDir * dt * spd;
+                if (g38State.billetPos >= 0.9) {
+                    g38State.billetPos = 0.9;
+                    g38State.billetDir = -1;
+                } else if (g38State.billetPos <= 0.1) {
+                    g38State.billetPos = 0.1;
+                    g38State.billetDir = 1;
+                }
+            }
+        }
+
+        function drawG38Canvas(t) {
+            const canvas = document.getElementById('g38-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetW = 600 * dpr;
+            const targetH = 220 * dpr;
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
+            }
+
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            const W = 600;
+            const H = 220;
+
+            if (g38State.completed) {
+                const sky = ctx.createLinearGradient(0, 0, 0, H);
+                sky.addColorStop(0, '#2c120d');
+                sky.addColorStop(1, '#0f172a');
+                ctx.fillStyle = sky;
+                ctx.fillRect(0, 0, W, H);
+
+                // Pittsburgh-stålverk + växande skyskrapor
+                ctx.fillStyle = '#334155';
+                for (let i = 0; i < 6; i++) {
+                    const bh = 68 + (i % 3) * 28;
+                    ctx.fillRect(42 + i * 90, 185 - bh, 52, bh);
+                    ctx.fillStyle = '#fbbf24';
+                    for (let wy = 195 - bh; wy < 175; wy += 16) {
+                        ctx.fillRect(52 + i * 90, wy, 10, 8);
+                        ctx.fillRect(72 + i * 90, wy, 10, 8);
+                    }
+                    ctx.fillStyle = '#334155';
+                }
+
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 15.5px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('PITTSBURGH – ANDREW CARNEGIE & USA:S STÅLCENTRUM', W / 2, 34);
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11.5px Inter, sans-serif';
+                ctx.fillText('Kol + Järnmalm + Bessemerprocessen = Billigt & starkt stål för skyskrapor och järnvägar', W / 2, 205);
+            } else if (g38State.step === 1) {
+                // Steg 1: Flodpråmar & kolvagnar vid Pittsburgh
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#1e1310');
+                bg.addColorStop(0.7, '#1e293b');
+                bg.addColorStop(1, '#0c4a6e');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                ctx.fillStyle = '#0369a1';
+                ctx.fillRect(0, 178, W, 42);
+
+                for (const it of g38State.riverItems) {
+                    ctx.fillStyle = it.kind === 'coal'
+                        ? 'rgba(51, 65, 85, 0.96)'
+                        : (it.kind === 'ore' ? 'rgba(194, 65, 12, 0.94)' : 'rgba(220, 38, 38, 0.94)');
+                    ctx.strokeStyle = it.kind === 'slag' ? '#fca5a5' : '#fde68a';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(it.x - 46, it.y - 12, 92, 24, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(it.label, it.x, it.y + 4);
+                }
+
+                const cx = g38State.craneX * W;
+                ctx.fillStyle = '#ea580c';
+                ctx.strokeStyle = '#fed7aa';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(cx - 50, 172, 100, 30, 8);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('🏗️ STÅLVERK', cx, 191);
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(12, 10, 290, 24, 6);
+                ctx.fill();
+                ctx.fillStyle = '#fed7aa';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Kol: ${g38State.coalCaught}/2  •  Järnmalm: ${g38State.oreCaught}/2  •  Slagg: ${g38State.slagHits}/3`, 20, 26);
+            } else if (g38State.step === 2) {
+                // Steg 2: Bessemer-konvertern blåser luft genom smält järn
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#2a120a');
+                bg.addColorStop(1, '#111827');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Bessemer-konverter till vänster
+                ctx.fillStyle = '#475569';
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(108, 72, 94, 112, 24);
+                ctx.fill();
+                ctx.stroke();
+
+                // Glödande smälta inuti
+                const glowAlpha = 0.35 + (g38State.airHeat / 100) * 0.6;
+                ctx.fillStyle = `rgba(249, 115, 22, ${glowAlpha})`;
+                ctx.fillRect(118, 128, 74, 46);
+
+                // Eldflamma ur toppen när syre blåses
+                if (g38State.blasting) {
+                    ctx.fillStyle = g38State.airHeat > 82 ? '#ef4444' : '#fde047';
+                    ctx.beginPath();
+                    ctx.moveTo(132, 72);
+                    ctx.lineTo(155, 24 + Math.sin(t * 24) * 6);
+                    ctx.lineTo(178, 72);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                ctx.fillStyle = '#fed7aa';
+                ctx.font = 'bold 12px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`BESSEMER-UGN (${g38State.batchIdx + 1}/3)`, 155, 204);
+
+                // Mätare till höger
+                const barX = 255;
+                const barY = 58;
+                const barW = 305;
+                const barH = 30;
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, barW, barH, 8);
+                ctx.fill();
+
+                // Grön Bessemer-zon (45%..78%)
+                ctx.fillStyle = 'rgba(34, 197, 94, 0.36)';
+                ctx.fillRect(barX + barW * 0.45, barY + 2, barW * 0.33, barH - 4);
+                ctx.strokeStyle = '#4ade80';
+                ctx.strokeRect(barX + barW * 0.45, barY + 2, barW * 0.33, barH - 4);
+
+                // Röd överblåsningszon (>86%)
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.38)';
+                ctx.fillRect(barX + barW * 0.86, barY + 2, barW * 0.14, barH - 4);
+
+                const needleX = barX + (g38State.airHeat / 100) * barW;
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(needleX - 3, barY - 4, 6, barH + 8);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Syreblåsning: ${Math.round(g38State.airHeat)}% (Blås i grön zon!)`, barX, 46);
+
+                // Stålsats-progress
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.roundRect(barX, 130, barW, 22, 8);
+                ctx.fill();
+                ctx.fillStyle = '#fb923c';
+                ctx.beginPath();
+                ctx.roundRect(barX + 2, 132, Math.max(0, (barW - 4) * (g38State.batchProgress / 100)), 18, 6);
+                ctx.fill();
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillText(`Förädlat stål: ${Math.round(g38State.batchProgress)}%  •  Överblåsningar: ${g38State.overblows}/3`, barX, 118);
+            } else if (g38State.step === 3) {
+                // Steg 3: Valsverk & skyskrapor/järnväg
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#1e1410');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Växande USA-byggen i bakgrunden
+                for (let i = 0; i < g38State.beamsRolled; i++) {
+                    ctx.fillStyle = i === 0 ? '#64748b' : '#475569';
+                    const bh = 32 + i * 16;
+                    ctx.fillRect(42 + i * 130, 108 - bh, 42, bh);
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillRect(48 + i * 130, 114 - bh, 30, 6);
+                }
+
+                // Rullbana & grön valspress-zon i mitten
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(28, 152, 544, 16);
+
+                ctx.fillStyle = 'rgba(34, 197, 94, 0.2)';
+                ctx.strokeStyle = '#4ade80';
+                ctx.lineWidth = 2;
+                ctx.fillRect(245, 116, 110, 60);
+                ctx.strokeRect(245, 116, 110, 60);
+                ctx.fillStyle = '#86efac';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('🔨 VALSPRESS', 300, 110);
+
+                // Glödande stålbalk som åker fram och tillbaka
+                const bx = 50 + g38State.billetPos * 500;
+                const aligned = g38State.billetPos >= 0.39 && g38State.billetPos <= 0.61;
+                ctx.fillStyle = aligned ? '#fbbf24' : '#f97316';
+                ctx.strokeStyle = '#fef3c7';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(bx - 42, 134, 84, 22, 5);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.fillText('🔥 STÅLBALK', bx, 149);
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(14, 10, 275, 24, 6);
+                ctx.fill();
+                ctx.fillStyle = '#fed7aa';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Levererat stål: ${g38State.beamsRolled}/4  •  Fel: ${g38State.rollMisses}/3`, 22, 26);
+            }
+
+            for (const p of g38State.particles) {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            ctx.restore();
+        }
+
+        function renderGame38() {
+            const container = document.getElementById('game-38-container');
+            if (!container) return;
+
+            const step1Done = g38State.step > 1 || g38State.completed;
+            const step2Done = g38State.step > 2 || g38State.completed;
+            const step3Done = g38State.completed;
+
+            const compareBanner = `
+                <div class="g31-compare-grid">
+                    <div class="g31-compare-card old" style="border-left-color:#94a3b8;">
+                        <span class="g31-compare-title">⚒️ Före: Små ugnar & dyrt järn</span>
+                        <ul class="g31-compare-list">
+                            <li>• Långsam tillverkning (tar dagar per sats)</li>
+                            <li>• Gjutjärn är skört & dyrt för jättebyggen</li>
+                            <li>• Råvaror spridda långt ifrån varandra</li>
+                        </ul>
+                    </div>
+                    <div class="g31-compare-card new" style="border-left-color:#f97316;background:rgba(249,115,22,0.12);">
+                        <span class="g31-compare-title">🔥 Sent 1800-tal: Pittsburgh (Carnegie)</span>
+                        <ul class="g31-compare-list">
+                            <li>${step1Done ? '✅' : '⏳'} <strong>Kol</strong> + flodburen <strong>järnmalm</strong> möts</li>
+                            <li>${step2Done ? '✅' : '⏳'} Snabb <strong>Bessemer</strong>-process i jätteugnar</li>
+                            <li>${step3Done ? '✅' : '⏳'} <strong>Andrew Carnegie</strong> levererar billigt <strong>stål</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            let instructionHtml = '';
+            let controlsHtml = '';
+            let fbId = 'g38-fb-1';
+            let fbType = g38State.step1Type;
+            let fbMsg = g38State.step1Msg;
+
+            if (g38State.completed) {
+                instructionHtml = `
+                    <strong>🎉 Pittsburgh är nu USA:s stålcentrum!</strong><br>
+                    Du har förenat Pittsburghs <strong>kol</strong> och flodburna <strong>järnmalm</strong>, förädlat smältan med <strong>Bessemer</strong>-processen och i <strong>Andrew Carnegies</strong> stålverk valsat fram billigt, starkt <strong>stål</strong> till USA:s skyskrapor och järnvägar.
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g38-replay-btn" style="border-color:#f97316;">🔄 Spela om Pittsburgh-spelet</button>
+                    </div>
+                `;
+                fbId = 'g38-fb-done';
+                fbType = 'ok';
+                fbMsg = '✅ Använd nu orden <strong>stål, Andrew Carnegie, Bessemer, kol</strong> och <strong>järnmalm</strong> i svarsrutan nedan!';
+            } else if (g38State.step === 1) {
+                instructionHtml = `
+                    <strong>Steg 1/3 – Samla kol & järnmalm vid Pittsburghs floder:</strong><br>
+                    För musen/fingret över bilden (eller använd knapparna) för att styra stålverkets lastkran. Fånga <strong>2 ⚫ Kol</strong> och <strong>2 🪨 Järnmalm</strong> och undvik slagg!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g38-left-btn" style="border-color:#fb923c;">⬅️ Flytta vänster</button>
+                        <button type="button" class="g27-btn" id="g38-right-btn" style="border-color:#fb923c;">➡️ Flytta höger</button>
+                    </div>
+                `;
+                fbId = 'g38-fb-1';
+                fbType = g38State.step1Type || 'info';
+                fbMsg = g38State.step1Msg || '🚢 Lasta 2 ⚫ Kol och 2 🪨 Järnmalm till Andrew Carnegies stålverk!';
+            } else if (g38State.step === 2) {
+                instructionHtml = `
+                    <strong>Steg 2/3 – Bessemerprocessen (Stål på minuter):</strong><br>
+                    Slå på <strong>"💨 Blås syre"</strong> för att bränna bort överflödigt kol inne i den <strong>gröna zonen</strong> (45–78 %) och pausa i tid innan ugnen överhettas (${g38State.batchIdx}/3 satser)!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g38-blast-btn" style="border-color:${g38State.blasting ? '#4ade80' : '#fb923c'};">
+                            ${g38State.blasting ? '💨 Syreblåsning PÅ (Klicka för att pausa)' : '💨 Starta syreblåsning (Bessemer)'}
+                        </button>
+                    </div>
+                `;
+                fbId = 'g38-fb-2';
+                fbType = g38State.step2Type || 'info';
+                fbMsg = g38State.step2Msg || '🔥 Starta syreblåsningen och håll nålen i det gröna fältet för att göra 3 satser stål!';
+            } else {
+                const nextBuild = g38BeamTargets[Math.min(g38State.beamsRolled, 3)];
+                instructionHtml = `
+                    <strong>Steg 3/3 – Andrew Carnegies valsverk (Stål för USA):</strong><br>
+                    Klicka <strong>"🔨 Valsa stålbalk!"</strong> (eller klicka på bilden) när det glödande stålet passerar den gröna valspressen i mitten för att leverera <strong>${nextBuild}</strong> (${g38State.beamsRolled}/4)!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g38-roll-btn" style="border-color:#f97316;">🔨 Valsa stålbalk nu!</button>
+                    </div>
+                `;
+                fbId = 'g38-fb-3';
+                fbType = g38State.step3Type || 'info';
+                fbMsg = g38State.step3Msg || '🏗️ Tajma pressen i mitten för att forma starkt stål till USA:s järnvägar och skyskrapor!';
+            }
+
+            container.innerHTML = `
+                <div class="g27-header">
+                    <span class="g27-title">🔥 PITTSBURGH: CARNEGIE & BESSEMER-STÅLET</span>
+                    <span class="g27-badge">${g38State.completed ? '✅ Klar (+25 🪙)' : `Steg ${g38State.step}/3`}</span>
+                </div>
+                ${compareBanner}
+                <div class="g27-instruction">${instructionHtml}</div>
+                <div class="g38-canvas-wrap">
+                    <canvas id="g38-canvas" width="600" height="220"></canvas>
+                </div>
+                ${controlsHtml}
+                <div class="g27-feedback ${fbType}" id="${fbId}">${fbMsg}</div>
+            `;
+
+            bindGame38Events();
+            drawG38Canvas(performance.now() / 1000);
+        }
+
+        function bindGame38Events() {
+            const container = document.getElementById('game-38-container');
+            if (!container) return;
+
+            const canvas = document.getElementById('g38-canvas');
+            if (canvas) {
+                const moveCrane = (clientX) => {
+                    if (g38State.step !== 1 || g38State.completed) return;
+                    const rect = canvas.getBoundingClientRect();
+                    if (!rect.width) return;
+                    g38State.craneX = Math.max(0.1, Math.min(0.9, (clientX - rect.left) / rect.width));
+                };
+                canvas.addEventListener('pointermove', (e) => moveCrane(e.clientX));
+                canvas.addEventListener('pointerdown', (e) => {
+                    if (g38State.step === 1 && !g38State.completed) {
+                        moveCrane(e.clientX);
+                    } else if (g38State.step === 2 && !g38State.completed) {
+                        g38State.blasting = !g38State.blasting;
+                        const blastBtn = document.getElementById('g38-blast-btn');
+                        if (blastBtn) {
+                            blastBtn.style.borderColor = g38State.blasting ? '#4ade80' : '#fb923c';
+                            blastBtn.textContent = g38State.blasting
+                                ? '💨 Syreblåsning PÅ (Klicka för att pausa)'
+                                : '💨 Starta syreblåsning (Bessemer)';
+                        }
+                    } else if (g38State.step === 3 && !g38State.completed) {
+                        triggerG38RollBeam();
+                    }
+                });
+            }
+
+            const leftBtn = document.getElementById('g38-left-btn');
+            if (leftBtn) {
+                leftBtn.addEventListener('click', () => {
+                    if (g38State.step !== 1 || g38State.completed) return;
+                    g38State.craneX = Math.max(0.1, g38State.craneX - 0.12);
+                });
+            }
+
+            const rightBtn = document.getElementById('g38-right-btn');
+            if (rightBtn) {
+                rightBtn.addEventListener('click', () => {
+                    if (g38State.step !== 1 || g38State.completed) return;
+                    g38State.craneX = Math.min(0.9, g38State.craneX + 0.12);
+                });
+            }
+
+            const blastBtn = document.getElementById('g38-blast-btn');
+            if (blastBtn) {
+                blastBtn.addEventListener('click', () => {
+                    if (g38State.step !== 2 || g38State.completed) return;
+                    g38State.blasting = !g38State.blasting;
+                    blastBtn.style.borderColor = g38State.blasting ? '#4ade80' : '#fb923c';
+                    blastBtn.textContent = g38State.blasting
+                        ? '💨 Syreblåsning PÅ (Klicka för att pausa)'
+                        : '💨 Starta syreblåsning (Bessemer)';
+                });
+            }
+
+            const rollBtn = document.getElementById('g38-roll-btn');
+            if (rollBtn) {
+                rollBtn.addEventListener('click', triggerG38RollBeam);
+            }
+
+            const replayBtn = document.getElementById('g38-replay-btn');
+            if (replayBtn) {
+                replayBtn.addEventListener('click', () => {
+                    resetG38Progress();
+                    renderGame38();
+                    startG38Loop();
+                });
+            }
+        }
+
         function openQuestionModal(city) {
             currentModalCity = city;
             bgBlurred = false;
@@ -9626,6 +11168,26 @@
                 g36Box.style.display = 'none';
             }
 
+            const g37Box = document.getElementById('game-37-container');
+            stopG37Timer();
+            if (city.id === 37 && g37Box) {
+                g37Box.style.display = 'block';
+                renderGame37();
+                startG37Loop();
+            } else if (g37Box) {
+                g37Box.style.display = 'none';
+            }
+
+            const g38Box = document.getElementById('game-38-container');
+            stopG38Timer();
+            if (city.id === 38 && g38Box) {
+                g38Box.style.display = 'block';
+                renderGame38();
+                startG38Loop();
+            } else if (g38Box) {
+                g38Box.style.display = 'none';
+            }
+
             document.getElementById('modal-question').textContent = city.question;
             document.getElementById('answer-input').value = '';
             const fb = document.getElementById('feedback-area');
@@ -9682,6 +11244,8 @@
             stopG34Timer();
             stopG35Timer();
             stopG36Timer();
+            stopG37Timer();
+            stopG38Timer();
             document.getElementById('question-modal').classList.remove('open');
         });
 
