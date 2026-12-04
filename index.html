@@ -2158,6 +2158,40 @@
             cursor: pointer;
             touch-action: manipulation;
         }
+
+        /* =====================================================================
+           INBÄDDAT MINISPEL FÖR FRÅGA 43: LE CREUSOT (SCHNEIDER & ÅNGHAMMARE)
+           Med utvecklad HTML5 Canvas 2D-grafik
+           ===================================================================== */
+        #game-43-container {
+            display: none;
+            background: linear-gradient(160deg, rgba(24, 34, 58, 0.98), rgba(15, 23, 42, 0.99));
+            border: 1px solid rgba(96, 165, 250, 0.58);
+            border-left: 4px solid #3b82f6;
+            border-radius: 14px;
+            padding: 14px 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+        }
+
+        .g43-canvas-wrap {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(96, 165, 250, 0.45);
+            background: #0f172a;
+            margin-bottom: 9px;
+            box-shadow: inset 0 0 24px rgba(59, 130, 246, 0.18);
+        }
+
+        #g43-canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 600 / 220;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
     </style>
 </head>
 <body>
@@ -2305,6 +2339,9 @@
 
             <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 42 (Essen / Ruhrområdet – Krupp & stål) -->
             <div id="game-42-container" aria-label="Interaktivt minispel för fråga 42"></div>
+
+            <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 43 (Le Creusot – Järnverk, ånghammare & lokomotiv) -->
+            <div id="game-43-container" aria-label="Interaktivt minispel för fråga 43"></div>
 
             <!-- Själva frågan -->
             <div class="question-box">
@@ -4437,7 +4474,8 @@
             g39Done: false,
             g40Done: false,
             g41Done: false,
-            g42Done: false
+            g42Done: false,
+            g43Done: false
         };
 
         let state = { ...defaultState };
@@ -14254,6 +14292,743 @@
             }
         }
 
+        // =====================================================================
+        // MINISPEL FÖR FRÅGA 43: LE CREUSOT (SCHNEIDERS JÄRNVERK & ÅNGHAMMARE)
+        // =====================================================================
+        const g43State = {
+            step: 1,
+            completed: false,
+            rafId: null,
+            transitionTimer: null,
+            lastTime: 0,
+            // Steg 1: Fånga lokalt kol & järnmalm till Schneiders järnverk
+            cartX: 0.5,
+            drops: [],
+            spawnTimer1: 0.35,
+            coalCollected: 0,
+            slagHits: 0,
+            step1Msg: '',
+            step1Type: '',
+            // Steg 2: Gigantisk ånghammare smider stål (tajming)
+            hammerNeedle: 0.15,
+            hammerDir: 1,
+            hammerSmash: 0,
+            forgeHits: 0,
+            forgeMisses: 0,
+            step2Msg: '',
+            step2Type: '',
+            // Steg 3: Montera stålkomponenter till lokomotiv & broar på 3 spår
+            activeBay: 1,
+            parts: [],
+            spawnTimer3: 0.35,
+            partsAssembled: 0,
+            defectHits: 0,
+            step3Msg: '',
+            step3Type: '',
+            locoScroll: 0,
+            particles: []
+        };
+
+        function stopG43Timer() {
+            if (g43State.rafId) {
+                cancelAnimationFrame(g43State.rafId);
+                g43State.rafId = null;
+            }
+            if (g43State.transitionTimer) {
+                clearTimeout(g43State.transitionTimer);
+                g43State.transitionTimer = null;
+            }
+        }
+
+        function resetG43Progress() {
+            stopG43Timer();
+            g43State.step = 1;
+            g43State.completed = false;
+            g43State.cartX = 0.5;
+            g43State.drops = [];
+            g43State.spawnTimer1 = 0.35;
+            g43State.coalCollected = 0;
+            g43State.slagHits = 0;
+            g43State.step1Msg = '';
+            g43State.step1Type = '';
+            g43State.hammerNeedle = 0.15;
+            g43State.hammerDir = 1;
+            g43State.hammerSmash = 0;
+            g43State.forgeHits = 0;
+            g43State.forgeMisses = 0;
+            g43State.step2Msg = '';
+            g43State.step2Type = '';
+            g43State.activeBay = 1;
+            g43State.parts = [];
+            g43State.spawnTimer3 = 0.35;
+            g43State.partsAssembled = 0;
+            g43State.defectHits = 0;
+            g43State.step3Msg = '';
+            g43State.step3Type = '';
+            g43State.locoScroll = 0;
+            g43State.particles = [];
+        }
+
+        function spawnG43Particles(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 28 + Math.random() * 72;
+                g43State.particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 16,
+                    life: 0.5 + Math.random() * 0.45,
+                    maxLife: 0.95,
+                    color,
+                    r: 2 + Math.random() * 2.5
+                });
+            }
+        }
+
+        function updateG43FeedbackDom(id, type, html) {
+            const el = document.getElementById(id);
+            if (el && html) {
+                el.className = `g27-feedback ${type || 'info'}`;
+                el.innerHTML = html;
+            }
+        }
+
+        function startG43Loop() {
+            stopG43Timer();
+            g43State.lastTime = performance.now();
+
+            function tick(now) {
+                const box = document.getElementById('game-43-container');
+                if (!box || box.style.display === 'none') {
+                    stopG43Timer();
+                    return;
+                }
+                const dt = Math.min(0.05, (now - g43State.lastTime) / 1000);
+                g43State.lastTime = now;
+
+                updateG43Simulation(dt);
+                drawG43Canvas(now / 1000);
+
+                g43State.rafId = requestAnimationFrame(tick);
+            }
+            g43State.rafId = requestAnimationFrame(tick);
+        }
+
+        function updateG43Simulation(dt) {
+            g43State.particles = g43State.particles.filter(p => {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 58 * dt;
+                p.life -= dt;
+                return p.life > 0;
+            });
+
+            if (g43State.hammerSmash > 0) {
+                g43State.hammerSmash = Math.max(0, g43State.hammerSmash - dt * 3.5);
+            }
+
+            if (g43State.completed) {
+                g43State.locoScroll = (g43State.locoScroll + dt * 95) % 680;
+                return;
+            }
+
+            if (g43State.step === 1 && !g43State.transitionTimer) {
+                g43State.spawnTimer1 -= dt;
+                if (g43State.spawnTimer1 <= 0 && g43State.drops.length < 4) {
+                    g43State.spawnTimer1 = 0.92;
+                    const roll = Math.random();
+                    const isGood = roll < 0.68;
+                    g43State.drops.push({
+                        xNorm: 0.14 + Math.random() * 0.72,
+                        y: -18,
+                        vy: 108 + g43State.coalCollected * 14,
+                        good: isGood,
+                        label: isGood ? (roll < 0.36 ? '🪨 Kol' : '⚙️ Järnmalm') : '💥 Grus/Slagg'
+                    });
+                }
+
+                const cartPxX = 50 + g43State.cartX * 500;
+                const nextDrops = [];
+                for (const dr of g43State.drops) {
+                    dr.y += dr.vy * dt;
+                    const drPxX = 50 + dr.xNorm * 500;
+                    if (dr.y >= 158 && dr.y <= 194 && Math.abs(drPxX - cartPxX) < 54) {
+                        if (dr.good) {
+                            g43State.coalCollected++;
+                            spawnG43Particles(cartPxX, 166, '#60a5fa', 15);
+                            g43State.step1Type = 'ok';
+                            g43State.step1Msg = `🏭 <strong>Lokalt kol & järn till Le Creusots järnverk (${g43State.coalCollected}/4)!</strong>`;
+                            updateG43FeedbackDom('g43-fb-1', g43State.step1Type, g43State.step1Msg);
+
+                            if (g43State.coalCollected >= 4) {
+                                g43State.drops = [];
+                                g43State.step1Msg = '🔥 <strong>Järnverket eldas med lokalt kol!</strong> Nu smider vi tungt <strong>stål</strong> med Schneiders gigantiska <strong>ånghammare</strong>!';
+                                updateG43FeedbackDom('g43-fb-1', 'ok', g43State.step1Msg);
+                                g43State.transitionTimer = setTimeout(() => {
+                                    g43State.transitionTimer = null;
+                                    g43State.step = 2;
+                                    renderGame43();
+                                    startG43Loop();
+                                }, 1350);
+                                return;
+                            }
+                        } else {
+                            g43State.slagHits++;
+                            spawnG43Particles(cartPxX, 166, '#ef4444', 14);
+                            g43State.step1Type = 'info';
+                            if (g43State.slagHits >= 3) {
+                                g43State.coalCollected = 0;
+                                g43State.slagHits = 0;
+                                g43State.drops = [];
+                                g43State.step1Msg = '💥 <strong>3 grusras!</strong> Fånga bara rent 🪨 Kol och ⚙️ Järnmalm till järnverket!';
+                            } else {
+                                g43State.step1Msg = `💥 <strong>Grus i vagnen (${g43State.slagHits}/3)!</strong> Undvik 💥 Grus/Slagg!`;
+                            }
+                            updateG43FeedbackDom('g43-fb-1', g43State.step1Type, g43State.step1Msg);
+                        }
+                        continue;
+                    }
+                    if (dr.y < 230) nextDrops.push(dr);
+                }
+                g43State.drops = nextDrops;
+            } else if (g43State.step === 2 && !g43State.transitionTimer) {
+                const spd = 1.08 + g43State.forgeHits * 0.25;
+                g43State.hammerNeedle += g43State.hammerDir * spd * dt;
+                if (g43State.hammerNeedle >= 0.96) {
+                    g43State.hammerNeedle = 0.96;
+                    g43State.hammerDir = -1;
+                } else if (g43State.hammerNeedle <= 0.04) {
+                    g43State.hammerNeedle = 0.04;
+                    g43State.hammerDir = 1;
+                }
+            } else if (g43State.step === 3 && !g43State.transitionTimer) {
+                g43State.spawnTimer3 -= dt;
+                if (g43State.spawnTimer3 <= 0 && g43State.parts.length < 3) {
+                    g43State.spawnTimer3 = 1.08;
+                    const roll = Math.random();
+                    const isGood = roll < 0.68;
+                    const labels = ['🔩 Ångpanna', '🛞 Drivhjul', '🌉 Brobalk'];
+                    const label = isGood ? labels[Math.floor(Math.random() * labels.length)] : '⚠️ Defekt gjutning';
+                    g43State.parts.push({
+                        lane: Math.floor(Math.random() * 3),
+                        x: 28,
+                        vx: 122 + g43State.partsAssembled * 12,
+                        good: isGood,
+                        label
+                    });
+                }
+
+                const nextParts = [];
+                for (const pt of g43State.parts) {
+                    pt.x += pt.vx * dt;
+                    if (pt.x >= 445) {
+                        if (pt.lane === g43State.activeBay) {
+                            if (pt.good) {
+                                g43State.partsAssembled++;
+                                spawnG43Particles(460, 52 + pt.lane * 56, '#60a5fa', 16);
+                                g43State.step3Type = 'ok';
+                                g43State.step3Msg = `🚂 <strong>Stålkomponent monterad på lokomotivet (${g43State.partsAssembled}/4)!</strong>`;
+                                updateG43FeedbackDom('g43-fb-3', g43State.step3Type, g43State.step3Msg);
+
+                                if (g43State.partsAssembled >= 4) {
+                                    g43State.parts = [];
+                                    g43State.completed = true;
+                                    if (!state.g43Done) {
+                                        state.g43Done = true;
+                                        state.coins += 25;
+                                        saveState();
+                                        updateHudStats();
+                                        showToast('🔨 Le Creusot klar! +25 bonusmynt!');
+                                    }
+                                    renderGame43();
+                                    startG43Loop();
+                                    return;
+                                }
+                            } else {
+                                g43State.defectHits++;
+                                g43State.partsAssembled = Math.max(0, g43State.partsAssembled - 1);
+                                spawnG43Particles(460, 52 + pt.lane * 56, '#ef4444', 14);
+                                g43State.step3Type = 'info';
+                                if (g43State.defectHits >= 3) {
+                                    g43State.partsAssembled = 0;
+                                    g43State.defectHits = 0;
+                                    g43State.parts = [];
+                                    g43State.step3Msg = '💥 <strong>3 defekta delar stoppade lokomotivbygget!</strong> Montera bara hela stålkomponenter!';
+                                } else {
+                                    g43State.step3Msg = `⚠️ <strong>Defekt gjutning (${g43State.defectHits}/3)!</strong> Flytta monteringskranen bort från defekter!`;
+                                }
+                                updateG43FeedbackDom('g43-fb-3', g43State.step3Type, g43State.step3Msg);
+                            }
+                        }
+                        continue;
+                    }
+                    nextParts.push(pt);
+                }
+                g43State.parts = nextParts;
+            }
+        }
+
+        function triggerG43HammerStrike() {
+            if (g43State.step !== 2 || g43State.completed || g43State.transitionTimer) return;
+            g43State.hammerSmash = 1.0;
+            const inZone = g43State.hammerNeedle >= 0.36 && g43State.hammerNeedle <= 0.64;
+            if (inZone) {
+                g43State.forgeHits++;
+                spawnG43Particles(148, 146, '#fbbf24', 20);
+                g43State.step2Type = 'ok';
+                g43State.step2Msg = `🔨 <strong>Kraftigt slag med ånghammaren (${g43State.forgeHits}/3)!</strong> Tungt stål formas!`;
+                updateG43FeedbackDom('g43-fb-2', g43State.step2Type, g43State.step2Msg);
+
+                if (g43State.forgeHits >= 3) {
+                    g43State.step2Msg = '✨ <strong>Ståldelarna smidda i Le Creusot!</strong> Nu bygger vi <strong>lokomotiv</strong> och broar för Frankrikes järnvägsnät!';
+                    updateG43FeedbackDom('g43-fb-2', 'ok', g43State.step2Msg);
+                    g43State.transitionTimer = setTimeout(() => {
+                        g43State.transitionTimer = null;
+                        g43State.step = 3;
+                        renderGame43();
+                        startG43Loop();
+                    }, 1350);
+                }
+            } else {
+                g43State.forgeMisses++;
+                spawnG43Particles(148, 146, '#ef4444', 14);
+                g43State.step2Type = 'info';
+                if (g43State.forgeMisses >= 3) {
+                    g43State.forgeHits = 0;
+                    g43State.forgeMisses = 0;
+                    g43State.step2Msg = '💥 <strong>3 felslag spräckte stålämnet!</strong> Slå till precis när ångtrycket är i grönt!';
+                } else {
+                    g43State.step2Msg = `⚠️ <strong>Felslag (${g43State.forgeMisses}/3)!</strong> Vänta tills mätaren är inne i det gröna fältet!`;
+                }
+                updateG43FeedbackDom('g43-fb-2', g43State.step2Type, g43State.step2Msg);
+            }
+        }
+
+        function drawG43Canvas(t) {
+            const canvas = document.getElementById('g43-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetW = 600 * dpr;
+            const targetH = 220 * dpr;
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
+            }
+
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            const W = 600;
+            const H = 220;
+
+            if (g43State.completed) {
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#1e3a8a');
+                bg.addColorStop(0.75, '#0f172a');
+                bg.addColorStop(1, '#1e293b');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Stålbro över dalen byggd i Le Creusot
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(0, 152);
+                ctx.lineTo(W, 152);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 3;
+                for (let ax = 0; ax < 600; ax += 150) {
+                    ctx.beginPath();
+                    ctx.arc(ax + 75, 220, 68, Math.PI, 0);
+                    ctx.stroke();
+                }
+
+                // Rullande franskt ånglokomotiv över bron
+                const lx = g43State.locoScroll - 80;
+                ctx.fillStyle = '#dc2626';
+                ctx.fillRect(lx, 122, 62, 24);
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(lx + 42, 108, 22, 38);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(lx + 8, 106, 10, 16);
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath();
+                ctx.arc(lx + 14, 148, 7, 0, Math.PI * 2);
+                ctx.arc(lx + 34, 148, 7, 0, Math.PI * 2);
+                ctx.arc(lx + 54, 148, 7, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#93c5fd';
+                ctx.font = 'bold 14px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('LE CREUSOT – FRANKRIKES JÄRN- & MASKINCENTRUM', W / 2, 34);
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Kol + järnverk + ånghammare gav stål till lokomotiv och broar i hela Frankrike!', W / 2, 204);
+            } else if (g43State.step === 1) {
+                // Steg 1: Fånga lokalt kol & järnmalm till järnverket
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#1e293b');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(0, 198, W, 8);
+
+                const cartPxX = 50 + g43State.cartX * 500;
+                ctx.fillStyle = '#2563eb';
+                ctx.strokeStyle = '#93c5fd';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(cartPxX - 48, 166, 96, 28, 7);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('🏭 JÄRNVERK', cartPxX, 184);
+
+                for (const dr of g43State.drops) {
+                    const dx = 50 + dr.xNorm * 500;
+                    ctx.fillStyle = dr.good ? 'rgba(37, 99, 235, 0.94)' : 'rgba(220, 38, 38, 0.94)';
+                    ctx.strokeStyle = dr.good ? '#bfdbfe' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(dx - 44, dr.y - 12, 88, 24, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.fillText(dr.label, dx, dr.y + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(14, 10, 290, 22, 6);
+                ctx.fill();
+                ctx.fillStyle = '#93c5fd';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Kol & malm till järnverket: ${g43State.coalCollected}/4  •  Ras: ${g43State.slagHits}/3`, 22, 25);
+            } else if (g43State.step === 2) {
+                // Steg 2: Gigantisk ånghammare i Le Creusot
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#1e293b');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Ställning för ånghammaren (A-ram)
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 8;
+                ctx.beginPath();
+                ctx.moveTo(95, 185);
+                ctx.lineTo(135, 34);
+                ctx.lineTo(165, 34);
+                ctx.lineTo(205, 185);
+                ctx.stroke();
+
+                // Städ & glödande stålämne
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(116, 158, 68, 26);
+                ctx.fillStyle = '#fb923c';
+                ctx.beginPath();
+                ctx.roundRect(126, 146, 48, 12, 3);
+                ctx.fill();
+
+                // Rörlig ånghammar-kolv
+                const hy = 56 + g43State.hammerSmash * 64 + Math.sin(t * 5) * 4;
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(144, 34, 12, hy - 34);
+                ctx.fillStyle = '#3b82f6';
+                ctx.strokeStyle = '#bfdbfe';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(128, hy, 44, 24, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#93c5fd';
+                ctx.font = 'bold 11px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Schneiders Ånghammare', 150, 204);
+
+                // Tajmingmätare till höger
+                const barX = 270;
+                const barY = 76;
+                const barW = 295;
+                const barH = 34;
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, barW, barH, 8);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(34, 197, 94, 0.42)';
+                ctx.fillRect(barX + barW * 0.36, barY + 2, barW * 0.28, barH - 4);
+                ctx.strokeStyle = '#4ade80';
+                ctx.strokeRect(barX + barW * 0.36, barY + 2, barW * 0.28, barH - 4);
+
+                const nx = barX + g43State.hammerNeedle * barW;
+                ctx.fillStyle = '#60a5fa';
+                ctx.fillRect(nx - 4, barY - 5, 8, barH + 10);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = 'bold 11.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Slå med ånghammaren när visaren är i grönt!', barX, 62);
+                ctx.fillStyle = '#bfdbfe';
+                ctx.fillText(`Smidda ståldelar: ${g43State.forgeHits}/3  •  Felslag: ${g43State.forgeMisses}/3`, barX, 142);
+            } else if (g43State.step === 3) {
+                // Steg 3: Montera stålkomponenter till lokomotiv
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#172554');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                for (let lane = 0; lane < 3; lane++) {
+                    const ly = 30 + lane * 56;
+                    const active = g43State.activeBay === lane;
+                    ctx.fillStyle = active ? 'rgba(59, 130, 246, 0.16)' : 'rgba(30, 41, 59, 0.55)';
+                    ctx.strokeStyle = active ? '#60a5fa' : 'rgba(148, 163, 184, 0.25)';
+                    ctx.lineWidth = active ? 2 : 1;
+                    ctx.beginPath();
+                    ctx.roundRect(14, ly, W - 28, 46, 9);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    if (active) {
+                        ctx.fillStyle = 'rgba(59, 130, 246, 0.32)';
+                        ctx.strokeStyle = '#bfdbfe';
+                        ctx.beginPath();
+                        ctx.roundRect(445, ly + 5, 134, 36, 8);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = '#fff';
+                        ctx.font = 'bold 10.5px Inter, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('🚂 LOKOMOTIVBYGGE', 512, ly + 27);
+                    }
+                }
+
+                for (const pt of g43State.parts) {
+                    const py = 53 + pt.lane * 56;
+                    ctx.fillStyle = pt.good ? 'rgba(37, 99, 235, 0.94)' : 'rgba(220, 38, 38, 0.94)';
+                    ctx.strokeStyle = pt.good ? '#bfdbfe' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(pt.x - 52, py - 13, 104, 26, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(pt.label, pt.x, py + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(14, 6, 290, 20, 6);
+                ctx.fill();
+                ctx.fillStyle = '#93c5fd';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Lokomotivdelar monterade: ${g43State.partsAssembled}/4  •  Fel: ${g43State.defectHits}/3`, 22, 20);
+            }
+
+            for (const p of g43State.particles) {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            ctx.restore();
+        }
+
+        function renderGame43() {
+            const container = document.getElementById('game-43-container');
+            if (!container) return;
+
+            const step1Done = g43State.step > 1 || g43State.completed;
+            const step2Done = g43State.step > 2 || g43State.completed;
+            const step3Done = g43State.completed;
+
+            const compareBanner = `
+                <div class="g31-compare-grid">
+                    <div class="g31-compare-card old" style="border-left-color:#94a3b8;">
+                        <span class="g31-compare-title">⚒️ Före Le Creusot: Små hantverkssmedjor</span>
+                        <ul class="g31-compare-list">
+                            <li>• Handhammare orkade inte smida tunga stålblock</li>
+                            <li>• Spridda verkstäder långt från kolgruvor</li>
+                            <li>• Frankrike saknade egna tunga lokomotiv</li>
+                        </ul>
+                    </div>
+                    <div class="g31-compare-card new" style="border-left-color:#3b82f6;background:rgba(59,130,246,0.12);">
+                        <span class="g31-compare-title">🚂 1800-talet: Le Creusot (Schneider)</span>
+                        <ul class="g31-compare-list">
+                            <li>${step1Done ? '✅' : '⏳'} Lokalt <strong>kol</strong> driver stadens <strong>järnverk</strong></li>
+                            <li>${step2Done ? '✅' : '⏳'} Gigantiska <strong>ånghammare</strong> smider starkt <strong>stål</strong></li>
+                            <li>${step3Done ? '✅' : '⏳'} Bygger <strong>lokomotiv</strong> & broar för järnvägsnätet</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            let instructionHtml = '';
+            let controlsHtml = '';
+            let fbId = 'g43-fb-1';
+            let fbType = g43State.step1Type;
+            let fbMsg = g43State.step1Msg;
+
+            if (g43State.completed) {
+                instructionHtml = `
+                    <strong>🎉 Le Creusot är nu Frankrikes centrum för tung industri!</strong><br>
+                    Med lokalt <strong>kol</strong> i stadens <strong>järnverk</strong> och väldiga <strong>ånghammare</strong> smiddes delar av <strong>stål</strong> till <strong>lokomotiv</strong> och broar för hela det franska järnvägsnätet.
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g43-replay-btn" style="border-color:#3b82f6;">🔄 Spela om Le Creusot-spelet</button>
+                    </div>
+                `;
+                fbId = 'g43-fb-done';
+                fbType = 'ok';
+                fbMsg = '✅ Använd nu orden <strong>järnverk, lokomotiv, stål, ånghammare</strong> och <strong>kol</strong> i svarsrutan nedan!';
+            } else if (g43State.step === 1) {
+                instructionHtml = `
+                    <strong>Steg 1/3 – Lokalt kol & järnmalm till järnverket:</strong><br>
+                    För musen/fingret åt sidorna (eller använd knapparna) för att fånga 4 lass <strong>🪨 Kol</strong> och <strong>⚙️ Järnmalm</strong> till <strong>järnverket</strong> och undvik grus!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g43-cart-left" style="border-color:#3b82f6;">⬅️ Vänster</button>
+                        <button type="button" class="g27-btn" id="g43-cart-right" style="border-color:#3b82f6;">➡️ Höger</button>
+                    </div>
+                `;
+                fbId = 'g43-fb-1';
+                fbType = g43State.step1Type || 'info';
+                fbMsg = g43State.step1Msg || '🏭 Förse Le Creusots järnverk med kol och malm!';
+            } else if (g43State.step === 2) {
+                instructionHtml = `
+                    <strong>Steg 2/3 – Smid tungt stål med Schneiders ånghammare:</strong><br>
+                    Klicka på hammarknappen (eller i canvasen) precis när den blå visaren passerar det <strong>gröna fältet</strong> (3 träffar krävs)!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g43-hammer-btn" style="border-color:#3b82f6;">🔨 Slå med ånghammaren!</button>
+                    </div>
+                `;
+                fbId = 'g43-fb-2';
+                fbType = g43State.step2Type || 'info';
+                fbMsg = g43State.step2Msg || '🔨 Pricka grönt fält 3 gånger med ånghammaren!';
+            } else {
+                instructionHtml = `
+                    <strong>Steg 3/3 – Montera lokomotiv & broar för järnvägsnätet:</strong><br>
+                    Klicka på ett spår (eller knapparna) för att fånga 4 tunga stålkomponenter till <strong>lokomotivbygget</strong> och undvik defekter!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" data-g43-bay="0" style="border-color:#3b82f6;">⬆️ Spår 1</button>
+                        <button type="button" class="g27-btn" data-g43-bay="1" style="border-color:#3b82f6;">➡️ Spår 2</button>
+                        <button type="button" class="g27-btn" data-g43-bay="2" style="border-color:#3b82f6;">⬇️ Spår 3</button>
+                    </div>
+                `;
+                fbId = 'g43-fb-3';
+                fbType = g43State.step3Type || 'info';
+                fbMsg = g43State.step3Msg || '🚂 Fånga rätt stålkomponenter till Frankrikes nya lokomotiv!';
+            }
+
+            container.innerHTML = `
+                <div class="g27-header">
+                    <span class="g27-title">🔨 LE CREUSOT: JÄRNVERK, ÅNGHAMMARE & LOKOMOTIV</span>
+                    <span class="g27-badge">${g43State.completed ? '✅ Klar (+25 🪙)' : `Steg ${g43State.step}/3`}</span>
+                </div>
+                ${compareBanner}
+                <div class="g27-instruction">${instructionHtml}</div>
+                <div class="g43-canvas-wrap">
+                    <canvas id="g43-canvas" width="600" height="220"></canvas>
+                </div>
+                ${controlsHtml}
+                <div class="g27-feedback ${fbType}" id="${fbId}">${fbMsg}</div>
+            `;
+
+            bindGame43Events();
+            drawG43Canvas(performance.now() / 1000);
+        }
+
+        function bindGame43Events() {
+            const container = document.getElementById('game-43-container');
+            if (!container) return;
+
+            const canvas = document.getElementById('g43-canvas');
+            if (canvas) {
+                const moveCart = (clientX) => {
+                    if (g43State.step !== 1 || g43State.completed) return;
+                    const rect = canvas.getBoundingClientRect();
+                    if (!rect.width) return;
+                    const relX = ((clientX - rect.left) / rect.width) * 600;
+                    g43State.cartX = Math.max(0.06, Math.min(0.94, (relX - 50) / 500));
+                };
+                canvas.addEventListener('pointermove', (e) => moveCart(e.clientX));
+                canvas.addEventListener('pointerdown', (e) => {
+                    if (g43State.completed) return;
+                    if (g43State.step === 1) {
+                        moveCart(e.clientX);
+                    } else if (g43State.step === 2) {
+                        triggerG43HammerStrike();
+                    } else if (g43State.step === 3) {
+                        const rect = canvas.getBoundingClientRect();
+                        const relY = rect.height ? ((e.clientY - rect.top) / rect.height) * 220 : 110;
+                        if (relY < 80) g43State.activeBay = 0;
+                        else if (relY < 138) g43State.activeBay = 1;
+                        else g43State.activeBay = 2;
+                    }
+                });
+            }
+
+            const cartLeft = document.getElementById('g43-cart-left');
+            if (cartLeft) {
+                cartLeft.addEventListener('click', () => {
+                    if (g43State.step !== 1 || g43State.completed) return;
+                    g43State.cartX = Math.max(0.06, g43State.cartX - 0.14);
+                });
+            }
+
+            const cartRight = document.getElementById('g43-cart-right');
+            if (cartRight) {
+                cartRight.addEventListener('click', () => {
+                    if (g43State.step !== 1 || g43State.completed) return;
+                    g43State.cartX = Math.min(0.94, g43State.cartX + 0.14);
+                });
+            }
+
+            const hammerBtn = document.getElementById('g43-hammer-btn');
+            if (hammerBtn) {
+                hammerBtn.addEventListener('click', triggerG43HammerStrike);
+            }
+
+            container.querySelectorAll('[data-g43-bay]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    g43State.activeBay = Number(btn.getAttribute('data-g43-bay'));
+                });
+            });
+
+            const replayBtn = document.getElementById('g43-replay-btn');
+            if (replayBtn) {
+                replayBtn.addEventListener('click', () => {
+                    resetG43Progress();
+                    renderGame43();
+                    startG43Loop();
+                });
+            }
+        }
+
         function openQuestionModal(city) {
             currentModalCity = city;
             bgBlurred = false;
@@ -14414,6 +15189,16 @@
                 g42Box.style.display = 'none';
             }
 
+            const g43Box = document.getElementById('game-43-container');
+            stopG43Timer();
+            if (city.id === 43 && g43Box) {
+                g43Box.style.display = 'block';
+                renderGame43();
+                startG43Loop();
+            } else if (g43Box) {
+                g43Box.style.display = 'none';
+            }
+
             document.getElementById('modal-question').textContent = city.question;
             document.getElementById('answer-input').value = '';
             const fb = document.getElementById('feedback-area');
@@ -14476,6 +15261,7 @@
             stopG40Timer();
             stopG41Timer();
             stopG42Timer();
+            stopG43Timer();
             document.getElementById('question-modal').classList.remove('open');
         });
 
