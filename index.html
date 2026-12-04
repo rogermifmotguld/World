@@ -2430,6 +2430,40 @@
             cursor: pointer;
             touch-action: manipulation;
         }
+
+        /* =====================================================================
+           INBÄDDAT MINISPEL FÖR FRÅGA 51: OSAKA – MEIJIRESTAURATIONEN 1868
+           Med utvecklad HTML5 Canvas 2D-grafik
+           ===================================================================== */
+        #game-51-container {
+            display: none;
+            background: linear-gradient(160deg, rgba(42, 20, 32, 0.98), rgba(15, 23, 42, 0.99));
+            border: 1px solid rgba(251, 113, 133, 0.56);
+            border-left: 4px solid #f43f5e;
+            border-radius: 14px;
+            padding: 14px 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+        }
+
+        .g51-canvas-wrap {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(251, 113, 133, 0.45);
+            background: #1a1020;
+            margin-bottom: 9px;
+            box-shadow: inset 0 0 24px rgba(244, 63, 94, 0.16);
+        }
+
+        #g51-canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 600 / 220;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
     </style>
 </head>
 <body>
@@ -2601,6 +2635,9 @@
 
             <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 50 (Panamakanalen öppnar 1914) -->
             <div id="game-50-container" aria-label="Interaktivt minispel för fråga 50"></div>
+
+            <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 51 (Osaka – Meijirestaurationen & Japans industrialisering) -->
+            <div id="game-51-container" aria-label="Interaktivt minispel för fråga 51"></div>
 
             <!-- Själva frågan -->
             <div class="question-box">
@@ -4741,7 +4778,8 @@
             g47Done: false,
             g48Done: false,
             g49Done: false,
-            g50Done: false
+            g50Done: false,
+            g51Done: false
         };
 
         let state = { ...defaultState };
@@ -20285,6 +20323,712 @@
             }
         }
 
+        // =========================================================================
+        // MINISPEL FÖR FRÅGA 51 (OSAKA, JAPAN: MEIJIRESTAURATIONEN 1868–1900)
+        // =========================================================================
+        const g51State = {
+            step: 1,
+            completed: false,
+            rafId: null,
+            transitionTimer: null,
+            lastTime: 0,
+            // Steg 1: Meijirestaurationen & allmän utbildning
+            reformNeedle: 0.16,
+            reformDir: 1,
+            reformsDone: 0,
+            reformMisses: 0,
+            step1Msg: '',
+            step1Type: '',
+            // Steg 2: Hämta västerländsk teknik utan att koloniseras
+            shipY: 0.5,
+            techItems: [],
+            spawnTimer2: 0.35,
+            techAcquired: 0,
+            treatyHits: 0,
+            step2Msg: '',
+            step2Type: '',
+            // Steg 3: Bygg industrier, järnvägar & varv i Osaka
+            activeLine: 1,
+            builds: [],
+            spawnTimer3: 0.35,
+            factoriesBuilt: 0,
+            colonialHits: 0,
+            step3Msg: '',
+            step3Type: '',
+            // Slutscen
+            scenePhase: 0,
+            particles: []
+        };
+
+        function stopG51Timer() {
+            if (g51State.rafId !== null) {
+                cancelAnimationFrame(g51State.rafId);
+                g51State.rafId = null;
+            }
+            if (g51State.transitionTimer !== null) {
+                clearTimeout(g51State.transitionTimer);
+                g51State.transitionTimer = null;
+            }
+        }
+
+        function resetG51Progress() {
+            stopG51Timer();
+            g51State.step = 1;
+            g51State.completed = false;
+            g51State.reformNeedle = 0.16;
+            g51State.reformDir = 1;
+            g51State.reformsDone = 0;
+            g51State.reformMisses = 0;
+            g51State.step1Msg = '';
+            g51State.step1Type = '';
+            g51State.shipY = 0.5;
+            g51State.techItems = [];
+            g51State.spawnTimer2 = 0.35;
+            g51State.techAcquired = 0;
+            g51State.treatyHits = 0;
+            g51State.step2Msg = '';
+            g51State.step2Type = '';
+            g51State.activeLine = 1;
+            g51State.builds = [];
+            g51State.spawnTimer3 = 0.35;
+            g51State.factoriesBuilt = 0;
+            g51State.colonialHits = 0;
+            g51State.step3Msg = '';
+            g51State.step3Type = '';
+            g51State.scenePhase = 0;
+            g51State.particles = [];
+        }
+
+        function spawnG51Particles(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 28 + Math.random() * 72;
+                g51State.particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 14,
+                    life: 0.48 + Math.random() * 0.42,
+                    maxLife: 0.9,
+                    color,
+                    r: 2 + Math.random() * 2.5
+                });
+            }
+        }
+
+        function updateG51FeedbackDom(id, type, html) {
+            const el = document.getElementById(id);
+            if (el && html) {
+                el.className = `g27-feedback ${type || 'info'}`;
+                el.innerHTML = html;
+            }
+        }
+
+        function startG51Loop() {
+            stopG51Timer();
+            g51State.lastTime = performance.now();
+
+            function tick(now) {
+                const box = document.getElementById('game-51-container');
+                if (!box || box.style.display === 'none') {
+                    stopG51Timer();
+                    return;
+                }
+                const dt = Math.min(0.05, (now - g51State.lastTime) / 1000);
+                g51State.lastTime = now;
+
+                updateG51Simulation(dt);
+                drawG51Canvas(now / 1000);
+
+                g51State.rafId = requestAnimationFrame(tick);
+            }
+            g51State.rafId = requestAnimationFrame(tick);
+        }
+
+        function updateG51Simulation(dt) {
+            g51State.particles = g51State.particles.filter(p => {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 50 * dt;
+                p.life -= dt;
+                return p.life > 0;
+            });
+
+            if (g51State.completed) {
+                g51State.scenePhase = (g51State.scenePhase + dt * 70) % 680;
+                return;
+            }
+
+            if (g51State.step === 1 && !g51State.transitionTimer) {
+                const spd = 1.08 + g51State.reformsDone * 0.25;
+                g51State.reformNeedle += g51State.reformDir * spd * dt;
+                if (g51State.reformNeedle >= 0.96) {
+                    g51State.reformNeedle = 0.96;
+                    g51State.reformDir = -1;
+                } else if (g51State.reformNeedle <= 0.04) {
+                    g51State.reformNeedle = 0.04;
+                    g51State.reformDir = 1;
+                }
+            } else if (g51State.step === 2 && !g51State.transitionTimer) {
+                g51State.spawnTimer2 -= dt;
+                if (g51State.spawnTimer2 <= 0 && g51State.techItems.length < 4) {
+                    g51State.spawnTimer2 = 1.0;
+                    const isGood = Math.random() < 0.65;
+                    g51State.techItems.push({
+                        x: 590,
+                        yNorm: 0.16 + Math.random() * 0.68,
+                        vx: -(134 + g51State.techAcquired * 12),
+                        good: isGood,
+                        label: isGood ? '⚙️ Västerländsk teknik' : '⚔️ Kolonialmakt'
+                    });
+                }
+
+                const shipPxY = 34 + g51State.shipY * 144;
+                const nextTech = [];
+                for (const it of g51State.techItems) {
+                    it.x += it.vx * dt;
+                    const itPxY = 34 + it.yNorm * 144;
+                    if (it.x <= 156 && it.x >= 84 && Math.abs(itPxY - shipPxY) < 26) {
+                        if (it.good) {
+                            g51State.techAcquired++;
+                            spawnG51Particles(124, shipPxY, '#fb7185', 15);
+                            g51State.step2Type = 'ok';
+                            g51State.step2Msg = `⚙️ <strong>Västerländsk teknik och ingenjörskonst hemma i Japan (${g51State.techAcquired}/4)!</strong>`;
+                            updateG51FeedbackDom('g51-fb-2', g51State.step2Type, g51State.step2Msg);
+
+                            if (g51State.techAcquired >= 4) {
+                                g51State.techItems = [];
+                                g51State.step2Msg = '🎓 <strong>Kunskapen och tekniken är på plats!</strong> Nu bygger Japan egna <strong>industrier</strong> och järnvägar!';
+                                updateG51FeedbackDom('g51-fb-2', 'ok', g51State.step2Msg);
+                                g51State.transitionTimer = setTimeout(() => {
+                                    g51State.transitionTimer = null;
+                                    g51State.step = 3;
+                                    renderGame51();
+                                    startG51Loop();
+                                }, 1350);
+                                return;
+                            }
+                        } else {
+                            g51State.treatyHits++;
+                            spawnG51Particles(124, shipPxY, '#ef4444', 14);
+                            g51State.step2Type = 'info';
+                            if (g51State.treatyHits >= 3) {
+                                g51State.techAcquired = 0;
+                                g51State.treatyHits = 0;
+                                g51State.techItems = [];
+                                g51State.step2Msg = '⚔️ <strong>3 koloniala hot!</strong> Styr skeppet till ⚙️ Västerländsk teknik och undvik röda kolonialmakter!';
+                            } else {
+                                g51State.step2Msg = `⚔️ <strong>Kolonialt tryck (${g51State.treatyHits}/3)!</strong> Undvik kolonialmakterna och hämta egen teknik!`;
+                            }
+                            updateG51FeedbackDom('g51-fb-2', g51State.step2Type, g51State.step2Msg);
+                        }
+                        continue;
+                    }
+                    if (it.x > -70) nextTech.push(it);
+                }
+                g51State.techItems = nextTech;
+            } else if (g51State.step === 3 && !g51State.transitionTimer) {
+                g51State.spawnTimer3 -= dt;
+                if (g51State.spawnTimer3 <= 0 && g51State.builds.length < 3) {
+                    g51State.spawnTimer3 = 1.06;
+                    const isGood = Math.random() < 0.68;
+                    g51State.builds.push({
+                        lane: Math.floor(Math.random() * 3),
+                        x: 28,
+                        vx: 124 + g51State.factoriesBuilt * 12,
+                        good: isGood,
+                        label: isGood ? '🏭 Egen industri & varv' : '📜 Utländsk kontroll'
+                    });
+                }
+
+                const nextBuilds = [];
+                for (const bd of g51State.builds) {
+                    bd.x += bd.vx * dt;
+                    if (bd.x >= 445) {
+                        if (bd.lane === g51State.activeLine) {
+                            if (bd.good) {
+                                g51State.factoriesBuilt++;
+                                spawnG51Particles(460, 52 + bd.lane * 56, '#fb7185', 16);
+                                g51State.step3Type = 'ok';
+                                g51State.step3Msg = `🏭 <strong>Modern industri och järnväg byggd i Osaka (${g51State.factoriesBuilt}/4)!</strong>`;
+                                updateG51FeedbackDom('g51-fb-3', g51State.step3Type, g51State.step3Msg);
+
+                                if (g51State.factoriesBuilt >= 4) {
+                                    g51State.builds = [];
+                                    g51State.completed = true;
+                                    if (!state.g51Done) {
+                                        state.g51Done = true;
+                                        state.coins += 25;
+                                        saveState();
+                                        updateHudStats();
+                                        showToast('🏯 Meijirestaurationen i Japan klar! +25 bonusmynt!');
+                                    }
+                                    renderGame51();
+                                    startG51Loop();
+                                    return;
+                                }
+                            } else {
+                                g51State.colonialHits++;
+                                g51State.factoriesBuilt = Math.max(0, g51State.factoriesBuilt - 1);
+                                spawnG51Particles(460, 52 + bd.lane * 56, '#ef4444', 14);
+                                g51State.step3Type = 'info';
+                                if (g51State.colonialHits >= 3) {
+                                    g51State.factoriesBuilt = 0;
+                                    g51State.colonialHits = 0;
+                                    g51State.builds = [];
+                                    g51State.step3Msg = '📜 <strong>3 koloniala beroenden!</strong> Välj enbart 🏭 Egen industri & varv!';
+                                } else {
+                                    g51State.step3Msg = `📜 <strong>Utländsk kontroll (${g51State.colonialHits}/3)!</strong> Flytta styrningen till japanska industrier!`;
+                                }
+                                updateG51FeedbackDom('g51-fb-3', g51State.step3Type, g51State.step3Msg);
+                            }
+                        }
+                        continue;
+                    }
+                    nextBuilds.push(bd);
+                }
+                g51State.builds = nextBuilds;
+            }
+        }
+
+        function triggerG51Reform() {
+            if (g51State.step !== 1 || g51State.completed || g51State.transitionTimer) return;
+            const inZone = g51State.reformNeedle >= 0.36 && g51State.reformNeedle <= 0.64;
+            if (inZone) {
+                g51State.reformsDone++;
+                spawnG51Particles(135, 114, '#fb7185', 18);
+                g51State.step1Type = 'ok';
+                const labels = [
+                    'Feodalsamhället avskaffat!',
+                    'Allmän skolplikt & utbildning införd!',
+                    'Modern statlig reform genomförd!'
+                ];
+                g51State.step1Msg = `📜 <strong>${labels[Math.min(2, g51State.reformsDone - 1)]} (${g51State.reformsDone}/3)</strong>`;
+                updateG51FeedbackDom('g51-fb-1', g51State.step1Type, g51State.step1Msg);
+
+                if (g51State.reformsDone >= 3) {
+                    g51State.step1Msg = '🎓 <strong>Meijirestaurationen 1868 lade grunden!</strong> Nu hämtas <strong>västerländsk teknik</strong> in till Japan!';
+                    updateG51FeedbackDom('g51-fb-1', 'ok', g51State.step1Msg);
+                    g51State.transitionTimer = setTimeout(() => {
+                        g51State.transitionTimer = null;
+                        g51State.step = 2;
+                        renderGame51();
+                        startG51Loop();
+                    }, 1350);
+                }
+            } else {
+                g51State.reformMisses++;
+                spawnG51Particles(135, 114, '#ef4444', 12);
+                g51State.step1Type = 'info';
+                if (g51State.reformMisses >= 3) {
+                    g51State.reformsDone = 0;
+                    g51State.reformMisses = 0;
+                    g51State.step1Msg = '⚠️ <strong>3 feodala motstånd!</strong> Klicka exakt när visaren står i det gröna reformfältet!';
+                } else {
+                    g51State.step1Msg = `⚠️ <strong>Fel timing (${g51State.reformMisses}/3)!</strong> Vänta tills visaren är i grönt fält!`;
+                }
+                updateG51FeedbackDom('g51-fb-1', g51State.step1Type, g51State.step1Msg);
+            }
+        }
+
+        function drawG51Canvas(t) {
+            const canvas = document.getElementById('g51-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetW = 600 * dpr;
+            const targetH = 220 * dpr;
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
+            }
+
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            const W = 600;
+            const H = 220;
+
+            if (g51State.completed) {
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#1e1b2e');
+                bg.addColorStop(0.68, '#4c1d2e');
+                bg.addColorStop(1, '#1a1020');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Uppgående sol bakom Osaka industrier & järnväg
+                ctx.fillStyle = 'rgba(244, 63, 94, 0.32)';
+                ctx.beginPath();
+                ctx.arc(300, 145, 72, Math.PI, 0);
+                ctx.fill();
+
+                // Fabriker, skola & varv i Osaka
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(85, 92, 95, 68);
+                ctx.fillRect(235, 80, 120, 80);
+                ctx.fillRect(410, 96, 105, 64);
+                ctx.fillStyle = '#fda4af';
+                for (let w = 0; w < 4; w++) {
+                    ctx.fillRect(250 + w * 26, 96, 14, 16);
+                    ctx.fillRect(250 + w * 26, 122, 14, 16);
+                }
+
+                // Modernt ånglok längs järnvägen
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(0, 160, W, 6);
+                const tx = (g51State.scenePhase % 640) - 56;
+                ctx.fillStyle = '#f43f5e';
+                ctx.fillRect(tx, 142, 48, 16);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillRect(tx + 52, 145, 28, 13);
+
+                ctx.fillStyle = '#fda4af';
+                ctx.font = 'bold 14px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('MEIJIRESTAURATIONEN 1868–1900: OSAKA & JAPAN', W / 2, 34);
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Snabb modernisering med skola, teknik och industrier bevarade Japans självständighet!', W / 2, 206);
+            } else if (g51State.step === 1) {
+                // Steg 1: Meijirestaurationen & utbildningsreform
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#0f172a');
+                bg.addColorStop(1, '#261425');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Reform-sigill till vänster
+                ctx.save();
+                ctx.translate(135, 110);
+                ctx.rotate(t * 0.6);
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(0, 0, 42, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+                ctx.fillStyle = '#fda4af';
+                ctx.font = 'bold 12px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('MEIJI 1868', 135, 114);
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.fillText('Skolplikt & reformer', 135, 184);
+
+                // Tajmingmätare till höger
+                const barX = 270;
+                const barY = 76;
+                const barW = 295;
+                const barH = 34;
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, barW, barH, 8);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(34, 197, 94, 0.42)';
+                ctx.fillRect(barX + barW * 0.36, barY + 2, barW * 0.28, barH - 4);
+                ctx.strokeStyle = '#4ade80';
+                ctx.strokeRect(barX + barW * 0.36, barY + 2, barW * 0.28, barH - 4);
+
+                const nx = barX + g51State.reformNeedle * barW;
+                ctx.fillStyle = '#f43f5e';
+                ctx.fillRect(nx - 4, barY - 5, 8, barH + 10);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = 'bold 11.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Anta Meijireformerna i grönt fält!', barX, 62);
+                ctx.fillStyle = '#fecdd3';
+                ctx.fillText(`Reformer klara: ${g51State.reformsDone}/3  •  Motstånd: ${g51State.reformMisses}/3`, barX, 142);
+            } else if (g51State.step === 2) {
+                // Steg 2: Hämta västerländsk teknik utan kolonisering
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#2a1220');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                const shipPxY = 34 + g51State.shipY * 144;
+                ctx.fillStyle = '#e11d48';
+                ctx.strokeStyle = '#fecdd3';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(76, shipPxY - 14, 92, 28, 8);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('🏯 JAPANS EXPEDITION', 122, shipPxY + 4);
+
+                for (const it of g51State.techItems) {
+                    const iy = 34 + it.yNorm * 144;
+                    ctx.fillStyle = it.good ? 'rgba(225, 29, 72, 0.94)' : 'rgba(185, 28, 28, 0.94)';
+                    ctx.strokeStyle = it.good ? '#fecdd3' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(it.x - 58, iy - 13, 116, 26, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10px Inter, sans-serif';
+                    ctx.fillText(it.label, it.x, iy + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(14, 10, 325, 22, 6);
+                ctx.fill();
+                ctx.fillStyle = '#fda4af';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Västerländsk teknik: ${g51State.techAcquired}/4  •  Kolonialt tryck: ${g51State.treatyHits}/3`, 22, 25);
+            } else if (g51State.step === 3) {
+                // Steg 3: Bygg industrier, järnvägar & varv i Osaka
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#1a1020');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                for (let lane = 0; lane < 3; lane++) {
+                    const ly = 30 + lane * 56;
+                    const active = g51State.activeLine === lane;
+                    ctx.fillStyle = active ? 'rgba(244, 63, 94, 0.16)' : 'rgba(30, 41, 59, 0.55)';
+                    ctx.strokeStyle = active ? '#fb7185' : 'rgba(148, 163, 184, 0.25)';
+                    ctx.lineWidth = active ? 2 : 1;
+                    ctx.beginPath();
+                    ctx.roundRect(14, ly, W - 28, 46, 9);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    if (active) {
+                        ctx.fillStyle = 'rgba(244, 63, 94, 0.32)';
+                        ctx.strokeStyle = '#fecdd3';
+                        ctx.beginPath();
+                        ctx.roundRect(445, ly + 5, 134, 36, 8);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = '#fff';
+                        ctx.font = 'bold 10.5px Inter, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('🏭 OSAKA INDUSTRI', 512, ly + 27);
+                    }
+                }
+
+                for (const bd of g51State.builds) {
+                    const by = 53 + bd.lane * 56;
+                    ctx.fillStyle = bd.good ? 'rgba(225, 29, 72, 0.94)' : 'rgba(185, 28, 28, 0.94)';
+                    ctx.strokeStyle = bd.good ? '#fecdd3' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(bd.x - 58, by - 13, 116, 26, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(bd.label, bd.x, by + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(14, 6, 325, 20, 6);
+                ctx.fill();
+                ctx.fillStyle = '#fda4af';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Självständiga industrier: ${g51State.factoriesBuilt}/4  •  Beroende: ${g51State.colonialHits}/3`, 22, 20);
+            }
+
+            for (const p of g51State.particles) {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            ctx.restore();
+        }
+
+        function renderGame51() {
+            const container = document.getElementById('game-51-container');
+            if (!container) return;
+
+            const step1Done = g51State.step > 1 || g51State.completed;
+            const step2Done = g51State.step > 2 || g51State.completed;
+            const step3Done = g51State.completed;
+
+            const compareBanner = `
+                <div class="g31-compare-grid">
+                    <div class="g31-compare-card old" style="border-left-color:#94a3b8;">
+                        <span class="g31-compare-title">🏯 Före 1868: Feodalt & isolerat</span>
+                        <ul class="g31-compare-list">
+                            <li>• Splittrat feodalsystem utan moderna fabriker</li>
+                            <li>• Kolonialmakter styckade upp grannlandet Kina</li>
+                            <li>• Risk att tvingas till underkastelse utifrån</li>
+                        </ul>
+                    </div>
+                    <div class="g31-compare-card new" style="border-left-color:#f43f5e;background:rgba(244,63,94,0.12);">
+                        <span class="g31-compare-title">🏭 Meijirestaurationen 1868–1900</span>
+                        <ul class="g31-compare-list">
+                            <li>${step1Done ? '✅' : '⏳'} <strong>Meijirestaurationen</strong>: allmän <strong>utbildning</strong></li>
+                            <li>${step2Done ? '✅' : '⏳'} Snabb <strong>modernisering</strong> med <strong>västerländsk teknik</strong></li>
+                            <li>${step3Done ? '✅' : '⏳'} Egna <strong>industrier</strong> & järnvägar -> självständighet</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            let instructionHtml = '';
+            let controlsHtml = '';
+            let fbId = 'g51-fb-1';
+            let fbType = g51State.step1Type;
+            let fbMsg = g51State.step1Msg;
+
+            if (g51State.completed) {
+                instructionHtml = `
+                    <strong>🎉 Japan moderniseras och bevarar sin självständighet!</strong><br>
+                    Genom <strong>Meijirestaurationen</strong> avskaffades feodalsamhället: allmän <strong>utbildning</strong>, <strong>västerländsk teknik</strong> och egna <strong>industrier</strong> gjorde <strong>moderniseringen</strong> så snabb att Japan undvek att koloniseras.
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g51-replay-btn" style="border-color:#f43f5e;">🔄 Spela om Osaka-spelet</button>
+                    </div>
+                `;
+                fbId = 'g51-fb-done';
+                fbType = 'ok';
+                fbMsg = '✅ Använd nu orden <strong>Meijirestaurationen, modernisering, västerländsk teknik, industrier</strong> och <strong>utbildning</strong> i svarsrutan nedan!';
+            } else if (g51State.step === 1) {
+                instructionHtml = `
+                    <strong>Steg 1/3 – Meijirestaurationen & allmän utbildning:</strong><br>
+                    Klicka på knappen (eller i canvasen) precis när visaren står i det <strong>gröna fältet</strong> för att genomföra 3 reformer (skolplikt, avskaffat feodalsystem, modern stat)!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g51-reform-btn" style="border-color:#f43f5e;">📜 Anta Meijireform & utbildning!</button>
+                    </div>
+                `;
+                fbId = 'g51-fb-1';
+                fbType = g51State.step1Type || 'info';
+                fbMsg = g51State.step1Msg || '📜 Pricka det gröna fältet 3 gånger för att starta moderniseringen!';
+            } else if (g51State.step === 2) {
+                instructionHtml = `
+                    <strong>Steg 2/3 – Hämta västerländsk teknik:</strong><br>
+                    För musen/fingret upp och ner (eller använd knapparna) för att styra skeppet till 4 <strong>⚙️ Västerländsk teknik</strong> och undvik <strong>⚔️ Kolonialmakt</strong>!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g51-ship-up" style="border-color:#f43f5e;">⬆️ Styr uppåt</button>
+                        <button type="button" class="g27-btn" id="g51-ship-down" style="border-color:#f43f5e;">⬇️ Styr nedåt</button>
+                    </div>
+                `;
+                fbId = 'g51-fb-2';
+                fbType = g51State.step2Type || 'info';
+                fbMsg = g51State.step2Msg || '⚙️ Hämta västerländsk teknik utan att ge upp självständigheten!';
+            } else {
+                instructionHtml = `
+                    <strong>Steg 3/3 – Bygg egna industrier & järnvägar i Osaka:</strong><br>
+                    Klicka på en linje (eller knapparna) för att bygga 4 <strong>🏭 Egen industri & varv</strong> och avvisa <strong>📜 Utländsk kontroll</strong>!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" data-g51-line="0" style="border-color:#f43f5e;">⬆️ Linje 1</button>
+                        <button type="button" class="g27-btn" data-g51-line="1" style="border-color:#f43f5e;">➡️ Linje 2</button>
+                        <button type="button" class="g27-btn" data-g51-line="2" style="border-color:#f43f5e;">⬇️ Linje 3</button>
+                    </div>
+                `;
+                fbId = 'g51-fb-3';
+                fbType = g51State.step3Type || 'info';
+                fbMsg = g51State.step3Msg || '🏭 Bygg upp Japans egna industrier i Osaka!';
+            }
+
+            container.innerHTML = `
+                <div class="g27-header">
+                    <span class="g27-title">🏯 OSAKA: MEIJIRESTAURATIONEN & JAPANS MODERNISERING</span>
+                    <span class="g27-badge">${g51State.completed ? '✅ Klar (+25 🪙)' : `Steg ${g51State.step}/3`}</span>
+                </div>
+                ${compareBanner}
+                <div class="g27-instruction">${instructionHtml}</div>
+                <div class="g51-canvas-wrap">
+                    <canvas id="g51-canvas" width="600" height="220"></canvas>
+                </div>
+                ${controlsHtml}
+                <div class="g27-feedback ${fbType}" id="${fbId}">${fbMsg}</div>
+            `;
+
+            bindGame51Events();
+            drawG51Canvas(performance.now() / 1000);
+        }
+
+        function bindGame51Events() {
+            const container = document.getElementById('game-51-container');
+            if (!container) return;
+
+            const canvas = document.getElementById('g51-canvas');
+            if (canvas) {
+                const steerShip = (clientY) => {
+                    if (g51State.step !== 2 || g51State.completed) return;
+                    const rect = canvas.getBoundingClientRect();
+                    if (!rect.height) return;
+                    const relY = ((clientY - rect.top) / rect.height) * 220;
+                    g51State.shipY = Math.max(0.08, Math.min(0.9, (relY - 34) / 144));
+                };
+                canvas.addEventListener('pointermove', (e) => steerShip(e.clientY));
+                canvas.addEventListener('pointerdown', (e) => {
+                    if (g51State.completed) return;
+                    if (g51State.step === 1) {
+                        triggerG51Reform();
+                    } else if (g51State.step === 2) {
+                        steerShip(e.clientY);
+                    } else if (g51State.step === 3) {
+                        const rect = canvas.getBoundingClientRect();
+                        const relY = rect.height ? ((e.clientY - rect.top) / rect.height) * 220 : 110;
+                        if (relY < 80) g51State.activeLine = 0;
+                        else if (relY < 138) g51State.activeLine = 1;
+                        else g51State.activeLine = 2;
+                    }
+                });
+            }
+
+            const reformBtn = document.getElementById('g51-reform-btn');
+            if (reformBtn) {
+                reformBtn.addEventListener('click', triggerG51Reform);
+            }
+
+            const shipUp = document.getElementById('g51-ship-up');
+            if (shipUp) {
+                shipUp.addEventListener('click', () => {
+                    if (g51State.step !== 2 || g51State.completed) return;
+                    g51State.shipY = Math.max(0.08, g51State.shipY - 0.16);
+                });
+            }
+
+            const shipDown = document.getElementById('g51-ship-down');
+            if (shipDown) {
+                shipDown.addEventListener('click', () => {
+                    if (g51State.step !== 2 || g51State.completed) return;
+                    g51State.shipY = Math.min(0.9, g51State.shipY + 0.16);
+                });
+            }
+
+            container.querySelectorAll('[data-g51-line]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    g51State.activeLine = Number(btn.getAttribute('data-g51-line'));
+                });
+            });
+
+            const replayBtn = document.getElementById('g51-replay-btn');
+            if (replayBtn) {
+                replayBtn.addEventListener('click', () => {
+                    resetG51Progress();
+                    renderGame51();
+                    startG51Loop();
+                });
+            }
+        }
+
         function openQuestionModal(city) {
             currentModalCity = city;
             bgBlurred = false;
@@ -20525,6 +21269,16 @@
                 g50Box.style.display = 'none';
             }
 
+            const g51Box = document.getElementById('game-51-container');
+            stopG51Timer();
+            if (city.id === 51 && g51Box) {
+                g51Box.style.display = 'block';
+                renderGame51();
+                startG51Loop();
+            } else if (g51Box) {
+                g51Box.style.display = 'none';
+            }
+
             document.getElementById('modal-question').textContent = city.question;
             document.getElementById('answer-input').value = '';
             const fb = document.getElementById('feedback-area');
@@ -20595,6 +21349,7 @@
             stopG48Timer();
             stopG49Timer();
             stopG50Timer();
+            stopG51Timer();
             document.getElementById('question-modal').classList.remove('open');
         });
 
