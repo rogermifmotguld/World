@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="sv">
 <head>
@@ -1209,7 +1208,7 @@
            ===================================================================== */
         #game-31-container {
             display: none;
-            background: linear-gradient(160deg, rgba(20, 33, 45, 0.97), rgba(15, 23, 42, 0.99));
+            background: linear-gradient(160deg, rgba(16, 30, 40, 0.98), rgba(15, 23, 42, 0.99));
             border: 1px solid rgba(52, 211, 153, 0.55);
             border-left: 4px solid #10b981;
             border-radius: 14px;
@@ -1218,71 +1217,364 @@
             box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
         }
 
-        .g31-factory-hall {
-            position: relative;
-            border-radius: 12px;
-            background: linear-gradient(180deg, rgba(16, 185, 129, 0.14) 0%, rgba(15, 23, 42, 0.92) 100%);
-            border: 1px solid rgba(52, 211, 153, 0.35);
-            padding: 10px 12px;
+        .g31-compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
             margin-bottom: 10px;
+        }
+
+        .g31-compare-card {
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 0.72rem;
+            line-height: 1.4;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(30, 41, 59, 0.72);
+        }
+
+        .g31-compare-card.old {
+            border-left: 3px solid #94a3b8;
+            color: #cbd5e1;
+        }
+
+        .g31-compare-card.new {
+            border-left: 3px solid #10b981;
+            background: rgba(16, 185, 129, 0.12);
+            color: #ecfdf5;
+        }
+
+        .g31-compare-title {
+            font-weight: 800;
+            font-size: 0.71rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .g31-compare-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .g31-arena {
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            border-radius: 12px;
+            padding: 11px;
+            margin-bottom: 10px;
+        }
+
+        .g31-river-layout {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .g31-wheel-box {
+            width: 78px;
+            height: 78px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            background: radial-gradient(circle at 50% 60%, rgba(14, 165, 233, 0.28), rgba(15, 23, 42, 0.95));
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .g31-water-waves {
+            position: absolute;
+            bottom: 0;
+            left: -20%;
+            right: -20%;
+            height: 22px;
+            background: linear-gradient(180deg, rgba(56, 189, 248, 0.45), rgba(2, 132, 199, 0.75));
+            border-top: 2px solid #7dd3fc;
+            animation: g31WaveBob 1.4s ease-in-out infinite alternate;
+        }
+
+        @keyframes g31WaveBob {
+            from { transform: translateX(-6px) translateY(1px); }
+            to { transform: translateX(6px) translateY(-2px); }
+        }
+
+        .g31-gauge-track {
+            position: relative;
+            height: 22px;
+            background: #1e293b;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            overflow: hidden;
+            margin: 5px 0 8px;
+        }
+
+        .g31-gauge-zone {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 52%;
+            width: 30%;
+            background: rgba(34, 197, 94, 0.28);
+            border-left: 2px dashed #4ade80;
+            border-right: 2px dashed #4ade80;
+        }
+
+        .g31-gauge-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            transition: width 0.06s linear, background-color 0.15s ease;
+        }
+
+        .g31-sluice-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .g31-sluice-slider {
+            flex: 1;
+            accent-color: #38bdf8;
+            cursor: pointer;
+            height: 8px;
+        }
+
+        /* Steg 2: Transportband & maskinpussel */
+        .g31-belt-stage {
+            position: relative;
+            background: rgba(30, 41, 59, 0.75);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            border-radius: 12px;
+            padding: 10px 10px 14px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .g31-slots-row {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 8px;
+            position: relative;
+            z-index: 2;
         }
 
-        .g31-zone {
-            background: rgba(30, 41, 59, 0.8);
-            border: 1px dashed rgba(148, 163, 184, 0.35);
+        .g31-slot-box {
+            min-height: 76px;
             border-radius: 10px;
-            padding: 8px 6px;
+            border: 2px dashed rgba(148, 163, 184, 0.4);
+            background: rgba(15, 23, 42, 0.85);
+            padding: 7px 6px;
             text-align: center;
-            transition: all 0.25s ease;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
         }
 
-        .g31-zone.ready {
+        .g31-slot-box.filled {
             border-style: solid;
             border-color: #34d399;
             background: rgba(16, 185, 129, 0.16);
         }
 
-        .g31-clock-bar {
+        .g31-slot-box.jammed {
+            border-style: solid;
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.2);
+            animation: g31Shake 0.35s ease;
+        }
+
+        @keyframes g31Shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .g31-belt-rail {
+            position: relative;
+            height: 22px;
+            margin-top: 9px;
+            border-radius: 999px;
+            background: repeating-linear-gradient(
+                90deg,
+                #1e293b 0px,
+                #1e293b 14px,
+                #334155 14px,
+                #334155 22px
+            );
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            overflow: hidden;
+        }
+
+        .g31-belt-rail.running {
+            animation: g31BeltScroll 0.8s linear infinite;
+        }
+
+        @keyframes g31BeltScroll {
+            from { background-position: 0 0; }
+            to { background-position: 22px 0; }
+        }
+
+        .g31-cotton-cart {
+            position: absolute;
+            top: 1px;
+            left: 4%;
+            font-size: 0.95rem;
+            line-height: 18px;
+            transition: left 0.08s linear;
+            filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.5));
+        }
+
+        .g31-parts-tray {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 7px;
+            margin-bottom: 8px;
+        }
+
+        .g31-part-btn {
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid rgba(52, 211, 153, 0.4);
+            color: #f8fafc;
+            border-radius: 10px;
+            padding: 8px 10px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-size: 0.77rem;
+            font-weight: 700;
+        }
+
+        .g31-part-btn:hover:not(:disabled) {
+            border-color: #fbbf24;
+            transform: translateY(-1px);
+        }
+
+        .g31-part-btn:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+
+        .g31-part-btn small {
+            display: block;
+            font-weight: 500;
+            font-size: 0.68rem;
+            color: #cbd5e1;
+            margin-top: 2px;
+        }
+
+        /* Steg 3: Fabriksklockan & skifttidslinje */
+        .g31-clock-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
-            background: rgba(30, 41, 59, 0.92);
-            border: 1px solid rgba(251, 191, 36, 0.4);
-            border-radius: 10px;
-            padding: 8px 10px;
-            margin-bottom: 8px;
-            font-size: 0.78rem;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .g31-analog-clock {
+            width: 68px;
+            height: 68px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, #1e293b 60%, #0f172a 100%);
+            border: 3px solid #fbbf24;
+            position: relative;
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.25);
+        }
+
+        .g31-clock-hand {
+            position: absolute;
+            bottom: 50%;
+            left: calc(50% - 1.5px);
+            width: 3px;
+            height: 24px;
+            background: #fbbf24;
+            border-radius: 999px;
+            transform-origin: bottom center;
+        }
+
+        .g31-clock-dot {
+            position: absolute;
+            top: calc(50% - 4px);
+            left: calc(50% - 4px);
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #f8fafc;
+        }
+
+        .g31-timeline-track {
+            position: relative;
+            height: 30px;
+            background: #1e293b;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .g31-shift-zone {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            background: rgba(34, 197, 94, 0.28);
+            border-left: 2px dashed #4ade80;
+            border-right: 2px dashed #4ade80;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: #bbf7d0;
+        }
+
+        .g31-shift-zone.done {
+            background: rgba(34, 197, 94, 0.55);
+            border-style: solid;
+            color: #fff;
+        }
+
+        .g31-time-cursor {
+            position: absolute;
+            top: 2px;
+            bottom: 2px;
+            width: 6px;
+            border-radius: 999px;
+            background: #fbbf24;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.9);
+            transform: translateX(-50%);
         }
 
         .g31-shift-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 7px;
+            margin-top: 8px;
         }
 
         .g31-shift-card {
             background: rgba(30, 41, 59, 0.92);
-            border: 1px solid rgba(52, 211, 153, 0.35);
+            border: 1px solid rgba(148, 163, 184, 0.28);
             border-radius: 10px;
-            padding: 9px 7px;
+            padding: 8px 6px;
             text-align: center;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .g31-shift-card:hover:not(.assigned) {
-            border-color: #fbbf24;
-            transform: translateY(-2px);
         }
 
         .g31-shift-card.assigned {
             border-color: #4ade80;
             background: rgba(22, 163, 74, 0.22);
-            cursor: default;
         }
 
         @media (max-width: 640px) {
@@ -1292,7 +1584,8 @@
             .g27-steps { grid-template-columns: 1fr; }
             .g27-cast-grid { grid-template-columns: 1fr; }
             .g29-workshop { height: auto; flex-direction: column; }
-            .g31-factory-hall, .g31-shift-grid { grid-template-columns: 1fr; }
+            .g31-compare-grid, .g31-slots-row, .g31-parts-tray, .g31-shift-grid { grid-template-columns: 1fr; }
+            .g31-river-layout, .g31-clock-header { flex-direction: column; align-items: stretch; }
         }
     </style>
 </head>
@@ -4829,118 +5122,406 @@
 
         // =====================================================================
         // INBÄDDAT MINISPEL FÖR FRÅGA 31: CROMFORD MILL & FABRIKSSYSTEMET (1771)
+        // Fokus: Skillnaden mellan hemproduktion och fabrikssystem med rörliga delar
         // =====================================================================
         const g31State = {
-            step: 1,              // 1 = Välj energikälla & spinnmaskin, 2 = Samla allt under ett fabrikstak, 3 = Organisera skiftarbete efter klockan
-            machineInstalled: false,
-            roofBuilt: false,
-            assignedShifts: []
+            step: 1,                  // 1 = Styr vattenflödet till vattenramen, 2 = Pussla maskinlinjen under samma tak + koppla drivrem, 3 = Skiftarbete efter fabriksklockan
+            completed: false,
+            loopTimer: null,
+            transitionTimer: null,
+            // Steg 1: Vattenkraft & vattenramen
+            sluiceGate: 55,
+            riverTick: 0,
+            waterPower: 55,
+            spoolProgress: 0,
+            wheelAngle: 0,
+            // Steg 2: Pussel under samma tak + rörlig drivrem
+            slots: [null, null, null],
+            jammedSlot: -1,
+            cottonPos: 4,
+            assemblySolved: false,
+            clutchPos: 12,
+            clutchDir: 1,
+            beltFeedback: '',
+            beltFeedbackType: '',
+            // Steg 3: Skiftarbete efter klockan (0–24h cykel)
+            clockHour: 2.0,
+            shiftsDone: [],
+            shiftMisses: 0,
+            shiftFeedback: '',
+            shiftFeedbackType: ''
         };
+
+        const G31_MACHINES = [
+            { id: 'kardning', icon: '🧹', name: '1. Kardningsmaskin', desc: 'Rensar & kammar råbomull i jämn takt' },
+            { id: 'forspinning', icon: '🌀', name: '2. Förspinnmaskin', desc: 'Drar ut bomullen till mjukt förgarn' },
+            { id: 'vattenramen', icon: '🌊⚙️', name: '3. Vattenramen', desc: 'Arkwrights tunga spinnmaskin för stark tråd' },
+            { id: 'hemslock', icon: '🏡', name: 'Handspinnrock (stuga)', desc: 'Lätt handdrivet verktyg för hemmabruk' }
+        ];
+
+        const G31_SHIFTS = [
+            { id: 'morning', label: '06:00 Morgon', icon: '🔔', start: 4.7, end: 7.3 },
+            { id: 'afternoon', label: '14:00 Eftermiddag', icon: '⚙️', start: 12.7, end: 15.3 },
+            { id: 'night', label: '22:00 Natt', icon: '🕯️', start: 20.7, end: 23.3 }
+        ];
+
+        function stopG31Timer() {
+            if (g31State.loopTimer) {
+                clearInterval(g31State.loopTimer);
+                g31State.loopTimer = null;
+            }
+            if (g31State.transitionTimer) {
+                clearTimeout(g31State.transitionTimer);
+                g31State.transitionTimer = null;
+            }
+        }
+
+        function resetG31Progress() {
+            stopG31Timer();
+            g31State.step = 1;
+            g31State.completed = false;
+            g31State.sluiceGate = 55;
+            g31State.riverTick = 0;
+            g31State.waterPower = 55;
+            g31State.spoolProgress = 0;
+            g31State.wheelAngle = 0;
+            g31State.slots = [null, null, null];
+            g31State.jammedSlot = -1;
+            g31State.cottonPos = 4;
+            g31State.assemblySolved = false;
+            g31State.clutchPos = 12;
+            g31State.clutchDir = 1;
+            g31State.beltFeedback = '';
+            g31State.beltFeedbackType = '';
+            g31State.clockHour = 2.0;
+            g31State.shiftsDone = [];
+            g31State.shiftMisses = 0;
+            g31State.shiftFeedback = '';
+            g31State.shiftFeedbackType = '';
+        }
+
+        function startG31ActiveLoop() {
+            stopG31Timer();
+            if (g31State.completed) return;
+
+            if (g31State.step === 1) {
+                g31State.loopTimer = setInterval(() => {
+                    if (g31State.step !== 1 || g31State.completed) {
+                        stopG31Timer();
+                        return;
+                    }
+                    g31State.riverTick += 0.09;
+                    const surge = Math.sin(g31State.riverTick) * 16 + Math.sin(g31State.riverTick * 0.43) * 8;
+                    g31State.waterPower = Math.max(0, Math.min(100, Math.round(g31State.sluiceGate * 0.85 + 8 + surge)));
+                    g31State.wheelAngle = (g31State.wheelAngle + 1.5 + g31State.waterPower * 0.15) % 360;
+
+                    const inZone = g31State.waterPower >= 52 && g31State.waterPower <= 82;
+                    let statusMsg = '';
+                    let statusClass = 'info';
+
+                    if (inZone) {
+                        g31State.spoolProgress = Math.min(100, g31State.spoolProgress + 1.85);
+                        statusMsg = '✅ <strong>Jämn vattenkraft!</strong> Vattenramen spinner stark varptråd i hög fart – 10x snabbare än en spinnrock!';
+                        statusClass = 'ok';
+                    } else if (g31State.waterPower < 52) {
+                        g31State.spoolProgress = Math.max(0, g31State.spoolProgress - 0.35);
+                        statusMsg = '⚠️ <strong>För svag ström!</strong> De tunga maskinerna stannar upp. Öppna slussluckan (+) för att nå 52–82 %!';
+                    } else {
+                        g31State.spoolProgress = Math.max(0, g31State.spoolProgress - 0.9);
+                        statusMsg = '🌊 <strong>Översvämning!</strong> Kugghjulen slirar och tråden slits av. Stäng slussluckan (-) till 52–82 %!';
+                    }
+
+                    const wheelEl = document.getElementById('g31-wheel-svg');
+                    const powerFill = document.getElementById('g31-power-fill');
+                    const powerVal = document.getElementById('g31-power-val');
+                    const spoolFill = document.getElementById('g31-spool-fill');
+                    const spoolVal = document.getElementById('g31-spool-val');
+                    const fb1 = document.getElementById('g31-fb-1');
+
+                    if (wheelEl) wheelEl.style.transform = `rotate(${g31State.wheelAngle}deg)`;
+                    if (powerFill) {
+                        powerFill.style.width = g31State.waterPower + '%';
+                        powerFill.style.backgroundColor = inZone ? '#22c55e' : (g31State.waterPower > 82 ? '#ef4444' : '#f59e0b');
+                    }
+                    if (powerVal) powerVal.textContent = `${g31State.waterPower} %`;
+                    if (spoolFill) spoolFill.style.width = `${Math.round(g31State.spoolProgress)}%`;
+                    if (spoolVal) spoolVal.textContent = `${Math.round(g31State.spoolProgress)} / 100 %`;
+                    if (fb1) {
+                        fb1.className = `g27-feedback ${statusClass}`;
+                        fb1.innerHTML = statusMsg;
+                    }
+
+                    if (g31State.spoolProgress >= 100) {
+                        stopG31Timer();
+                        if (fb1) {
+                            fb1.className = 'g27-feedback ok';
+                            fb1.innerHTML = '🎉 <strong>Vattenramen spinner perfekt!</strong> Nu förstår du kraftskillnaden: vattenhjulet driver tunga maskiner som aldrig ryms i en stuga. Går vidare till fabriksbygget...';
+                        }
+                        g31State.transitionTimer = setTimeout(() => {
+                            g31State.step = 2;
+                            renderGame31();
+                            startG31ActiveLoop();
+                        }, 1150);
+                    }
+                }, 60);
+            } else if (g31State.step === 2) {
+                g31State.loopTimer = setInterval(() => {
+                    if (g31State.step !== 2 || g31State.completed) {
+                        stopG31Timer();
+                        return;
+                    }
+                    // Rörlig bomullsbal längs transportbandet
+                    if (!g31State.assemblySolved) {
+                        g31State.cottonPos = (g31State.cottonPos + 1.1) % 92;
+                        const cartEl = document.getElementById('g31-cotton-cart');
+                        if (cartEl) cartEl.style.left = Math.max(3, g31State.cottonPos) + '%';
+                    } else {
+                        // Rörlig kraftkoppling på drivremmen (sub-fas 2B)
+                        g31State.clutchPos += g31State.clutchDir * 3.1;
+                        if (g31State.clutchPos >= 88) {
+                            g31State.clutchPos = 88;
+                            g31State.clutchDir = -1;
+                        } else if (g31State.clutchPos <= 4) {
+                            g31State.clutchPos = 4;
+                            g31State.clutchDir = 1;
+                        }
+                        const clutchEl = document.getElementById('g31-clutch-marker');
+                        if (clutchEl) clutchEl.style.left = g31State.clutchPos + '%';
+                    }
+                }, 45);
+            } else if (g31State.step === 3) {
+                g31State.loopTimer = setInterval(() => {
+                    if (g31State.step !== 3 || g31State.completed) {
+                        stopG31Timer();
+                        return;
+                    }
+                    g31State.clockHour = (g31State.clockHour + 0.12) % 24;
+                    const hrs = Math.floor(g31State.clockHour);
+                    const mins = Math.floor((g31State.clockHour - hrs) * 60);
+                    const timeStr = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+
+                    const handEl = document.getElementById('g31-clock-hand');
+                    const digitalEl = document.getElementById('g31-clock-digital');
+                    const cursorEl = document.getElementById('g31-time-cursor');
+
+                    if (handEl) handEl.style.transform = `rotate(${(g31State.clockHour / 12) * 360}deg)`;
+                    if (digitalEl) digitalEl.textContent = `Kl. ${timeStr}`;
+                    if (cursorEl) cursorEl.style.left = `${(g31State.clockHour / 24) * 100}%`;
+                }, 55);
+            }
+        }
 
         function renderGame31() {
             const container = document.getElementById('game-31-container');
             if (!container) return;
 
-            const step1Done = g31State.step > 1;
-            const step2Done = g31State.step > 2;
-            const step3Done = g31State.assignedShifts.length >= 3;
+            const step1Done = g31State.step > 1 || g31State.completed;
+            const step2Done = g31State.step > 2 || g31State.completed;
+            const step3Done = g31State.completed;
+
+            const compareBanner = `
+                <div class="g31-compare-grid">
+                    <div class="g31-compare-card old">
+                        <span class="g31-compare-title">🏡 Före: Förlagssystem i hemmen</span>
+                        <ul class="g31-compare-list">
+                            <li>• Handdriven spinnrock (1 tråd i taget)</li>
+                            <li>• Arbetet spritt i många bondstugor</li>
+                            <li>• Oregelbunden tid efter dagsljus & skörd</li>
+                        </ul>
+                    </div>
+                    <div class="g31-compare-card new">
+                        <span class="g31-compare-title">🏭 Nu: Arkwrights fabrikssystem (1771)</span>
+                        <ul class="g31-compare-list">
+                            <li>${step1Done ? '✅' : '⏳'} Vattendriven <strong>vattenram</strong> & tunga <strong>maskiner</strong></li>
+                            <li>${step2Done ? '✅' : '⏳'} Alla samlade <strong>under samma tak</strong> i en <strong>fabrik</strong></li>
+                            <li>${step3Done ? '✅' : '⏳'} Strikt <strong>skiftarbete</strong> efter klockan</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
 
             let stageHtml = '';
-            if (g31State.step === 1) {
+
+            if (g31State.completed) {
+                stageHtml = `
+                    <div class="g31-arena" style="text-align:center;">
+                        <div style="font-size:2rem;margin-bottom:6px;">🌊⚙️🏭⏰</div>
+                        <div style="font-size:0.95rem;font-weight:800;color:#4ade80;margin-bottom:6px;">
+                            Cromford Mill är i full drift dygnet runt!
+                        </div>
+                        <p style="font-size:0.82rem;color:#e2e8f0;line-height:1.55;margin-bottom:10px;">
+                            Du har praktiskt upplevt varför <strong>Richard Arkwright</strong> kallas det moderna fabrikssystemets fader:
+                            han uppfann den vattendrivna <strong>vattenramen</strong>, flyttade tunga <strong>maskiner</strong> ur hemmen och samlade hundratals arbetare i en <strong>fabrik</strong> under samma tak med <strong>skiftarbete</strong> efter klockan.
+                        </p>
+                        <button type="button" class="g27-btn" id="g31-replay-btn" style="margin:0 auto;display:inline-flex;align-items:center;border-color:#34d399;">
+                            🔄 Spela om simuleringen
+                        </button>
+                    </div>
+                `;
+            } else if (g31State.step === 1) {
                 stageHtml = `
                     <div class="g27-instruction">
-                        <strong>Uppdrag 1/3 – Ersätt hemmets spinnrock i Cromford (1771):</strong><br>
-                        Hantverkarnas spinnrockar i stugorna ger för svag tråd och för låg takt. Vilken maskin och kraftkälla installerar Richard Arkwright vid floden Derwent?
+                        <strong>Uppdrag 1/3 – Styr vattenkraften till Arkwrights vattenram:</strong><br>
+                        Floden Derwents ström pendlar upp och ner! Justera <strong>slussluckan</strong> aktivt så att vattenkraften hålls i den <strong>gröna zonen (52–82 %)</strong> tills spolen når 100 %.
                     </div>
-                    <div class="g27-choice-grid">
-                        <button type="button" class="g27-btn" data-g31-tech="handwheel">
-                            🧶 Fler handdrivna spinnrockar i stugorna
-                            <small>Förlagersystemet i hemmen kan inte driva tunga maskiner i jämn takt.</small>
-                        </button>
-                        <button type="button" class="g27-btn" data-g31-tech="waterframe">
-                            🌊 Vattenramen driven av vattenhjul
-                            <small>Starkare, automatisk spinnmaskin som spinner stark varptråd med kraft från floden!</small>
-                        </button>
-                        <button type="button" class="g27-btn" data-g31-tech="windmill">
-                            🌬️ Väderkvarn på en bergstopp
-                            <small>Stannar helt så fort det blir vindstilla.</small>
-                        </button>
+                    <div class="g31-arena">
+                        <div class="g31-river-layout">
+                            <div class="g31-wheel-box" title="Vattenhjulet vid Cromford Mill">
+                                <div class="g31-water-waves"></div>
+                                <svg id="g31-wheel-svg" width="54" height="54" viewBox="0 0 64 64" style="position:relative;z-index:2;transform:rotate(${g31State.wheelAngle}deg);">
+                                    <circle cx="32" cy="32" r="22" fill="none" stroke="#fbbf24" stroke-width="4"/>
+                                    <circle cx="32" cy="32" r="6" fill="#38bdf8"/>
+                                    <line x1="32" y1="6" x2="32" y2="58" stroke="#fde68a" stroke-width="3"/>
+                                    <line x1="6" y1="32" x2="58" y2="32" stroke="#fde68a" stroke-width="3"/>
+                                    <line x1="13" y1="13" x2="51" y2="51" stroke="#fde68a" stroke-width="3"/>
+                                    <line x1="51" y1="13" x2="13" y2="51" stroke="#fde68a" stroke-width="3"/>
+                                </svg>
+                            </div>
+                            <div style="flex:1;">
+                                <div class="g27-meter-labels">
+                                    <span>Vattenkraft på vattenhjulet</span>
+                                    <span style="color:#7dd3fc;font-weight:800;" id="g31-power-val">${g31State.waterPower} %</span>
+                                </div>
+                                <div class="g31-gauge-track">
+                                    <div class="g31-gauge-zone"></div>
+                                    <div class="g31-gauge-fill" id="g31-power-fill" style="width:${g31State.waterPower}%;background-color:#22c55e;"></div>
+                                </div>
+                                <div class="g27-meter-labels" style="margin-top:4px;">
+                                    <span>Spunnen varptråd i vattenramen</span>
+                                    <span style="color:#4ade80;font-weight:800;" id="g31-spool-val">${Math.round(g31State.spoolProgress)} / 100 %</span>
+                                </div>
+                                <div class="g27-meter-track" style="height:12px;">
+                                    <div class="g27-meter-fill" id="g31-spool-fill" style="width:${Math.round(g31State.spoolProgress)}%;background:linear-gradient(90deg,#10b981,#4ade80);"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="g31-sluice-row">
+                            <button type="button" class="icon-btn" id="g31-sluice-down" title="Minska vattenflödet">-10 %</button>
+                            <input type="range" min="0" max="100" value="${g31State.sluiceGate}" id="g31-sluice-slider" class="g31-sluice-slider" aria-label="Slusslucka för vattenflöde">
+                            <button type="button" class="icon-btn" id="g31-sluice-up" title="Öka vattenflödet">+10 %</button>
+                        </div>
+                        <div style="text-align:center;font-size:0.71rem;color:#94a3b8;margin-top:4px;">
+                            Dra reglaget eller tryck -10 % / +10 % för att styra slussluckan mot flodens växlande ström.
+                        </div>
                     </div>
-                    <div class="g27-feedback" id="g31-fb-1"></div>
+                    <div class="g27-feedback info" id="g31-fb-1">🌊 Justera slussluckan så vattenkraften ligger mellan 52 % och 82 %!</div>
                 `;
             } else if (g31State.step === 2) {
                 stageHtml = `
                     <div class="g27-instruction">
-                        <strong>Uppdrag 2/3 – Organisera arbetsplatsen (Förlagssystem vs Fabrikssystem):</strong><br>
-                        Vattenramen är för stor och dyr för en bondstuga. Hur organiserar Arkwright produktionen vid Cromford Mill?
+                        <strong>Uppdrag 2/3 – Samla maskinerna under samma tak & koppla drivaxeln:</strong><br>
+                        ${!g31State.assemblySolved
+                            ? 'I hemmen spreds arbetet mellan stugor. Pussla ihop de <strong>3 fabriksmaskinerna i rätt arbetsordning (1 → 2 → 3)</strong> längs det löpande bandet – och undvik hemverktyget!'
+                            : 'Alla 3 maskinerna står under samma fabrikstak! Tryck på <strong>"⚡ Koppla huvuddrivremmen!"</strong> när den rörliga kraftkopplingen är i den <strong>gröna zonen</strong>!'}
                     </div>
-                    <div class="g27-choice-grid">
-                        <button type="button" class="g27-btn" data-g31-org="cottage">
-                            🏡 Låt bönderna ta hem delar av maskinen
-                            <small>Omöjligt – maskinen kräver central vattenkraft och samordnad drift.</small>
-                        </button>
-                        <button type="button" class="g27-btn" data-g31-org="factory">
-                            🏭 Samla maskiner & hundratals arbetare under samma fabrikstak
-                            <small>Rätt! Arbetarna kommer till ägarens stora fabriksbyggnad där alla moment sker i rad.</small>
-                        </button>
+                    <div class="g31-belt-stage">
+                        <div class="g31-slots-row">
+                            ${[0, 1, 2].map(idx => {
+                                const mId = g31State.slots[idx];
+                                const mObj = G31_MACHINES.find(m => m.id === mId);
+                                const isJammed = g31State.jammedSlot === idx;
+                                return `
+                                    <div class="g31-slot-box ${mObj ? 'filled' : ''} ${isJammed ? 'jammed' : ''}" data-g31-slot="${idx}">
+                                        <span style="font-size:0.65rem;font-weight:800;color:#94a3b8;text-transform:uppercase;">Station ${idx + 1}</span>
+                                        <div style="font-size:1.35rem;">${mObj ? mObj.icon : '➕'}</div>
+                                        <div style="font-size:0.72rem;font-weight:700;color:#fff;">${mObj ? mObj.name : 'Välj maskin nedan'}</div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                        <div class="g31-belt-rail ${g31State.assemblySolved ? 'running' : ''}">
+                            <div class="g31-cotton-cart" id="g31-cotton-cart" style="left:${Math.max(3, g31State.cottonPos)}%;">☁️</div>
+                        </div>
                     </div>
-                    <div class="g27-feedback" id="g31-fb-2"></div>
+                    ${!g31State.assemblySolved ? `
+                        <div class="g31-parts-tray">
+                            ${G31_MACHINES.map(m => {
+                                const alreadyPlaced = g31State.slots.includes(m.id);
+                                return `
+                                    <button type="button" class="g31-part-btn" data-g31-machine="${m.id}" ${alreadyPlaced ? 'disabled' : ''}>
+                                        ${m.icon} ${m.name}
+                                        <small>${m.desc}</small>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                        <div style="display:flex;justify-content:flex-end;">
+                            <button type="button" class="toggle-bg-btn" id="g31-clear-slots">🧹 Rensa stationer</button>
+                        </div>
+                    ` : `
+                        <div class="g28-loom-lane" style="margin:6px 0 8px;">
+                            <div class="g28-loom-zone" style="left:36%;width:28%;"></div>
+                            <div class="g28-shuttle" id="g31-clutch-marker" style="left:${g31State.clutchPos}%;">⚙️</div>
+                        </div>
+                        <button type="button" class="g27-btn action-fire" id="g31-couple-btn" style="width:100%;">
+                            ⚡ Koppla huvuddrivremmen under samma tak!
+                        </button>
+                    `}
+                    <div class="g27-feedback ${g31State.beltFeedbackType}" id="g31-fb-2">${g31State.beltFeedback}</div>
                 `;
             } else {
-                const shifts = [
-                    { id: 'morning', icon: '🔔', time: 'Kl. 06:00 – Morgonskift', role: 'Fabriksklockan ringer in arbetarna till spinnmaskinerna' },
-                    { id: 'day', icon: '⏱️', time: 'Kl. 12:00 – Arbetsdelning', role: 'Varje arbetare sköter ett specialiserat moment under uppsikt' },
-                    { id: 'night', icon: '🕯️', time: 'Kl. 18:00 – Avlösning i skift', role: 'Nytt skiftlag tar vid så att vattenhjulet och maskinerna aldrig stannar' }
-                ];
+                const hrs = Math.floor(g31State.clockHour);
+                const mins = Math.floor((g31State.clockHour - hrs) * 60);
+                const timeStr = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
                 stageHtml = `
                     <div class="g27-instruction">
-                        <strong>Uppdrag 3/3 – Inför strikt skiftarbete efter klockan (${g31State.assignedShifts.length}/3):</strong><br>
-                        Till skillnad från bondens fria arbetstider måste dyra maskiner gå dygnet runt. Klicka på alla tre skiftpassen för att bemanna fabriken!
+                        <strong>Uppdrag 3/3 – Inför strikt skiftarbete efter fabriksklockan (${g31State.shiftsDone.length}/3):</strong><br>
+                        Dyra maskiner får inte stå stilla som i hemmen! Tryck på <strong>"🔔 Ring i fabriksklockan!"</strong> när den rörliga klockvisaren passerar varje <strong>grön skiftzon</strong> (06:00, 14:00 och 22:00). Max 3 missar!
                     </div>
-                    <div class="g31-shift-grid">
-                        ${shifts.map(s => {
-                            const done = g31State.assignedShifts.includes(s.id);
-                            return `
-                                <div class="g31-shift-card ${done ? 'assigned' : ''}" data-g31-shift="${s.id}">
-                                    <div style="font-size:1.4rem;margin-bottom:3px;">${done ? '✅' : s.icon}</div>
-                                    <div style="font-size:0.75rem;font-weight:700;color:#fff;">${s.time}</div>
-                                    <div style="font-size:0.68rem;color:#cbd5e1;margin-top:3px;line-height:1.3;">${s.role}</div>
+                    <div class="g31-arena">
+                        <div class="g31-clock-header">
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <div class="g31-analog-clock">
+                                    <div class="g31-clock-hand" id="g31-clock-hand" style="transform:rotate(${(g31State.clockHour / 12) * 360}deg);"></div>
+                                    <div class="g31-clock-dot"></div>
                                 </div>
-                            `;
-                        }).join('')}
+                                <div>
+                                    <div id="g31-clock-digital" style="font-size:1.15rem;font-weight:800;color:#fbbf24;">Kl. ${timeStr}</div>
+                                    <div style="font-size:0.72rem;color:#cbd5e1;">Skift klara: <strong>${g31State.shiftsDone.length}/3</strong> • Missar: <strong style="color:${g31State.shiftMisses > 0 ? '#fca5a5' : '#4ade80'};">${g31State.shiftMisses}/3</strong></div>
+                                </div>
+                            </div>
+                            <button type="button" class="g27-btn action-fire" id="g31-ring-bell-btn">
+                                🔔 Ring i fabriksklockan! (Byt skift)
+                            </button>
+                        </div>
+
+                        <div class="g31-timeline-track">
+                            ${G31_SHIFTS.map(s => {
+                                const leftPct = (s.start / 24) * 100;
+                                const widthPct = ((s.end - s.start) / 24) * 100;
+                                const done = g31State.shiftsDone.includes(s.id);
+                                return `<div class="g31-shift-zone ${done ? 'done' : ''}" style="left:${leftPct}%;width:${widthPct}%;">${s.icon}</div>`;
+                            }).join('')}
+                            <div class="g31-time-cursor" id="g31-time-cursor" style="left:${(g31State.clockHour / 24) * 100}%;"></div>
+                        </div>
+
+                        <div class="g31-shift-grid">
+                            ${G31_SHIFTS.map(s => {
+                                const done = g31State.shiftsDone.includes(s.id);
+                                return `
+                                    <div class="g31-shift-card ${done ? 'assigned' : ''}">
+                                        <div style="font-size:1.15rem;">${done ? '✅' : s.icon}</div>
+                                        <div style="font-size:0.74rem;font-weight:700;color:#fff;">${s.label}</div>
+                                        <div style="font-size:0.66rem;color:#cbd5e1;">${done ? 'Skift avlöst i tid!' : 'Väntar på klockan'}</div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
                     </div>
-                    <div class="g27-feedback ${step3Done ? 'ok' : ''}">
-                        ${step3Done ? '🎉 <strong>Fabrikssystemet är igång!</strong> Du har byggt Cromford Mill: Richard Arkwright uppfann den vattendrivna <strong>vattenramen</strong> och samlade hundratals <strong>arbetare och maskiner under samma tak i skiftarbete efter klockan</strong>. Skriv nu ditt svar i rutan nedan!' : ''}
-                    </div>
+                    <div class="g27-feedback ${g31State.shiftFeedbackType}" id="g31-fb-3">${g31State.shiftFeedback}</div>
                 `;
             }
 
             container.innerHTML = `
                 <div class="g27-header">
-                    <span class="g27-badge" style="color:#34d399;">🏭 Praktisk verkstad: Cromford Mill & Fabrikssystemet (1771)</span>
-                    <span class="g27-coin-pill">${state.g31Done ? '✅ Bonus +20 🪙 hämtad' : '🎁 Klara fabriken: +20 🪙'}</span>
+                    <span class="g27-badge" style="color:#34d399;">🏭 Interaktiv fabrikssimulator: Cromford Mill (1771)</span>
+                    <span class="g27-coin-pill">${state.g31Done ? '✅ Bonus +25 🪙 hämtad' : '🎁 Klara fabriken: +25 🪙'}</span>
                 </div>
-                <div class="g31-factory-hall">
-                    <div class="g31-zone ${g31State.machineInstalled ? 'ready' : ''}">
-                        <div style="font-size:1.45rem;">${g31State.machineInstalled ? '🌊⚙️' : '🧶'}</div>
-                        <div style="font-size:0.72rem;font-weight:700;color:#fff;margin-top:2px;">${g31State.machineInstalled ? 'Vattenramen i drift' : 'Spinnrock i stuga'}</div>
-                        <div style="font-size:0.64rem;color:#cbd5e1;">${g31State.machineInstalled ? 'Driven av vattenkraft' : 'Väntar på maskin'}</div>
-                    </div>
-                    <div class="g31-zone ${g31State.roofBuilt ? 'ready' : ''}">
-                        <div style="font-size:1.45rem;">${g31State.roofBuilt ? '🏭' : '🏡'}</div>
-                        <div style="font-size:0.72rem;font-weight:700;color:#fff;margin-top:2px;">${g31State.roofBuilt ? 'Allt under samma tak' : 'Spritt hemarbete'}</div>
-                        <div style="font-size:0.64rem;color:#cbd5e1;">${g31State.roofBuilt ? 'Cromford Mill-fabriken' : 'Saknar fabrikshall'}</div>
-                    </div>
-                    <div class="g31-zone ${step3Done ? 'ready' : ''}">
-                        <div style="font-size:1.45rem;">${step3Done ? '⏰👷' : '☀️'}</div>
-                        <div style="font-size:0.72rem;font-weight:700;color:#fff;margin-top:2px;">${step3Done ? 'Skiftarbete & klocka' : 'Oregelbunden tid'}</div>
-                        <div style="font-size:0.64rem;color:#cbd5e1;">${step3Done ? '3 skiftlag bemannade' : '0/3 skift klara'}</div>
-                    </div>
-                </div>
+                ${compareBanner}
                 <div class="g27-steps">
-                    <div class="g27-step-tab ${g31State.step === 1 ? 'active' : step1Done ? 'done' : ''}">1. Vattenramen</div>
-                    <div class="g27-step-tab ${g31State.step === 2 ? 'active' : step2Done ? 'done' : ''}">2. Under samma tak</div>
-                    <div class="g27-step-tab ${g31State.step === 3 ? 'active' : step3Done ? 'done' : ''}">3. Skiftarbete</div>
+                    <div class="g27-step-tab ${g31State.step === 1 && !step3Done ? 'active' : step1Done ? 'done' : ''}">1. Styr vattenramen</div>
+                    <div class="g27-step-tab ${g31State.step === 2 && !step3Done ? 'active' : step2Done ? 'done' : ''}">2. Under samma tak</div>
+                    <div class="g27-step-tab ${g31State.step === 3 && !step3Done ? 'active' : step3Done ? 'done' : ''}">3. Skiftarbete & klocka</div>
                 </div>
                 <div class="g27-stage-box">${stageHtml}</div>
             `;
@@ -4952,60 +5533,167 @@
             const container = document.getElementById('game-31-container');
             if (!container) return;
 
-            container.querySelectorAll('[data-g31-tech]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const tech = btn.getAttribute('data-g31-tech');
-                    const fb = document.getElementById('g31-fb-1');
-                    if (tech === 'waterframe') {
-                        g31State.machineInstalled = true;
-                        fb.className = 'g27-feedback ok';
-                        fb.innerHTML = '🌊 <strong>Rätt!</strong> Richard Arkwright uppfann den vattendrivna <strong>vattenramen</strong> som spann stark bomullstråd i hög fart.';
-                        setTimeout(() => {
-                            g31State.step = 2;
-                            renderGame31();
-                        }, 1050);
-                    } else {
-                        fb.className = 'g27-feedback info';
-                        fb.innerHTML = '⚠️ Det ger inte jämn, kraftfull maskindrift. Testa Arkwrights uppfinning <strong>vattenramen</strong> som drivs av flodens vattenhjul!';
-                    }
+            const replayBtn = document.getElementById('g31-replay-btn');
+            if (replayBtn) {
+                replayBtn.addEventListener('click', () => {
+                    resetG31Progress();
+                    renderGame31();
+                    startG31ActiveLoop();
                 });
-            });
+            }
 
-            container.querySelectorAll('[data-g31-org]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const org = btn.getAttribute('data-g31-org');
-                    const fb = document.getElementById('g31-fb-2');
-                    if (org === 'factory') {
-                        g31State.roofBuilt = true;
-                        fb.className = 'g27-feedback ok';
-                        fb.innerHTML = '🏭 <strong>Fabriksbyggnaden står klar!</strong> Arbetare och tunga maskiner samlas nu under samma tak vid Cromford Mill.';
-                        setTimeout(() => {
-                            g31State.step = 3;
-                            renderGame31();
-                        }, 1050);
-                    } else {
-                        fb.className = 'g27-feedback info';
-                        fb.innerHTML = '🏡 De stora maskinerna är kopplade till ett gemensamt vattenhjul – arbetarna måste samlas under samma fabrikstak!';
-                    }
+            // Steg 1: Slusslucka
+            const slider = document.getElementById('g31-sluice-slider');
+            const downBtn = document.getElementById('g31-sluice-down');
+            const upBtn = document.getElementById('g31-sluice-up');
+            if (slider) {
+                slider.addEventListener('input', () => {
+                    g31State.sluiceGate = Number(slider.value);
                 });
-            });
+            }
+            if (downBtn && slider) {
+                downBtn.addEventListener('click', () => {
+                    g31State.sluiceGate = Math.max(0, g31State.sluiceGate - 10);
+                    slider.value = String(g31State.sluiceGate);
+                });
+            }
+            if (upBtn && slider) {
+                upBtn.addEventListener('click', () => {
+                    g31State.sluiceGate = Math.min(100, g31State.sluiceGate + 10);
+                    slider.value = String(g31State.sluiceGate);
+                });
+            }
 
-            container.querySelectorAll('[data-g31-shift]').forEach(card => {
-                card.addEventListener('click', () => {
-                    const sId = card.getAttribute('data-g31-shift');
-                    if (!g31State.assignedShifts.includes(sId)) {
-                        g31State.assignedShifts.push(sId);
-                        if (g31State.assignedShifts.length >= 3 && !state.g31Done) {
-                            state.g31Done = true;
-                            state.coins += 20;
-                            saveState();
-                            updateHudStats();
-                            showToast('🏭 Cromford Mill bemannat! +20 bonusmynt för fabrikssystemet!');
+            // Steg 2: Pussla maskinlinje + drivrem
+            container.querySelectorAll('[data-g31-machine]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (g31State.assemblySolved) return;
+                    const mId = btn.getAttribute('data-g31-machine');
+                    const nextIdx = g31State.slots.findIndex(s => s === null);
+                    if (nextIdx === -1) return;
+
+                    if (mId === 'hemslock') {
+                        g31State.jammedSlot = nextIdx;
+                        g31State.beltFeedbackType = 'info';
+                        g31State.beltFeedback = '🏡 <strong>Krock på bandet!</strong> En handspinnrock från stugan kan inte kopplas till en tung vattendriven fabriksaxel. Välj de riktiga fabriksmaskinerna i ordning!';
+                        renderGame31();
+                        return;
+                    }
+
+                    g31State.jammedSlot = -1;
+                    g31State.slots[nextIdx] = mId;
+
+                    if (g31State.slots.every(s => s !== null)) {
+                        const correctOrder = g31State.slots[0] === 'kardning' && g31State.slots[1] === 'forspinning' && g31State.slots[2] === 'vattenramen';
+                        if (correctOrder) {
+                            g31State.assemblySolved = true;
+                            g31State.beltFeedbackType = 'ok';
+                            g31State.beltFeedback = '🏭 <strong>Maskinlinjen står redo under samma tak!</strong> Koppla nu in huvuddrivremmen när kraftkopplingen passerar den gröna zonen!';
+                        } else {
+                            const badIdx = g31State.slots.findIndex((s, i) => s !== ['kardning', 'forspinning', 'vattenramen'][i]);
+                            g31State.jammedSlot = badIdx;
+                            g31State.slots = [null, null, null];
+                            g31State.beltFeedbackType = 'info';
+                            g31State.beltFeedback = '💥 <strong>Fel ordning – bomullen fastnade!</strong> I fabriken måste råbomullen först kardas (1), sedan förspinnas (2) och sist spinnas i vattenramen (3). Försök igen!';
                         }
+                    } else {
+                        g31State.beltFeedback = '';
+                        g31State.beltFeedbackType = '';
+                    }
+                    renderGame31();
+                });
+            });
+
+            container.querySelectorAll('[data-g31-slot]').forEach(slotEl => {
+                slotEl.addEventListener('click', () => {
+                    if (g31State.assemblySolved) return;
+                    const idx = Number(slotEl.getAttribute('data-g31-slot'));
+                    if (g31State.slots[idx]) {
+                        g31State.slots[idx] = null;
+                        g31State.jammedSlot = -1;
                         renderGame31();
                     }
                 });
             });
+
+            const clearBtn = document.getElementById('g31-clear-slots');
+            if (clearBtn) {
+                clearBtn.addEventListener('click', () => {
+                    g31State.slots = [null, null, null];
+                    g31State.jammedSlot = -1;
+                    g31State.beltFeedback = '';
+                    renderGame31();
+                });
+            }
+
+            const coupleBtn = document.getElementById('g31-couple-btn');
+            if (coupleBtn) {
+                coupleBtn.addEventListener('click', () => {
+                    const fb = document.getElementById('g31-fb-2');
+                    if (g31State.clutchPos >= 33 && g31State.clutchPos <= 66) {
+                        coupleBtn.disabled = true;
+                        stopG31Timer();
+                        if (fb) {
+                            fb.className = 'g27-feedback ok';
+                            fb.innerHTML = '⚡ <strong>Drivremmen kopplad!</strong> Alla tre maskinerna och hundratals arbetare arbetar nu samordnat under samma fabrikstak! Vidare till skiftarbetet...';
+                        }
+                        g31State.transitionTimer = setTimeout(() => {
+                            g31State.step = 3;
+                            g31State.clockHour = 2.0;
+                            renderGame31();
+                            startG31ActiveLoop();
+                        }, 1150);
+                    } else {
+                        g31State.beltFeedbackType = 'info';
+                        g31State.beltFeedback = '💨 <strong>Drivremmen slirade!</strong> Sikta när kugghjulet ⚙️ är mitt i det gröna fältet.';
+                        if (fb) {
+                            fb.className = 'g27-feedback info';
+                            fb.innerHTML = g31State.beltFeedback;
+                        }
+                    }
+                });
+            }
+
+            // Steg 3: Fabriksklockan & skiftarbete
+            const bellBtn = document.getElementById('g31-ring-bell-btn');
+            if (bellBtn) {
+                bellBtn.addEventListener('click', () => {
+                    const h = g31State.clockHour;
+                    const hitShift = G31_SHIFTS.find(s => !g31State.shiftsDone.includes(s.id) && h >= s.start && h <= s.end);
+                    if (hitShift) {
+                        g31State.shiftsDone.push(hitShift.id);
+                        g31State.shiftFeedbackType = 'ok';
+                        g31State.shiftFeedback = `🔔 <strong>Perfekt tajming!</strong> ${hitShift.label} tog vid exakt efter fabriksklockan (${g31State.shiftsDone.length}/3 skift).`;
+
+                        if (g31State.shiftsDone.length >= 3) {
+                            stopG31Timer();
+                            g31State.completed = true;
+                            if (!state.g31Done) {
+                                state.g31Done = true;
+                                state.coins += 25;
+                                saveState();
+                                updateHudStats();
+                                showToast('🏭 Cromford Mill bemästrat! +25 bonusmynt för fabrikssystemet!');
+                            }
+                            renderGame31();
+                            return;
+                        }
+                        renderGame31();
+                    } else {
+                        g31State.shiftMisses++;
+                        if (g31State.shiftMisses >= 3) {
+                            g31State.shiftsDone = [];
+                            g31State.shiftMisses = 0;
+                            g31State.shiftFeedbackType = 'info';
+                            g31State.shiftFeedback = '💥 <strong>3 missar – skiftschemat sprack!</strong> Maskinerna stod obemannade. I en fabrik måste skiften avlösa varandra exakt när klockan når de gröna zonerna – börja om skiftdygnet!';
+                        } else {
+                            g31State.shiftFeedbackType = 'info';
+                            g31State.shiftFeedback = `⚠️ <strong>Fel tidpunkt (${g31State.shiftMisses}/3 missar)!</strong> Klockvisaren stod inte i en öppen grön skiftzon (06:00, 14:00 eller 22:00).`;
+                        }
+                        renderGame31();
+                    }
+                });
+            }
         }
 
         function openQuestionModal(city) {
@@ -5049,9 +5737,11 @@
             }
 
             const g31Box = document.getElementById('game-31-container');
+            stopG31Timer();
             if (city.id === 31 && g31Box) {
                 g31Box.style.display = 'block';
                 renderGame31();
+                if (!g31State.completed) startG31ActiveLoop();
             } else if (g31Box) {
                 g31Box.style.display = 'none';
             }
@@ -5106,6 +5796,7 @@
         document.getElementById('close-question-modal').addEventListener('click', () => {
             stopG27Timer();
             stopG28Timer();
+            stopG31Timer();
             document.getElementById('question-modal').classList.remove('open');
         });
 
@@ -5492,4 +6183,3 @@
     </script>
 </body>
 </html>
-```
