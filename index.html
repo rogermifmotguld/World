@@ -2226,6 +2226,40 @@
             cursor: pointer;
             touch-action: manipulation;
         }
+
+        /* =====================================================================
+           INBÄDDAT MINISPEL FÖR FRÅGA 45: SUNDSVALL 1879 (SÅGVERKSSTREJKEN)
+           Med utvecklad HTML5 Canvas 2D-grafik
+           ===================================================================== */
+        #game-45-container {
+            display: none;
+            background: linear-gradient(160deg, rgba(20, 40, 34, 0.98), rgba(15, 23, 42, 0.99));
+            border: 1px solid rgba(52, 211, 153, 0.58);
+            border-left: 4px solid #10b981;
+            border-radius: 14px;
+            padding: 14px 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+        }
+
+        .g45-canvas-wrap {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            background: #0d1b18;
+            margin-bottom: 9px;
+            box-shadow: inset 0 0 24px rgba(16, 185, 129, 0.18);
+        }
+
+        #g45-canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 600 / 220;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
     </style>
 </head>
 <body>
@@ -2379,6 +2413,9 @@
 
             <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 44 (Liège / Seraing – Kontinentens första industriland) -->
             <div id="game-44-container" aria-label="Interaktivt minispel för fråga 44"></div>
+
+            <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 45 (Sundsvall 1879 – Sågverksstrejken) -->
+            <div id="game-45-container" aria-label="Interaktivt minispel för fråga 45"></div>
 
             <!-- Själva frågan -->
             <div class="question-box">
@@ -4513,7 +4550,8 @@
             g41Done: false,
             g42Done: false,
             g43Done: false,
-            g44Done: false
+            g44Done: false,
+            g45Done: false
         };
 
         let state = { ...defaultState };
@@ -15811,6 +15849,728 @@
             }
         }
 
+        // =====================================================================
+        // MINISPEL FÖR FRÅGA 45: SUNDSVALL 1879 (SÅGVERKSSTREJKEN) – CANVAS 2D
+        // =====================================================================
+        const g45State = {
+            step: 1,
+            completed: false,
+            rafId: null,
+            transitionTimer: null,
+            lastTime: 0,
+            // Steg 1: Lasta trävaror från sågverket före prisfallet 1879
+            shipX: 0.5,
+            logs: [],
+            spawnTimer1: 0.35,
+            timberLoaded: 0,
+            wreckHits: 0,
+            step1Msg: '',
+            step1Type: '',
+            // Steg 2: Organisera fredlig strejk efter lönesänkning
+            workerY: 0.5,
+            rallies: [],
+            spawnTimer2: 0.35,
+            strikersJoined: 0,
+            cutHits: 0,
+            step2Msg: '',
+            step2Type: '',
+            // Steg 3: Beväpnad militär sätts in mot de strejkande
+            safeLane: 1,
+            patrols: [],
+            spawnTimer3: 0.35,
+            delegatesSafe: 0,
+            militaryBlocks: 0,
+            step3Msg: '',
+            step3Type: '',
+            particles: []
+        };
+
+        function stopG45Timer() {
+            if (g45State.rafId) {
+                cancelAnimationFrame(g45State.rafId);
+                g45State.rafId = null;
+            }
+            if (g45State.transitionTimer) {
+                clearTimeout(g45State.transitionTimer);
+                g45State.transitionTimer = null;
+            }
+        }
+
+        function resetG45Progress() {
+            stopG45Timer();
+            g45State.step = 1;
+            g45State.completed = false;
+            g45State.shipX = 0.5;
+            g45State.logs = [];
+            g45State.spawnTimer1 = 0.35;
+            g45State.timberLoaded = 0;
+            g45State.wreckHits = 0;
+            g45State.step1Msg = '';
+            g45State.step1Type = '';
+            g45State.workerY = 0.5;
+            g45State.rallies = [];
+            g45State.spawnTimer2 = 0.35;
+            g45State.strikersJoined = 0;
+            g45State.cutHits = 0;
+            g45State.step2Msg = '';
+            g45State.step2Type = '';
+            g45State.safeLane = 1;
+            g45State.patrols = [];
+            g45State.spawnTimer3 = 0.35;
+            g45State.delegatesSafe = 0;
+            g45State.militaryBlocks = 0;
+            g45State.step3Msg = '';
+            g45State.step3Type = '';
+            g45State.particles = [];
+        }
+
+        function spawnG45Particles(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 25 + Math.random() * 68;
+                g45State.particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 14,
+                    life: 0.5 + Math.random() * 0.4,
+                    maxLife: 0.9,
+                    color,
+                    r: 2 + Math.random() * 2.5
+                });
+            }
+        }
+
+        function updateG45FeedbackDom(id, type, html) {
+            const el = document.getElementById(id);
+            if (el && html) {
+                el.className = `g27-feedback ${type || 'info'}`;
+                el.innerHTML = html;
+            }
+        }
+
+        function startG45Loop() {
+            stopG45Timer();
+            g45State.lastTime = performance.now();
+
+            function tick(now) {
+                const box = document.getElementById('game-45-container');
+                if (!box || box.style.display === 'none') {
+                    stopG45Timer();
+                    return;
+                }
+                const dt = Math.min(0.05, (now - g45State.lastTime) / 1000);
+                g45State.lastTime = now;
+
+                updateG45Simulation(dt);
+                drawG45Canvas(now / 1000);
+
+                g45State.rafId = requestAnimationFrame(tick);
+            }
+            g45State.rafId = requestAnimationFrame(tick);
+        }
+
+        function updateG45Simulation(dt) {
+            g45State.particles = g45State.particles.filter(p => {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 52 * dt;
+                p.life -= dt;
+                return p.life > 0;
+            });
+
+            if (g45State.completed) return;
+
+            if (g45State.step === 1 && !g45State.transitionTimer) {
+                g45State.spawnTimer1 -= dt;
+                if (g45State.spawnTimer1 <= 0 && g45State.logs.length < 4) {
+                    g45State.spawnTimer1 = 0.92;
+                    const isGood = Math.random() < 0.68;
+                    g45State.logs.push({
+                        xNorm: 0.14 + Math.random() * 0.72,
+                        y: -18,
+                        vy: 108 + g45State.timberLoaded * 14,
+                        good: isGood,
+                        label: isGood ? '🪵 Trävaror' : '💥 Vrakgods'
+                    });
+                }
+
+                const shipPxX = 50 + g45State.shipX * 500;
+                const nextLogs = [];
+                for (const lg of g45State.logs) {
+                    lg.y += lg.vy * dt;
+                    const lgPxX = 50 + lg.xNorm * 500;
+                    if (lg.y >= 158 && lg.y <= 194 && Math.abs(lgPxX - shipPxX) < 54) {
+                        if (lg.good) {
+                            g45State.timberLoaded++;
+                            spawnG45Particles(shipPxX, 166, '#34d399', 15);
+                            g45State.step1Type = 'ok';
+                            g45State.step1Msg = `⛵ <strong>Trävaror lastade från Sundsvalls sågverk (${g45State.timberLoaded}/4)!</strong>`;
+                            updateG45FeedbackDom('g45-fb-1', g45State.step1Type, g45State.step1Msg);
+
+                            if (g45State.timberLoaded >= 4) {
+                                g45State.logs = [];
+                                g45State.step1Msg = '📉 <strong>Prisfall på trävaror 1879!</strong> Ägarna möter krisen med kraftig <strong>lönesänkning</strong> – nu utbryter <strong>strejk</strong>!';
+                                updateG45FeedbackDom('g45-fb-1', 'ok', g45State.step1Msg);
+                                g45State.transitionTimer = setTimeout(() => {
+                                    g45State.transitionTimer = null;
+                                    g45State.step = 2;
+                                    renderGame45();
+                                    startG45Loop();
+                                }, 1350);
+                                return;
+                            }
+                        } else {
+                            g45State.wreckHits++;
+                            spawnG45Particles(shipPxX, 166, '#ef4444', 14);
+                            g45State.step1Type = 'info';
+                            if (g45State.wreckHits >= 3) {
+                                g45State.timberLoaded = 0;
+                                g45State.wreckHits = 0;
+                                g45State.logs = [];
+                                g45State.step1Msg = '💥 <strong>3 vraklastningar!</strong> Fånga bara fina 🪵 Trävaror från sågverket!';
+                            } else {
+                                g45State.step1Msg = `💥 <strong>Vrakgods (${g45State.wreckHits}/3)!</strong> Undvik 💥 Vrakgods!`;
+                            }
+                            updateG45FeedbackDom('g45-fb-1', g45State.step1Type, g45State.step1Msg);
+                        }
+                        continue;
+                    }
+                    if (lg.y < 230) nextLogs.push(lg);
+                }
+                g45State.logs = nextLogs;
+            } else if (g45State.step === 2 && !g45State.transitionTimer) {
+                g45State.spawnTimer2 -= dt;
+                if (g45State.spawnTimer2 <= 0 && g45State.rallies.length < 4) {
+                    g45State.spawnTimer2 = 1.02;
+                    const isGood = Math.random() < 0.65;
+                    g45State.rallies.push({
+                        x: 590,
+                        yNorm: 0.16 + Math.random() * 0.68,
+                        vx: -(138 + g45State.strikersJoined * 12),
+                        good: isGood,
+                        label: isGood ? '✊ Fredlig strejk' : '📉 Lönesänkning'
+                    });
+                }
+
+                const workerPxY = 34 + g45State.workerY * 144;
+                const nextRallies = [];
+                for (const rl of g45State.rallies) {
+                    rl.x += rl.vx * dt;
+                    const rlPxY = 34 + rl.yNorm * 144;
+                    if (rl.x <= 156 && rl.x >= 84 && Math.abs(rlPxY - workerPxY) < 26) {
+                        if (rl.good) {
+                            g45State.strikersJoined++;
+                            spawnG45Particles(124, workerPxY, '#34d399', 15);
+                            g45State.step2Type = 'ok';
+                            g45State.step2Msg = `✊ <strong>Cirka ${g45State.strikersJoined * 1250} arbetare i fredlig strejk (${g45State.strikersJoined}/4)!</strong>`;
+                            updateG45FeedbackDom('g45-fb-2', g45State.step2Type, g45State.step2Msg);
+
+                            if (g45State.strikersJoined >= 4) {
+                                g45State.rallies = [];
+                                g45State.step2Msg = '✊ <strong>5 000 arbetare i fredlig strejk!</strong> Men landshövdingen kallar nu in beväpnad <strong>militär</strong>!';
+                                updateG45FeedbackDom('g45-fb-2', 'ok', g45State.step2Msg);
+                                g45State.transitionTimer = setTimeout(() => {
+                                    g45State.transitionTimer = null;
+                                    g45State.step = 3;
+                                    renderGame45();
+                                    startG45Loop();
+                                }, 1350);
+                                return;
+                            }
+                        } else {
+                            g45State.cutHits++;
+                            spawnG45Particles(124, workerPxY, '#ef4444', 14);
+                            g45State.step2Type = 'info';
+                            if (g45State.cutHits >= 3) {
+                                g45State.strikersJoined = 0;
+                                g45State.cutHits = 0;
+                                g45State.rallies = [];
+                                g45State.step2Msg = '📉 <strong>3 lönesänkningar bröt sammanhållningen!</strong> Samla bara ✊ Fredlig strejk!';
+                            } else {
+                                g45State.step2Msg = `📉 <strong>Lönesänkningstopp (${g45State.cutHits}/3)!</strong> Styr bort från röda lapparna!`;
+                            }
+                            updateG45FeedbackDom('g45-fb-2', g45State.step2Type, g45State.step2Msg);
+                        }
+                        continue;
+                    }
+                    if (rl.x > -70) nextRallies.push(rl);
+                }
+                g45State.rallies = nextRallies;
+            } else if (g45State.step === 3 && !g45State.transitionTimer) {
+                g45State.spawnTimer3 -= dt;
+                if (g45State.spawnTimer3 <= 0 && g45State.patrols.length < 3) {
+                    g45State.spawnTimer3 = 1.08;
+                    const isGood = Math.random() < 0.65;
+                    g45State.patrols.push({
+                        lane: Math.floor(Math.random() * 3),
+                        x: 28,
+                        vx: 122 + g45State.delegatesSafe * 12,
+                        good: isGood,
+                        label: isGood ? '🕊️ Fredlig grupp' : '🪖 Beväpnad militär'
+                    });
+                }
+
+                const nextPatrols = [];
+                for (const pt of g45State.patrols) {
+                    pt.x += pt.vx * dt;
+                    if (pt.x >= 445) {
+                        if (pt.lane === g45State.safeLane) {
+                            if (pt.good) {
+                                g45State.delegatesSafe++;
+                                spawnG45Particles(460, 52 + pt.lane * 56, '#34d399', 16);
+                                g45State.step3Type = 'ok';
+                                g45State.step3Msg = `🕊️ <strong>Fredlig grupp förhandlar (${g45State.delegatesSafe}/4)!</strong>`;
+                                updateG45FeedbackDom('g45-fb-3', g45State.step3Type, g45State.step3Msg);
+
+                                if (g45State.delegatesSafe >= 4) {
+                                    g45State.patrols = [];
+                                    g45State.completed = true;
+                                    if (!state.g45Done) {
+                                        state.g45Done = true;
+                                        state.coins += 25;
+                                        saveState();
+                                        updateHudStats();
+                                        showToast('🪵 Sundsvallsstrejken 1879 klar! +25 bonusmynt!');
+                                    }
+                                    renderGame45();
+                                    return;
+                                }
+                            } else {
+                                g45State.militaryBlocks++;
+                                g45State.delegatesSafe = Math.max(0, g45State.delegatesSafe - 1);
+                                spawnG45Particles(460, 52 + pt.lane * 56, '#ef4444', 14);
+                                g45State.step3Type = 'info';
+                                if (g45State.militaryBlocks >= 3) {
+                                    g45State.delegatesSafe = 0;
+                                    g45State.militaryBlocks = 0;
+                                    g45State.patrols = [];
+                                    g45State.step3Msg = '🪖 <strong>Militären ringade in lägret (3/3)!</strong> Håll lägerleden fri från beväpnad militär!';
+                                } else {
+                                    g45State.step3Msg = `🪖 <strong>Militärpatrull (${g45State.militaryBlocks}/3)!</strong> Flytta lägervakten bort från beväpnad militär!`;
+                                }
+                                updateG45FeedbackDom('g45-fb-3', g45State.step3Type, g45State.step3Msg);
+                            }
+                        }
+                        continue;
+                    }
+                    nextPatrols.push(pt);
+                }
+                g45State.patrols = nextPatrols;
+            }
+        }
+
+        function drawG45Canvas(t) {
+            const canvas = document.getElementById('g45-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetW = 600 * dpr;
+            const targetH = 220 * dpr;
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
+            }
+
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            const W = 600;
+            const H = 220;
+
+            if (g45State.completed) {
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#0f2922');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Sågverk & brädgårdar vid kusten
+                ctx.fillStyle = '#78350f';
+                ctx.fillRect(42, 118, 92, 66);
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(108, 76, 12, 42);
+                ctx.fillStyle = '#0c4a6e';
+                ctx.fillRect(0, 184, W, 36);
+
+                // Orsak -> Händelse -> Utgång kort på canvas
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(170, 68, 395, 96, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#a7f3d0';
+                ctx.font = 'bold 11.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('1. Prisfall på trävaror -> kraftig lönesänkning vid sågverken', 186, 94);
+                ctx.fillText('2. Omkring 5 000 arbetare gick ut i fredlig strejk', 186, 120);
+                ctx.fillText('3. Regeringen & landshövdingen satte in beväpnad militär', 186, 146);
+
+                ctx.fillStyle = '#6ee7b7';
+                ctx.font = 'bold 14px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('SUNDSVALLSSTREJKEN 1879 – SÅGVERKSEPOKEN', W / 2, 36);
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Strejken slogs ner med militär, men blev startskottet för svensk arbetarrörelse!', W / 2, 206);
+            } else if (g45State.step === 1) {
+                // Steg 1: Lasta trävaror från sågverket
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#0f2922');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                ctx.fillStyle = '#0c4a6e';
+                ctx.fillRect(0, 196, W, 24);
+
+                const shipPxX = 50 + g45State.shipX * 500;
+                ctx.fillStyle = '#059669';
+                ctx.strokeStyle = '#6ee7b7';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(shipPxX - 48, 166, 96, 28, 7);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('⛵ TRÄEXPORT', shipPxX, 184);
+
+                for (const lg of g45State.logs) {
+                    const lx = 50 + lg.xNorm * 500;
+                    ctx.fillStyle = lg.good ? 'rgba(16, 185, 129, 0.94)' : 'rgba(220, 38, 38, 0.94)';
+                    ctx.strokeStyle = lg.good ? '#a7f3d0' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(lx - 44, lg.y - 12, 88, 24, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.fillText(lg.label, lx, lg.y + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(14, 10, 290, 22, 6);
+                ctx.fill();
+                ctx.fillStyle = '#6ee7b7';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Trävaror från sågverk: ${g45State.timberLoaded}/4  •  Vrak: ${g45State.wreckHits}/3`, 22, 25);
+            } else if (g45State.step === 2) {
+                // Steg 2: Fredlig strejk efter lönesänkning
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#132a24');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                const workerPxY = 34 + g45State.workerY * 144;
+                ctx.fillStyle = '#10b981';
+                ctx.strokeStyle = '#a7f3d0';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(78, workerPxY - 14, 88, 28, 8);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('✊ STREJKLÄGER', 122, workerPxY + 4);
+
+                for (const rl of g45State.rallies) {
+                    const ry = 34 + rl.yNorm * 144;
+                    ctx.fillStyle = rl.good ? 'rgba(16, 185, 129, 0.94)' : 'rgba(220, 38, 38, 0.94)';
+                    ctx.strokeStyle = rl.good ? '#a7f3d0' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(rl.x - 52, ry - 13, 104, 26, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.fillText(rl.label, rl.x, ry + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(14, 10, 290, 22, 6);
+                ctx.fill();
+                ctx.fillStyle = '#6ee7b7';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Strejkgrupper: ${g45State.strikersJoined}/4  •  Lönesänkning: ${g45State.cutHits}/3`, 22, 25);
+            } else if (g45State.step === 3) {
+                // Steg 3: Beväpnad militär mot de strejkande
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#1e293b');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                for (let lane = 0; lane < 3; lane++) {
+                    const ly = 30 + lane * 56;
+                    const active = g45State.safeLane === lane;
+                    ctx.fillStyle = active ? 'rgba(16, 185, 129, 0.16)' : 'rgba(30, 41, 59, 0.55)';
+                    ctx.strokeStyle = active ? '#34d399' : 'rgba(148, 163, 184, 0.25)';
+                    ctx.lineWidth = active ? 2 : 1;
+                    ctx.beginPath();
+                    ctx.roundRect(14, ly, W - 28, 46, 9);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    if (active) {
+                        ctx.fillStyle = 'rgba(16, 185, 129, 0.32)';
+                        ctx.strokeStyle = '#a7f3d0';
+                        ctx.beginPath();
+                        ctx.roundRect(445, ly + 5, 134, 36, 8);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = '#fff';
+                        ctx.font = 'bold 10.5px Inter, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('🕊️ MÖTESPLATS', 512, ly + 27);
+                    }
+                }
+
+                for (const pt of g45State.patrols) {
+                    const py = 53 + pt.lane * 56;
+                    ctx.fillStyle = pt.good ? 'rgba(16, 185, 129, 0.94)' : 'rgba(220, 38, 38, 0.94)';
+                    ctx.strokeStyle = pt.good ? '#a7f3d0' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(pt.x - 56, py - 13, 112, 26, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(pt.label, pt.x, py + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(14, 6, 290, 20, 6);
+                ctx.fill();
+                ctx.fillStyle = '#6ee7b7';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Fredliga möten: ${g45State.delegatesSafe}/4  •  Militäringripande: ${g45State.militaryBlocks}/3`, 22, 20);
+            }
+
+            for (const p of g45State.particles) {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            ctx.restore();
+        }
+
+        function renderGame45() {
+            const container = document.getElementById('game-45-container');
+            if (!container) return;
+
+            const step1Done = g45State.step > 1 || g45State.completed;
+            const step2Done = g45State.step > 2 || g45State.completed;
+            const step3Done = g45State.completed;
+
+            const compareBanner = `
+                <div class="g31-compare-grid">
+                    <div class="g31-compare-card old" style="border-left-color:#94a3b8;">
+                        <span class="g31-compare-title">🌲 Högkonjunktur: Före 1879</span>
+                        <ul class="g31-compare-list">
+                            <li>• Hög export av <strong>trävaror</strong> från Sundsvalls kust</li>
+                            <li>• Nya ång<strong>sågverk</strong> anställde tusentals arbetare</li>
+                            <li>• Inga kollektivavtal när krisen slog till</li>
+                        </ul>
+                    </div>
+                    <div class="g31-compare-card new" style="border-left-color:#10b981;background:rgba(16,185,129,0.12);">
+                        <span class="g31-compare-title">✊ 1879: Lågkonjunktur & Sundsvallsstrejken</span>
+                        <ul class="g31-compare-list">
+                            <li>${step1Done ? '✅' : '⏳'} Prisfall på <strong>trävaror</strong> gav kraftig <strong>lönesänkning</strong></li>
+                            <li>${step2Done ? '✅' : '⏳'} Omkring 5 000 gick i fredlig <strong>strejk</strong></li>
+                            <li>${step3Done ? '✅' : '⏳'} Staten satte in beväpnad <strong>militär</strong> mot arbetarna</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            let instructionHtml = '';
+            let controlsHtml = '';
+            let fbId = 'g45-fb-1';
+            let fbType = g45State.step1Type;
+            let fbMsg = g45State.step1Msg;
+
+            if (g45State.completed) {
+                instructionHtml = `
+                    <strong>🎉 Sundsvallsstrejken 1879 genomgången!</strong><br>
+                    Prisfall på <strong>trävaror</strong> fick ägarna till <strong>sågverken</strong> att genomföra en kraftig <strong>lönesänkning</strong>. Cirka 5 000 arbetare svarade med fredlig <strong>strejk</strong> – som avbröts när <strong>militär</strong> sattes in.
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g45-replay-btn" style="border-color:#10b981;">🔄 Spela om Sundsvall-spelet</button>
+                    </div>
+                `;
+                fbId = 'g45-fb-done';
+                fbType = 'ok';
+                fbMsg = '✅ Använd nu orden <strong>sågverk, lönesänkning, strejk, militär</strong> och <strong>trävaror</strong> i svarsrutan nedan!';
+            } else if (g45State.step === 1) {
+                instructionHtml = `
+                    <strong>Steg 1/3 – Sågverksboomen & trävaruexporten:</strong><br>
+                    För musen/fingret åt sidorna (eller använd knapparna) för att lasta 4 <strong>🪵 Trävaror</strong> från Sundsvalls <strong>sågverk</strong> innan prisfallet 1879!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g45-ship-left" style="border-color:#10b981;">⬅️ Vänster</button>
+                        <button type="button" class="g27-btn" id="g45-ship-right" style="border-color:#10b981;">➡️ Höger</button>
+                    </div>
+                `;
+                fbId = 'g45-fb-1';
+                fbType = g45State.step1Type || 'info';
+                fbMsg = g45State.step1Msg || '⛵ Fånga 4 fina trävarulaster till Europa!';
+            } else if (g45State.step === 2) {
+                instructionHtml = `
+                    <strong>Steg 2/3 – Lönesänkning utlöser fredlig strejk (1879):</strong><br>
+                    För musen/fingret upp och ner (eller använd knapparna) för att samla 4 grupper till <strong>✊ Fredlig strejk</strong> och undvika <strong>📉 Lönesänkning</strong>!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g45-worker-up" style="border-color:#10b981;">⬆️ Upp</button>
+                        <button type="button" class="g27-btn" id="g45-worker-down" style="border-color:#10b981;">⬇️ Ner</button>
+                    </div>
+                `;
+                fbId = 'g45-fb-2';
+                fbType = g45State.step2Type || 'info';
+                fbMsg = g45State.step2Msg || '✊ Samla arbetarna till en lugn och fredlig strejk!';
+            } else {
+                instructionHtml = `
+                    <strong>Steg 3/3 – Beväpnad militär sätts in vid sågverken:</strong><br>
+                    Klicka på en väg (eller knapparna) för att skydda 4 <strong>🕊️ Fredliga grupper</strong> från att omringas av <strong>🪖 Beväpnad militär</strong>!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" data-g45-lane="0" style="border-color:#10b981;">⬆️ Led 1</button>
+                        <button type="button" class="g27-btn" data-g45-lane="1" style="border-color:#10b981;">➡️ Led 2</button>
+                        <button type="button" class="g27-btn" data-g45-lane="2" style="border-color:#10b981;">⬇️ Led 3</button>
+                    </div>
+                `;
+                fbId = 'g45-fb-3';
+                fbType = g45State.step3Type || 'info';
+                fbMsg = g45State.step3Msg || '🕊️ Håll de strejkande fredliga undan militärens inringning!';
+            }
+
+            container.innerHTML = `
+                <div class="g27-header">
+                    <span class="g27-title">🪵 SUNDSVALL 1879: SÅGVERK, LÖNESÄNKNING & STREJK</span>
+                    <span class="g27-badge">${g45State.completed ? '✅ Klar (+25 🪙)' : `Steg ${g45State.step}/3`}</span>
+                </div>
+                ${compareBanner}
+                <div class="g27-instruction">${instructionHtml}</div>
+                <div class="g45-canvas-wrap">
+                    <canvas id="g45-canvas" width="600" height="220"></canvas>
+                </div>
+                ${controlsHtml}
+                <div class="g27-feedback ${fbType}" id="${fbId}">${fbMsg}</div>
+            `;
+
+            bindGame45Events();
+            drawG45Canvas(performance.now() / 1000);
+        }
+
+        function bindGame45Events() {
+            const container = document.getElementById('game-45-container');
+            if (!container) return;
+
+            const canvas = document.getElementById('g45-canvas');
+            if (canvas) {
+                const moveShip = (clientX) => {
+                    if (g45State.step !== 1 || g45State.completed) return;
+                    const rect = canvas.getBoundingClientRect();
+                    if (!rect.width) return;
+                    const relX = ((clientX - rect.left) / rect.width) * 600;
+                    g45State.shipX = Math.max(0.06, Math.min(0.94, (relX - 50) / 500));
+                };
+                const moveWorker = (clientY) => {
+                    if (g45State.step !== 2 || g45State.completed) return;
+                    const rect = canvas.getBoundingClientRect();
+                    if (!rect.height) return;
+                    const relY = ((clientY - rect.top) / rect.height) * 220;
+                    g45State.workerY = Math.max(0.08, Math.min(0.9, (relY - 34) / 144));
+                };
+                canvas.addEventListener('pointermove', (e) => {
+                    moveShip(e.clientX);
+                    moveWorker(e.clientY);
+                });
+                canvas.addEventListener('pointerdown', (e) => {
+                    if (g45State.completed) return;
+                    if (g45State.step === 1) moveShip(e.clientX);
+                    else if (g45State.step === 2) moveWorker(e.clientY);
+                    else if (g45State.step === 3) {
+                        const rect = canvas.getBoundingClientRect();
+                        const relY = rect.height ? ((e.clientY - rect.top) / rect.height) * 220 : 110;
+                        if (relY < 80) g45State.safeLane = 0;
+                        else if (relY < 138) g45State.safeLane = 1;
+                        else g45State.safeLane = 2;
+                    }
+                });
+            }
+
+            const shipLeft = document.getElementById('g45-ship-left');
+            if (shipLeft) {
+                shipLeft.addEventListener('click', () => {
+                    if (g45State.step !== 1 || g45State.completed) return;
+                    g45State.shipX = Math.max(0.06, g45State.shipX - 0.14);
+                });
+            }
+
+            const shipRight = document.getElementById('g45-ship-right');
+            if (shipRight) {
+                shipRight.addEventListener('click', () => {
+                    if (g45State.step !== 1 || g45State.completed) return;
+                    g45State.shipX = Math.min(0.94, g45State.shipX + 0.14);
+                });
+            }
+
+            const workerUp = document.getElementById('g45-worker-up');
+            if (workerUp) {
+                workerUp.addEventListener('click', () => {
+                    if (g45State.step !== 2 || g45State.completed) return;
+                    g45State.workerY = Math.max(0.08, g45State.workerY - 0.16);
+                });
+            }
+
+            const workerDown = document.getElementById('g45-worker-down');
+            if (workerDown) {
+                workerDown.addEventListener('click', () => {
+                    if (g45State.step !== 2 || g45State.completed) return;
+                    g45State.workerY = Math.min(0.9, g45State.workerY + 0.16);
+                });
+            }
+
+            container.querySelectorAll('[data-g45-lane]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    g45State.safeLane = Number(btn.getAttribute('data-g45-lane'));
+                });
+            });
+
+            const replayBtn = document.getElementById('g45-replay-btn');
+            if (replayBtn) {
+                replayBtn.addEventListener('click', () => {
+                    resetG45Progress();
+                    renderGame45();
+                    startG45Loop();
+                });
+            }
+        }
+
         function openQuestionModal(city) {
             currentModalCity = city;
             bgBlurred = false;
@@ -15991,6 +16751,16 @@
                 g44Box.style.display = 'none';
             }
 
+            const g45Box = document.getElementById('game-45-container');
+            stopG45Timer();
+            if (city.id === 45 && g45Box) {
+                g45Box.style.display = 'block';
+                renderGame45();
+                startG45Loop();
+            } else if (g45Box) {
+                g45Box.style.display = 'none';
+            }
+
             document.getElementById('modal-question').textContent = city.question;
             document.getElementById('answer-input').value = '';
             const fb = document.getElementById('feedback-area');
@@ -16055,6 +16825,7 @@
             stopG42Timer();
             stopG43Timer();
             stopG44Timer();
+            stopG45Timer();
             document.getElementById('question-modal').classList.remove('open');
         });
 
