@@ -2465,6 +2465,40 @@
             touch-action: manipulation;
         }
 
+        /* =====================================================================
+           INBÄDDAT MINISPEL FÖR FRÅGA 52: ELMINA – SLAVFORTET VID GULDKUSTEN
+           Med utvecklad HTML5 Canvas 2D-grafik
+           ===================================================================== */
+        #game-52-container {
+            display: none;
+            background: linear-gradient(160deg, rgba(36, 26, 18, 0.98), rgba(15, 23, 42, 0.99));
+            border: 1px solid rgba(245, 158, 11, 0.56);
+            border-left: 4px solid #f59e0b;
+            border-radius: 14px;
+            padding: 14px 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+        }
+
+        .g52-canvas-wrap {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            background: #141118;
+            margin-bottom: 9px;
+            box-shadow: inset 0 0 24px rgba(245, 158, 11, 0.16);
+        }
+
+        #g52-canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 600 / 220;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
         /* =============================================================== */
         /* OBLIGATORISK E-POSTINLOGGNING, 60-MIN TIMER & SAMMANFATTNING    */
         /* =============================================================== */
@@ -3103,6 +3137,9 @@
 
             <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 51 (Osaka – Meijirestaurationen & Japans industrialisering) -->
             <div id="game-51-container" aria-label="Interaktivt minispel för fråga 51"></div>
+
+            <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 52 (Elmina – Slavfortet vid Guldkusten) -->
+            <div id="game-52-container" aria-label="Interaktivt minispel för fråga 52"></div>
 
             <!-- Själva frågan -->
             <div class="question-box">
@@ -5349,7 +5386,8 @@
             g48Done: false,
             g49Done: false,
             g50Done: false,
-            g51Done: false
+            g51Done: false,
+            g52Done: false
         };
 
         let state = { ...defaultState };
@@ -5783,13 +5821,15 @@
         const keysDown = {};
         window.addEventListener('keydown', e => {
             if (isWorldInteractionLocked()) return;
-            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+            if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+            if (typeof e.key !== 'string') return;
             keysDown[e.key.toLowerCase()] = true;
             if (e.key === 'Enter' && activeNearbyCity && !document.getElementById('question-modal').classList.contains('open')) {
                 openQuestionModal(activeNearbyCity);
             }
         });
         window.addEventListener('keyup', e => {
+            if (typeof e.key !== 'string') return;
             keysDown[e.key.toLowerCase()] = false;
         });
 
@@ -21630,6 +21670,780 @@
             }
         }
 
+        // =========================================================================
+        // MINISPEL FÖR FRÅGA 52 (ELMINA, GHANA: SLAVFORTET & TRIANGELHANDELN)
+        // =========================================================================
+        const g52State = {
+            step: 1,
+            completed: false,
+            rafId: null,
+            transitionTimer: null,
+            lastTime: 0,
+            // Steg 1: Portugiser bygger borgen 1482 -> ombyggnad till slavfort
+            archiveNeedle: 0.16,
+            archiveDir: 1,
+            factsDone: 0,
+            factMisses: 0,
+            step1Msg: '',
+            step1Type: '',
+            // Steg 2: Utforska borgens mörka, fuktiga fängelsehålor med historikerns lykta
+            lanternY: 0.5,
+            dungeonItems: [],
+            spawnTimer2: 0.35,
+            cluesFound: 0,
+            mythHits: 0,
+            step2Msg: '',
+            step2Type: '',
+            // Steg 3: Skepp i den transatlantiska triangelhandeln
+            activeRoute: 1,
+            ships: [],
+            spawnTimer3: 0.35,
+            routesLogged: 0,
+            routeMisses: 0,
+            step3Msg: '',
+            step3Type: '',
+            // Slutscen
+            scenePhase: 0,
+            particles: []
+        };
+
+        function stopG52Timer() {
+            if (g52State.rafId !== null) {
+                cancelAnimationFrame(g52State.rafId);
+                g52State.rafId = null;
+            }
+            if (g52State.transitionTimer !== null) {
+                clearTimeout(g52State.transitionTimer);
+                g52State.transitionTimer = null;
+            }
+        }
+
+        function resetG52Progress() {
+            stopG52Timer();
+            g52State.step = 1;
+            g52State.completed = false;
+            g52State.archiveNeedle = 0.16;
+            g52State.archiveDir = 1;
+            g52State.factsDone = 0;
+            g52State.factMisses = 0;
+            g52State.step1Msg = '';
+            g52State.step1Type = '';
+            g52State.lanternY = 0.5;
+            g52State.dungeonItems = [];
+            g52State.spawnTimer2 = 0.35;
+            g52State.cluesFound = 0;
+            g52State.mythHits = 0;
+            g52State.step2Msg = '';
+            g52State.step2Type = '';
+            g52State.activeRoute = 1;
+            g52State.ships = [];
+            g52State.spawnTimer3 = 0.35;
+            g52State.routesLogged = 0;
+            g52State.routeMisses = 0;
+            g52State.step3Msg = '';
+            g52State.step3Type = '';
+            g52State.scenePhase = 0;
+            g52State.particles = [];
+        }
+
+        function spawnG52Particles(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 28 + Math.random() * 72;
+                g52State.particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 14,
+                    life: 0.48 + Math.random() * 0.42,
+                    maxLife: 0.9,
+                    color,
+                    r: 2 + Math.random() * 2.5
+                });
+            }
+        }
+
+        function updateG52FeedbackDom(id, type, html) {
+            const el = document.getElementById(id);
+            if (el && html) {
+                el.className = `g27-feedback ${type || 'info'}`;
+                el.innerHTML = html;
+            }
+        }
+
+        function startG52Loop() {
+            stopG52Timer();
+            g52State.lastTime = performance.now();
+
+            function tick(now) {
+                const box = document.getElementById('game-52-container');
+                if (!box || box.style.display === 'none') {
+                    stopG52Timer();
+                    return;
+                }
+                const dt = Math.min(0.05, (now - g52State.lastTime) / 1000);
+                g52State.lastTime = now;
+
+                updateG52Simulation(dt);
+                drawG52Canvas(now / 1000);
+
+                g52State.rafId = requestAnimationFrame(tick);
+            }
+            g52State.rafId = requestAnimationFrame(tick);
+        }
+
+        function updateG52Simulation(dt) {
+            g52State.particles = g52State.particles.filter(p => {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 50 * dt;
+                p.life -= dt;
+                return p.life > 0;
+            });
+
+            if (g52State.completed) {
+                g52State.scenePhase = (g52State.scenePhase + dt * 62) % 680;
+                return;
+            }
+
+            if (g52State.step === 1 && !g52State.transitionTimer) {
+                const spd = 1.05 + g52State.factsDone * 0.24;
+                g52State.archiveNeedle += g52State.archiveDir * spd * dt;
+                if (g52State.archiveNeedle >= 0.96) {
+                    g52State.archiveNeedle = 0.96;
+                    g52State.archiveDir = -1;
+                } else if (g52State.archiveNeedle <= 0.04) {
+                    g52State.archiveNeedle = 0.04;
+                    g52State.archiveDir = 1;
+                }
+            } else if (g52State.step === 2 && !g52State.transitionTimer) {
+                g52State.spawnTimer2 -= dt;
+                if (g52State.spawnTimer2 <= 0 && g52State.dungeonItems.length < 4) {
+                    g52State.spawnTimer2 = 1.02;
+                    const isGood = Math.random() < 0.65;
+                    const goodLabels = [
+                        '⛓️ Mörka fängelsehålor',
+                        '💧 Fuktiga stenvalv',
+                        '⏳ Inlåsta i månader',
+                        '🏰 Under slavfortet'
+                    ];
+                    const badLabels = [
+                        '✨ Lyxigt gästhus',
+                        '🌿 Frivillig resa',
+                        '🪙 Endast guldhandel'
+                    ];
+                    g52State.dungeonItems.push({
+                        x: 590,
+                        yNorm: 0.16 + Math.random() * 0.68,
+                        vx: -(130 + g52State.cluesFound * 11),
+                        good: isGood,
+                        label: isGood
+                            ? goodLabels[Math.floor(Math.random() * goodLabels.length)]
+                            : badLabels[Math.floor(Math.random() * badLabels.length)]
+                    });
+                }
+
+                const lanternPxY = 34 + g52State.lanternY * 144;
+                const nextItems = [];
+                for (const it of g52State.dungeonItems) {
+                    it.x += it.vx * dt;
+                    const itPxY = 34 + it.yNorm * 144;
+                    if (it.x <= 156 && it.x >= 84 && Math.abs(itPxY - lanternPxY) < 26) {
+                        if (it.good) {
+                            g52State.cluesFound++;
+                            spawnG52Particles(124, lanternPxY, '#fbbf24', 15);
+                            g52State.step2Type = 'ok';
+                            g52State.step2Msg = `🔦 <strong>Källfynd dokumenterat (${g52State.cluesFound}/4):</strong> I Elminas mörka, fuktiga <strong>fängelsehålor</strong> hölls fångar inlåsta i månader.`;
+                            updateG52FeedbackDom('g52-fb-2', g52State.step2Type, g52State.step2Msg);
+
+                            if (g52State.cluesFound >= 4) {
+                                g52State.dungeonItems = [];
+                                g52State.step2Msg = '⛓️ <strong>Fängelsehålorna kartlagda!</strong> Följ nu hur <strong>skepp</strong> fördes ut i <strong>triangelhandeln</strong>!';
+                                updateG52FeedbackDom('g52-fb-2', 'ok', g52State.step2Msg);
+                                g52State.transitionTimer = setTimeout(() => {
+                                    g52State.transitionTimer = null;
+                                    g52State.step = 3;
+                                    renderGame52();
+                                    startG52Loop();
+                                }, 1350);
+                                return;
+                            }
+                        } else {
+                            g52State.mythHits++;
+                            spawnG52Particles(124, lanternPxY, '#ef4444', 14);
+                            g52State.step2Type = 'info';
+                            if (g52State.mythHits >= 3) {
+                                g52State.cluesFound = 0;
+                                g52State.mythHits = 0;
+                                g52State.dungeonItems = [];
+                                g52State.step2Msg = '⚠️ <strong>3 villospår!</strong> Styr lyktan till historiska fakta om <strong>fängelsehålor</strong> och undvik röda myter!';
+                            } else {
+                                g52State.step2Msg = `⚠️ <strong>Historiskt villospår (${g52State.mythHits}/3)!</strong> Sök enbart sanna fynd från borgens fängelsehålor!`;
+                            }
+                            updateG52FeedbackDom('g52-fb-2', g52State.step2Type, g52State.step2Msg);
+                        }
+                        continue;
+                    }
+                    if (it.x > -75) nextItems.push(it);
+                }
+                g52State.dungeonItems = nextItems;
+            } else if (g52State.step === 3 && !g52State.transitionTimer) {
+                g52State.spawnTimer3 -= dt;
+                if (g52State.spawnTimer3 <= 0 && g52State.ships.length < 3) {
+                    g52State.spawnTimer3 = 1.08;
+                    const isGood = Math.random() < 0.68;
+                    const goodLabels = [
+                        '⛵ Skepp i triangelhandeln',
+                        '⛓️ Last från Elmina',
+                        '🧭 Över Atlanten',
+                        '🍬 Råvaror mot Europa'
+                    ];
+                    const badLabels = [
+                        '🗺️ Fel rutt (Asien)',
+                        '🚫 Stängd hamn',
+                        '⚓ Strandat skepp'
+                    ];
+                    g52State.ships.push({
+                        lane: Math.floor(Math.random() * 3),
+                        x: 28,
+                        vx: 122 + g52State.routesLogged * 11,
+                        good: isGood,
+                        label: isGood
+                            ? goodLabels[Math.floor(Math.random() * goodLabels.length)]
+                            : badLabels[Math.floor(Math.random() * badLabels.length)]
+                    });
+                }
+
+                const nextShips = [];
+                for (const sh of g52State.ships) {
+                    sh.x += sh.vx * dt;
+                    if (sh.x >= 445) {
+                        if (sh.lane === g52State.activeRoute) {
+                            if (sh.good) {
+                                g52State.routesLogged++;
+                                spawnG52Particles(460, 52 + sh.lane * 56, '#fbbf24', 16);
+                                g52State.step3Type = 'ok';
+                                g52State.step3Msg = `⛵ <strong>Etapp kartlagd i triangelhandeln (${g52State.routesLogged}/4)!</strong>`;
+                                updateG52FeedbackDom('g52-fb-3', g52State.step3Type, g52State.step3Msg);
+
+                                if (g52State.routesLogged >= 4) {
+                                    g52State.ships = [];
+                                    g52State.completed = true;
+                                    if (!state.g52Done) {
+                                        state.g52Done = true;
+                                        state.coins += 25;
+                                        saveState();
+                                        updateHudStats();
+                                        showToast('🏰 Elmina & Triangelhandeln kartlagd! +25 bonusmynt!');
+                                    }
+                                    renderGame52();
+                                    startG52Loop();
+                                    return;
+                                }
+                            } else {
+                                g52State.routeMisses++;
+                                g52State.routesLogged = Math.max(0, g52State.routesLogged - 1);
+                                spawnG52Particles(460, 52 + sh.lane * 56, '#ef4444', 14);
+                                g52State.step3Type = 'info';
+                                if (g52State.routeMisses >= 3) {
+                                    g52State.routesLogged = 0;
+                                    g52State.routeMisses = 0;
+                                    g52State.ships = [];
+                                    g52State.step3Msg = '🗺️ <strong>3 felrutter!</strong> Fånga enbart rätt <strong>skepp</strong> i <strong>triangelhandeln</strong>!';
+                                } else {
+                                    g52State.step3Msg = `🗺️ <strong>Fel handelsrutt (${g52State.routeMisses}/3)!</strong> Byt linje för att spåra rätt etapp!`;
+                                }
+                                updateG52FeedbackDom('g52-fb-3', g52State.step3Type, g52State.step3Msg);
+                            }
+                        }
+                        continue;
+                    }
+                    nextShips.push(sh);
+                }
+                g52State.ships = nextShips;
+            }
+        }
+
+        function triggerG52Fact() {
+            if (g52State.step !== 1 || g52State.completed || g52State.transitionTimer) return;
+            const inZone = g52State.archiveNeedle >= 0.36 && g52State.archiveNeedle <= 0.64;
+            if (inZone) {
+                g52State.factsDone++;
+                spawnG52Particles(135, 114, '#fbbf24', 18);
+                g52State.step1Type = 'ok';
+                const labels = [
+                    '1482: Portugiser byggde borgen Elmina för guldhandel!',
+                    'Ombyggnad: Borgen förvandlades till ett fruktat slavfort!',
+                    'Vid Guldkusten: Fångar hölls kvar innan skepp avgick!'
+                ];
+                g52State.step1Msg = `📜 <strong>${labels[Math.min(2, g52State.factsDone - 1)]} (${g52State.factsDone}/3)</strong>`;
+                updateG52FeedbackDom('g52-fb-1', g52State.step1Type, g52State.step1Msg);
+
+                if (g52State.factsDone >= 3) {
+                    g52State.step1Msg = '🏰 <strong>Ursprunget klarlagt!</strong> Nu granskar vi borgens mörka, fuktiga <strong>fängelsehålor</strong>!';
+                    updateG52FeedbackDom('g52-fb-1', 'ok', g52State.step1Msg);
+                    g52State.transitionTimer = setTimeout(() => {
+                        g52State.transitionTimer = null;
+                        g52State.step = 2;
+                        renderGame52();
+                        startG52Loop();
+                    }, 1350);
+                }
+            } else {
+                g52State.factMisses++;
+                spawnG52Particles(135, 114, '#ef4444', 12);
+                g52State.step1Type = 'info';
+                if (g52State.factMisses >= 3) {
+                    g52State.factsDone = 0;
+                    g52State.factMisses = 0;
+                    g52State.step1Msg = '⚠️ <strong>3 missar i arkivet!</strong> Klicka exakt när visaren står i det gröna fältet!';
+                } else {
+                    g52State.step1Msg = `⚠️ <strong>Fel tajming (${g52State.factMisses}/3)!</strong> Vänta tills visaren når det gröna fältet!`;
+                }
+                updateG52FeedbackDom('g52-fb-1', g52State.step1Type, g52State.step1Msg);
+            }
+        }
+
+        function drawG52Canvas(t) {
+            const canvas = document.getElementById('g52-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetW = 600 * dpr;
+            const targetH = 220 * dpr;
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
+            }
+
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            const W = 600;
+            const H = 220;
+
+            if (g52State.completed) {
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#0f172a');
+                bg.addColorStop(0.62, '#292018');
+                bg.addColorStop(1, '#0c192c');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Atlanten i nedre delen
+                ctx.fillStyle = 'rgba(14, 116, 144, 0.35)';
+                ctx.fillRect(0, 152, W, 68);
+
+                // Triangelhandelns ruttbåge på himlen
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 5]);
+                ctx.beginPath();
+                ctx.moveTo(115, 76);
+                ctx.lineTo(485, 118);
+                ctx.lineTo(295, 58);
+                ctx.closePath();
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Fortet Elmina vid kusten
+                ctx.fillStyle = '#78716c';
+                ctx.fillRect(425, 92, 128, 62);
+                ctx.fillStyle = '#a8a29e';
+                ctx.fillRect(415, 84, 24, 70);
+                ctx.fillRect(538, 86, 22, 68);
+                ctx.fillStyle = '#1c1917';
+                ctx.fillRect(475, 122, 26, 32);
+
+                // Seglande skepp på Atlanten
+                const sx = (g52State.scenePhase % 640) - 56;
+                ctx.fillStyle = '#92400e';
+                ctx.beginPath();
+                ctx.moveTo(sx, 150);
+                ctx.lineTo(sx + 48, 150);
+                ctx.lineTo(sx + 38, 162);
+                ctx.lineTo(sx + 10, 162);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#fde68a';
+                ctx.beginPath();
+                ctx.moveTo(sx + 24, 124);
+                ctx.lineTo(sx + 42, 146);
+                ctx.lineTo(sx + 24, 146);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = 'bold 14px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('SLAVFORTET ELMINA (1482–1800-TALET) & TRIANGELHANDELN', W / 2, 30);
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Portugiser byggde fortet • Fängelsehålor höll fångar • Skepp seglade i triangelhandeln', W / 2, 206);
+            } else if (g52State.step === 1) {
+                // Steg 1: Portugiser 1482 -> Slavfort
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#0f172a');
+                bg.addColorStop(1, '#261c14');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Fort-siluett & roterande kompass/sigill till vänster
+                ctx.save();
+                ctx.translate(135, 110);
+                ctx.rotate(t * 0.55);
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(0, 0, 42, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 12px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('ELMINA 1482', 135, 114);
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.fillText('Portugiser → Slavfort', 135, 184);
+
+                // Tajmingmätare till höger
+                const barX = 270;
+                const barY = 76;
+                const barW = 295;
+                const barH = 34;
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, barW, barH, 8);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(34, 197, 94, 0.42)';
+                ctx.fillRect(barX + barW * 0.36, barY + 2, barW * 0.28, barH - 4);
+                ctx.strokeStyle = '#4ade80';
+                ctx.strokeRect(barX + barW * 0.36, barY + 2, barW * 0.28, barH - 4);
+
+                const nx = barX + g52State.archiveNeedle * barW;
+                ctx.fillStyle = '#f59e0b';
+                ctx.fillRect(nx - 4, barY - 5, 8, barH + 10);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = 'bold 11.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Dokumentera Elminas förändring i grönt fält!', barX, 62);
+                ctx.fillStyle = '#fde68a';
+                ctx.fillText(`Fakta klara: ${g52State.factsDone}/3  •  Missar: ${g52State.factMisses}/3`, barX, 142);
+            } else if (g52State.step === 2) {
+                // Steg 2: Mörka, fuktiga fängelsehålor
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#1c1917');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Stenvalv i bakgrunden
+                ctx.strokeStyle = 'rgba(168, 162, 158, 0.14)';
+                ctx.lineWidth = 2;
+                for (let ax = 60; ax <= 540; ax += 120) {
+                    ctx.beginPath();
+                    ctx.arc(ax, 210, 52, Math.PI, 0);
+                    ctx.stroke();
+                }
+
+                const lanternPxY = 34 + g52State.lanternY * 144;
+                // Ljuskägla kring lyktan
+                const glow = ctx.createRadialGradient(122, lanternPxY, 6, 122, lanternPxY, 58);
+                glow.addColorStop(0, 'rgba(251, 191, 36, 0.32)');
+                glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(122, lanternPxY, 58, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#b45309';
+                ctx.strokeStyle = '#fde68a';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(72, lanternPxY - 14, 100, 28, 8);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('🔦 ARKIVLYKTA', 122, lanternPxY + 4);
+
+                for (const it of g52State.dungeonItems) {
+                    const iy = 34 + it.yNorm * 144;
+                    ctx.fillStyle = it.good ? 'rgba(180, 83, 9, 0.94)' : 'rgba(153, 27, 27, 0.94)';
+                    ctx.strokeStyle = it.good ? '#fde68a' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(it.x - 62, iy - 13, 124, 26, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10px Inter, sans-serif';
+                    ctx.fillText(it.label, it.x, iy + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(14, 10, 335, 22, 6);
+                ctx.fill();
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Källfynd i fängelsehålor: ${g52State.cluesFound}/4  •  Villospår: ${g52State.mythHits}/3`, 22, 25);
+            } else if (g52State.step === 3) {
+                // Steg 3: Skepp i den transatlantiska triangelhandeln
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#0c1f33');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                const routeNames = ['ETAPP 1: VAROR → ELMINA', 'ETAPP 2: SKEPP → AMERIKA', 'ETAPP 3: RÅVAROR → EUROPA'];
+                for (let lane = 0; lane < 3; lane++) {
+                    const ly = 30 + lane * 56;
+                    const active = g52State.activeRoute === lane;
+                    ctx.fillStyle = active ? 'rgba(245, 158, 11, 0.16)' : 'rgba(30, 41, 59, 0.55)';
+                    ctx.strokeStyle = active ? '#fbbf24' : 'rgba(148, 163, 184, 0.25)';
+                    ctx.lineWidth = active ? 2 : 1;
+                    ctx.beginPath();
+                    ctx.roundRect(14, ly, W - 28, 46, 9);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = 'rgba(226, 232, 240, 0.45)';
+                    ctx.font = '600 9.5px Inter, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(routeNames[lane], 24, ly + 15);
+
+                    if (active) {
+                        ctx.fillStyle = 'rgba(217, 119, 6, 0.36)';
+                        ctx.strokeStyle = '#fde68a';
+                        ctx.beginPath();
+                        ctx.roundRect(445, ly + 5, 134, 36, 8);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = '#fff';
+                        ctx.font = 'bold 10.5px Inter, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('⛵ TRIANGELRUTT', 512, ly + 27);
+                    }
+                }
+
+                for (const sh of g52State.ships) {
+                    const by = 53 + sh.lane * 56;
+                    ctx.fillStyle = sh.good ? 'rgba(217, 119, 6, 0.94)' : 'rgba(153, 27, 27, 0.94)';
+                    ctx.strokeStyle = sh.good ? '#fde68a' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(sh.x - 62, by - 13, 124, 26, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(sh.label, sh.x, by + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(14, 6, 335, 20, 6);
+                ctx.fill();
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Skepp loggade: ${g52State.routesLogged}/4  •  Felrutter: ${g52State.routeMisses}/3`, 22, 20);
+            }
+
+            for (const p of g52State.particles) {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            ctx.restore();
+        }
+
+        function renderGame52() {
+            const container = document.getElementById('game-52-container');
+            if (!container) return;
+
+            const step1Done = g52State.step > 1 || g52State.completed;
+            const step2Done = g52State.step > 2 || g52State.completed;
+            const step3Done = g52State.completed;
+
+            const compareBanner = `
+                <div class="g31-compare-grid">
+                    <div class="g31-compare-card old" style="border-left-color:#94a3b8;">
+                        <span class="g31-compare-title">🪙 1482: Guldborg vid Guldkusten</span>
+                        <ul class="g31-compare-list">
+                            <li>• Uppförd av <strong>portugiser</strong> för guldhandel</li>
+                            <li>• Strategisk stenborg vid Västafrikas kust</li>
+                            <li>• Byggdes senare om för slavhandel</li>
+                        </ul>
+                    </div>
+                    <div class="g31-compare-card new" style="border-left-color:#f59e0b;background:rgba(245,158,11,0.12);">
+                        <span class="g31-compare-title">⛓️ Omvandling: Slavfort & Triangelhandeln</span>
+                        <ul class="g31-compare-list">
+                            <li>${step1Done ? '✅' : '⏳'} <strong>Portugiser</strong> 1482 → fruktat <strong>slavfort</strong></li>
+                            <li>${step2Done ? '✅' : '⏳'} Mörka, fuktiga <strong>fängelsehålor</strong> i månader</li>
+                            <li>${step3Done ? '✅' : '⏳'} <strong>Skepp</strong> ut i den transatlantiska <strong>triangelhandeln</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            let instructionHtml = '';
+            let controlsHtml = '';
+            let fbId = 'g52-fb-1';
+            let fbType = g52State.step1Type;
+            let fbMsg = g52State.step1Msg;
+
+            if (g52State.completed) {
+                instructionHtml = `
+                    <strong>🎉 Historisk fältstudie om Elmina slutförd!</strong><br>
+                    Borgen uppfördes av <strong>portugiser</strong> 1482 men byggdes om till ett fruktat <strong>slavfort</strong> där fångar låstes in i mörka <strong>fängelsehålor</strong> innan de fördes ombord på <strong>skepp</strong> i <strong>triangelhandeln</strong>.
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g52-replay-btn" style="border-color:#f59e0b;">🔄 Spela om Elmina-spelet</button>
+                    </div>
+                `;
+                fbId = 'g52-fb-done';
+                fbType = 'ok';
+                fbMsg = '✅ Använd nu orden <strong>slavfort, fängelsehålor, portugiser, skepp</strong> och <strong>triangelhandeln</strong> i svarsrutan nedan!';
+            } else if (g52State.step === 1) {
+                instructionHtml = `
+                    <strong>Steg 1/3 – Från portugisisk borg till slavfort:</strong><br>
+                    Klicka på knappen (eller i canvasen) precis när visaren står i det <strong>gröna fältet</strong> för att dokumentera 3 fakta om <strong>portugiser</strong> och Elminas roll som <strong>slavfort</strong>!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g52-fact-btn" style="border-color:#f59e0b;">📜 Dokumentera Elminas förändring!</button>
+                    </div>
+                `;
+                fbId = 'g52-fb-1';
+                fbType = g52State.step1Type || 'info';
+                fbMsg = g52State.step1Msg || '📜 Pricka det gröna fältet 3 gånger för att kartlägga Elminas historia!';
+            } else if (g52State.step === 2) {
+                instructionHtml = `
+                    <strong>Steg 2/3 – Borgens mörka fängelsehålor:</strong><br>
+                    För musen/fingret upp och ner (eller använd knapparna) för att styra lyktan till 4 sanna källfynd om <strong>fängelsehålor</strong> och undvik röda myter!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g52-lantern-up" style="border-color:#f59e0b;">⬆️ Lyft lyktan</button>
+                        <button type="button" class="g27-btn" id="g52-lantern-down" style="border-color:#f59e0b;">⬇️ Sänk lyktan</button>
+                    </div>
+                `;
+                fbId = 'g52-fb-2';
+                fbType = g52State.step2Type || 'info';
+                fbMsg = g52State.step2Msg || '🔦 Samla 4 sanna fynd om borgens fängelsehålor och undvik villospår!';
+            } else {
+                instructionHtml = `
+                    <strong>Steg 3/3 – Skepp &amp; den transatlantiska triangelhandeln:</strong><br>
+                    Klicka på en etapp (eller knapparna) för att fånga 4 rätta <strong>skepp</strong> i <strong>triangelhandeln</strong> och avvisa röda felrutter!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" data-g52-route="0" style="border-color:#f59e0b;">⬆️ Etapp 1</button>
+                        <button type="button" class="g27-btn" data-g52-route="1" style="border-color:#f59e0b;">➡️ Etapp 2</button>
+                        <button type="button" class="g27-btn" data-g52-route="2" style="border-color:#f59e0b;">⬇️ Etapp 3</button>
+                    </div>
+                `;
+                fbId = 'g52-fb-3';
+                fbType = g52State.step3Type || 'info';
+                fbMsg = g52State.step3Msg || '⛵ Spåra rätt skepp genom triangelhandelns tre etapper!';
+            }
+
+            container.innerHTML = `
+                <div class="g27-header">
+                    <span class="g27-title">🏰 ELMINA: SLAVFORTET &amp; TRIANGELHANDELN</span>
+                    <span class="g27-badge">${g52State.completed ? '✅ Klar (+25 🪙)' : `Steg ${g52State.step}/3`}</span>
+                </div>
+                ${compareBanner}
+                <div class="g27-instruction">${instructionHtml}</div>
+                <div class="g52-canvas-wrap">
+                    <canvas id="g52-canvas" width="600" height="220"></canvas>
+                </div>
+                ${controlsHtml}
+                <div class="g27-feedback ${fbType}" id="${fbId}">${fbMsg}</div>
+            `;
+
+            bindGame52Events();
+            drawG52Canvas(performance.now() / 1000);
+        }
+
+        function bindGame52Events() {
+            const container = document.getElementById('game-52-container');
+            if (!container) return;
+
+            const canvas = document.getElementById('g52-canvas');
+            if (canvas) {
+                const steerLantern = (clientY) => {
+                    if (g52State.step !== 2 || g52State.completed) return;
+                    const rect = canvas.getBoundingClientRect();
+                    if (!rect.height) return;
+                    const relY = ((clientY - rect.top) / rect.height) * 220;
+                    g52State.lanternY = Math.max(0.08, Math.min(0.9, (relY - 34) / 144));
+                };
+                canvas.addEventListener('pointermove', (e) => steerLantern(e.clientY));
+                canvas.addEventListener('pointerdown', (e) => {
+                    if (g52State.completed) return;
+                    if (g52State.step === 1) {
+                        triggerG52Fact();
+                    } else if (g52State.step === 2) {
+                        steerLantern(e.clientY);
+                    } else if (g52State.step === 3) {
+                        const rect = canvas.getBoundingClientRect();
+                        const relY = rect.height ? ((e.clientY - rect.top) / rect.height) * 220 : 110;
+                        if (relY < 80) g52State.activeRoute = 0;
+                        else if (relY < 138) g52State.activeRoute = 1;
+                        else g52State.activeRoute = 2;
+                    }
+                });
+            }
+
+            const factBtn = document.getElementById('g52-fact-btn');
+            if (factBtn) {
+                factBtn.addEventListener('click', triggerG52Fact);
+            }
+
+            const lanternUp = document.getElementById('g52-lantern-up');
+            if (lanternUp) {
+                lanternUp.addEventListener('click', () => {
+                    if (g52State.step !== 2 || g52State.completed) return;
+                    g52State.lanternY = Math.max(0.08, g52State.lanternY - 0.16);
+                });
+            }
+
+            const lanternDown = document.getElementById('g52-lantern-down');
+            if (lanternDown) {
+                lanternDown.addEventListener('click', () => {
+                    if (g52State.step !== 2 || g52State.completed) return;
+                    g52State.lanternY = Math.min(0.9, g52State.lanternY + 0.16);
+                });
+            }
+
+            container.querySelectorAll('[data-g52-route]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    g52State.activeRoute = Number(btn.getAttribute('data-g52-route'));
+                });
+            });
+
+            const replayBtn = document.getElementById('g52-replay-btn');
+            if (replayBtn) {
+                replayBtn.addEventListener('click', () => {
+                    resetG52Progress();
+                    renderGame52();
+                    startG52Loop();
+                });
+            }
+        }
+
         function openQuestionModal(city) {
             currentModalCity = city;
             bgBlurred = false;
@@ -21880,6 +22694,16 @@
                 g51Box.style.display = 'none';
             }
 
+            const g52Box = document.getElementById('game-52-container');
+            stopG52Timer();
+            if (city.id === 52 && g52Box) {
+                g52Box.style.display = 'block';
+                renderGame52();
+                startG52Loop();
+            } else if (g52Box) {
+                g52Box.style.display = 'none';
+            }
+
             document.getElementById('modal-question').textContent = city.question;
             const savedEntry = state.answers && state.answers[city.id];
             document.getElementById('answer-input').value = (savedEntry && typeof savedEntry.answer === 'string') ? savedEntry.answer : '';
@@ -21952,6 +22776,7 @@
             stopG49Timer();
             stopG50Timer();
             stopG51Timer();
+            stopG52Timer();
             document.getElementById('question-modal').classList.remove('open');
         });
 
