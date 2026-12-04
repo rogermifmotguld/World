@@ -2464,6 +2464,394 @@
             cursor: pointer;
             touch-action: manipulation;
         }
+
+        /* =============================================================== */
+        /* OBLIGATORISK E-POSTINLOGGNING, 60-MIN TIMER & SAMMANFATTNING    */
+        /* =============================================================== */
+        #auth-gate-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 220;
+            background: radial-gradient(circle at 20% 20%, rgba(30, 41, 59, 0.96), rgba(2, 6, 23, 0.98));
+            backdrop-filter: blur(12px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+
+        #auth-gate-overlay.open {
+            display: flex;
+        }
+
+        .auth-gate-card {
+            width: min(95vw, 500px);
+            background: linear-gradient(165deg, rgba(15, 23, 42, 0.98), rgba(23, 37, 64, 0.98));
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            border-radius: 22px;
+            padding: 26px 24px;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
+            text-align: center;
+        }
+
+        .auth-gate-badge {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #fde68a;
+            background: rgba(251, 191, 36, 0.14);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            border-radius: 999px;
+            padding: 4px 12px;
+            margin-bottom: 12px;
+        }
+
+        .auth-gate-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #fbbf24;
+            margin-bottom: 8px;
+        }
+
+        .auth-gate-sub {
+            font-size: 0.9rem;
+            line-height: 1.55;
+            color: #cbd5e1;
+            margin-bottom: 16px;
+        }
+
+        .auth-gate-steps {
+            text-align: left;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            border-radius: 14px;
+            padding: 13px 15px;
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.82rem;
+            line-height: 1.45;
+            color: #e2e8f0;
+        }
+
+        .auth-gate-steps strong {
+            color: #fde68a;
+        }
+
+        .auth-status-box {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            display: none;
+            text-align: left;
+        }
+
+        .auth-status-box.error {
+            display: block;
+            background: rgba(239, 68, 68, 0.16);
+            border: 1px solid rgba(248, 113, 113, 0.55);
+            color: #fecaca;
+        }
+
+        .auth-status-box.info {
+            display: block;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: #bae6fd;
+        }
+
+        .auth-loading-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px;
+            color: #fde68a;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .auth-spinner {
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid rgba(251, 191, 36, 0.25);
+            border-top-color: #fbbf24;
+            border-radius: 50%;
+            animation: authSpin 0.8s linear infinite;
+        }
+
+        @keyframes authSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Official Google Sign-In Button */
+        .gsi-material-button {
+            -moz-user-select: none;
+            -webkit-user-select: none;
+            -ms-user-select: none;
+            -webkit-appearance: none;
+            background-color: #ffffff;
+            background-image: none;
+            border: 1px solid #747775;
+            -webkit-border-radius: 20px;
+            border-radius: 20px;
+            -webkit-box-sizing: border-box;
+            box-sizing: border-box;
+            color: #1f1f1f;
+            cursor: pointer;
+            font-family: 'Inter', 'Roboto', arial, sans-serif;
+            font-size: 14px;
+            height: 44px;
+            letter-spacing: 0.25px;
+            outline: none;
+            overflow: hidden;
+            padding: 0 18px;
+            position: relative;
+            text-align: center;
+            -webkit-transition: background-color .218s, border-color .218s, box-shadow .218s;
+            transition: background-color .218s, border-color .218s, box-shadow .218s;
+            vertical-align: middle;
+            white-space: nowrap;
+            width: auto;
+            max-width: 400px;
+            min-width: 240px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gsi-material-button .gsi-material-button-icon {
+            height: 20px;
+            margin-right: 12px;
+            min-width: 20px;
+            width: 20px;
+        }
+
+        .gsi-material-button .gsi-material-button-content-wrapper {
+            -webkit-align-items: center;
+            align-items: center;
+            display: flex;
+            -webkit-flex-direction: row;
+            flex-direction: row;
+            -webkit-flex-wrap: nowrap;
+            flex-wrap: nowrap;
+            height: 100%;
+            justify-content: center;
+            position: relative;
+            width: 100%;
+        }
+
+        .gsi-material-button .gsi-material-button-contents {
+            -webkit-flex-grow: 1;
+            flex-grow: 1;
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            vertical-align: top;
+        }
+
+        .gsi-material-button .gsi-material-button-state {
+            -webkit-transition: opacity .218s;
+            transition: opacity .218s;
+            bottom: 0;
+            left: 0;
+            opacity: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+        }
+
+        .gsi-material-button:disabled {
+            cursor: default;
+            background-color: #ffffff88;
+            border-color: #1f1f1f1f;
+        }
+
+        .gsi-material-button:not(:disabled):hover {
+            -webkit-box-shadow: 0 1px 2px 0 rgba(60, 64, 67, .30), 0 1px 3px 1px rgba(60, 64, 67, .15);
+            box-shadow: 0 1px 2px 0 rgba(60, 64, 67, .30), 0 1px 3px 1px rgba(60, 64, 67, .15);
+        }
+
+        .gsi-material-button:not(:disabled):hover .gsi-material-button-state {
+            background-color: #303030;
+            opacity: 8%;
+        }
+
+        #session-timer-pill.timer-warning {
+            border-color: rgba(245, 158, 11, 0.75);
+            background: rgba(120, 53, 15, 0.55);
+        }
+
+        #session-timer-pill.timer-warning strong {
+            color: #fde047;
+        }
+
+        #session-timer-pill.timer-expired {
+            border-color: rgba(248, 113, 113, 0.85);
+            background: rgba(127, 29, 29, 0.68);
+        }
+
+        #session-timer-pill.timer-expired strong {
+            color: #fecaca;
+        }
+
+        #summary-send-modal {
+            z-index: 95;
+        }
+
+        .summary-modal-box {
+            width: min(96vw, 760px);
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .summary-recipients-box {
+            background: rgba(30, 41, 59, 0.88);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-left: 4px solid #38bdf8;
+            border-radius: 12px;
+            padding: 11px 14px;
+            margin-bottom: 12px;
+            font-size: 0.83rem;
+            line-height: 1.55;
+            color: #e2e8f0;
+        }
+
+        .summary-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .summary-stat-card {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 10px;
+            padding: 8px 11px;
+            font-size: 0.76rem;
+            color: #94a3b8;
+        }
+
+        .summary-stat-card strong {
+            display: block;
+            font-size: 0.98rem;
+            color: #fbbf24;
+            margin-top: 2px;
+        }
+
+        .summary-list {
+            max-height: 44vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-right: 4px;
+            margin-bottom: 12px;
+        }
+
+        .summary-item-card {
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 0.82rem;
+            line-height: 1.5;
+            color: #f1f5f9;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .summary-item-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .summary-item-title {
+            font-weight: 700;
+            color: #fbbf24;
+            font-size: 0.88rem;
+        }
+
+        .summary-item-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(34, 197, 94, 0.16);
+            border: 1px solid rgba(34, 197, 94, 0.4);
+            color: #86efac;
+        }
+
+        .summary-item-badge.partial {
+            background: rgba(251, 191, 36, 0.14);
+            border-color: rgba(251, 191, 36, 0.4);
+            color: #fde68a;
+        }
+
+        .summary-field {
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px solid rgba(148, 163, 184, 0.15);
+        }
+
+        .summary-field-label {
+            font-size: 0.71rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #94a3b8;
+            margin-bottom: 2px;
+        }
+
+        .summary-answer-highlight {
+            background: rgba(56, 189, 248, 0.12);
+            border-left: 3px solid #38bdf8;
+            padding: 6px 9px;
+            border-radius: 6px;
+            color: #e0f2fe;
+            white-space: pre-wrap;
+        }
+
+        .summary-status-banner {
+            display: none;
+            padding: 10px 13px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            line-height: 1.45;
+            margin-bottom: 10px;
+        }
+
+        .summary-status-banner.info {
+            display: block;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: #bae6fd;
+        }
+
+        .summary-status-banner.success {
+            display: block;
+            background: rgba(34, 197, 94, 0.16);
+            border: 1px solid rgba(34, 197, 94, 0.5);
+            color: #bbf7d0;
+        }
+
+        .summary-status-banner.error {
+            display: block;
+            background: rgba(239, 68, 68, 0.16);
+            border: 1px solid rgba(248, 113, 113, 0.5);
+            color: #fecaca;
+        }
     </style>
 </head>
 <body>
@@ -2477,12 +2865,16 @@
                 <span class="version-badge">v9.6 • 300 städer + GitHub Pages</span>
             </div>
             <div class="stats-group">
+                <div class="stat-pill" id="user-email-pill" title="Inloggad deltagare">✉️ <strong id="user-email-text">Ej inloggad</strong></div>
+                <div class="stat-pill" id="session-timer-pill" title="Återstående tid av 60-minutersrundan">⏱️ <strong id="session-timer-text">60:00</strong></div>
                 <div class="stat-pill">🏛️ Klarade: <strong id="solved-count">0</strong> / 300</div>
                 <div class="stat-pill">🪙 Mynt: <strong id="coin-count">100</strong></div>
                 <div class="stat-pill" id="transport-pill">🚶 Till fots</div>
+                <button class="hud-btn" id="open-summary-btn" title="Granska svar och skicka sammanfattning">📧 Sammanfattning (<span id="answered-count">0</span>)</button>
                 <button class="hud-btn" id="open-codex-btn">📚 Historiebok</button>
                 <button class="hud-btn primary" id="open-shop-btn">👑 Stilbutik</button>
                 <button class="hud-btn" id="toggle-routes-btn" title="Visa/dölj epoklinjer">〰️ Linjer: Epok</button>
+                <button class="hud-btn" id="logout-btn" title="Logga ut">🚪 Logga ut</button>
             </div>
         </div>
         <nav class="era-bar" id="era-bar" aria-label="Epokfilter"></nav>
@@ -2702,6 +3094,83 @@
                 Tjäna mynt genom att svara rätt på historiska frågor och klä din utforskare i tidstypiska hattar, dräkter och följeslagare!
             </p>
             <div class="shop-grid" id="shop-grid"></div>
+        </div>
+    </div>
+
+    <!-- Sammanfattning & Bekräftelsemodal för E-postutskick -->
+    <div class="modal-backdrop" id="summary-send-modal" role="dialog" aria-modal="true" aria-labelledby="summary-modal-title">
+        <div class="modal-box summary-modal-box">
+            <div class="modal-header">
+                <div>
+                    <div class="nearby-meta" id="summary-modal-meta">60 MINUTERS PASS • E-POSTSAMMANFATTNING</div>
+                    <h2 class="nearby-title" id="summary-modal-title" style="text-align:left;font-size:1.18rem;">📧 Sammanfattning av dina svar</h2>
+                </div>
+                <button class="close-modal" id="close-summary-btn" title="Stäng">✕</button>
+            </div>
+
+            <div class="summary-recipients-box" id="summary-recipients-box">
+                <div><strong>Till deltagare:</strong> <span id="summary-recipient-to">—</span></div>
+                <div><strong>Kopia (CC):</strong> roger.ferbe@kunskapscompaniet.se</div>
+                <div style="font-size:0.76rem;color:#94a3b8;margin-top:3px;">Samtliga besvarade frågor skickas med bakgrund, fråga, facit och ditt svar efter din bekräftelse nedan.</div>
+            </div>
+
+            <div class="summary-meta-grid">
+                <div class="summary-stat-card">Besvarade frågor<strong id="summary-stat-answered">0 st</strong></div>
+                <div class="summary-stat-card">Helt avklarade städer<strong id="summary-stat-solved">0 st</strong></div>
+                <div class="summary-stat-card">Tid i sessionen<strong id="summary-stat-time">00:00 / 60:00</strong></div>
+            </div>
+
+            <div class="summary-status-banner" id="summary-send-status"></div>
+
+            <div class="summary-list" id="summary-preview-list"></div>
+
+            <div class="modal-actions">
+                <button class="action-btn submit" id="confirm-send-summary-btn">✉️ Bekräfta &amp; skicka e-post nu</button>
+                <button class="action-btn submit" id="reauth-send-btn" style="display:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;">🔐 Förnya inloggning &amp; skicka</button>
+                <button class="action-btn" id="copy-summary-btn">📋 Kopiera text</button>
+                <button class="action-btn" id="summary-continue-btn">Fortsätt spela</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Obligatorisk E-postinloggning -->
+    <div id="auth-gate-overlay" class="open" role="dialog" aria-modal="true" aria-labelledby="auth-gate-title">
+        <div class="auth-gate-card">
+            <span class="auth-gate-badge">Revolutionsresan • 60-minutersutmaning</span>
+            <h1 class="auth-gate-title" id="auth-gate-title">🧭 Logga in för att starta</h1>
+            <p class="auth-gate-sub">
+                Alla som öppnar länken behöver logga in med sin e-postadress innan resan på världskartan börjar.
+            </p>
+            <div class="auth-gate-steps">
+                <div>1. <strong>Logga in med din e-post</strong> via Google-kontot nedan.</div>
+                <div>2. <strong>Svara på frågor i 60 minuter</strong> — en nedräkning startar automatiskt och sparar alla dina svar.</div>
+                <div>3. <strong>Få komplett sammanfattning:</strong> När 60 minuter har gått sammanställs varje besvarad fråga (bakgrund, fråga, facit och ditt svar) för utskick till <strong>din mailadress</strong> samt kopia till <strong>roger.ferbe@kunskapscompaniet.se</strong>.</div>
+            </div>
+
+            <div id="auth-loading-state" class="auth-loading-row">
+                <span class="auth-spinner"></span>
+                <span>Förbereder säker inloggning...</span>
+            </div>
+
+            <div id="auth-signin-actions" style="display:none;">
+                <button type="button" class="gsi-material-button" id="google-signin-btn">
+                    <div class="gsi-material-button-state"></div>
+                    <div class="gsi-material-button-content-wrapper">
+                        <div class="gsi-material-button-icon">
+                            <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" style="display:block;">
+                                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+                                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+                                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+                                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+                                <path fill="none" d="M0 0h48v48H0z"></path>
+                            </svg>
+                        </div>
+                        <span class="gsi-material-button-contents">Logga in med Google (e-post)</span>
+                    </div>
+                </button>
+            </div>
+
+            <div id="auth-error-msg" class="auth-status-box"></div>
         </div>
     </div>
 
@@ -4743,11 +5212,23 @@
             { id: 'pet_cat', category: 'pet', name: 'Egyptisk tempelkatt', icon: '🐈‍⬛', price: 160, desc: 'Helig katt från Nilen' }
         ];
 
-        const STORAGE_KEY = 'revolutionsresan_v9_6_state';
+        const TEACHER_COPY_EMAIL = 'roger.ferbe@kunskapscompaniet.se';
+        const SESSION_DURATION_MS = 60 * 60 * 1000;
+        const STORAGE_KEY_PREFIX = 'revolutionsresan_v9_6_user_';
+        let currentUserEmail = null;
+        let currentUserName = '';
+        let sessionCountdownTimer = null;
+
+        function getStorageKeyForEmail(email) {
+            const norm = String(email || '').toLowerCase().trim().replace(/[^a-z0-9._-]/g, '_');
+            return `${STORAGE_KEY_PREFIX}${norm || 'guest'}`;
+        }
+
         const defaultState = {
             coins: 100,
             solvedIds: [],
             foundKeywords: {},
+            answers: {},
             revealedClues: [],
             ownedItems: ['hat_none', 'outfit_explorer', 'pet_none'],
             equipped: { hat: 'hat_none', outfit: 'outfit_explorer', pet: 'pet_none' },
@@ -4756,6 +5237,11 @@
             mapStyle: 'voyager',
             routeMode: 'era',
             activeEra: 'all',
+            sessionStartMs: null,
+            sessionDurationMs: SESSION_DURATION_MS,
+            summaryExpiredPrompted: false,
+            summarySentAt: null,
+            summarySentCount: 0,
             g27Done: false,
             g28Done: false,
             g29Done: false,
@@ -4783,20 +5269,42 @@
         };
 
         let state = { ...defaultState };
-        try {
-            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-            if (saved && typeof saved === 'object') {
-                state = {
-                    ...defaultState,
-                    ...saved,
-                    equipped: { ...defaultState.equipped, ...(saved.equipped || {}) }
-                };
-            }
-        } catch (e) {}
+
+        function loadStateForUser(email) {
+            let loaded = {
+                ...defaultState,
+                solvedIds: [],
+                foundKeywords: {},
+                answers: {},
+                revealedClues: [],
+                ownedItems: [...defaultState.ownedItems],
+                equipped: { ...defaultState.equipped }
+            };
+            try {
+                const raw = localStorage.getItem(getStorageKeyForEmail(email));
+                if (raw) {
+                    const saved = JSON.parse(raw);
+                    if (saved && typeof saved === 'object') {
+                        loaded = {
+                            ...loaded,
+                            ...saved,
+                            solvedIds: Array.isArray(saved.solvedIds) ? saved.solvedIds : [],
+                            foundKeywords: (saved.foundKeywords && typeof saved.foundKeywords === 'object') ? saved.foundKeywords : {},
+                            answers: (saved.answers && typeof saved.answers === 'object') ? saved.answers : {},
+                            revealedClues: Array.isArray(saved.revealedClues) ? saved.revealedClues : [],
+                            ownedItems: Array.isArray(saved.ownedItems) ? saved.ownedItems : [...defaultState.ownedItems],
+                            equipped: { ...defaultState.equipped, ...(saved.equipped || {}) }
+                        };
+                    }
+                }
+            } catch (e) {}
+            return loaded;
+        }
 
         function saveState() {
+            if (!currentUserEmail) return;
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                localStorage.setItem(getStorageKeyForEmail(currentUserEmail), JSON.stringify(state));
             } catch (e) {}
         }
 
@@ -5181,8 +5689,16 @@
         // =========================================================================
         // 5. RÖRELSE, INTERAKTION & TANGENTBORD/MUS/TOUCH
         // =========================================================================
+        function isWorldInteractionLocked() {
+            if (!currentUserEmail) return true;
+            const gate = document.getElementById('auth-gate-overlay');
+            const summary = document.getElementById('summary-send-modal');
+            return Boolean((gate && gate.classList.contains('open')) || (summary && summary.classList.contains('open')));
+        }
+
         const keysDown = {};
         window.addEventListener('keydown', e => {
+            if (isWorldInteractionLocked()) return;
             if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
             keysDown[e.key.toLowerCase()] = true;
             if (e.key === 'Enter' && activeNearbyCity && !document.getElementById('question-modal').classList.contains('open')) {
@@ -5199,6 +5715,7 @@
         let dragMoved = false;
 
         canvas.addEventListener('pointerdown', e => {
+            if (isWorldInteractionLocked()) return;
             isDragging = true;
             dragMoved = false;
             dragStartX = e.clientX;
@@ -21280,7 +21797,8 @@
             }
 
             document.getElementById('modal-question').textContent = city.question;
-            document.getElementById('answer-input').value = '';
+            const savedEntry = state.answers && state.answers[city.id];
+            document.getElementById('answer-input').value = (savedEntry && typeof savedEntry.answer === 'string') ? savedEntry.answer : '';
             const fb = document.getElementById('feedback-area');
             fb.className = '';
             fb.style.display = 'none';
@@ -21406,6 +21924,12 @@
                 state.coins += bonus;
                 rewardMsg = ` (+${bonus} mynt för nya begrepp)`;
             }
+
+            if (!state.answers || typeof state.answers !== 'object') state.answers = {};
+            state.answers[currentModalCity.id] = {
+                answer: rawAns,
+                updatedAt: new Date().toISOString()
+            };
 
             saveState();
             updateHudStats();
@@ -21579,9 +22103,27 @@
         // =========================================================================
         // 7. UI-INITIERING, EPOKFILTER & SNABBHOPP
         // =========================================================================
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getAnsweredCount() {
+            if (!state.answers || typeof state.answers !== 'object') return 0;
+            return Object.values(state.answers).filter(a => a && typeof a.answer === 'string' && a.answer.trim().length > 0).length;
+        }
+
         function updateHudStats() {
             document.getElementById('solved-count').textContent = state.solvedIds.length;
             document.getElementById('coin-count').textContent = state.coins;
+            const ansEl = document.getElementById('answered-count');
+            if (ansEl) ansEl.textContent = getAnsweredCount();
+            const emailEl = document.getElementById('user-email-text');
+            if (emailEl) emailEl.textContent = currentUserEmail || 'Ej inloggad';
         }
 
         function setActiveEra(eraId) {
@@ -21708,8 +22250,443 @@
             toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
         }
 
+        // =========================================================================
+        // 8. OBLIGATORISK INLOGGNING, 60-MINUTERSNEDRÄKNING & E-POSTSAMMANFATTNING
+        // =========================================================================
+        function formatMinSec(ms) {
+            const clamped = Math.max(0, Math.floor(ms / 1000));
+            const mins = Math.floor(clamped / 60);
+            const secs = clamped % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function getSessionTiming() {
+            const duration = state.sessionDurationMs || SESSION_DURATION_MS;
+            const start = state.sessionStartMs || Date.now();
+            const elapsed = Math.max(0, Date.now() - start);
+            const remaining = Math.max(0, duration - elapsed);
+            return { duration, start, elapsed, remaining, expired: remaining <= 0 };
+        }
+
+        function updateTimerDisplay() {
+            const pill = document.getElementById('session-timer-pill');
+            const textEl = document.getElementById('session-timer-text');
+            if (!pill || !textEl) return;
+
+            if (!currentUserEmail) {
+                pill.classList.remove('timer-warning', 'timer-expired');
+                textEl.textContent = '60:00';
+                return;
+            }
+
+            const { remaining, expired } = getSessionTiming();
+            pill.classList.remove('timer-warning', 'timer-expired');
+            if (expired) {
+                pill.classList.add('timer-expired');
+                textEl.textContent = '00:00 • Tid ute';
+            } else {
+                if (remaining <= 5 * 60 * 1000) {
+                    pill.classList.add('timer-warning');
+                }
+                textEl.textContent = formatMinSec(remaining);
+            }
+        }
+
+        function stopSessionCountdown() {
+            if (sessionCountdownTimer !== null) {
+                clearInterval(sessionCountdownTimer);
+                sessionCountdownTimer = null;
+            }
+        }
+
+        function startSessionCountdown() {
+            stopSessionCountdown();
+            updateTimerDisplay();
+            sessionCountdownTimer = setInterval(() => {
+                if (!currentUserEmail) {
+                    stopSessionCountdown();
+                    return;
+                }
+                updateTimerDisplay();
+                const { expired } = getSessionTiming();
+                if (expired && !state.summaryExpiredPrompted) {
+                    state.summaryExpiredPrompted = true;
+                    saveState();
+                    openSummaryModal(true);
+                }
+            }, 1000);
+        }
+
+        function buildSummaryEntries() {
+            const ansMap = state.answers && typeof state.answers === 'object' ? state.answers : {};
+            const solvedSet = new Set(state.solvedIds || []);
+            const entries = [];
+            for (const city of CITIES) {
+                const entry = ansMap[city.id];
+                if (entry && typeof entry.answer === 'string' && entry.answer.trim().length > 0) {
+                    entries.push({
+                        city,
+                        userAnswer: entry.answer.trim(),
+                        updatedAt: entry.updatedAt || null,
+                        solved: solvedSet.has(city.id)
+                    });
+                }
+            }
+            return entries;
+        }
+
+        function setSummaryStatus(type, messageHtml) {
+            const box = document.getElementById('summary-send-status');
+            if (!box) return;
+            if (!type || !messageHtml) {
+                box.className = 'summary-status-banner';
+                box.innerHTML = '';
+                return;
+            }
+            box.className = `summary-status-banner ${type}`;
+            box.innerHTML = messageHtml;
+        }
+
+        function buildPlainTextSummary() {
+            const entries = buildSummaryEntries();
+            const timing = getSessionTiming();
+            const usedMin = formatMinSec(Math.min(timing.elapsed, timing.duration));
+            const lines = [
+                'REVOLUTIONSRESAN – SAMMANFATTNING AV HISTORISKA FRÅGOR',
+                '======================================================',
+                `Deltagare: ${currentUserName ? `${currentUserName} (${currentUserEmail})` : currentUserEmail}`,
+                `Kopia skickad till: ${TEACHER_COPY_EMAIL}`,
+                `Tid i sessionen: ${usedMin} / 60:00`,
+                `Besvarade frågor: ${entries.length} st (Helt avklarade städer: ${state.solvedIds.length} st)`,
+                `Datum: ${new Date().toLocaleString('sv-SE')}`,
+                ''
+            ];
+
+            if (entries.length === 0) {
+                lines.push('Inga frågor hade besvarats när sammanfattningen skapades.');
+            } else {
+                entries.forEach((item, idx) => {
+                    const c = item.city;
+                    lines.push('------------------------------------------------------');
+                    lines.push(`${idx + 1}. Fråga #${c.id}: ${c.city} (${c.country}) – ${c.title}`);
+                    lines.push(`Epok & Årtal: ${c.era} • ${c.year} • Status: ${item.solved ? 'Avklarad' : 'Besvarad'}`);
+                    lines.push('');
+                    lines.push(`BAKGRUND:\n${c.bg}`);
+                    lines.push('');
+                    lines.push(`FRÅGA:\n${c.question}`);
+                    lines.push('');
+                    lines.push(`FACIT:\n${c.facit}`);
+                    lines.push('');
+                    lines.push(`DELTAGARENS SVAR:\n${item.userAnswer}`);
+                    lines.push('');
+                });
+            }
+            return lines.join('\n');
+        }
+
+        function buildHtmlSummaryEmail() {
+            const entries = buildSummaryEntries();
+            const timing = getSessionTiming();
+            const usedMin = formatMinSec(Math.min(timing.elapsed, timing.duration));
+            const participantDisplay = currentUserName
+                ? `${escapeHtml(currentUserName)} (${escapeHtml(currentUserEmail)})`
+                : escapeHtml(currentUserEmail);
+
+            const cardsHtml = entries.length === 0
+                ? `<div style="padding:16px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#334155;">Inga frågor hade besvarats när sammanfattningen skapades.</div>`
+                : entries.map((item, idx) => {
+                    const c = item.city;
+                    return `
+                        <div style="margin-bottom:16px;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;">
+                            <div style="font-weight:700;font-size:15px;color:#0f172a;margin-bottom:4px;">
+                                ${idx + 1}. Fråga #${c.id}: ${escapeHtml(c.city)} (${escapeHtml(c.country)}) – ${escapeHtml(c.title)}
+                            </div>
+                            <div style="font-size:12px;color:#64748b;margin-bottom:10px;">
+                                ${escapeHtml(c.era)} • ${escapeHtml(c.year)} • ${item.solved ? '✅ Avklarad' : '📝 Besvarad'}
+                            </div>
+                            <div style="margin-bottom:8px;padding-top:8px;border-top:1px solid #e2e8f0;">
+                                <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#b45309;margin-bottom:2px;">Bakgrund</div>
+                                <div style="font-size:13px;line-height:1.55;color:#1e293b;">${escapeHtml(c.bg)}</div>
+                            </div>
+                            <div style="margin-bottom:8px;padding-top:8px;border-top:1px solid #e2e8f0;">
+                                <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#0369a1;margin-bottom:2px;">Fråga</div>
+                                <div style="font-size:13px;line-height:1.55;color:#0f172a;font-weight:600;">${escapeHtml(c.question)}</div>
+                            </div>
+                            <div style="margin-bottom:8px;padding-top:8px;border-top:1px solid #e2e8f0;">
+                                <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#15803d;margin-bottom:2px;">Facit</div>
+                                <div style="font-size:13px;line-height:1.55;color:#14532d;">${escapeHtml(c.facit)}</div>
+                            </div>
+                            <div style="padding:10px 12px;border-left:4px solid #0284c7;background:#f0f9ff;border-radius:6px;">
+                                <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#0369a1;margin-bottom:2px;">Deltagarens svar</div>
+                                <div style="font-size:13px;line-height:1.55;color:#0c4a6e;white-space:pre-wrap;">${escapeHtml(item.userAnswer)}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            return `
+                <div style="font-family:Arial,Helvetica,sans-serif;max-width:740px;margin:0 auto;padding:20px;background:#f1f5f9;color:#0f172a;">
+                    <div style="background:#0f172a;color:#f8fafc;padding:18px 20px;border-radius:12px;margin-bottom:16px;border-bottom:4px solid #f59e0b;">
+                        <h2 style="margin:0 0 6px 0;color:#fbbf24;font-size:20px;">🧭 Revolutionsresan – Sammanfattning av genomförda frågor</h2>
+                        <div style="font-size:13px;color:#cbd5e1;line-height:1.5;">
+                            <strong>Deltagare:</strong> ${participantDisplay}<br>
+                            <strong>Kopia (CC):</strong> ${escapeHtml(TEACHER_COPY_EMAIL)}<br>
+                            <strong>Tid i sessionen:</strong> ${escapeHtml(usedMin)} / 60:00 • <strong>Besvarade frågor:</strong> ${entries.length} st • <strong>Avklarade städer:</strong> ${state.solvedIds.length} st<br>
+                            <strong>Skapad:</strong> ${escapeHtml(new Date().toLocaleString('sv-SE'))}
+                        </div>
+                    </div>
+                    ${cardsHtml}
+                </div>
+            `;
+        }
+
+        function openSummaryModal(expiredTrigger = false) {
+            if (!currentUserEmail) return;
+            const entries = buildSummaryEntries();
+            const timing = getSessionTiming();
+            const usedMin = formatMinSec(Math.min(timing.elapsed, timing.duration));
+
+            document.getElementById('summary-recipient-to').textContent = currentUserEmail;
+            document.getElementById('summary-stat-answered').textContent = `${entries.length} st`;
+            document.getElementById('summary-stat-solved').textContent = `${state.solvedIds.length} st`;
+            document.getElementById('summary-stat-time').textContent = `${usedMin} / 60:00`;
+
+            const reauthBtn = document.getElementById('reauth-send-btn');
+            const confirmBtn = document.getElementById('confirm-send-summary-btn');
+            if (reauthBtn) reauthBtn.style.display = 'none';
+            if (confirmBtn) {
+                confirmBtn.style.display = 'inline-flex';
+                confirmBtn.disabled = false;
+            }
+
+            if (expiredTrigger) {
+                setSummaryStatus('info', `⏰ <strong>De 60 minuterna är slut!</strong> Granska alla dina besvarade frågor nedan och klicka på <em>Bekräfta &amp; skicka e-post nu</em> för att skicka sammanfattningen till <strong>${escapeHtml(currentUserEmail)}</strong> samt kopia till <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>.`);
+            } else if (state.summarySentAt) {
+                setSummaryStatus('success', `✅ Senast skickad ${escapeHtml(new Date(state.summarySentAt).toLocaleString('sv-SE'))} (${state.summarySentCount || 0} frågor). Du kan skicka en uppdaterad sammanfattning igen nedan.`);
+            } else if (entries.length === 0) {
+                setSummaryStatus('info', 'Du har inte besvarat någon fråga än. Skriv och rätta svar i städerna på kartan så samlas de automatiskt här!');
+            } else {
+                setSummaryStatus(null, '');
+            }
+
+            const listEl = document.getElementById('summary-preview-list');
+            if (entries.length === 0) {
+                listEl.innerHTML = `<div class="summary-item-card" style="text-align:center;color:#94a3b8;">Inga sparade svar än. Klicka på en stad på kartan, skriv ditt svar och tryck <strong>✅ Rätta svar</strong>.</div>`;
+            } else {
+                listEl.innerHTML = entries.map((item, idx) => {
+                    const c = item.city;
+                    return `
+                        <div class="summary-item-card">
+                            <div class="summary-item-head">
+                                <span class="summary-item-title">${idx + 1}. #${c.id} ${escapeHtml(c.city)} (${escapeHtml(c.country)}) – ${escapeHtml(c.title)}</span>
+                                <span class="summary-item-badge ${item.solved ? '' : 'partial'}">${item.solved ? '✅ Avklarad' : '📝 Besvarad'}</span>
+                            </div>
+                            <div style="font-size:0.74rem;color:#94a3b8;">${escapeHtml(c.era)} • ${escapeHtml(c.year)}</div>
+                            <div class="summary-field">
+                                <div class="summary-field-label">📜 Bakgrund</div>
+                                <div>${escapeHtml(c.bg)}</div>
+                            </div>
+                            <div class="summary-field">
+                                <div class="summary-field-label">❓ Fråga</div>
+                                <div style="color:#ffffff;font-weight:600;">${escapeHtml(c.question)}</div>
+                            </div>
+                            <div class="summary-field">
+                                <div class="summary-field-label">📖 Facit</div>
+                                <div style="color:#bbf7d0;">${escapeHtml(c.facit)}</div>
+                            </div>
+                            <div class="summary-field">
+                                <div class="summary-field-label">✍️ Ditt svar</div>
+                                <div class="summary-answer-highlight">${escapeHtml(item.userAnswer)}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('summary-send-modal').classList.add('open');
+        }
+
+        async function executeSummaryEmailSend(forceRefreshToken = false) {
+            if (!currentUserEmail || !window.__revAuth) return;
+            const confirmBtn = document.getElementById('confirm-send-summary-btn');
+            const reauthBtn = document.getElementById('reauth-send-btn');
+            confirmBtn.disabled = true;
+            reauthBtn.disabled = true;
+
+            try {
+                if (forceRefreshToken || !window.__revAuth.hasToken()) {
+                    setSummaryStatus('info', '🔐 Bekräftar Gmail-behörighet i popup-fönstret...');
+                    await window.__revAuth.refreshToken(currentUserEmail);
+                }
+
+                setSummaryStatus('info', `📤 Skickar sammanfattningen till ${escapeHtml(currentUserEmail)} och kopia till ${escapeHtml(TEACHER_COPY_EMAIL)}...`);
+                const entries = buildSummaryEntries();
+                const subject = `Revolutionsresan – Sammanfattning av svar (${entries.length} frågor) – ${currentUserEmail}`;
+                await window.__revAuth.sendEmail({
+                    to: currentUserEmail,
+                    cc: TEACHER_COPY_EMAIL,
+                    subject,
+                    htmlBody: buildHtmlSummaryEmail(),
+                    textBody: buildPlainTextSummary()
+                });
+
+                state.summarySentAt = new Date().toISOString();
+                state.summarySentCount = entries.length;
+                saveState();
+
+                reauthBtn.style.display = 'none';
+                confirmBtn.style.display = 'inline-flex';
+                confirmBtn.disabled = false;
+                setSummaryStatus('success', `✅ Sammanfattningen har skickats till <strong>${escapeHtml(currentUserEmail)}</strong> med kopia till <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>!`);
+                showToast('📧 Sammanfattningen skickad via Gmail!');
+            } catch (err) {
+                confirmBtn.disabled = false;
+                reauthBtn.disabled = false;
+                if (err && (err.code === 'TOKEN_EXPIRED' || err.code === 'NO_TOKEN')) {
+                    confirmBtn.style.display = 'none';
+                    reauthBtn.style.display = 'inline-flex';
+                    setSummaryStatus('error', '⚠️ Din tillfälliga Gmail-behörighet har gått ut (normalt efter 60 minuter). Klicka på <strong>🔐 Förnya inloggning &amp; skicka</strong> nedan — alla dina sparade svar finns kvar.');
+                } else {
+                    const detail = err && err.message ? err.message : 'Okänt fel vid e-postutskick.';
+                    setSummaryStatus('error', `❌ Kunde inte skicka e-post: ${escapeHtml(detail)}. Kontrollera att du godkände Gmail-behörigheten eller kopiera texten med knappen nedan.`);
+                }
+            }
+        }
+
+        document.getElementById('open-summary-btn').addEventListener('click', () => {
+            openSummaryModal(false);
+        });
+        document.getElementById('close-summary-btn').addEventListener('click', () => {
+            document.getElementById('summary-send-modal').classList.remove('open');
+        });
+        document.getElementById('summary-continue-btn').addEventListener('click', () => {
+            document.getElementById('summary-send-modal').classList.remove('open');
+        });
+        document.getElementById('confirm-send-summary-btn').addEventListener('click', () => {
+            executeSummaryEmailSend(false);
+        });
+        document.getElementById('reauth-send-btn').addEventListener('click', () => {
+            executeSummaryEmailSend(true);
+        });
+        document.getElementById('copy-summary-btn').addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(buildPlainTextSummary());
+                showToast('📋 Sammanfattningen kopierad till urklipp!');
+            } catch (e) {
+                showToast('Kunde inte kopiera automatiskt.');
+            }
+        });
+
+        function activateUserSession(user) {
+            currentUserEmail = user.email;
+            currentUserName = user.displayName || '';
+            state = loadStateForUser(currentUserEmail);
+            if (!state.sessionStartMs) {
+                state.sessionStartMs = Date.now();
+                saveState();
+            }
+
+            player.x = state.playerX;
+            player.y = state.playerY;
+            player.targetX = state.playerX;
+            player.targetY = state.playerY;
+            player.moving = false;
+            camera.x = state.playerX;
+            camera.y = state.playerY;
+            camera.targetX = null;
+            camera.targetY = null;
+
+            updateHudStats();
+            buildEraBar();
+            setActiveEra(state.activeEra || 'all');
+            document.getElementById('map-style-btn').textContent = (MAP_STYLES[state.mapStyle] || MAP_STYLES.voyager).label;
+            document.getElementById('toggle-routes-btn').textContent = state.routeMode === 'era' ? '〰️ Linjer: Epok' : '〰️ Linjer: Av';
+            document.getElementById('auth-gate-overlay').classList.remove('open');
+
+            startSessionCountdown();
+            const timing = getSessionTiming();
+            if (timing.expired && !state.summaryExpiredPrompted) {
+                state.summaryExpiredPrompted = true;
+                saveState();
+                openSummaryModal(true);
+            } else {
+                showToast(`Välkommen ${currentUserEmail}! 60-minutersrundan är igång.`);
+            }
+        }
+
+        function deactivateUserSession() {
+            stopSessionCountdown();
+            currentUserEmail = null;
+            currentUserName = '';
+            state = { ...defaultState };
+            updateHudStats();
+            updateTimerDisplay();
+            document.querySelectorAll('.modal-backdrop.open').forEach(el => el.classList.remove('open'));
+            document.getElementById('auth-gate-overlay').classList.add('open');
+        }
+
+        function setAuthError(msg) {
+            const el = document.getElementById('auth-error-msg');
+            if (!el) return;
+            if (!msg) {
+                el.className = 'auth-status-box';
+                el.textContent = '';
+            } else {
+                el.className = 'auth-status-box error';
+                el.textContent = msg;
+            }
+        }
+
+        window.addEventListener('rev-auth-changed', e => {
+            const detail = e.detail || {};
+            const loadingEl = document.getElementById('auth-loading-state');
+            const actionsEl = document.getElementById('auth-signin-actions');
+            if (loadingEl) loadingEl.style.display = 'none';
+            if (actionsEl) actionsEl.style.display = 'block';
+
+            if (detail.initError) {
+                setAuthError(detail.initError);
+                deactivateUserSession();
+                return;
+            }
+
+            if (detail.user && detail.user.email) {
+                setAuthError('');
+                activateUserSession(detail.user);
+            } else {
+                deactivateUserSession();
+            }
+        });
+
+        document.getElementById('google-signin-btn').addEventListener('click', async () => {
+            if (!window.__revAuth) return;
+            const btn = document.getElementById('google-signin-btn');
+            btn.disabled = true;
+            setAuthError('');
+            try {
+                await window.__revAuth.signIn();
+            } catch (err) {
+                const msg = (err && err.code === 'auth/popup-closed-by-user')
+                    ? 'Inloggningsfönstret stängdes innan inloggningen slutfördes. Försök igen.'
+                    : `Inloggning misslyckades: ${(err && err.message) ? err.message : 'Okänt fel'}`;
+                setAuthError(msg);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            if (!window.__revAuth) return;
+            try {
+                await window.__revAuth.signOut();
+            } catch (err) {
+                showToast('Kunde inte logga ut just nu.');
+            }
+        });
+
         // Starta UI och huvudloop
         updateHudStats();
+        updateTimerDisplay();
         buildEraBar();
         setActiveEra(state.activeEra || 'all');
         document.getElementById('map-style-btn').textContent = (MAP_STYLES[state.mapStyle] || MAP_STYLES.voyager).label;
@@ -21733,6 +22710,175 @@
             requestAnimationFrame(gameLoop);
         }
         requestAnimationFrame(gameLoop);
+    </script>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+
+        let auth = null;
+        let currentUser = null;
+        let cachedAccessToken = null; // Lagras enbart i RAM-minne, aldrig i localStorage/sessionStorage
+
+        function createGoogleProvider(loginHintEmail = '') {
+            const provider = new GoogleAuthProvider();
+            provider.addScope('https://www.googleapis.com/auth/gmail.send');
+            provider.addScope('https://www.googleapis.com/auth/userinfo.email');
+            const params = { prompt: loginHintEmail ? 'consent' : 'select_account' };
+            if (loginHintEmail) params.login_hint = loginHintEmail;
+            provider.setCustomParameters(params);
+            return provider;
+        }
+
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binary = '';
+            const chunkSize = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunkSize) {
+                binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+            }
+            return btoa(binary);
+        }
+
+        function toBase64Url(str) {
+            return utf8ToBase64(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function wrapBase64(b64) {
+            return (b64.match(/.{1,76}/g) || [b64]).join('\r\n');
+        }
+
+        function sanitizeHeaderAddress(addr) {
+            return String(addr || '').replace(/[\r\n<>]/g, '').trim();
+        }
+
+        function buildRawMimeMessage({ to, cc, subject, htmlBody, textBody }) {
+            const safeTo = sanitizeHeaderAddress(to);
+            const safeCc = sanitizeHeaderAddress(cc);
+            const encodedSubject = `=?UTF-8?B?${utf8ToBase64(String(subject || 'Revolutionsresan – Sammanfattning').replace(/[\r\n]/g, ' '))}?=`;
+            const boundary = `rev_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+
+            const parts = [
+                `To: ${safeTo}`,
+                safeCc ? `Cc: ${safeCc}` : null,
+                `Subject: ${encodedSubject}`,
+                'MIME-Version: 1.0',
+                `Content-Type: multipart/alternative; boundary="${boundary}"`,
+                '',
+                `--${boundary}`,
+                'Content-Type: text/plain; charset="UTF-8"',
+                'Content-Transfer-Encoding: base64',
+                '',
+                wrapBase64(utf8ToBase64(textBody || '')),
+                '',
+                `--${boundary}`,
+                'Content-Type: text/html; charset="UTF-8"',
+                'Content-Transfer-Encoding: base64',
+                '',
+                wrapBase64(utf8ToBase64(htmlBody || '')),
+                '',
+                `--${boundary}--`
+            ].filter(line => line !== null);
+
+            return toBase64Url(parts.join('\r\n'));
+        }
+
+        window.__revAuth = {
+            getCurrentUser: () => currentUser,
+            hasToken: () => Boolean(cachedAccessToken),
+            signIn: async () => {
+                if (!auth) throw new Error('Autentisering är inte initierad.');
+                const result = await signInWithPopup(auth, createGoogleProvider());
+                const cred = GoogleAuthProvider.credentialFromResult(result);
+                if (cred && cred.accessToken) {
+                    cachedAccessToken = cred.accessToken;
+                }
+                return result.user;
+            },
+            refreshToken: async (loginHintEmail = '') => {
+                if (!auth) throw new Error('Autentisering är inte initierad.');
+                const result = await signInWithPopup(auth, createGoogleProvider(loginHintEmail));
+                const cred = GoogleAuthProvider.credentialFromResult(result);
+                if (!cred || !cred.accessToken) {
+                    throw new Error('Kunde inte hämta Gmail-behörighet.');
+                }
+                cachedAccessToken = cred.accessToken;
+                return result.user;
+            },
+            signOut: async () => {
+                cachedAccessToken = null;
+                if (auth) {
+                    await signOut(auth);
+                }
+            },
+            sendEmail: async ({ to, cc, subject, htmlBody, textBody }) => {
+                if (!cachedAccessToken) {
+                    const err = new Error('Ingen aktiv Gmail-behörighet.');
+                    err.code = 'NO_TOKEN';
+                    throw err;
+                }
+                const raw = buildRawMimeMessage({ to, cc, subject, htmlBody, textBody });
+                const res = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${cachedAccessToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ raw })
+                });
+
+                if (res.status === 401 || res.status === 403) {
+                    cachedAccessToken = null;
+                    const err = new Error('Gmail-behörigheten har löpt ut eller saknas.');
+                    err.code = 'TOKEN_EXPIRED';
+                    throw err;
+                }
+
+                if (!res.ok) {
+                    const text = await res.text().catch(() => '');
+                    const err = new Error(`Gmail API svarade ${res.status}: ${text.slice(0, 180)}`);
+                    err.code = 'SEND_FAILED';
+                    throw err;
+                }
+
+                return await res.json();
+            }
+        };
+
+        async function initFirebaseAuth() {
+            try {
+                const res = await fetch('/firebase-applet-config.json');
+                if (!res.ok) throw new Error('Kunde inte ladda Firebase-konfigurationen.');
+                const firebaseConfig = await res.json();
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+
+                onAuthStateChanged(auth, user => {
+                    if (user && user.email) {
+                        currentUser = {
+                            uid: user.uid,
+                            email: user.email,
+                            displayName: user.displayName || ''
+                        };
+                    } else {
+                        currentUser = null;
+                        cachedAccessToken = null;
+                    }
+                    window.dispatchEvent(new CustomEvent('rev-auth-changed', {
+                        detail: { user: currentUser }
+                    }));
+                });
+            } catch (err) {
+                window.dispatchEvent(new CustomEvent('rev-auth-changed', {
+                    detail: {
+                        user: null,
+                        initError: `Kunde inte starta inloggningstjänsten: ${err && err.message ? err.message : 'Okänt fel'}`
+                    }
+                }));
+            }
+        }
+
+        initFirebaseAuth();
     </script>
 </body>
 </html>
