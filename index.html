@@ -2056,6 +2056,40 @@
             cursor: pointer;
             touch-action: manipulation;
         }
+
+        /* =====================================================================
+           INBÄDDAT MINISPEL FÖR FRÅGA 40: MENLO PARK 1879 (THOMAS EDISON)
+           Med utvecklad HTML5 Canvas 2D-grafik
+           ===================================================================== */
+        #game-40-container {
+            display: none;
+            background: linear-gradient(160deg, rgba(44, 38, 14, 0.98), rgba(15, 23, 42, 0.99));
+            border: 1px solid rgba(250, 204, 21, 0.58);
+            border-left: 4px solid #eab308;
+            border-radius: 14px;
+            padding: 14px 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+        }
+
+        .g40-canvas-wrap {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(250, 204, 21, 0.45);
+            background: #14120a;
+            margin-bottom: 9px;
+            box-shadow: inset 0 0 24px rgba(234, 179, 8, 0.18);
+        }
+
+        #g40-canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 600 / 220;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
     </style>
 </head>
 <body>
@@ -2194,6 +2228,9 @@
 
             <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 39 (Detroit – Henry Ford & det löpande bandet 1913) -->
             <div id="game-39-container" aria-label="Interaktivt minispel för fråga 39"></div>
+
+            <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 40 (Menlo Park 1879 – Thomas Edison) -->
+            <div id="game-40-container" aria-label="Interaktivt minispel för fråga 40"></div>
 
             <!-- Själva frågan -->
             <div class="question-box">
@@ -4323,7 +4360,8 @@
             g36Done: false,
             g37Done: false,
             g38Done: false,
-            g39Done: false
+            g39Done: false,
+            g40Done: false
         };
 
         let state = { ...defaultState };
@@ -11853,6 +11891,769 @@
             }
         }
 
+        // =====================================================================
+        // MINISPEL FÖR FRÅGA 40: MENLO PARK 1879 (THOMAS EDISON) – CANVAS 2D
+        // =====================================================================
+        const g40State = {
+            step: 1,
+            completed: false,
+            rafId: null,
+            transitionTimer: null,
+            lastTime: 0,
+            // Steg 1: Testa glödtrådar & håll rätt ström för hållbar glödlampa
+            voltLevel: 38,
+            filamentIdx: 0,
+            glowCharge: 0,
+            burnouts: 0,
+            step1Msg: '',
+            step1Type: '',
+            // Steg 2: Kalibrera fonografens nål över snurrande vaxrulle
+            needleY: 0.5,
+            drumAngle: 0,
+            tones: [],
+            spawnTimer2: 0.4,
+            tonesRecorded: 0,
+            toneMisses: 0,
+            step2Msg: '',
+            step2Type: '',
+            // Steg 3: Koppla kraftverket & elektricitet till 3 stadsdelar
+            activeLine: 1,
+            pulses: [],
+            spawnTimer3: 0.35,
+            buildingsLit: 0,
+            gridFaults: 0,
+            step3Msg: '',
+            step3Type: '',
+            particles: []
+        };
+
+        const g40Filaments = [
+            { name: 'Trästicka (förtest)', targetMin: 46, targetMax: 74, drift: -16 },
+            { name: 'Bambufiber (längre glöd)', targetMin: 50, targetMax: 76, drift: -19 },
+            { name: 'Förkolnad tråd (Edisons succé)', targetMin: 54, targetMax: 78, drift: -22 }
+        ];
+
+        function stopG40Timer() {
+            if (g40State.rafId) {
+                cancelAnimationFrame(g40State.rafId);
+                g40State.rafId = null;
+            }
+            if (g40State.transitionTimer) {
+                clearTimeout(g40State.transitionTimer);
+                g40State.transitionTimer = null;
+            }
+        }
+
+        function resetG40Progress() {
+            stopG40Timer();
+            g40State.step = 1;
+            g40State.completed = false;
+            g40State.voltLevel = 38;
+            g40State.filamentIdx = 0;
+            g40State.glowCharge = 0;
+            g40State.burnouts = 0;
+            g40State.step1Msg = '';
+            g40State.step1Type = '';
+            g40State.needleY = 0.5;
+            g40State.drumAngle = 0;
+            g40State.tones = [];
+            g40State.spawnTimer2 = 0.4;
+            g40State.tonesRecorded = 0;
+            g40State.toneMisses = 0;
+            g40State.step2Msg = '';
+            g40State.step2Type = '';
+            g40State.activeLine = 1;
+            g40State.pulses = [];
+            g40State.spawnTimer3 = 0.35;
+            g40State.buildingsLit = 0;
+            g40State.gridFaults = 0;
+            g40State.step3Msg = '';
+            g40State.step3Type = '';
+            g40State.particles = [];
+        }
+
+        function spawnG40Particles(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 25 + Math.random() * 68;
+                g40State.particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 16,
+                    life: 0.55 + Math.random() * 0.4,
+                    maxLife: 0.95,
+                    color,
+                    r: 2 + Math.random() * 2.5
+                });
+            }
+        }
+
+        function updateG40FeedbackDom(id, type, html) {
+            const el = document.getElementById(id);
+            if (el && html) {
+                el.className = `g27-feedback ${type || 'info'}`;
+                el.innerHTML = html;
+            }
+        }
+
+        function startG40Loop() {
+            stopG40Timer();
+            g40State.lastTime = performance.now();
+
+            function tick(now) {
+                const box = document.getElementById('game-40-container');
+                if (!box || box.style.display === 'none') {
+                    stopG40Timer();
+                    return;
+                }
+                const dt = Math.min(0.05, (now - g40State.lastTime) / 1000);
+                g40State.lastTime = now;
+
+                updateG40Simulation(dt);
+                drawG40Canvas(now / 1000);
+
+                g40State.rafId = requestAnimationFrame(tick);
+            }
+            g40State.rafId = requestAnimationFrame(tick);
+        }
+
+        function updateG40Simulation(dt) {
+            g40State.particles = g40State.particles.filter(p => {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 60 * dt;
+                p.life -= dt;
+                return p.life > 0;
+            });
+
+            if (g40State.completed) return;
+
+            if (g40State.step === 1 && !g40State.transitionTimer) {
+                const fil = g40Filaments[g40State.filamentIdx];
+                g40State.voltLevel = Math.max(5, Math.min(100, g40State.voltLevel + fil.drift * dt));
+                const inZone = g40State.voltLevel >= fil.targetMin && g40State.voltLevel <= fil.targetMax;
+                if (inZone) {
+                    g40State.glowCharge = Math.min(100, g40State.glowCharge + dt * 44);
+                    if (g40State.glowCharge >= 100) {
+                        spawnG40Particles(155, 105, '#fde047', 18);
+                        g40State.filamentIdx++;
+                        g40State.glowCharge = 0;
+                        if (g40State.filamentIdx >= g40Filaments.length) {
+                            g40State.step1Type = 'ok';
+                            g40State.step1Msg = '💡 <strong>Hållbar glödlampa uppfunnen i Menlo Park!</strong> Den lyser starkt utan sotande gaslåga! Vidare till fonografen...';
+                            updateG40FeedbackDom('g40-fb-1', 'ok', g40State.step1Msg);
+                            g40State.transitionTimer = setTimeout(() => {
+                                g40State.transitionTimer = null;
+                                g40State.step = 2;
+                                renderGame40();
+                                startG40Loop();
+                            }, 1350);
+                        } else {
+                            g40State.voltLevel = 38;
+                            const nextFil = g40Filaments[g40State.filamentIdx];
+                            g40State.step1Type = 'ok';
+                            g40State.step1Msg = `💡 <strong>Trådtest ${g40State.filamentIdx}/3 klart!</strong> Nästa test: <strong>${nextFil.name}</strong>.`;
+                            renderGame40();
+                            startG40Loop();
+                        }
+                    }
+                } else if (g40State.voltLevel >= 92) {
+                    g40State.burnouts++;
+                    g40State.voltLevel = 42;
+                    g40State.glowCharge = Math.max(0, g40State.glowCharge - 25);
+                    spawnG40Particles(155, 105, '#ef4444', 16);
+                    g40State.step1Type = 'info';
+                    if (g40State.burnouts >= 3) {
+                        g40State.filamentIdx = 0;
+                        g40State.glowCharge = 0;
+                        g40State.burnouts = 0;
+                        g40State.step1Msg = '💥 <strong>3 glödtrådar brann av!</strong> Sänk spänningen i tid innan mätaren når rött!';
+                        renderGame40();
+                        startG40Loop();
+                    } else {
+                        g40State.step1Msg = `💥 <strong>För hög spänning (${g40State.burnouts}/3)!</strong> Håll strömmen inne i det gröna fältet!`;
+                        updateG40FeedbackDom('g40-fb-1', g40State.step1Type, g40State.step1Msg);
+                    }
+                }
+            } else if (g40State.step === 2 && !g40State.transitionTimer) {
+                g40State.drumAngle += dt * 4.5;
+                g40State.spawnTimer2 -= dt;
+                if (g40State.spawnTimer2 <= 0 && g40State.tones.length < 3) {
+                    g40State.spawnTimer2 = 1.25;
+                    const isGood = Math.random() < 0.68;
+                    g40State.tones.push({
+                        x: 560,
+                        yNorm: 0.2 + Math.random() * 0.6,
+                        vx: -(125 + g40State.tonesRecorded * 10),
+                        good: isGood,
+                        label: isGood ? '🎵 Ljudvåg' : '💥 Brus'
+                    });
+                }
+
+                const needlePxY = 38 + g40State.needleY * 144;
+                const nextTones = [];
+                for (const tn of g40State.tones) {
+                    tn.x += tn.vx * dt;
+                    const tnPxY = 38 + tn.yNorm * 144;
+                    if (tn.x <= 178 && tn.x >= 132 && Math.abs(tnPxY - needlePxY) < 28) {
+                        if (tn.good) {
+                            g40State.tonesRecorded++;
+                            spawnG40Particles(155, needlePxY, '#4ade80', 14);
+                            g40State.step2Type = 'ok';
+                            g40State.step2Msg = `🎙️ <strong>Ljudvåg inspelad på fonografen (${g40State.tonesRecorded}/4)!</strong>`;
+                            updateG40FeedbackDom('g40-fb-2', g40State.step2Type, g40State.step2Msg);
+
+                            if (g40State.tonesRecorded >= 4) {
+                                g40State.tones = [];
+                                g40State.step2Msg = '🔊 <strong>Fonografen spelar upp klart ljud!</strong> Nu ska Edisons <strong>kraftverk</strong> ge <strong>elektricitet</strong> åt hela staden!';
+                                updateG40FeedbackDom('g40-fb-2', 'ok', g40State.step2Msg);
+                                g40State.transitionTimer = setTimeout(() => {
+                                    g40State.transitionTimer = null;
+                                    g40State.step = 3;
+                                    renderGame40();
+                                    startG40Loop();
+                                }, 1350);
+                                return;
+                            }
+                        } else {
+                            g40State.toneMisses++;
+                            spawnG40Particles(155, needlePxY, '#ef4444', 12);
+                            g40State.step2Type = 'info';
+                            if (g40State.toneMisses >= 3) {
+                                g40State.tonesRecorded = 0;
+                                g40State.toneMisses = 0;
+                                g40State.tones = [];
+                                g40State.step2Msg = '💥 <strong>3 brus-träffar förstörde vaxrullen!</strong> Styr nålen till 🎵 Ljudvåg och undvik 💥 Brus!';
+                            } else {
+                                g40State.step2Msg = `💥 <strong>Brus i inspelningen (${g40State.toneMisses}/3)!</strong> Undvik röda bruspulser!`;
+                            }
+                            updateG40FeedbackDom('g40-fb-2', g40State.step2Type, g40State.step2Msg);
+                        }
+                        continue;
+                    }
+                    if (tn.x > 40) nextTones.push(tn);
+                }
+                g40State.tones = nextTones;
+            } else if (g40State.step === 3 && !g40State.transitionTimer) {
+                g40State.spawnTimer3 -= dt;
+                if (g40State.spawnTimer3 <= 0 && g40State.pulses.length < 3) {
+                    g40State.spawnTimer3 = 1.1;
+                    const isPower = Math.random() < 0.65;
+                    g40State.pulses.push({
+                        lane: Math.floor(Math.random() * 3),
+                        x: 115,
+                        vx: 122 + g40State.buildingsLit * 12,
+                        good: isPower,
+                        label: isPower ? '⚡ Elektricitet' : '🔥 Kortslutning'
+                    });
+                }
+
+                const nextPulses = [];
+                for (const p of g40State.pulses) {
+                    p.x += p.vx * dt;
+                    if (p.x >= 445) {
+                        if (p.lane === g40State.activeLine) {
+                            if (p.good) {
+                                g40State.buildingsLit++;
+                                spawnG40Particles(460, 50 + p.lane * 56, '#fde047', 16);
+                                g40State.step3Type = 'ok';
+                                g40State.step3Msg = `🏙️ <strong>Kvarter ${g40State.buildingsLit}/4 fick elektricitet från kraftverket!</strong>`;
+                                updateG40FeedbackDom('g40-fb-3', g40State.step3Type, g40State.step3Msg);
+
+                                if (g40State.buildingsLit >= 4) {
+                                    g40State.pulses = [];
+                                    g40State.completed = true;
+                                    if (!state.g40Done) {
+                                        state.g40Done = true;
+                                        state.coins += 25;
+                                        saveState();
+                                        updateHudStats();
+                                        showToast('💡 Menlo Park & elektrifieringen klar! +25 bonusmynt!');
+                                    }
+                                    renderGame40();
+                                    return;
+                                }
+                            } else {
+                                g40State.gridFaults++;
+                                g40State.buildingsLit = Math.max(0, g40State.buildingsLit - 1);
+                                spawnG40Particles(460, 50 + p.lane * 56, '#ef4444', 14);
+                                g40State.step3Type = 'info';
+                                if (g40State.gridFaults >= 3) {
+                                    g40State.buildingsLit = 0;
+                                    g40State.gridFaults = 0;
+                                    g40State.pulses = [];
+                                    g40State.step3Msg = '⚡ <strong>3 kortslutningar i elnätet!</strong> Koppla bara in rena ⚡ Elektricitet-pulser till transformatorn!';
+                                } else {
+                                    g40State.step3Msg = `🔥 <strong>Kortslutning (${g40State.gridFaults}/3)!</strong> Flytta transformatorn bort från 🔥 Kortslutning!`;
+                                }
+                                updateG40FeedbackDom('g40-fb-3', g40State.step3Type, g40State.step3Msg);
+                            }
+                        }
+                        continue;
+                    }
+                    nextPulses.push(p);
+                }
+                g40State.pulses = nextPulses;
+            }
+        }
+
+        function drawG40Canvas(t) {
+            const canvas = document.getElementById('g40-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetW = 600 * dpr;
+            const targetH = 220 * dpr;
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
+            }
+
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            const W = 600;
+            const H = 220;
+
+            if (g40State.completed) {
+                const night = ctx.createLinearGradient(0, 0, 0, H);
+                night.addColorStop(0, '#1e1b4b');
+                night.addColorStop(1, '#0f172a');
+                ctx.fillStyle = night;
+                ctx.fillRect(0, 0, W, H);
+
+                // Elektrifierad storstad med upplysta fönster
+                ctx.fillStyle = '#1e293b';
+                for (let i = 0; i < 6; i++) {
+                    const bh = 64 + (i % 3) * 24;
+                    ctx.fillRect(40 + i * 88, 184 - bh, 56, bh);
+                    ctx.fillStyle = '#fde047';
+                    for (let wy = 194 - bh; wy < 176; wy += 16) {
+                        ctx.fillRect(50 + i * 88, wy, 12, 8);
+                        ctx.fillRect(72 + i * 88, wy, 12, 8);
+                    }
+                    ctx.fillStyle = '#1e293b';
+                }
+
+                ctx.fillStyle = '#fde047';
+                ctx.font = 'bold 15px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('MENLO PARK 1879 – EDISONS ELEKTRISKA SYSTEM', W / 2, 34);
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11.5px Inter, sans-serif';
+                ctx.fillText('Glödlampa • Fonograf • Kraftverk & elnät förändrade natt till dag!', W / 2, 205);
+            } else if (g40State.step === 1) {
+                // Steg 1: Glödlampans glödtrådstest
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#1c1917');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                const fil = g40Filaments[Math.min(g40State.filamentIdx, g40Filaments.length - 1)];
+                const inZone = g40State.voltLevel >= fil.targetMin && g40State.voltLevel <= fil.targetMax;
+
+                // Sken runt glödlampan
+                const glowR = 35 + (g40State.voltLevel / 100) * 55;
+                const glow = ctx.createRadialGradient(155, 100, 8, 155, 100, glowR);
+                glow.addColorStop(0, inZone ? 'rgba(253, 224, 71, 0.72)' : 'rgba(249, 115, 22, 0.45)');
+                glow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+                ctx.fillStyle = glow;
+                ctx.fillRect(45, 15, 220, 175);
+
+                // Glaskolv + sockel
+                ctx.fillStyle = 'rgba(254, 249, 195, 0.2)';
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(155, 96, 36, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#64748b';
+                ctx.fillRect(138, 130, 34, 24);
+
+                // Glödtråd inuti
+                ctx.strokeStyle = g40State.voltLevel > 85 ? '#ef4444' : '#fde047';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(144, 130);
+                ctx.lineTo(148, 88);
+                ctx.lineTo(155, 98);
+                ctx.lineTo(162, 88);
+                ctx.lineTo(166, 130);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 11.5px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(fil.name, 155, 185);
+
+                // Spänningsmätare & laddning till höger
+                const barX = 270;
+                const barY = 58;
+                const barW = 290;
+                const barH = 30;
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, barW, barH, 8);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(34, 197, 94, 0.36)';
+                ctx.fillRect(barX + (fil.targetMin / 100) * barW, barY + 2, ((fil.targetMax - fil.targetMin) / 100) * barW, barH - 4);
+                ctx.strokeStyle = '#4ade80';
+                ctx.strokeRect(barX + (fil.targetMin / 100) * barW, barY + 2, ((fil.targetMax - fil.targetMin) / 100) * barW, barH - 4);
+
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.36)';
+                ctx.fillRect(barX + barW * 0.88, barY + 2, barW * 0.12, barH - 4);
+
+                const nx = barX + (g40State.voltLevel / 100) * barW;
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(nx - 3, barY - 4, 6, barH + 8);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Strömstyrka: ${Math.round(g40State.voltLevel)}% (Håll i grön zon)`, barX, 46);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.roundRect(barX, 130, barW, 22, 8);
+                ctx.fill();
+                ctx.fillStyle = '#eab308';
+                ctx.beginPath();
+                ctx.roundRect(barX + 2, 132, Math.max(0, (barW - 4) * (g40State.glowCharge / 100)), 18, 6);
+                ctx.fill();
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillText(`Ljusprov: ${Math.round(g40State.glowCharge)}%  •  Avbrända: ${g40State.burnouts}/3`, barX, 118);
+            } else if (g40State.step === 2) {
+                // Steg 2: Fonografens vaxrulle & styrbar inspelningsnål
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#241c0d');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Snurrande vaxrulle till vänster
+                ctx.fillStyle = '#78350f';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(45, 58, 92, 106, 12);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(253, 224, 71, 0.35)';
+                for (let g = 0; g < 6; g++) {
+                    const gy = 70 + ((g * 16 + g40State.drumAngle * 8) % 88);
+                    ctx.beginPath();
+                    ctx.moveTo(52, gy);
+                    ctx.lineTo(130, gy);
+                    ctx.stroke();
+                }
+
+                // Styrbar inspelningsnål
+                const needlePxY = 38 + g40State.needleY * 144;
+                ctx.fillStyle = '#facc15';
+                ctx.strokeStyle = '#fef08a';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(134, needlePxY - 14, 48, 28, 7);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('🎙️ NÅL', 158, needlePxY + 4);
+
+                // Inkommande ljudvågor och brus
+                for (const tn of g40State.tones) {
+                    const ty = 38 + tn.yNorm * 144;
+                    ctx.fillStyle = tn.good ? 'rgba(34, 197, 94, 0.92)' : 'rgba(220, 38, 38, 0.92)';
+                    ctx.strokeStyle = tn.good ? '#86efac' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(tn.x - 42, ty - 12, 84, 24, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.fillText(tn.label, tn.x, ty + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(14, 10, 290, 24, 6);
+                ctx.fill();
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Fonograf-ljud: ${g40State.tonesRecorded}/4  •  Brus: ${g40State.toneMisses}/3`, 22, 26);
+            } else if (g40State.step === 3) {
+                // Steg 3: Kraftverk -> 3 elledningar -> storstadskvarter
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#0f172a');
+                bg.addColorStop(1, '#1e293b');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Edisons kraftverk till vänster
+                ctx.fillStyle = '#b45309';
+                ctx.fillRect(16, 48, 86, 134);
+                ctx.fillStyle = '#fde047';
+                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('🏭 KRAFTVERK', 59, 118);
+
+                for (let lane = 0; lane < 3; lane++) {
+                    const ly = 30 + lane * 56;
+                    const active = g40State.activeLine === lane;
+                    ctx.fillStyle = active ? 'rgba(234, 179, 8, 0.16)' : 'rgba(30, 41, 59, 0.55)';
+                    ctx.strokeStyle = active ? '#facc15' : 'rgba(148, 163, 184, 0.25)';
+                    ctx.lineWidth = active ? 2 : 1;
+                    ctx.beginPath();
+                    ctx.roundRect(108, ly, W - 122, 46, 9);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    if (active) {
+                        ctx.fillStyle = 'rgba(234, 179, 8, 0.28)';
+                        ctx.strokeStyle = '#fef08a';
+                        ctx.beginPath();
+                        ctx.roundRect(445, ly + 5, 134, 36, 8);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = '#fff';
+                        ctx.font = 'bold 10.5px Inter, sans-serif';
+                        ctx.fillText('🏙️ Elnät inkopplat', 512, ly + 27);
+                    }
+                }
+
+                for (const p of g40State.pulses) {
+                    const py = 53 + p.lane * 56;
+                    ctx.fillStyle = p.good ? 'rgba(234, 179, 8, 0.94)' : 'rgba(220, 38, 38, 0.94)';
+                    ctx.strokeStyle = p.good ? '#fef08a' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(p.x - 48, py - 13, 96, 26, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = p.good ? '#0f172a' : '#fff';
+                    ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(p.label, p.x, py + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(114, 6, 270, 20, 6);
+                ctx.fill();
+                ctx.fillStyle = '#fde047';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Upplysta kvarter: ${g40State.buildingsLit}/4  •  Fel: ${g40State.gridFaults}/3`, 122, 20);
+            }
+
+            for (const p of g40State.particles) {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            ctx.restore();
+        }
+
+        function renderGame40() {
+            const container = document.getElementById('game-40-container');
+            if (!container) return;
+
+            const step1Done = g40State.step > 1 || g40State.completed;
+            const step2Done = g40State.step > 2 || g40State.completed;
+            const step3Done = g40State.completed;
+
+            const compareBanner = `
+                <div class="g31-compare-grid">
+                    <div class="g31-compare-card old" style="border-left-color:#94a3b8;">
+                        <span class="g31-compare-title">🕯️ Före 1879: Gas & fotogen</span>
+                        <ul class="g31-compare-list">
+                            <li>• Sotande lågor med brandrisk i hemmen</li>
+                            <li>• Inget sammanhängande elnät i städerna</li>
+                            <li>• Ljud kunde aldrig spelas in eller sparas</li>
+                        </ul>
+                    </div>
+                    <div class="g31-compare-card new" style="border-left-color:#eab308;background:rgba(234,179,8,0.12);">
+                        <span class="g31-compare-title">💡 1879: Menlo Park (Thomas Edison)</span>
+                        <ul class="g31-compare-list">
+                            <li>${step1Done ? '✅' : '⏳'} Hållbar <strong>glödlampa</strong> utan öppen låga</li>
+                            <li>${step2Done ? '✅' : '⏳'} <strong>Fonograf</strong> spelar in & återger ljud</li>
+                            <li>${step3Done ? '✅' : '⏳'} <strong>Kraftverk</strong> sprider säker <strong>elektricitet</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            let instructionHtml = '';
+            let controlsHtml = '';
+            let fbId = 'g40-fb-1';
+            let fbType = g40State.step1Type;
+            let fbMsg = g40State.step1Msg;
+
+            if (g40State.completed) {
+                instructionHtml = `
+                    <strong>🎉 Menlo Parks laboratorium har elektrifierat framtiden!</strong><br>
+                    Du har testat fram en hållbar <strong>glödlampa</strong> i <strong>Edisons</strong> labb, spelat in ljud på <strong>fonografen</strong> och byggt ett elsystem från <strong>kraftverk</strong> som förser hela staden med <strong>elektricitet</strong>.
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g40-replay-btn" style="border-color:#eab308;">🔄 Spela om Menlo Park-spelet</button>
+                    </div>
+                `;
+                fbId = 'g40-fb-done';
+                fbType = 'ok';
+                fbMsg = '✅ Använd nu orden <strong>glödlampa, elektricitet, fonograf, Edison</strong> och <strong>kraftverk</strong> i svarsrutan nedan!';
+            } else if (g40State.step === 1) {
+                const fil = g40Filaments[Math.min(g40State.filamentIdx, g40Filaments.length - 1)];
+                instructionHtml = `
+                    <strong>Steg 1/3 – Testa glödtråd för glödlampan (Edison):</strong><br>
+                    Styr strömstyrkan för <strong>${fil.name}</strong> (${g40State.filamentIdx + 1}/3) så att mätaren stannar inne i den <strong>gröna zonen</strong> utan att glödtråden brinner av!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g40-volt-up" style="border-color:#eab308;">⚡ Öka ström (+14%)</button>
+                        <button type="button" class="g27-btn" id="g40-volt-down" style="border-color:#94a3b8;">🔋 Sänk ström (-14%)</button>
+                    </div>
+                `;
+                fbId = 'g40-fb-1';
+                fbType = g40State.step1Type || 'info';
+                fbMsg = g40State.step1Msg || '💡 Håll strömmen i den gröna zonen för att få glödlampan att lysa!';
+            } else if (g40State.step === 2) {
+                instructionHtml = `
+                    <strong>Steg 2/3 – Spela in ljud med fonografen:</strong><br>
+                    För musen/fingret upp och ner (eller använd knapparna) för att styra <strong>🎙️ NÅLEN</strong> mot 4 <strong>🎵 Ljudvågor</strong> och undvik rött brus!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g40-needle-up" style="border-color:#eab308;">⬆️ Höj nål</button>
+                        <button type="button" class="g27-btn" id="g40-needle-down" style="border-color:#eab308;">⬇️ Sänk nål</button>
+                    </div>
+                `;
+                fbId = 'g40-fb-2';
+                fbType = g40State.step2Type || 'info';
+                fbMsg = g40State.step2Msg || '🎙️ Fånga 4 gröna ljudvågor på vaxrullen!';
+            } else {
+                instructionHtml = `
+                    <strong>Steg 3/3 – Kraftverk & elnät till storstaden (Elektricitet):</strong><br>
+                    Klicka på en linje (eller knapparna nedan) för att koppla in 4 rena pulser av <strong>⚡ Elektricitet</strong> från <strong>kraftverket</strong> till staden och undvika kortslutningar!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" data-g40-line="0" style="border-color:#eab308;">⬆️ Linje 1</button>
+                        <button type="button" class="g27-btn" data-g40-line="1" style="border-color:#eab308;">➡️ Linje 2</button>
+                        <button type="button" class="g27-btn" data-g40-line="2" style="border-color:#eab308;">⬇️ Linje 3</button>
+                    </div>
+                `;
+                fbId = 'g40-fb-3';
+                fbType = g40State.step3Type || 'info';
+                fbMsg = g40State.step3Msg || '⚡ Led elektriciteten från Edisons kraftverk ut till stadens kvarter!';
+            }
+
+            container.innerHTML = `
+                <div class="g27-header">
+                    <span class="g27-title">💡 MENLO PARK 1879: EDISON & ELEKTRICITETEN</span>
+                    <span class="g27-badge">${g40State.completed ? '✅ Klar (+25 🪙)' : `Steg ${g40State.step}/3`}</span>
+                </div>
+                ${compareBanner}
+                <div class="g27-instruction">${instructionHtml}</div>
+                <div class="g40-canvas-wrap">
+                    <canvas id="g40-canvas" width="600" height="220"></canvas>
+                </div>
+                ${controlsHtml}
+                <div class="g27-feedback ${fbType}" id="${fbId}">${fbMsg}</div>
+            `;
+
+            bindGame40Events();
+            drawG40Canvas(performance.now() / 1000);
+        }
+
+        function bindGame40Events() {
+            const container = document.getElementById('game-40-container');
+            if (!container) return;
+
+            const canvas = document.getElementById('g40-canvas');
+            if (canvas) {
+                const moveNeedle = (clientY) => {
+                    if (g40State.step !== 2 || g40State.completed) return;
+                    const rect = canvas.getBoundingClientRect();
+                    if (!rect.height) return;
+                    const rel = ((clientY - rect.top) / rect.height) * 220;
+                    g40State.needleY = Math.max(0.08, Math.min(0.92, (rel - 38) / 144));
+                };
+                canvas.addEventListener('pointermove', (e) => moveNeedle(e.clientY));
+                canvas.addEventListener('pointerdown', (e) => {
+                    if (g40State.completed) return;
+                    if (g40State.step === 2) {
+                        moveNeedle(e.clientY);
+                    } else if (g40State.step === 3) {
+                        const rect = canvas.getBoundingClientRect();
+                        const relY = rect.height ? ((e.clientY - rect.top) / rect.height) * 220 : 110;
+                        if (relY < 80) g40State.activeLine = 0;
+                        else if (relY < 138) g40State.activeLine = 1;
+                        else g40State.activeLine = 2;
+                    }
+                });
+            }
+
+            const voltUp = document.getElementById('g40-volt-up');
+            if (voltUp) {
+                voltUp.addEventListener('click', () => {
+                    if (g40State.step !== 1 || g40State.completed || g40State.transitionTimer) return;
+                    g40State.voltLevel = Math.min(100, g40State.voltLevel + 14);
+                });
+            }
+
+            const voltDown = document.getElementById('g40-volt-down');
+            if (voltDown) {
+                voltDown.addEventListener('click', () => {
+                    if (g40State.step !== 1 || g40State.completed || g40State.transitionTimer) return;
+                    g40State.voltLevel = Math.max(5, g40State.voltLevel - 14);
+                });
+            }
+
+            const needleUp = document.getElementById('g40-needle-up');
+            if (needleUp) {
+                needleUp.addEventListener('click', () => {
+                    if (g40State.step !== 2 || g40State.completed) return;
+                    g40State.needleY = Math.max(0.08, g40State.needleY - 0.16);
+                });
+            }
+
+            const needleDown = document.getElementById('g40-needle-down');
+            if (needleDown) {
+                needleDown.addEventListener('click', () => {
+                    if (g40State.step !== 2 || g40State.completed) return;
+                    g40State.needleY = Math.min(0.92, g40State.needleY + 0.16);
+                });
+            }
+
+            container.querySelectorAll('[data-g40-line]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    g40State.activeLine = Number(btn.getAttribute('data-g40-line'));
+                });
+            });
+
+            const replayBtn = document.getElementById('g40-replay-btn');
+            if (replayBtn) {
+                replayBtn.addEventListener('click', () => {
+                    resetG40Progress();
+                    renderGame40();
+                    startG40Loop();
+                });
+            }
+        }
+
         function openQuestionModal(city) {
             currentModalCity = city;
             bgBlurred = false;
@@ -11983,6 +12784,16 @@
                 g39Box.style.display = 'none';
             }
 
+            const g40Box = document.getElementById('game-40-container');
+            stopG40Timer();
+            if (city.id === 40 && g40Box) {
+                g40Box.style.display = 'block';
+                renderGame40();
+                startG40Loop();
+            } else if (g40Box) {
+                g40Box.style.display = 'none';
+            }
+
             document.getElementById('modal-question').textContent = city.question;
             document.getElementById('answer-input').value = '';
             const fb = document.getElementById('feedback-area');
@@ -12042,6 +12853,7 @@
             stopG37Timer();
             stopG38Timer();
             stopG39Timer();
+            stopG40Timer();
             document.getElementById('question-modal').classList.remove('open');
         });
 
