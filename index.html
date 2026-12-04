@@ -2090,6 +2090,40 @@
             cursor: pointer;
             touch-action: manipulation;
         }
+
+        /* =====================================================================
+           INBÄDDAT MINISPEL FÖR FRÅGA 41: KITTY HAWK 1903 (BRÖDERNA WRIGHT)
+           Med utvecklad HTML5 Canvas 2D-grafik
+           ===================================================================== */
+        #game-41-container {
+            display: none;
+            background: linear-gradient(160deg, rgba(12, 42, 62, 0.98), rgba(15, 23, 42, 0.99));
+            border: 1px solid rgba(56, 189, 248, 0.58);
+            border-left: 4px solid #38bdf8;
+            border-radius: 14px;
+            padding: 14px 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+        }
+
+        .g41-canvas-wrap {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            background: #0c192c;
+            margin-bottom: 9px;
+            box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.18);
+        }
+
+        #g41-canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 600 / 220;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
     </style>
 </head>
 <body>
@@ -2231,6 +2265,9 @@
 
             <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 40 (Menlo Park 1879 – Thomas Edison) -->
             <div id="game-40-container" aria-label="Interaktivt minispel för fråga 40"></div>
+
+            <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 41 (Kitty Hawk 1903 – Bröderna Wright) -->
+            <div id="game-41-container" aria-label="Interaktivt minispel för fråga 41"></div>
 
             <!-- Själva frågan -->
             <div class="question-box">
@@ -4361,7 +4398,8 @@
             g37Done: false,
             g38Done: false,
             g39Done: false,
-            g40Done: false
+            g40Done: false,
+            g41Done: false
         };
 
         let state = { ...defaultState };
@@ -12654,6 +12692,780 @@
             }
         }
 
+        // =====================================================================
+        // MINISPEL FÖR FRÅGA 41: KITTY HAWK 1903 (BRÖDERNA WRIGHT) – CANVAS 2D
+        // =====================================================================
+        const g41State = {
+            step: 1,
+            completed: false,
+            rafId: null,
+            transitionTimer: null,
+            lastTime: 0,
+            // Steg 1: Vridbart vingsystem i Kitty Hawks vindtunnel
+            wingIdx: 0,
+            wingTilt: 32,
+            stabilityCharge: 0,
+            stalls: 0,
+            step1Msg: '',
+            step1Type: '',
+            // Steg 2: Lätt bensinmotor & dubbelpropeller (tajming)
+            engineNeedle: 0.2,
+            engineDir: 1,
+            propAngle: 0,
+            engineHits: 0,
+            engineMisses: 0,
+            step2Msg: '',
+            step2Type: '',
+            // Steg 3: Kontrollerad motorflygning över sanddynerna
+            planeY: 0.45,
+            scrollX: 0,
+            windItems: [],
+            spawnTimer3: 0.35,
+            thermalsCaught: 0,
+            flightHits: 0,
+            step3Msg: '',
+            step3Type: '',
+            particles: []
+        };
+
+        const g41WindTests = [
+            { name: 'Jämn havsbris (vingtest)', targetMin: 40, targetMax: 68, drift: 17 },
+            { name: 'Byig sidvind vid Kitty Hawk', targetMin: 44, targetMax: 66, drift: -22 }
+        ];
+
+        function stopG41Timer() {
+            if (g41State.rafId) {
+                cancelAnimationFrame(g41State.rafId);
+                g41State.rafId = null;
+            }
+            if (g41State.transitionTimer) {
+                clearTimeout(g41State.transitionTimer);
+                g41State.transitionTimer = null;
+            }
+        }
+
+        function resetG41Progress() {
+            stopG41Timer();
+            g41State.step = 1;
+            g41State.completed = false;
+            g41State.wingIdx = 0;
+            g41State.wingTilt = 32;
+            g41State.stabilityCharge = 0;
+            g41State.stalls = 0;
+            g41State.step1Msg = '';
+            g41State.step1Type = '';
+            g41State.engineNeedle = 0.2;
+            g41State.engineDir = 1;
+            g41State.propAngle = 0;
+            g41State.engineHits = 0;
+            g41State.engineMisses = 0;
+            g41State.step2Msg = '';
+            g41State.step2Type = '';
+            g41State.planeY = 0.45;
+            g41State.scrollX = 0;
+            g41State.windItems = [];
+            g41State.spawnTimer3 = 0.35;
+            g41State.thermalsCaught = 0;
+            g41State.flightHits = 0;
+            g41State.step3Msg = '';
+            g41State.step3Type = '';
+            g41State.particles = [];
+        }
+
+        function spawnG41Particles(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 28 + Math.random() * 68;
+                g41State.particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 12,
+                    life: 0.5 + Math.random() * 0.45,
+                    maxLife: 0.95,
+                    color,
+                    r: 2 + Math.random() * 2.5
+                });
+            }
+        }
+
+        function updateG41FeedbackDom(id, type, html) {
+            const el = document.getElementById(id);
+            if (el && html) {
+                el.className = `g27-feedback ${type || 'info'}`;
+                el.innerHTML = html;
+            }
+        }
+
+        function startG41Loop() {
+            stopG41Timer();
+            g41State.lastTime = performance.now();
+
+            function tick(now) {
+                const box = document.getElementById('game-41-container');
+                if (!box || box.style.display === 'none') {
+                    stopG41Timer();
+                    return;
+                }
+                const dt = Math.min(0.05, (now - g41State.lastTime) / 1000);
+                g41State.lastTime = now;
+
+                updateG41Simulation(dt);
+                drawG41Canvas(now / 1000);
+
+                g41State.rafId = requestAnimationFrame(tick);
+            }
+            g41State.rafId = requestAnimationFrame(tick);
+        }
+
+        function updateG41Simulation(dt) {
+            g41State.particles = g41State.particles.filter(p => {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 45 * dt;
+                p.life -= dt;
+                return p.life > 0;
+            });
+
+            if (g41State.completed) {
+                g41State.propAngle += dt * 16;
+                g41State.scrollX = (g41State.scrollX + dt * 55) % 600;
+                return;
+            }
+
+            if (g41State.step === 1 && !g41State.transitionTimer) {
+                const wt = g41WindTests[g41State.wingIdx];
+                g41State.wingTilt = Math.max(2, Math.min(98, g41State.wingTilt + wt.drift * dt));
+                const inZone = g41State.wingTilt >= wt.targetMin && g41State.wingTilt <= wt.targetMax;
+                if (inZone) {
+                    g41State.stabilityCharge = Math.min(100, g41State.stabilityCharge + dt * 45);
+                    if (g41State.stabilityCharge >= 100) {
+                        spawnG41Particles(160, 105, '#38bdf8', 18);
+                        g41State.wingIdx++;
+                        g41State.stabilityCharge = 0;
+                        if (g41State.wingIdx >= g41WindTests.length) {
+                            g41State.step1Type = 'ok';
+                            g41State.step1Msg = '🪽 <strong>Vridbart vingsystem kalibrerat!</strong> Till skillnad från äldre pionjärer kan planet nu styras! Vidare till den lätta bensinmotorn...';
+                            updateG41FeedbackDom('g41-fb-1', 'ok', g41State.step1Msg);
+                            g41State.transitionTimer = setTimeout(() => {
+                                g41State.transitionTimer = null;
+                                g41State.step = 2;
+                                renderGame41();
+                                startG41Loop();
+                            }, 1350);
+                        } else {
+                            g41State.wingTilt = 74;
+                            g41State.step1Type = 'ok';
+                            g41State.step1Msg = `🪽 <strong>Första vindtestet klart!</strong> Nu kommer <strong>${g41WindTests[g41State.wingIdx].name}</strong>!`;
+                            renderGame41();
+                            startG41Loop();
+                        }
+                    }
+                } else if (g41State.wingTilt >= 92 || g41State.wingTilt <= 8) {
+                    g41State.stalls++;
+                    g41State.wingTilt = 52;
+                    g41State.stabilityCharge = Math.max(0, g41State.stabilityCharge - 25);
+                    spawnG41Particles(160, 105, '#ef4444', 15);
+                    g41State.step1Type = 'info';
+                    if (g41State.stalls >= 3) {
+                        g41State.wingIdx = 0;
+                        g41State.stabilityCharge = 0;
+                        g41State.stalls = 0;
+                        g41State.step1Msg = '💥 <strong>3 vingsnedställningar!</strong> Parera vindbyarna i tid så vingen stannar i den gröna lyftzonen!';
+                        renderGame41();
+                        startG41Loop();
+                    } else {
+                        g41State.step1Msg = `⚠️ <strong>Vingen tippade (${g41State.stalls}/3)!</strong> Justera med knapparna innan vingen tappar lyftkraft!`;
+                        updateG41FeedbackDom('g41-fb-1', g41State.step1Type, g41State.step1Msg);
+                    }
+                }
+            } else if (g41State.step === 2 && !g41State.transitionTimer) {
+                const speed = 1.05 + g41State.engineHits * 0.25;
+                g41State.engineNeedle += g41State.engineDir * speed * dt;
+                if (g41State.engineNeedle >= 0.96) {
+                    g41State.engineNeedle = 0.96;
+                    g41State.engineDir = -1;
+                } else if (g41State.engineNeedle <= 0.04) {
+                    g41State.engineNeedle = 0.04;
+                    g41State.engineDir = 1;
+                }
+                g41State.propAngle += dt * (4 + g41State.engineHits * 5);
+            } else if (g41State.step === 3 && !g41State.transitionTimer) {
+                g41State.propAngle += dt * 18;
+                g41State.scrollX = (g41State.scrollX + dt * 95) % 600;
+                g41State.spawnTimer3 -= dt;
+                if (g41State.spawnTimer3 <= 0 && g41State.windItems.length < 4) {
+                    g41State.spawnTimer3 = 1.05;
+                    const isGood = Math.random() < 0.62;
+                    g41State.windItems.push({
+                        x: 590,
+                        yNorm: isGood ? (0.16 + Math.random() * 0.56) : (0.18 + Math.random() * 0.68),
+                        vx: -(142 + g41State.thermalsCaught * 12),
+                        good: isGood,
+                        label: isGood ? '💨 Uppvind' : '🪨 Sanddyn / Sidvind'
+                    });
+                }
+
+                const planePxY = 30 + g41State.planeY * 145;
+                const nextItems = [];
+                for (const it of g41State.windItems) {
+                    it.x += it.vx * dt;
+                    const itPxY = 30 + it.yNorm * 145;
+                    if (it.x <= 156 && it.x >= 84 && Math.abs(itPxY - planePxY) < 26) {
+                        if (it.good) {
+                            g41State.thermalsCaught++;
+                            spawnG41Particles(124, planePxY, '#38bdf8', 16);
+                            g41State.step3Type = 'ok';
+                            g41State.step3Msg = `✈️ <strong>Kontrollerad flygning! Uppvind ${g41State.thermalsCaught}/4 fångad!</strong>`;
+                            updateG41FeedbackDom('g41-fb-3', g41State.step3Type, g41State.step3Msg);
+
+                            if (g41State.thermalsCaught >= 4) {
+                                g41State.windItems = [];
+                                g41State.completed = true;
+                                if (!state.g41Done) {
+                                    state.g41Done = true;
+                                    state.coins += 25;
+                                    saveState();
+                                    updateHudStats();
+                                    showToast('✈️ Kitty Hawk 1903 klar! +25 bonusmynt!');
+                                }
+                                renderGame41();
+                                startG41Loop();
+                                return;
+                            }
+                        } else {
+                            g41State.flightHits++;
+                            spawnG41Particles(124, planePxY, '#ef4444', 15);
+                            g41State.step3Type = 'info';
+                            if (g41State.flightHits >= 3) {
+                                g41State.thermalsCaught = 0;
+                                g41State.flightHits = 0;
+                                g41State.windItems = [];
+                                g41State.planeY = 0.45;
+                                g41State.step3Msg = '💥 <strong>3 kraschar i sidvinden!</strong> Styr flygplanet stadigt till 💨 Uppvind och undvik 🪨 Sanddyn / Sidvind!';
+                            } else {
+                                g41State.step3Msg = `⚠️ <strong>Vindstöt (${g41State.flightHits}/3)!</strong> Styr planet bort från 🪨 Sanddyn / Sidvind!`;
+                            }
+                            updateG41FeedbackDom('g41-fb-3', g41State.step3Type, g41State.step3Msg);
+                        }
+                        continue;
+                    }
+                    if (it.x > -70) nextItems.push(it);
+                }
+                g41State.windItems = nextItems;
+            }
+        }
+
+        function triggerG41EngineIgnite() {
+            if (g41State.step !== 2 || g41State.completed || g41State.transitionTimer) return;
+            const inZone = g41State.engineNeedle >= 0.36 && g41State.engineNeedle <= 0.64;
+            if (inZone) {
+                g41State.engineHits++;
+                spawnG41Particles(155, 110, '#4ade80', 16);
+                g41State.step2Type = 'ok';
+                g41State.step2Msg = `⚙️ <strong>Bensinmotorn tände rätt (${g41State.engineHits}/3)!</strong> Propellrarna snurrar starkare!`;
+                updateG41FeedbackDom('g41-fb-2', g41State.step2Type, g41State.step2Msg);
+
+                if (g41State.engineHits >= 3) {
+                    g41State.step2Msg = '🚀 <strong>12 hk lätt bensinmotor redo!</strong> Nu är det dags för 1903 års <strong>motorflygning</strong> vid Kitty Hawk!';
+                    updateG41FeedbackDom('g41-fb-2', 'ok', g41State.step2Msg);
+                    g41State.transitionTimer = setTimeout(() => {
+                        g41State.transitionTimer = null;
+                        g41State.step = 3;
+                        renderGame41();
+                        startG41Loop();
+                    }, 1350);
+                }
+            } else {
+                g41State.engineMisses++;
+                spawnG41Particles(155, 110, '#ef4444', 12);
+                g41State.step2Type = 'info';
+                if (g41State.engineMisses >= 3) {
+                    g41State.engineHits = 0;
+                    g41State.engineMisses = 0;
+                    g41State.step2Msg = '💥 <strong>3 feltändningar!</strong> Klicka precis när nålen passerar den gröna rutan!';
+                } else {
+                    g41State.step2Msg = `⚠️ <strong>Feltändning (${g41State.engineMisses}/3)!</strong> Vänta tills nålen är i grönt fält!`;
+                }
+                updateG41FeedbackDom('g41-fb-2', g41State.step2Type, g41State.step2Msg);
+            }
+        }
+
+        function drawG41WrightFlyer(ctx, x, y, tiltRad, propAngle) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(tiltRad);
+
+            // Dubbelvingar (Wright Flyer biplan)
+            ctx.fillStyle = '#f5f5f4';
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.roundRect(-34, -14, 68, 7, 3);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.roundRect(-32, 4, 64, 7, 3);
+            ctx.fill();
+            ctx.stroke();
+
+            // Stöttor mellan vingarna
+            ctx.strokeStyle = '#b45309';
+            ctx.lineWidth = 1.6;
+            [-20, 0, 20].forEach(sx => {
+                ctx.beginPath();
+                ctx.moveTo(sx, -7);
+                ctx.lineTo(sx, 4);
+                ctx.stroke();
+            });
+
+            // Främre höjdroder (typiskt för Wright Flyer)
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.beginPath();
+            ctx.moveTo(26, 2);
+            ctx.lineTo(44, -2);
+            ctx.stroke();
+            ctx.fillStyle = '#fde68a';
+            ctx.fillRect(40, -6, 10, 7);
+
+            // Pilot Orville Wright liggande på undre vingen
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.roundRect(-8, -1, 18, 5, 2);
+            ctx.fill();
+
+            // Snurrande propeller bak
+            const propH = Math.abs(Math.sin(propAngle)) * 16 + 3;
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-36, -propH);
+            ctx.lineTo(-36, propH);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawG41Canvas(t) {
+            const canvas = document.getElementById('g41-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetW = 600 * dpr;
+            const targetH = 220 * dpr;
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
+            }
+
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            const W = 600;
+            const H = 220;
+
+            if (g41State.completed) {
+                const sky = ctx.createLinearGradient(0, 0, 0, H);
+                sky.addColorStop(0, '#0284c7');
+                sky.addColorStop(0.72, '#7dd3fc');
+                sky.addColorStop(1, '#fde68a');
+                ctx.fillStyle = sky;
+                ctx.fillRect(0, 0, W, H);
+
+                // Sanddyner vid Kitty Hawk
+                ctx.fillStyle = '#d97706';
+                ctx.beginPath();
+                ctx.moveTo(0, 220);
+                ctx.quadraticCurveTo(160, 155, 340, 185);
+                ctx.quadraticCurveTo(480, 205, 600, 165);
+                ctx.lineTo(600, 220);
+                ctx.closePath();
+                ctx.fill();
+
+                const bob = Math.sin(t * 2.8) * 6;
+                drawG41WrightFlyer(ctx, 290, 102 + bob, -0.05, g41State.propAngle);
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+                ctx.beginPath();
+                ctx.roundRect(70, 14, 460, 32, 8);
+                ctx.fill();
+                ctx.fillStyle = '#fde047';
+                ctx.font = 'bold 13.5px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('KITTY HAWK 17 DEC 1903 – BRÖDERNA WRIGHTS FLYGNING', W / 2, 35);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 11.5px Inter, sans-serif';
+                ctx.fillText('Kontrollerad motorflygning tyngre än luft blev startskottet för modern luftfart!', W / 2, 206);
+            } else if (g41State.step === 1) {
+                // Steg 1: Vindtunnel & vridbart vingsystem
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#0c192c');
+                bg.addColorStop(1, '#1e293b');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Vindlinjer genom tunneln
+                ctx.strokeStyle = 'rgba(125, 211, 252, 0.25)';
+                ctx.lineWidth = 1.5;
+                for (let row = 0; row < 5; row++) {
+                    const wy = 34 + row * 38;
+                    const offset = ((t * 140 + row * 45) % 240);
+                    ctx.beginPath();
+                    ctx.moveTo(240 - offset, wy);
+                    ctx.lineTo(285 - offset, wy);
+                    ctx.stroke();
+                }
+
+                const wt = g41WindTests[Math.min(g41State.wingIdx, g41WindTests.length - 1)];
+                const tiltRad = ((g41State.wingTilt - 54) / 50) * 0.65;
+                drawG41WrightFlyer(ctx, 145, 105, tiltRad, t * 2);
+
+                ctx.fillStyle = '#7dd3fc';
+                ctx.font = 'bold 11px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(wt.name, 145, 184);
+
+                // Balansmätare till höger
+                const barX = 270;
+                const barY = 58;
+                const barW = 295;
+                const barH = 30;
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, barW, barH, 8);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(34, 197, 94, 0.36)';
+                ctx.fillRect(barX + (wt.targetMin / 100) * barW, barY + 2, ((wt.targetMax - wt.targetMin) / 100) * barW, barH - 4);
+                ctx.strokeStyle = '#4ade80';
+                ctx.strokeRect(barX + (wt.targetMin / 100) * barW, barY + 2, ((wt.targetMax - wt.targetMin) / 100) * barW, barH - 4);
+
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
+                ctx.fillRect(barX + 2, barY + 2, barW * 0.09, barH - 4);
+                ctx.fillRect(barX + barW * 0.91, barY + 2, barW * 0.09 - 2, barH - 4);
+
+                const nx = barX + (g41State.wingTilt / 100) * barW;
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(nx - 3, barY - 4, 6, barH + 8);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Vingvinkel: ${Math.round(g41State.wingTilt)}% (Håll i grön lyftzon)`, barX, 46);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.roundRect(barX, 130, barW, 22, 8);
+                ctx.fill();
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.roundRect(barX + 2, 132, Math.max(0, (barW - 4) * (g41State.stabilityCharge / 100)), 18, 6);
+                ctx.fill();
+                ctx.fillStyle = '#bae6fd';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillText(`Styrkontroll: ${Math.round(g41State.stabilityCharge)}%  •  Snedställningar: ${g41State.stalls}/3`, barX, 118);
+            } else if (g41State.step === 2) {
+                // Steg 2: Lätt bensinmotor & propellerdrift
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#131d2e');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Motorblock & propeller till vänster
+                ctx.fillStyle = '#475569';
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(65, 78, 95, 68, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Lätt bensinmotor', 112, 116);
+
+                // Snurrande propellerblad
+                ctx.save();
+                ctx.translate(198, 112);
+                ctx.rotate(g41State.propAngle);
+                ctx.fillStyle = '#f59e0b';
+                ctx.fillRect(-5, -42, 10, 84);
+                ctx.fillStyle = '#fde68a';
+                ctx.beginPath();
+                ctx.arc(0, 0, 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // Tajmingmätare till höger
+                const barX = 270;
+                const barY = 76;
+                const barW = 295;
+                const barH = 34;
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, barW, barH, 8);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(34, 197, 94, 0.42)';
+                ctx.fillRect(barX + barW * 0.36, barY + 2, barW * 0.28, barH - 4);
+                ctx.strokeStyle = '#4ade80';
+                ctx.strokeRect(barX + barW * 0.36, barY + 2, barW * 0.28, barH - 4);
+
+                const nx = barX + g41State.engineNeedle * barW;
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(nx - 4, barY - 5, 8, barH + 10);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = 'bold 11.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Klicka när tändnålen är i den gröna rutan!', barX, 62);
+                ctx.fillStyle = '#bae6fd';
+                ctx.fillText(`Motortändningar: ${g41State.engineHits}/3  •  Feltändningar: ${g41State.engineMisses}/3`, barX, 142);
+            } else if (g41State.step === 3) {
+                // Steg 3: Kontrollerad motorflygning över Kitty Hawks sanddyner
+                const sky = ctx.createLinearGradient(0, 0, 0, H);
+                sky.addColorStop(0, '#0369a1');
+                sky.addColorStop(0.76, '#7dd3fc');
+                sky.addColorStop(1, '#fcd34d');
+                ctx.fillStyle = sky;
+                ctx.fillRect(0, 0, W, H);
+
+                // Rullande sanddyner
+                ctx.fillStyle = '#d97706';
+                ctx.beginPath();
+                ctx.moveTo(0, 220);
+                for (let sx = 0; sx <= 640; sx += 40) {
+                    const dy = 186 + Math.sin((sx + g41State.scrollX) * 0.022) * 12;
+                    ctx.lineTo(sx, dy);
+                }
+                ctx.lineTo(600, 220);
+                ctx.closePath();
+                ctx.fill();
+
+                const planePxY = 30 + g41State.planeY * 145;
+                drawG41WrightFlyer(ctx, 118, planePxY, 0, g41State.propAngle);
+
+                for (const it of g41State.windItems) {
+                    const iy = 30 + it.yNorm * 145;
+                    ctx.fillStyle = it.good ? 'rgba(14, 165, 233, 0.92)' : 'rgba(220, 38, 38, 0.92)';
+                    ctx.strokeStyle = it.good ? '#bae6fd' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(it.x - 56, iy - 13, 112, 26, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(it.label, it.x, iy + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+                ctx.beginPath();
+                ctx.roundRect(14, 10, 286, 22, 6);
+                ctx.fill();
+                ctx.fillStyle = '#bae6fd';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Uppvindar: ${g41State.thermalsCaught}/4  •  Sidvindsträffar: ${g41State.flightHits}/3`, 22, 25);
+            }
+
+            for (const p of g41State.particles) {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            ctx.restore();
+        }
+
+        function renderGame41() {
+            const container = document.getElementById('game-41-container');
+            if (!container) return;
+
+            const step1Done = g41State.step > 1 || g41State.completed;
+            const step2Done = g41State.step > 2 || g41State.completed;
+            const step3Done = g41State.completed;
+
+            const compareBanner = `
+                <div class="g31-compare-grid">
+                    <div class="g31-compare-card old" style="border-left-color:#94a3b8;">
+                        <span class="g31-compare-title">🪂 Före 1903: Okontrollerat glidflyg</span>
+                        <ul class="g31-compare-list">
+                            <li>• Ingen styrning av vingarna i sidvind</li>
+                            <li>• Ångmotorer var alldeles för tunga</li>
+                            <li>• Korta hopp slutade ofta i krasch</li>
+                        </ul>
+                    </div>
+                    <div class="g31-compare-card new" style="border-left-color:#38bdf8;background:rgba(56,189,248,0.12);">
+                        <span class="g31-compare-title">✈️ 1903: Kitty Hawk (Bröderna Wright)</span>
+                        <ul class="g31-compare-list">
+                            <li>${step1Done ? '✅' : '⏳'} Vridbart vingsystem ger styrkontroll</li>
+                            <li>${step2Done ? '✅' : '⏳'} Lätt bensinmotor driver propellrarna</li>
+                            <li>${step3Done ? '✅' : '⏳'} Kontrollerad <strong>motorflygning</strong> i <strong>luftfart</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            let instructionHtml = '';
+            let controlsHtml = '';
+            let fbId = 'g41-fb-1';
+            let fbType = g41State.step1Type;
+            let fbMsg = g41State.step1Msg;
+
+            if (g41State.completed) {
+                instructionHtml = `
+                    <strong>🎉 Världens första kontrollerade motorflygning genomförd (1903)!</strong><br>
+                    <strong>Bröderna Wright</strong> kombinerade styrbara vingar med en lätt bensinmotor i sitt <strong>flygplan</strong> vid Kitty Hawk – starten för modern <strong>luftfart</strong>.
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g41-replay-btn" style="border-color:#38bdf8;">🔄 Spela om Kitty Hawk-spelet</button>
+                    </div>
+                `;
+                fbId = 'g41-fb-done';
+                fbType = 'ok';
+                fbMsg = '✅ Använd nu orden <strong>bröderna Wright, flygplan, motorflygning, 1903</strong> och <strong>luftfart</strong> i svarsrutan nedan!';
+            } else if (g41State.step === 1) {
+                const wt = g41WindTests[Math.min(g41State.wingIdx, g41WindTests.length - 1)];
+                instructionHtml = `
+                    <strong>Steg 1/3 – Vridbart vingsystem i vindtunneln (${wt.name}):</strong><br>
+                    Parera vinden med knapparna så att vingvinkeln hålls inne i den <strong>gröna lyftzonen</strong> utan att planet snedställer!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g41-wing-left" style="border-color:#38bdf8;">⬅️ Vrid ner (-14%)</button>
+                        <button type="button" class="g27-btn" id="g41-wing-right" style="border-color:#38bdf8;">➡️ Vrid upp (+14%)</button>
+                    </div>
+                `;
+                fbId = 'g41-fb-1';
+                fbType = g41State.step1Type || 'info';
+                fbMsg = g41State.step1Msg || '🪽 Håll vingarna i grön zon för kontrollerad lyftkraft!';
+            } else if (g41State.step === 2) {
+                instructionHtml = `
+                    <strong>Steg 2/3 – Starta den lätta bensinmotorn:</strong><br>
+                    Klicka på tändningsknappen (eller i canvasen) precis när den blå visaren passerar det <strong>gröna fältet</strong> (3 träffar krävs)!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g41-ignite-btn" style="border-color:#38bdf8;">⚙️ Tänd motor & koppla propeller!</button>
+                    </div>
+                `;
+                fbId = 'g41-fb-2';
+                fbType = g41State.step2Type || 'info';
+                fbMsg = g41State.step2Msg || '⚙️ Pricka den gröna rutan 3 gånger för full motorstyrka!';
+            } else {
+                instructionHtml = `
+                    <strong>Steg 3/3 – Kontrollerad motorflygning vid Kitty Hawk (1903):</strong><br>
+                    För musen/fingret upp och ner (eller använd knapparna) för att styra <strong>flygplanet</strong> genom 4 blå <strong>💨 Uppvindar</strong> och undvika <strong>🪨 Sanddyn / Sidvind</strong>!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g41-plane-up" style="border-color:#38bdf8;">⬆️ Stig uppåt</button>
+                        <button type="button" class="g27-btn" id="g41-plane-down" style="border-color:#38bdf8;">⬇️ Dyk nedåt</button>
+                    </div>
+                `;
+                fbId = 'g41-fb-3';
+                fbType = g41State.step3Type || 'info';
+                fbMsg = g41State.step3Msg || '✈️ Fånga 4 uppvindar över Kitty Hawks sanddyner!';
+            }
+
+            container.innerHTML = `
+                <div class="g27-header">
+                    <span class="g27-title">✈️ KITTY HAWK 1903: BRÖDERNA WRIGHTS MOTORFLYGNING</span>
+                    <span class="g27-badge">${g41State.completed ? '✅ Klar (+25 🪙)' : `Steg ${g41State.step}/3`}</span>
+                </div>
+                ${compareBanner}
+                <div class="g27-instruction">${instructionHtml}</div>
+                <div class="g41-canvas-wrap">
+                    <canvas id="g41-canvas" width="600" height="220"></canvas>
+                </div>
+                ${controlsHtml}
+                <div class="g27-feedback ${fbType}" id="${fbId}">${fbMsg}</div>
+            `;
+
+            bindGame41Events();
+            drawG41Canvas(performance.now() / 1000);
+        }
+
+        function bindGame41Events() {
+            const container = document.getElementById('game-41-container');
+            if (!container) return;
+
+            const canvas = document.getElementById('g41-canvas');
+            if (canvas) {
+                const steerPlane = (clientY) => {
+                    if (g41State.step !== 3 || g41State.completed) return;
+                    const rect = canvas.getBoundingClientRect();
+                    if (!rect.height) return;
+                    const rel = ((clientY - rect.top) / rect.height) * 220;
+                    g41State.planeY = Math.max(0.08, Math.min(0.86, (rel - 30) / 145));
+                };
+                canvas.addEventListener('pointermove', (e) => steerPlane(e.clientY));
+                canvas.addEventListener('pointerdown', (e) => {
+                    if (g41State.completed) return;
+                    if (g41State.step === 2) {
+                        triggerG41EngineIgnite();
+                    } else if (g41State.step === 3) {
+                        steerPlane(e.clientY);
+                    }
+                });
+            }
+
+            const wingLeft = document.getElementById('g41-wing-left');
+            if (wingLeft) {
+                wingLeft.addEventListener('click', () => {
+                    if (g41State.step !== 1 || g41State.completed || g41State.transitionTimer) return;
+                    g41State.wingTilt = Math.max(2, g41State.wingTilt - 14);
+                });
+            }
+
+            const wingRight = document.getElementById('g41-wing-right');
+            if (wingRight) {
+                wingRight.addEventListener('click', () => {
+                    if (g41State.step !== 1 || g41State.completed || g41State.transitionTimer) return;
+                    g41State.wingTilt = Math.min(98, g41State.wingTilt + 14);
+                });
+            }
+
+            const igniteBtn = document.getElementById('g41-ignite-btn');
+            if (igniteBtn) {
+                igniteBtn.addEventListener('click', triggerG41EngineIgnite);
+            }
+
+            const planeUp = document.getElementById('g41-plane-up');
+            if (planeUp) {
+                planeUp.addEventListener('click', () => {
+                    if (g41State.step !== 3 || g41State.completed) return;
+                    g41State.planeY = Math.max(0.08, g41State.planeY - 0.16);
+                });
+            }
+
+            const planeDown = document.getElementById('g41-plane-down');
+            if (planeDown) {
+                planeDown.addEventListener('click', () => {
+                    if (g41State.step !== 3 || g41State.completed) return;
+                    g41State.planeY = Math.min(0.86, g41State.planeY + 0.16);
+                });
+            }
+
+            const replayBtn = document.getElementById('g41-replay-btn');
+            if (replayBtn) {
+                replayBtn.addEventListener('click', () => {
+                    resetG41Progress();
+                    renderGame41();
+                    startG41Loop();
+                });
+            }
+        }
+
         function openQuestionModal(city) {
             currentModalCity = city;
             bgBlurred = false;
@@ -12794,6 +13606,16 @@
                 g40Box.style.display = 'none';
             }
 
+            const g41Box = document.getElementById('game-41-container');
+            stopG41Timer();
+            if (city.id === 41 && g41Box) {
+                g41Box.style.display = 'block';
+                renderGame41();
+                startG41Loop();
+            } else if (g41Box) {
+                g41Box.style.display = 'none';
+            }
+
             document.getElementById('modal-question').textContent = city.question;
             document.getElementById('answer-input').value = '';
             const fb = document.getElementById('feedback-area');
@@ -12854,6 +13676,7 @@
             stopG38Timer();
             stopG39Timer();
             stopG40Timer();
+            stopG41Timer();
             document.getElementById('question-modal').classList.remove('open');
         });
 
