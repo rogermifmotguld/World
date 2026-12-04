@@ -2328,6 +2328,40 @@
             cursor: pointer;
             touch-action: manipulation;
         }
+
+        /* =====================================================================
+           INBÄDDAT MINISPEL FÖR FRÅGA 48: NORRKÖPING – SVERIGES MANCHESTER
+           Med utvecklad HTML5 Canvas 2D-grafik
+           ===================================================================== */
+        #game-48-container {
+            display: none;
+            background: linear-gradient(160deg, rgba(17, 36, 52, 0.98), rgba(15, 23, 42, 0.99));
+            border: 1px solid rgba(56, 189, 248, 0.56);
+            border-left: 4px solid #38bdf8;
+            border-radius: 14px;
+            padding: 14px 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+        }
+
+        .g48-canvas-wrap {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            background: #0a1929;
+            margin-bottom: 9px;
+            box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.16);
+        }
+
+        #g48-canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 600 / 220;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
     </style>
 </head>
 <body>
@@ -2490,6 +2524,9 @@
 
             <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 47 (Göteborg – Emigrationen till Amerika & SKF-kullagret) -->
             <div id="game-47-container" aria-label="Interaktivt minispel för fråga 47"></div>
+
+            <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 48 (Norrköping – Sveriges Manchester vid Motala ström) -->
+            <div id="game-48-container" aria-label="Interaktivt minispel för fråga 48"></div>
 
             <!-- Själva frågan -->
             <div class="question-box">
@@ -4627,7 +4664,8 @@
             g44Done: false,
             g45Done: false,
             g46Done: false,
-            g47Done: false
+            g47Done: false,
+            g48Done: false
         };
 
         let state = { ...defaultState };
@@ -18062,6 +18100,723 @@
             }
         }
 
+        // =========================================================================
+        // MINISPEL FÖR FRÅGA 48 (NORRKÖPING: SVERIGES MANCHESTER VID MOTALA STRÖM)
+        // =========================================================================
+        const g48State = {
+            step: 1,
+            completed: false,
+            rafId: null,
+            transitionTimer: null,
+            lastTime: 0,
+            // Steg 1: Tämja Motala ströms vattenkraft
+            flowNeedle: 0.16,
+            flowDir: 1,
+            turbinesLocked: 0,
+            flowMisses: 0,
+            step1Msg: '',
+            step1Type: '',
+            // Steg 2: Forsla bomull och ull till fabrikerna längs strömmen
+            bargeY: 0.5,
+            riverItems: [],
+            spawnTimer2: 0.35,
+            cottonDelivered: 0,
+            logHits: 0,
+            step2Msg: '',
+            step2Type: '',
+            // Steg 3: Textilindustrins vävstolar i fabrikerna
+            activeLoom: 1,
+            weftItems: [],
+            spawnTimer3: 0.35,
+            clothWoven: 0,
+            threadBreaks: 0,
+            step3Msg: '',
+            step3Type: '',
+            // Slutscen
+            scenePhase: 0,
+            particles: []
+        };
+
+        function stopG48Timer() {
+            if (g48State.rafId !== null) {
+                cancelAnimationFrame(g48State.rafId);
+                g48State.rafId = null;
+            }
+            if (g48State.transitionTimer !== null) {
+                clearTimeout(g48State.transitionTimer);
+                g48State.transitionTimer = null;
+            }
+        }
+
+        function resetG48Progress() {
+            stopG48Timer();
+            g48State.step = 1;
+            g48State.completed = false;
+            g48State.flowNeedle = 0.16;
+            g48State.flowDir = 1;
+            g48State.turbinesLocked = 0;
+            g48State.flowMisses = 0;
+            g48State.step1Msg = '';
+            g48State.step1Type = '';
+            g48State.bargeY = 0.5;
+            g48State.riverItems = [];
+            g48State.spawnTimer2 = 0.35;
+            g48State.cottonDelivered = 0;
+            g48State.logHits = 0;
+            g48State.step2Msg = '';
+            g48State.step2Type = '';
+            g48State.activeLoom = 1;
+            g48State.weftItems = [];
+            g48State.spawnTimer3 = 0.35;
+            g48State.clothWoven = 0;
+            g48State.threadBreaks = 0;
+            g48State.step3Msg = '';
+            g48State.step3Type = '';
+            g48State.scenePhase = 0;
+            g48State.particles = [];
+        }
+
+        function spawnG48Particles(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 28 + Math.random() * 72;
+                g48State.particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 14,
+                    life: 0.48 + Math.random() * 0.42,
+                    maxLife: 0.9,
+                    color,
+                    r: 2 + Math.random() * 2.5
+                });
+            }
+        }
+
+        function updateG48FeedbackDom(id, type, html) {
+            const el = document.getElementById(id);
+            if (el && html) {
+                el.className = `g27-feedback ${type || 'info'}`;
+                el.innerHTML = html;
+            }
+        }
+
+        function startG48Loop() {
+            stopG48Timer();
+            g48State.lastTime = performance.now();
+
+            function tick(now) {
+                const box = document.getElementById('game-48-container');
+                if (!box || box.style.display === 'none') {
+                    stopG48Timer();
+                    return;
+                }
+                const dt = Math.min(0.05, (now - g48State.lastTime) / 1000);
+                g48State.lastTime = now;
+
+                updateG48Simulation(dt);
+                drawG48Canvas(now / 1000);
+
+                g48State.rafId = requestAnimationFrame(tick);
+            }
+            g48State.rafId = requestAnimationFrame(tick);
+        }
+
+        function updateG48Simulation(dt) {
+            g48State.particles = g48State.particles.filter(p => {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 50 * dt;
+                p.life -= dt;
+                return p.life > 0;
+            });
+
+            if (g48State.completed) {
+                g48State.scenePhase = (g48State.scenePhase + dt * 58) % 660;
+                return;
+            }
+
+            if (g48State.step === 1 && !g48State.transitionTimer) {
+                const spd = 1.08 + g48State.turbinesLocked * 0.25;
+                g48State.flowNeedle += g48State.flowDir * spd * dt;
+                if (g48State.flowNeedle >= 0.96) {
+                    g48State.flowNeedle = 0.96;
+                    g48State.flowDir = -1;
+                } else if (g48State.flowNeedle <= 0.04) {
+                    g48State.flowNeedle = 0.04;
+                    g48State.flowDir = 1;
+                }
+            } else if (g48State.step === 2 && !g48State.transitionTimer) {
+                g48State.spawnTimer2 -= dt;
+                if (g48State.spawnTimer2 <= 0 && g48State.riverItems.length < 4) {
+                    g48State.spawnTimer2 = 1.0;
+                    const isGood = Math.random() < 0.65;
+                    g48State.riverItems.push({
+                        x: 590,
+                        yNorm: 0.16 + Math.random() * 0.68,
+                        vx: -(134 + g48State.cottonDelivered * 12),
+                        good: isGood,
+                        label: isGood ? '☁️ Bomull & ull' : '🪵 Fors & timmer'
+                    });
+                }
+
+                const bargePxY = 34 + g48State.bargeY * 144;
+                const nextRiver = [];
+                for (const it of g48State.riverItems) {
+                    it.x += it.vx * dt;
+                    const itPxY = 34 + it.yNorm * 144;
+                    if (it.x <= 156 && it.x >= 84 && Math.abs(itPxY - bargePxY) < 26) {
+                        if (it.good) {
+                            g48State.cottonDelivered++;
+                            spawnG48Particles(124, bargePxY, '#38bdf8', 15);
+                            g48State.step2Type = 'ok';
+                            g48State.step2Msg = `☁️ <strong>Bomull och ull levererad till fabrikerna vid Motala ström (${g48State.cottonDelivered}/4)!</strong>`;
+                            updateG48FeedbackDom('g48-fb-2', g48State.step2Type, g48State.step2Msg);
+
+                            if (g48State.cottonDelivered >= 4) {
+                                g48State.riverItems = [];
+                                g48State.step2Msg = '🏭 <strong>Fabrikerna är fyllda med rå bomull!</strong> Nu driver vattenkraften tusentals vävstolar i <strong>textilindustrin</strong>!';
+                                updateG48FeedbackDom('g48-fb-2', 'ok', g48State.step2Msg);
+                                g48State.transitionTimer = setTimeout(() => {
+                                    g48State.transitionTimer = null;
+                                    g48State.step = 3;
+                                    renderGame48();
+                                    startG48Loop();
+                                }, 1350);
+                                return;
+                            }
+                        } else {
+                            g48State.logHits++;
+                            spawnG48Particles(124, bargePxY, '#ef4444', 14);
+                            g48State.step2Type = 'info';
+                            if (g48State.logHits >= 3) {
+                                g48State.cottonDelivered = 0;
+                                g48State.logHits = 0;
+                                g48State.riverItems = [];
+                                g48State.step2Msg = '🪵 <strong>3 grundstötningar i Motala ström!</strong> Styr pråmen till ☁️ Bomull & ull och undvik rött timmer!';
+                            } else {
+                                g48State.step2Msg = `🪵 <strong>Fors & timmer (${g48State.logHits}/3)!</strong> Styr lastpråmen mot bomullen!`;
+                            }
+                            updateG48FeedbackDom('g48-fb-2', g48State.step2Type, g48State.step2Msg);
+                        }
+                        continue;
+                    }
+                    if (it.x > -70) nextRiver.push(it);
+                }
+                g48State.riverItems = nextRiver;
+            } else if (g48State.step === 3 && !g48State.transitionTimer) {
+                g48State.spawnTimer3 -= dt;
+                if (g48State.spawnTimer3 <= 0 && g48State.weftItems.length < 3) {
+                    g48State.spawnTimer3 = 1.06;
+                    const isGood = Math.random() < 0.68;
+                    g48State.weftItems.push({
+                        lane: Math.floor(Math.random() * 3),
+                        x: 28,
+                        vx: 124 + g48State.clothWoven * 12,
+                        good: isGood,
+                        label: isGood ? '🧵 Bomullstyg' : '✂️ Avsliten tråd'
+                    });
+                }
+
+                const nextWeft = [];
+                for (const wf of g48State.weftItems) {
+                    wf.x += wf.vx * dt;
+                    if (wf.x >= 445) {
+                        if (wf.lane === g48State.activeLoom) {
+                            if (wf.good) {
+                                g48State.clothWoven++;
+                                spawnG48Particles(460, 52 + wf.lane * 56, '#38bdf8', 16);
+                                g48State.step3Type = 'ok';
+                                g48State.step3Msg = `🏭 <strong>Tyg vävt i Norrköpings textilfabriker (${g48State.clothWoven}/4)!</strong>`;
+                                updateG48FeedbackDom('g48-fb-3', g48State.step3Type, g48State.step3Msg);
+
+                                if (g48State.clothWoven >= 4) {
+                                    g48State.weftItems = [];
+                                    g48State.completed = true;
+                                    if (!state.g48Done) {
+                                        state.g48Done = true;
+                                        state.coins += 25;
+                                        saveState();
+                                        updateHudStats();
+                                        showToast('🏭 Norrköping – Sveriges Manchester klar! +25 bonusmynt!');
+                                    }
+                                    renderGame48();
+                                    startG48Loop();
+                                    return;
+                                }
+                            } else {
+                                g48State.threadBreaks++;
+                                g48State.clothWoven = Math.max(0, g48State.clothWoven - 1);
+                                spawnG48Particles(460, 52 + wf.lane * 56, '#ef4444', 14);
+                                g48State.step3Type = 'info';
+                                if (g48State.threadBreaks >= 3) {
+                                    g48State.clothWoven = 0;
+                                    g48State.threadBreaks = 0;
+                                    g48State.weftItems = [];
+                                    g48State.step3Msg = '✂️ <strong>3 trådstopp i vävstolarna!</strong> Koppla bara drivremmen till 🧵 Bomullstyg!';
+                                } else {
+                                    g48State.step3Msg = `✂️ <strong>Avsliten tråd (${g48State.threadBreaks}/3)!</strong> Flytta drivremmen bort från röda fel!`;
+                                }
+                                updateG48FeedbackDom('g48-fb-3', g48State.step3Type, g48State.step3Msg);
+                            }
+                        }
+                        continue;
+                    }
+                    nextWeft.push(wf);
+                }
+                g48State.weftItems = nextWeft;
+            }
+        }
+
+        function triggerG48Turbine() {
+            if (g48State.step !== 1 || g48State.completed || g48State.transitionTimer) return;
+            const inZone = g48State.flowNeedle >= 0.36 && g48State.flowNeedle <= 0.64;
+            if (inZone) {
+                g48State.turbinesLocked++;
+                spawnG48Particles(135, 114, '#38bdf8', 18);
+                g48State.step1Type = 'ok';
+                g48State.step1Msg = `🌊 <strong>Vattenkraft från Motala ström kopplad till fabrik (${g48State.turbinesLocked}/3)!</strong>`;
+                updateG48FeedbackDom('g48-fb-1', g48State.step1Type, g48State.step1Msg);
+
+                if (g48State.turbinesLocked >= 3) {
+                    g48State.step1Msg = '⚡ <strong>Motala ströms vattenkraft driver nu fabrikerna!</strong> Dags att föra fram <strong>bomull</strong> och ull!';
+                    updateG48FeedbackDom('g48-fb-1', 'ok', g48State.step1Msg);
+                    g48State.transitionTimer = setTimeout(() => {
+                        g48State.transitionTimer = null;
+                        g48State.step = 2;
+                        renderGame48();
+                        startG48Loop();
+                    }, 1350);
+                }
+            } else {
+                g48State.flowMisses++;
+                spawnG48Particles(135, 114, '#ef4444', 12);
+                g48State.step1Type = 'info';
+                if (g48State.flowMisses >= 3) {
+                    g48State.turbinesLocked = 0;
+                    g48State.flowMisses = 0;
+                    g48State.step1Msg = '🌊 <strong>3 översvämningar i dammluckan!</strong> Klicka exakt när visaren når det gröna fältet!';
+                } else {
+                    g48State.step1Msg = `⚠️ <strong>Fel vattentryck (${g48State.flowMisses}/3)!</strong> Vänta tills visaren är i grönt fält!`;
+                }
+                updateG48FeedbackDom('g48-fb-1', g48State.step1Type, g48State.step1Msg);
+            }
+        }
+
+        function drawG48Canvas(t) {
+            const canvas = document.getElementById('g48-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetW = 600 * dpr;
+            const targetH = 220 * dpr;
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
+            }
+
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            const W = 600;
+            const H = 220;
+
+            if (g48State.completed) {
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#0f172a');
+                bg.addColorStop(0.68, '#16354d');
+                bg.addColorStop(1, '#0a1929');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Motala ström med vattenfall
+                ctx.fillStyle = '#0284c7';
+                ctx.fillRect(0, 152, W, 38);
+                ctx.fillStyle = '#7dd3fc';
+                for (let w = 0; w < 6; w++) {
+                    const wx = ((w * 110) + g48State.scenePhase) % (W + 40) - 20;
+                    ctx.fillRect(wx, 162 + (w % 2) * 8, 28, 4);
+                }
+
+                // Gul tegelfabrik (Industrilandskapet) & snurrande vattenhjul
+                ctx.fillStyle = '#d97706';
+                ctx.fillRect(210, 74, 210, 82);
+                ctx.fillStyle = '#fef3c7';
+                for (let row = 0; row < 2; row++) {
+                    for (let col = 0; col < 5; col++) {
+                        ctx.fillRect(230 + col * 36, 88 + row * 28, 18, 16);
+                    }
+                }
+
+                ctx.save();
+                ctx.translate(155, 134);
+                ctx.rotate(t * 2.4);
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(0, 0, 28, 0, Math.PI * 2);
+                ctx.stroke();
+                for (let s = 0; s < 6; s++) {
+                    const a = (s * Math.PI) / 3;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(Math.cos(a) * 28, Math.sin(a) * 28);
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                ctx.fillStyle = '#7dd3fc';
+                ctx.font = 'bold 14px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('NORRKÖPING 1800-TAL: SVERIGES MANCHESTER', W / 2, 34);
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Motala ströms vattenkraft drev stora bomulls- och yllefabriker!', W / 2, 206);
+            } else if (g48State.step === 1) {
+                // Steg 1: Motala ströms vattenfall & vattenhjul
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#0f172a');
+                bg.addColorStop(1, '#1e293b');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Animerat vattenhjul till vänster
+                ctx.save();
+                ctx.translate(135, 110);
+                ctx.rotate(t * 2.2);
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.arc(0, 0, 44, 0, Math.PI * 2);
+                ctx.stroke();
+                for (let s = 0; s < 8; s++) {
+                    const ang = (s * Math.PI) / 4;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(Math.cos(ang) * 44, Math.sin(ang) * 44);
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                ctx.fillStyle = '#7dd3fc';
+                ctx.font = 'bold 11px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Motala ströms vattenkraft', 135, 186);
+
+                // Flödesmätare till höger
+                const barX = 270;
+                const barY = 76;
+                const barW = 295;
+                const barH = 34;
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, barW, barH, 8);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(34, 197, 94, 0.42)';
+                ctx.fillRect(barX + barW * 0.36, barY + 2, barW * 0.28, barH - 4);
+                ctx.strokeStyle = '#4ade80';
+                ctx.strokeRect(barX + barW * 0.36, barY + 2, barW * 0.28, barH - 4);
+
+                const nx = barX + g48State.flowNeedle * barW;
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(nx - 4, barY - 5, 8, barH + 10);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = 'bold 11.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Koppla på vattenkraften i grönt fält!', barX, 62);
+                ctx.fillStyle = '#bae6fd';
+                ctx.fillText(`Turbiner igång: ${g48State.turbinesLocked}/3  •  Översvämningar: ${g48State.flowMisses}/3`, barX, 142);
+            } else if (g48State.step === 2) {
+                // Steg 2: Forsla bomull & ull till fabrikerna längs Motala ström
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#0b2239');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                const bargePxY = 34 + g48State.bargeY * 144;
+                ctx.fillStyle = '#0284c7';
+                ctx.strokeStyle = '#bae6fd';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(76, bargePxY - 14, 92, 28, 8);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('⛵ RÅVARUPRÅM', 122, bargePxY + 4);
+
+                for (const it of g48State.riverItems) {
+                    const iy = 34 + it.yNorm * 144;
+                    ctx.fillStyle = it.good ? 'rgba(2, 132, 199, 0.94)' : 'rgba(220, 38, 38, 0.94)';
+                    ctx.strokeStyle = it.good ? '#bae6fd' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(it.x - 52, iy - 13, 104, 26, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.fillText(it.label, it.x, iy + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(14, 10, 315, 22, 6);
+                ctx.fill();
+                ctx.fillStyle = '#7dd3fc';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Bomull till fabrikerna: ${g48State.cottonDelivered}/4  •  Timmer/fors: ${g48State.logHits}/3`, 22, 25);
+            } else if (g48State.step === 3) {
+                // Steg 3: Textilindustrins vävstolar i fabrikerna
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#0a1929');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                for (let lane = 0; lane < 3; lane++) {
+                    const ly = 30 + lane * 56;
+                    const active = g48State.activeLoom === lane;
+                    ctx.fillStyle = active ? 'rgba(56, 189, 248, 0.16)' : 'rgba(30, 41, 59, 0.55)';
+                    ctx.strokeStyle = active ? '#38bdf8' : 'rgba(148, 163, 184, 0.25)';
+                    ctx.lineWidth = active ? 2 : 1;
+                    ctx.beginPath();
+                    ctx.roundRect(14, ly, W - 28, 46, 9);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    if (active) {
+                        ctx.fillStyle = 'rgba(56, 189, 248, 0.32)';
+                        ctx.strokeStyle = '#bae6fd';
+                        ctx.beginPath();
+                        ctx.roundRect(445, ly + 5, 134, 36, 8);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = '#fff';
+                        ctx.font = 'bold 10.5px Inter, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('🏭 TEXTILFABRIK', 512, ly + 27);
+                    }
+                }
+
+                for (const wf of g48State.weftItems) {
+                    const wy = 53 + wf.lane * 56;
+                    ctx.fillStyle = wf.good ? 'rgba(2, 132, 199, 0.94)' : 'rgba(220, 38, 38, 0.94)';
+                    ctx.strokeStyle = wf.good ? '#bae6fd' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(wf.x - 56, wy - 13, 112, 26, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(wf.label, wf.x, wy + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(14, 6, 305, 20, 6);
+                ctx.fill();
+                ctx.fillStyle = '#7dd3fc';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Vävt tyg: ${g48State.clothWoven}/4  •  Trådstopp: ${g48State.threadBreaks}/3`, 22, 20);
+            }
+
+            for (const p of g48State.particles) {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            ctx.restore();
+        }
+
+        function renderGame48() {
+            const container = document.getElementById('game-48-container');
+            if (!container) return;
+
+            const step1Done = g48State.step > 1 || g48State.completed;
+            const step2Done = g48State.step > 2 || g48State.completed;
+            const step3Done = g48State.completed;
+
+            const compareBanner = `
+                <div class="g31-compare-grid">
+                    <div class="g31-compare-card old" style="border-left-color:#94a3b8;">
+                        <span class="g31-compare-title">🧶 Före fabrikerna: Hantverk i stugor</span>
+                        <ul class="g31-compare-list">
+                            <li>• Handdrivna spinnrockar & vävstolar</li>
+                            <li>• Liten produktion utan gemensam kraftkälla</li>
+                            <li>• Spridd tillverkning ute på landsbygden</li>
+                        </ul>
+                    </div>
+                    <div class="g31-compare-card new" style="border-left-color:#38bdf8;background:rgba(56,189,248,0.12);">
+                        <span class="g31-compare-title">🌊🏭 Norrköping: Sveriges Manchester</span>
+                        <ul class="g31-compare-list">
+                            <li>${step1Done ? '✅' : '⏳'} <strong>Motala ström</strong> ger kraftfull <strong>vattenkraft</strong></li>
+                            <li>${step2Done ? '✅' : '⏳'} <strong>Bomull</strong> och ull förs till stora <strong>fabriker</strong></li>
+                            <li>${step3Done ? '✅' : '⏳'} Storskalig <strong>textilindustri</strong> med tusentals arbetare</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            let instructionHtml = '';
+            let controlsHtml = '';
+            let fbId = 'g48-fb-1';
+            let fbType = g48State.step1Type;
+            let fbMsg = g48State.step1Msg;
+
+            if (g48State.completed) {
+                instructionHtml = `
+                    <strong>🎉 Norrköping – "Sveriges Manchester" vid Motala ström!</strong><br>
+                    <strong>Vattenkraften</strong> från <strong>Motala ström</strong> drev stora <strong>fabriker</strong> inom <strong>textilindustrin</strong> där tusentals arbetare spann och vävde <strong>bomull</strong> och ylle.
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g48-replay-btn" style="border-color:#38bdf8;">🔄 Spela om Norrköping-spelet</button>
+                    </div>
+                `;
+                fbId = 'g48-fb-done';
+                fbType = 'ok';
+                fbMsg = '✅ Använd nu orden <strong>textilindustri, Motala ström, vattenkraft, fabriker</strong> och <strong>bomull</strong> i svarsrutan nedan!';
+            } else if (g48State.step === 1) {
+                instructionHtml = `
+                    <strong>Steg 1/3 – Tämj Motala ströms vattenkraft:</strong><br>
+                    Klicka på knappen (eller i canvasen) precis när visaren står i det <strong>gröna fältet</strong> för att koppla in 3 turbiner med <strong>vattenkraft</strong>!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g48-turbine-btn" style="border-color:#38bdf8;">🌊 Koppla på vattenkraft!</button>
+                    </div>
+                `;
+                fbId = 'g48-fb-1';
+                fbType = g48State.step1Type || 'info';
+                fbMsg = g48State.step1Msg || '🌊 Pricka det gröna fältet 3 gånger för att driva vattenhjulen!';
+            } else if (g48State.step === 2) {
+                instructionHtml = `
+                    <strong>Steg 2/3 – Bomull och ull till fabrikerna:</strong><br>
+                    För musen/fingret upp och ner (eller använd knapparna) för att styra pråmen till 4 <strong>☁️ Bomull & ull</strong> och undvik <strong>🪵 Fors & timmer</strong>!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g48-barge-up" style="border-color:#38bdf8;">⬆️ Styr uppåt</button>
+                        <button type="button" class="g27-btn" id="g48-barge-down" style="border-color:#38bdf8;">⬇️ Styr nedåt</button>
+                    </div>
+                `;
+                fbId = 'g48-fb-2';
+                fbType = g48State.step2Type || 'info';
+                fbMsg = g48State.step2Msg || '⛵ Leverera råvaror till Norrköpings textilfabriker!';
+            } else {
+                instructionHtml = `
+                    <strong>Steg 3/3 – Driv textilindustrins vävstolar:</strong><br>
+                    Klicka på en vävstolsbana (eller knapparna) för att väva 4 <strong>🧵 Bomullstyg</strong> i fabrikerna och undvik <strong>✂️ Avsliten tråd</strong>!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" data-g48-loom="0" style="border-color:#38bdf8;">⬆️ Vävstol 1</button>
+                        <button type="button" class="g27-btn" data-g48-loom="1" style="border-color:#38bdf8;">➡️ Vävstol 2</button>
+                        <button type="button" class="g27-btn" data-g48-loom="2" style="border-color:#38bdf8;">⬇️ Vävstol 3</button>
+                    </div>
+                `;
+                fbId = 'g48-fb-3';
+                fbType = g48State.step3Type || 'info';
+                fbMsg = g48State.step3Msg || '🏭 Styr drivremmen till rätt vävstol i textilfabriken!';
+            }
+
+            container.innerHTML = `
+                <div class="g27-header">
+                    <span class="g27-title">🌊 NORRKÖPING: SVERIGES MANCHESTER VID MOTALA STRÖM</span>
+                    <span class="g27-badge">${g48State.completed ? '✅ Klar (+25 🪙)' : `Steg ${g48State.step}/3`}</span>
+                </div>
+                ${compareBanner}
+                <div class="g27-instruction">${instructionHtml}</div>
+                <div class="g48-canvas-wrap">
+                    <canvas id="g48-canvas" width="600" height="220"></canvas>
+                </div>
+                ${controlsHtml}
+                <div class="g27-feedback ${fbType}" id="${fbId}">${fbMsg}</div>
+            `;
+
+            bindGame48Events();
+            drawG48Canvas(performance.now() / 1000);
+        }
+
+        function bindGame48Events() {
+            const container = document.getElementById('game-48-container');
+            if (!container) return;
+
+            const canvas = document.getElementById('g48-canvas');
+            if (canvas) {
+                const steerBarge = (clientY) => {
+                    if (g48State.step !== 2 || g48State.completed) return;
+                    const rect = canvas.getBoundingClientRect();
+                    if (!rect.height) return;
+                    const relY = ((clientY - rect.top) / rect.height) * 220;
+                    g48State.bargeY = Math.max(0.08, Math.min(0.9, (relY - 34) / 144));
+                };
+                canvas.addEventListener('pointermove', (e) => steerBarge(e.clientY));
+                canvas.addEventListener('pointerdown', (e) => {
+                    if (g48State.completed) return;
+                    if (g48State.step === 1) {
+                        triggerG48Turbine();
+                    } else if (g48State.step === 2) {
+                        steerBarge(e.clientY);
+                    } else if (g48State.step === 3) {
+                        const rect = canvas.getBoundingClientRect();
+                        const relY = rect.height ? ((e.clientY - rect.top) / rect.height) * 220 : 110;
+                        if (relY < 80) g48State.activeLoom = 0;
+                        else if (relY < 138) g48State.activeLoom = 1;
+                        else g48State.activeLoom = 2;
+                    }
+                });
+            }
+
+            const turbineBtn = document.getElementById('g48-turbine-btn');
+            if (turbineBtn) {
+                turbineBtn.addEventListener('click', triggerG48Turbine);
+            }
+
+            const bargeUp = document.getElementById('g48-barge-up');
+            if (bargeUp) {
+                bargeUp.addEventListener('click', () => {
+                    if (g48State.step !== 2 || g48State.completed) return;
+                    g48State.bargeY = Math.max(0.08, g48State.bargeY - 0.16);
+                });
+            }
+
+            const bargeDown = document.getElementById('g48-barge-down');
+            if (bargeDown) {
+                bargeDown.addEventListener('click', () => {
+                    if (g48State.step !== 2 || g48State.completed) return;
+                    g48State.bargeY = Math.min(0.9, g48State.bargeY + 0.16);
+                });
+            }
+
+            container.querySelectorAll('[data-g48-loom]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    g48State.activeLoom = Number(btn.getAttribute('data-g48-loom'));
+                });
+            });
+
+            const replayBtn = document.getElementById('g48-replay-btn');
+            if (replayBtn) {
+                replayBtn.addEventListener('click', () => {
+                    resetG48Progress();
+                    renderGame48();
+                    startG48Loop();
+                });
+            }
+        }
+
         function openQuestionModal(city) {
             currentModalCity = city;
             bgBlurred = false;
@@ -18272,6 +19027,16 @@
                 g47Box.style.display = 'none';
             }
 
+            const g48Box = document.getElementById('game-48-container');
+            stopG48Timer();
+            if (city.id === 48 && g48Box) {
+                g48Box.style.display = 'block';
+                renderGame48();
+                startG48Loop();
+            } else if (g48Box) {
+                g48Box.style.display = 'none';
+            }
+
             document.getElementById('modal-question').textContent = city.question;
             document.getElementById('answer-input').value = '';
             const fb = document.getElementById('feedback-area');
@@ -18339,6 +19104,7 @@
             stopG45Timer();
             stopG46Timer();
             stopG47Timer();
+            stopG48Timer();
             document.getElementById('question-modal').classList.remove('open');
         });
 
