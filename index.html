@@ -1710,6 +1710,141 @@
         @media (max-width: 640px) {
             .g32-branch-grid { grid-template-columns: 1fr; }
         }
+
+        /* =====================================================================
+           INBÄDDAT MINISPEL FÖR FRÅGA 33: LUDDITER & MASKINKROSSARE (1811)
+           ===================================================================== */
+        #game-33-container {
+            display: none;
+            background: linear-gradient(160deg, rgba(35, 19, 25, 0.98), rgba(15, 23, 42, 0.99));
+            border: 1px solid rgba(248, 113, 113, 0.55);
+            border-left: 4px solid #ef4444;
+            border-radius: 14px;
+            padding: 14px 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+        }
+
+        .g33-arena {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(248, 113, 113, 0.35);
+            border-radius: 12px;
+            padding: 11px;
+            margin-bottom: 10px;
+        }
+
+        .g33-market-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .g33-producer-box {
+            border-radius: 10px;
+            padding: 8px 10px;
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            font-size: 0.75rem;
+        }
+
+        .g33-night-hall {
+            position: relative;
+            background: linear-gradient(180deg, #090d16 0%, #171e2e 100%);
+            border: 1px solid rgba(248, 113, 113, 0.35);
+            border-radius: 12px;
+            padding: 12px 10px;
+            overflow: hidden;
+        }
+
+        .g33-patrol-lane {
+            position: relative;
+            height: 28px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .g33-guard-beam {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 30%;
+            background: radial-gradient(circle, rgba(250, 204, 21, 0.55) 0%, rgba(250, 204, 21, 0.12) 70%, transparent 100%);
+            border-left: 1px dashed rgba(250, 204, 21, 0.6);
+            border-right: 1px dashed rgba(250, 204, 21, 0.6);
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+        }
+
+        .g33-targets-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .g33-target-card {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            border-radius: 10px;
+            padding: 9px 7px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            color: #f8fafc;
+        }
+
+        .g33-target-card:hover:not(:disabled) {
+            border-color: #f87171;
+            transform: translateY(-1px);
+        }
+
+        .g33-target-card.lit {
+            border-color: #facc15;
+            box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+            background: rgba(250, 204, 21, 0.14);
+        }
+
+        .g33-target-card.smashed {
+            border-color: #4ade80;
+            background: rgba(22, 163, 74, 0.22);
+            cursor: default;
+        }
+
+        .g33-press-track {
+            position: relative;
+            height: 44px;
+            background: #1e293b;
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .g33-press-card {
+            position: absolute;
+            top: 5px;
+            height: 32px;
+            padding: 0 10px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #0f172a;
+            font-size: 0.75rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+        }
+
+        @media (max-width: 640px) {
+            .g32-branch-grid, .g33-market-row, .g33-targets-grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
@@ -1827,6 +1962,9 @@
 
             <!-- Inbäddat pedagogiskt minispel enbart för fråga 32 (Liverpool–Manchester & The Rocket 1830) -->
             <div id="game-32-container" aria-label="Interaktivt minispel för fråga 32"></div>
+
+            <!-- Inbäddat pedagogiskt minispel enbart för fråga 33 (Nottingham – Ludditer 1811) -->
+            <div id="game-33-container" aria-label="Interaktivt minispel för fråga 33"></div>
 
             <!-- Själva frågan -->
             <div class="question-box">
@@ -3949,7 +4087,8 @@
             g28Done: false,
             g29Done: false,
             g31Done: false,
-            g32Done: false
+            g32Done: false,
+            g33Done: false
         };
 
         let state = { ...defaultState };
@@ -6361,6 +6500,482 @@
             }
         }
 
+        // =====================================================================
+        // INBÄDDAT MINISPEL FÖR FRÅGA 33: LUDDITER & MASKINKROSSARE (NOTTINGHAM 1811)
+        // Fokus: Skillnaden hantverk vs mekaniska maskiner, arbetslöshet & nattlig protest
+        // =====================================================================
+        const g33State = {
+            step: 1,                  // 1 = Hantverkare vs mekanisk vävstol (prisfall), 2 = Smyg förbi nattvakten & slå sönder maskiner, 3 = Tryckpress-sortering av orsak & protest
+            completed: false,
+            loopTimer: null,
+            transitionTimer: null,
+            // Steg 1: Rörlig handvävskyttel vs automatisk fabriksmaskin
+            shuttlePos: 10,
+            shuttleDir: 1,
+            handCloths: 0,
+            machineCloths: 0,
+            clothPrice: 12,
+            timeLeft: 100,
+            step1Msg: '',
+            step1Type: '',
+            // Steg 2: Nattvaktens rörliga strålkastare
+            guardPos: 20,
+            guardDir: 1,
+            smashedIds: [],
+            caughtCount: 0,
+            step2Msg: '',
+            step2Type: '',
+            // Steg 3: Rörlig pamflett-remsa
+            claimIdx: 0,
+            claimPos: 4,
+            step3Msg: '',
+            step3Type: ''
+        };
+
+        const G33_TARGETS = [
+            { id: 'loom', pos: 18, icon: '⚙️', title: 'Mekanisk vävstol', desc: 'Ersätter 10 hantverkare', valid: true },
+            { id: 'bakery', pos: 50, icon: '🍞', title: 'Bageri & bostadshus', desc: 'Oskyldig granne i staden', valid: false },
+            { id: 'knitter', pos: 82, icon: '🧵', title: 'Mekanisk stickmaskin', desc: 'Pressar löner till svält', valid: true }
+        ];
+
+        const G33_CLAIMS = [
+            {
+                short: '📜 Hantverkare miste jobb p.g.a. maskiner',
+                full: 'Yrkesutbildade textil-hantverkare bildade ludditer i protest mot arbetslöshet och svältlöner när mekaniska maskiner tog jobben.',
+                truth: true,
+                explain: 'Precis! Ludditerna var skickliga hantverkare som protesterade mot arbetslöshet och lönesänkningar.'
+            },
+            {
+                short: '📜 Ludditerna rånade bagerier för nöjes skull',
+                full: 'Ludditerna bröt sig in i bagerier och slog sönder vanliga bostadshus utan att bry sig om fabriksmaskiner.',
+                truth: false,
+                explain: 'Rätt avslöjad myt! Ludditernas protest riktades specifikt mot mekaniska vävstolar och stickmaskiner i fabrikerna.'
+            },
+            {
+                short: '📜 Hemliga nattliga grupper protesterade 1811',
+                full: 'Under lågkonjunkturen 1811 slog hemliga nattliga grupper sönder vävmaskiner i protest i bland annat Nottingham.',
+                truth: true,
+                explain: 'Helt rätt! De hemliga nattliga aktionerna var en desperat protest för att försvara hantverkarnas försörjning.'
+            }
+        ];
+
+        function stopG33Timer() {
+            if (g33State.loopTimer) {
+                clearInterval(g33State.loopTimer);
+                g33State.loopTimer = null;
+            }
+            if (g33State.transitionTimer) {
+                clearTimeout(g33State.transitionTimer);
+                g33State.transitionTimer = null;
+            }
+        }
+
+        function resetG33Progress() {
+            stopG33Timer();
+            g33State.step = 1;
+            g33State.completed = false;
+            g33State.shuttlePos = 10;
+            g33State.shuttleDir = 1;
+            g33State.handCloths = 0;
+            g33State.machineCloths = 0;
+            g33State.clothPrice = 12;
+            g33State.timeLeft = 100;
+            g33State.step1Msg = '';
+            g33State.step1Type = '';
+            g33State.guardPos = 20;
+            g33State.guardDir = 1;
+            g33State.smashedIds = [];
+            g33State.caughtCount = 0;
+            g33State.step2Msg = '';
+            g33State.step2Type = '';
+            g33State.claimIdx = 0;
+            g33State.claimPos = 4;
+            g33State.step3Msg = '';
+            g33State.step3Type = '';
+        }
+
+        function startG33ActiveLoop() {
+            stopG33Timer();
+            if (g33State.completed) return;
+
+            if (g33State.step === 1) {
+                g33State.loopTimer = setInterval(() => {
+                    if (g33State.step !== 1 || g33State.completed) {
+                        stopG33Timer();
+                        return;
+                    }
+                    g33State.shuttlePos += g33State.shuttleDir * 3.8;
+                    if (g33State.shuttlePos >= 86) {
+                        g33State.shuttlePos = 86;
+                        g33State.shuttleDir = -1;
+                    } else if (g33State.shuttlePos <= 4) {
+                        g33State.shuttlePos = 4;
+                        g33State.shuttleDir = 1;
+                    }
+
+                    // Fabrikens automatiska maskin producerar utan avbrott och sänker tygpriset
+                    g33State.machineCloths += 0.14;
+                    g33State.clothPrice = Math.max(2, +(12 - g33State.machineCloths * 0.38).toFixed(1));
+                    g33State.timeLeft = Math.max(0, g33State.timeLeft - 0.35);
+
+                    const shEl = document.getElementById('g33-shuttle');
+                    const machEl = document.getElementById('g33-machine-count');
+                    const priceEl = document.getElementById('g33-price-val');
+                    const timeEl = document.getElementById('g33-time-fill');
+
+                    if (shEl) shEl.style.left = g33State.shuttlePos + '%';
+                    if (machEl) machEl.textContent = `${Math.floor(g33State.machineCloths)} st`;
+                    if (priceEl) priceEl.textContent = `${g33State.clothPrice.toFixed(1)} shilling`;
+                    if (timeEl) timeEl.style.width = Math.round(g33State.timeLeft) + '%';
+
+                    if (g33State.timeLeft <= 0) {
+                        stopG33Timer();
+                        g33State.handCloths = 0;
+                        g33State.machineCloths = 0;
+                        g33State.clothPrice = 12;
+                        g33State.timeLeft = 100;
+                        g33State.step1Type = 'info';
+                        g33State.step1Msg = '⏰ <strong>Tiden tog slut!</strong> Du hann inte väva 4 handvävda tyger innan marknaden svämmades över – försök igen!';
+                        renderGame33();
+                        startG33ActiveLoop();
+                    }
+                }, 50);
+            } else if (g33State.step === 2) {
+                g33State.loopTimer = setInterval(() => {
+                    if (g33State.step !== 2 || g33State.completed) {
+                        stopG33Timer();
+                        return;
+                    }
+                    g33State.guardPos += g33State.guardDir * 2.1;
+                    if (g33State.guardPos >= 86) {
+                        g33State.guardPos = 86;
+                        g33State.guardDir = -1;
+                    } else if (g33State.guardPos <= 12) {
+                        g33State.guardPos = 12;
+                        g33State.guardDir = 1;
+                    }
+
+                    const beamEl = document.getElementById('g33-guard-beam');
+                    if (beamEl) beamEl.style.left = g33State.guardPos + '%';
+
+                    G33_TARGETS.forEach(t => {
+                        const card = document.querySelector(`[data-g33-target="${t.id}"]`);
+                        if (card) {
+                            const isLit = Math.abs(g33State.guardPos - t.pos) < 17;
+                            card.classList.toggle('lit', isLit && !g33State.smashedIds.includes(t.id));
+                        }
+                    });
+                }, 48);
+            } else if (g33State.step === 3) {
+                g33State.loopTimer = setInterval(() => {
+                    if (g33State.step !== 3 || g33State.completed) {
+                        stopG33Timer();
+                        return;
+                    }
+                    g33State.claimPos += 0.9;
+                    const cardEl = document.getElementById('g33-press-card');
+                    if (cardEl) cardEl.style.left = Math.min(72, g33State.claimPos) + '%';
+
+                    if (g33State.claimPos >= 72) {
+                        g33State.claimPos = 4;
+                        g33State.step3Type = 'info';
+                        g33State.step3Msg = '⏰ <strong>Pamfletten hann förbi tryckpressen!</strong> Välj "Sann" eller "Myt" innan kortet når slutet!';
+                        renderGame33();
+                    }
+                }, 55);
+            }
+        }
+
+        function renderGame33() {
+            const container = document.getElementById('game-33-container');
+            if (!container) return;
+
+            const step1Done = g33State.step > 1 || g33State.completed;
+            const step2Done = g33State.step > 2 || g33State.completed;
+            const step3Done = g33State.completed;
+
+            const compareBanner = `
+                <div class="g31-compare-grid">
+                    <div class="g31-compare-card old">
+                        <span class="g31-compare-title">🧵 Före 1811: Textilhantverkare</span>
+                        <ul class="g31-compare-list">
+                            <li>• Yrkesutbildade <strong>hantverkare</strong> väver för hand</li>
+                            <li>• Hög kvalitet & skälig lön per tygstycke</li>
+                            <li>• Arbetet tryggar familjens försörjning</li>
+                        </ul>
+                    </div>
+                    <div class="g31-compare-card new" style="border-left-color:#ef4444;background:rgba(239,68,68,0.1);">
+                        <span class="g31-compare-title">🔨 1811: Maskiner, kris & Ludditer</span>
+                        <ul class="g31-compare-list">
+                            <li>${step1Done ? '✅' : '⏳'} Mekaniska <strong>maskiner</strong> ger prisfall & <strong>arbetslöshet</strong></li>
+                            <li>${step2Done ? '✅' : '⏳'} Hemliga <strong>ludditer</strong> slår sönder vävmaskiner</li>
+                            <li>${step3Done ? '✅' : '⏳'} Desperat <strong>protest</strong> mot svältlöner</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            let stageHtml = '';
+
+            if (g33State.completed) {
+                stageHtml = `
+                    <div class="g33-arena" style="text-align:center;">
+                        <div style="font-size:2rem;margin-bottom:6px;">🧵⚙️🔨📜</div>
+                        <div style="font-size:0.95rem;font-weight:800;color:#4ade80;margin-bottom:6px;">
+                            Nottingham 1811–1816 genomskådat!
+                        </div>
+                        <p style="font-size:0.82rem;color:#e2e8f0;line-height:1.55;margin-bottom:10px;">
+                            Du har nu upplevt varför <strong>ludditerna</strong> protesterade: när mekaniska <strong>maskiner</strong> spred sig under lågkonjunkturen 1811 drabbades skickliga <strong>hantverkare</strong> av <strong>arbetslöshet</strong> och svältlöner, vilket ledde till nattlig <strong>protest</strong> mot fabrikernas vävstolar.
+                        </p>
+                        <button type="button" class="g27-btn" id="g33-replay-btn" style="margin:0 auto;display:inline-flex;align-items:center;border-color:#f87171;">
+                            🔄 Spela om Nottingham-spelet
+                        </button>
+                    </div>
+                `;
+            } else if (g33State.step === 1) {
+                stageHtml = `
+                    <div class="g27-instruction">
+                        <strong>Uppdrag 1/3 – Känn prisfallet som hantverkare (${g33State.handCloths}/4 handvävda tyger):</strong><br>
+                        Tryck på <strong>"🧵 Kasta handskytteln!"</strong> när skytteln är i det <strong>gröna fältet</strong> – och se hur fabriksägarens automatiska maskin samtidigt kör ifrån dig och kraschar priset!
+                    </div>
+                    <div class="g33-arena">
+                        <div class="g33-market-row">
+                            <div class="g33-producer-box" style="border-left:3px solid #38bdf8;">
+                                <strong>🧵 Din handvävstol</strong><br>
+                                Producerat: <strong style="color:#7dd3fc;">${g33State.handCloths} / 4 tyger</strong><br>
+                                <span style="font-size:0.68rem;color:#94a3b8;">Kräver yrkesskicklighet & tid</span>
+                            </div>
+                            <div class="g33-producer-box" style="border-left:3px solid #ef4444;">
+                                <strong>⚙️ Mekanisk fabriksmaskin</strong><br>
+                                Producerat: <strong style="color:#fca5a5;" id="g33-machine-count">${Math.floor(g33State.machineCloths)} st</strong><br>
+                                Tygpris: <strong style="color:#fbbf24;" id="g33-price-val">${g33State.clothPrice.toFixed(1)} shilling</strong>
+                            </div>
+                        </div>
+
+                        <div class="g27-meter-labels">
+                            <span>Veckans tid kvar innan marknaden stänger</span>
+                            <span style="color:#fca5a5;">Prisras pågår!</span>
+                        </div>
+                        <div class="g27-meter-track" style="height:10px;margin-bottom:8px;">
+                            <div class="g27-meter-fill" id="g33-time-fill" style="width:${Math.round(g33State.timeLeft)}%;background:linear-gradient(90deg,#ef4444,#f59e0b);"></div>
+                        </div>
+
+                        <div class="g28-loom-lane" style="margin:6px 0 8px;">
+                            <div class="g28-loom-zone" style="left:36%;width:28%;"></div>
+                            <div class="g28-shuttle" id="g33-shuttle" style="left:${g33State.shuttlePos}%;">🧵</div>
+                        </div>
+
+                        <button type="button" class="g27-btn action-fire" id="g33-weave-btn" style="width:100%;">
+                            🧵 Kasta handskytteln! (${g33State.handCloths}/4 tyger)
+                        </button>
+                    </div>
+                    <div class="g27-feedback ${g33State.step1Type}" id="g33-fb-1">${g33State.step1Msg}</div>
+                `;
+            } else if (g33State.step === 2) {
+                stageHtml = `
+                    <div class="g27-instruction">
+                        <strong>Uppdrag 2/3 – Nattlig luddite-räd i Nottingham (${g33State.smashedIds.length}/2 maskiner):</strong><br>
+                        Vaktens <strong>rörliga lykta (🔦)</strong> patrullerar gatan! Vänta tills strålkastaren är borta från rätt fabriksmaskin, klicka för att krossa de <strong>2 mekaniska maskinerna</strong> – och rör inte bageriet! (Upptäckt: ${g33State.caughtCount}/3)
+                    </div>
+                    <div class="g33-night-hall">
+                        <div style="font-size:0.7rem;color:#fde68a;font-weight:700;margin-bottom:4px;">🌙 Nattvaktens patrullstrålkastare (akta gult ljus!):</div>
+                        <div class="g33-patrol-lane">
+                            <div class="g33-guard-beam" id="g33-guard-beam" style="left:${g33State.guardPos}%;">🔦</div>
+                        </div>
+
+                        <div class="g33-targets-grid">
+                            ${G33_TARGETS.map(t => {
+                                const smashed = g33State.smashedIds.includes(t.id);
+                                const isLit = Math.abs(g33State.guardPos - t.pos) < 17;
+                                return `
+                                    <button type="button" class="g33-target-card ${smashed ? 'smashed' : ''} ${isLit && !smashed ? 'lit' : ''}" data-g33-target="${t.id}" ${smashed ? 'disabled' : ''}>
+                                        <div style="font-size:1.5rem;margin-bottom:3px;">${smashed ? '💥✅' : t.icon}</div>
+                                        <div style="font-size:0.75rem;font-weight:700;">${t.title}</div>
+                                        <div style="font-size:0.67rem;color:#cbd5e1;margin-top:2px;">${smashed ? 'Krossad i protest!' : t.desc}</div>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                    <div class="g27-feedback ${g33State.step2Type}" id="g33-fb-2">${g33State.step2Msg}</div>
+                `;
+            } else {
+                const claim = G33_CLAIMS[Math.min(g33State.claimIdx, G33_CLAIMS.length - 1)];
+                stageHtml = `
+                    <div class="g27-instruction">
+                        <strong>Uppdrag 3/3 – Granska flygbladet i Nottingham (${g33State.claimIdx}/3):</strong><br>
+                        Tryckpressen rullar! Läs påståendet nedan och välj om det är <strong>sann historia</strong> eller en <strong>myt</strong> innan kortet åker förbi tryckpressen!
+                    </div>
+                    <div class="g33-arena">
+                        <div style="background:rgba(30,41,59,0.85);border:1px solid rgba(251,191,36,0.35);border-radius:10px;padding:9px 11px;font-size:0.82rem;color:#fef3c7;line-height:1.45;margin-bottom:8px;">
+                            <strong>Flygblad #${g33State.claimIdx + 1}:</strong> "${claim.full}"
+                        </div>
+
+                        <div class="g33-press-track">
+                            <div class="g33-press-card" id="g33-press-card" style="left:${g33State.claimPos}%;">${claim.short}</div>
+                        </div>
+
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                            <button type="button" class="g27-btn action-fire" data-g33-judge="true" style="flex:1;background:linear-gradient(135deg,#16a34a,#15803d);border-color:#86efac;">
+                                ✅ Sant om ludditerna
+                            </button>
+                            <button type="button" class="g27-btn" data-g33-judge="false" style="flex:1;align-items:center;justify-content:center;text-align:center;border-color:#f87171;">
+                                ❌ Myt / Stämmer inte
+                            </button>
+                        </div>
+                    </div>
+                    <div class="g27-feedback ${g33State.step3Type}" id="g33-fb-3">${g33State.step3Msg}</div>
+                `;
+            }
+
+            container.innerHTML = `
+                <div class="g27-header">
+                    <span class="g27-badge" style="color:#f87171;">🔨 Interaktiv tidsresa: Ludditer i Nottingham (1811)</span>
+                    <span class="g27-coin-pill">${state.g33Done ? '✅ Bonus +25 🪙 hämtad' : '🎁 Klara Nottingham: +25 🪙'}</span>
+                </div>
+                ${compareBanner}
+                <div class="g27-steps">
+                    <div class="g27-step-tab ${g33State.step === 1 && !step3Done ? 'active' : step1Done ? 'done' : ''}">1. Prisfall & kris</div>
+                    <div class="g27-step-tab ${g33State.step === 2 && !step3Done ? 'active' : step2Done ? 'done' : ''}">2. Nattlig protest</div>
+                    <div class="g27-step-tab ${g33State.step === 3 && !step3Done ? 'active' : step3Done ? 'done' : ''}">3. Fakta vs myt</div>
+                </div>
+                <div class="g27-stage-box">${stageHtml}</div>
+            `;
+
+            bindGame33Events();
+        }
+
+        function bindGame33Events() {
+            const container = document.getElementById('game-33-container');
+            if (!container) return;
+
+            const replayBtn = document.getElementById('g33-replay-btn');
+            if (replayBtn) {
+                replayBtn.addEventListener('click', () => {
+                    resetG33Progress();
+                    renderGame33();
+                    startG33ActiveLoop();
+                });
+            }
+
+            // Steg 1: Handvävskyttel
+            const weaveBtn = document.getElementById('g33-weave-btn');
+            if (weaveBtn) {
+                weaveBtn.addEventListener('click', () => {
+                    if (g33State.shuttlePos >= 32 && g33State.shuttlePos <= 66) {
+                        g33State.handCloths++;
+                        if (g33State.handCloths >= 4) {
+                            stopG33Timer();
+                            g33State.step1Type = 'ok';
+                            g33State.step1Msg = `📉 <strong>Du vävde 4 tyger – men priset föll till ${g33State.clothPrice.toFixed(1)} shilling!</strong> Fabrikens maskiner skapade arbetslöshet och svältlöner för skickliga hantverkare. Vidare till nattens händelser...`;
+                            renderGame33();
+                            g33State.transitionTimer = setTimeout(() => {
+                                g33State.step = 2;
+                                renderGame33();
+                                startG33ActiveLoop();
+                            }, 1350);
+                        } else {
+                            g33State.step1Type = 'ok';
+                            g33State.step1Msg = `🧵 Fint hantverk (${g33State.handCloths}/4)! Men se hur fabriksmaskinen dumpar priset...`;
+                            renderGame33();
+                        }
+                    } else {
+                        g33State.step1Type = 'info';
+                        g33State.step1Msg = '⚠️ Tråden trasslade! Tryck när skytteln 🧵 är mitt i det gröna fältet!';
+                        const fb1 = document.getElementById('g33-fb-1');
+                        if (fb1) {
+                            fb1.className = 'g27-feedback info';
+                            fb1.innerHTML = g33State.step1Msg;
+                        }
+                    }
+                });
+            }
+
+            // Steg 2: Nattvakten & maskinmål
+            container.querySelectorAll('[data-g33-target]').forEach(card => {
+                card.addEventListener('click', () => {
+                    const tId = card.getAttribute('data-g33-target');
+                    const tObj = G33_TARGETS.find(t => t.id === tId);
+                    if (!tObj || g33State.smashedIds.includes(tId)) return;
+
+                    const isLit = Math.abs(g33State.guardPos - tObj.pos) < 17;
+                    if (isLit) {
+                        g33State.caughtCount++;
+                        if (g33State.caughtCount >= 3) {
+                            g33State.smashedIds = [];
+                            g33State.caughtCount = 0;
+                            g33State.step2Type = 'info';
+                            g33State.step2Msg = '🚨 <strong>Upptäckt 3 gånger!</strong> Vaktstyrkan omringade fabriken – räden fick avbrytas. Vänta tills lyktan 🔦 är borta innan du slår till!';
+                        } else {
+                            g33State.step2Type = 'info';
+                            g33State.step2Msg = `🚨 <strong>Vaktens ljus träffade dig (${g33State.caughtCount}/3)!</strong> Vänta tills den gula lyktan rört sig bort från målet!`;
+                        }
+                        renderGame33();
+                        return;
+                    }
+
+                    if (!tObj.valid) {
+                        g33State.step2Type = 'info';
+                        g33State.step2Msg = '🍞 <strong>Fel mål!</strong> Ludditerna gav sig inte på bagerier eller grannars hem – deras protest riktades mot de mekaniska väv- och stickmaskinerna!';
+                        renderGame33();
+                        return;
+                    }
+
+                    g33State.smashedIds.push(tId);
+                    g33State.step2Type = 'ok';
+                    g33State.step2Msg = `🔨 <strong>${tObj.title} krossad obemärkt!</strong> (${g33State.smashedIds.length}/2)`;
+
+                    if (g33State.smashedIds.length >= 2) {
+                        stopG33Timer();
+                        g33State.step2Msg = '💥 <strong>Båda fabriksmaskinerna förstörda i nattlig protest!</strong> Nu går vi vidare till flygbladen...';
+                        renderGame33();
+                        g33State.transitionTimer = setTimeout(() => {
+                            g33State.step = 3;
+                            g33State.claimPos = 4;
+                            renderGame33();
+                            startG33ActiveLoop();
+                        }, 1250);
+                        return;
+                    }
+                    renderGame33();
+                });
+            });
+
+            // Steg 3: Bedöm flygbladet innan tryckpressen rullar förbi
+            container.querySelectorAll('[data-g33-judge]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const userChoice = btn.getAttribute('data-g33-judge') === 'true';
+                    const claim = G33_CLAIMS[g33State.claimIdx];
+                    if (!claim) return;
+
+                    if (userChoice === claim.truth) {
+                        g33State.claimIdx++;
+                        g33State.claimPos = 4;
+                        g33State.step3Type = 'ok';
+                        g33State.step3Msg = `✅ ${claim.explain}`;
+
+                        if (g33State.claimIdx >= G33_CLAIMS.length) {
+                            stopG33Timer();
+                            g33State.completed = true;
+                            if (!state.g33Done) {
+                                state.g33Done = true;
+                                state.coins += 25;
+                                saveState();
+                                updateHudStats();
+                                showToast('🔨 Nottingham-spelet klart! +25 bonusmynt!');
+                            }
+                        }
+                        renderGame33();
+                    } else {
+                        g33State.claimPos = 4;
+                        g33State.step3Type = 'info';
+                        g33State.step3Msg = '❌ <strong>Inte riktigt!</strong> Läs påståendet noga: ludditerna var arbetslösa textilhantverkare som protesterade mot fabriksmaskiner, inte slumpmässiga rånare.';
+                        renderGame33();
+                    }
+                });
+            });
+        }
+
         function openQuestionModal(city) {
             currentModalCity = city;
             bgBlurred = false;
@@ -6372,7 +6987,7 @@
             renderModalBackgroundText(city);
             document.getElementById('toggle-bg-visibility').textContent = '🙈 Dölj (Utmaningsläge)';
 
-            // Visa minispel enbart för fråga 27, fråga 28, fråga 29, fråga 31 respektive fråga 32
+            // Visa minispel enbart för fråga 27, 28, 29, 31, 32 respektive fråga 33
             const g27Box = document.getElementById('game-27-container');
             stopG27Timer();
             if (city.id === 27 && g27Box) {
@@ -6419,6 +7034,16 @@
                 if (!g32State.completed) startG32ActiveLoop();
             } else if (g32Box) {
                 g32Box.style.display = 'none';
+            }
+
+            const g33Box = document.getElementById('game-33-container');
+            stopG33Timer();
+            if (city.id === 33 && g33Box) {
+                g33Box.style.display = 'block';
+                renderGame33();
+                if (!g33State.completed) startG33ActiveLoop();
+            } else if (g33Box) {
+                g33Box.style.display = 'none';
             }
 
             document.getElementById('modal-question').textContent = city.question;
@@ -6473,6 +7098,7 @@
             stopG28Timer();
             stopG31Timer();
             stopG32Timer();
+            stopG33Timer();
             document.getElementById('question-modal').classList.remove('open');
         });
 
