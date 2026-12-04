@@ -1920,6 +1920,40 @@
             cursor: pointer;
             touch-action: manipulation;
         }
+
+        /* =====================================================================
+           INBÄDDAT MINISPEL FÖR FRÅGA 36: ROCHDALE 1844 (KOOPERATIONEN)
+           Med utvecklad HTML5 Canvas 2D-grafik
+           ===================================================================== */
+        #game-36-container {
+            display: none;
+            background: linear-gradient(160deg, rgba(16, 42, 34, 0.98), rgba(15, 23, 42, 0.99));
+            border: 1px solid rgba(52, 211, 153, 0.55);
+            border-left: 4px solid #10b981;
+            border-radius: 14px;
+            padding: 14px 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+        }
+
+        .g36-canvas-wrap {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(52, 211, 153, 0.42);
+            background: #0b1a16;
+            margin-bottom: 9px;
+            box-shadow: inset 0 0 24px rgba(16, 185, 129, 0.16);
+        }
+
+        #g36-canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 600 / 220;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
     </style>
 </head>
 <body>
@@ -2046,6 +2080,9 @@
 
             <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 35 (London – Crystal Palace 1851) -->
             <div id="game-35-container" aria-label="Interaktivt minispel för fråga 35"></div>
+
+            <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 36 (Rochdale 1844 – Kooperationen) -->
+            <div id="game-36-container" aria-label="Interaktivt minispel för fråga 36"></div>
 
             <!-- Själva frågan -->
             <div class="question-box">
@@ -4171,7 +4208,8 @@
             g32Done: false,
             g33Done: false,
             g34Done: false,
-            g35Done: false
+            g35Done: false,
+            g36Done: false
         };
 
         let state = { ...defaultState };
@@ -8660,6 +8698,834 @@
             }
         }
 
+        // =====================================================================
+        // MINISPEL FÖR FRÅGA 36: ROCHDALE 1844 (KOOPERATIONEN) – CANVAS 2D
+        // =====================================================================
+        const g36State = {
+            step: 1,
+            completed: false,
+            rafId: null,
+            transitionTimer: null,
+            lastTime: 0,
+            // Steg 1: Samla 28 vävares startkassa i Toad Lane (4x7 medlemmar), undvik handlarnas skuldfällor
+            chestX: 0.5,
+            fundsCaught: 0,
+            trapsHit: 0,
+            items1: [],
+            spawnTimer1: 0.25,
+            step1Msg: '',
+            step1Type: '',
+            // Steg 2: Kontrollera varorna i kooperationens butik (avvisa utspädda/dyra varor, släpp rena varor)
+            sacks: [],
+            spawnTimer2: 0.35,
+            fakesRejected: 0,
+            purePassed: 0,
+            inspectMisses: 0,
+            step2Msg: '',
+            step2Type: '',
+            // Steg 3: Demokratisk återbäring utan mellanhänder
+            memberChestX: 0.25,
+            memberChestDir: 1,
+            middlemanX: 0.75,
+            middlemanDir: -1,
+            coinDrop: null,
+            dividendsPaid: 0,
+            dividendMisses: 0,
+            step3Msg: '',
+            step3Type: '',
+            particles: []
+        };
+
+        function stopG36Timer() {
+            if (g36State.rafId) {
+                cancelAnimationFrame(g36State.rafId);
+                g36State.rafId = null;
+            }
+            if (g36State.transitionTimer) {
+                clearTimeout(g36State.transitionTimer);
+                g36State.transitionTimer = null;
+            }
+        }
+
+        function resetG36Progress() {
+            stopG36Timer();
+            g36State.step = 1;
+            g36State.completed = false;
+            g36State.chestX = 0.5;
+            g36State.fundsCaught = 0;
+            g36State.trapsHit = 0;
+            g36State.items1 = [];
+            g36State.spawnTimer1 = 0.25;
+            g36State.step1Msg = '';
+            g36State.step1Type = '';
+            g36State.sacks = [];
+            g36State.spawnTimer2 = 0.35;
+            g36State.fakesRejected = 0;
+            g36State.purePassed = 0;
+            g36State.inspectMisses = 0;
+            g36State.step2Msg = '';
+            g36State.step2Type = '';
+            g36State.memberChestX = 0.25;
+            g36State.memberChestDir = 1;
+            g36State.middlemanX = 0.75;
+            g36State.middlemanDir = -1;
+            g36State.coinDrop = null;
+            g36State.dividendsPaid = 0;
+            g36State.dividendMisses = 0;
+            g36State.step3Msg = '';
+            g36State.step3Type = '';
+            g36State.particles = [];
+        }
+
+        function spawnG36Particles(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 25 + Math.random() * 68;
+                g36State.particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 16,
+                    life: 0.55 + Math.random() * 0.4,
+                    maxLife: 0.95,
+                    color,
+                    r: 2 + Math.random() * 2.5
+                });
+            }
+        }
+
+        function updateG36FeedbackDom(id, type, html) {
+            const el = document.getElementById(id);
+            if (el && html) {
+                el.className = `g27-feedback ${type || 'info'}`;
+                el.innerHTML = html;
+            }
+        }
+
+        function startG36Loop() {
+            stopG36Timer();
+            g36State.lastTime = performance.now();
+
+            function tick(now) {
+                const box = document.getElementById('game-36-container');
+                if (!box || box.style.display === 'none') {
+                    stopG36Timer();
+                    return;
+                }
+                const dt = Math.min(0.05, (now - g36State.lastTime) / 1000);
+                g36State.lastTime = now;
+
+                updateG36Simulation(dt);
+                drawG36Canvas(now / 1000);
+
+                g36State.rafId = requestAnimationFrame(tick);
+            }
+            g36State.rafId = requestAnimationFrame(tick);
+        }
+
+        function triggerG36RejectSack() {
+            if (g36State.completed || g36State.step !== 2 || g36State.transitionTimer) return;
+            // Hitta säcken i granskningszonen (x mellan 225 och 375)
+            const idx = g36State.sacks.findIndex(s => !s.resolved && s.x >= 215 && s.x <= 385);
+            if (idx === -1) {
+                g36State.step2Type = 'info';
+                g36State.step2Msg = '⏱️ <strong>Ingen säck i skannerzonen just nu!</strong> Vänta tills en vara är inne i den gröna rutan i mitten.';
+                updateG36FeedbackDom('g36-fb-2', g36State.step2Type, g36State.step2Msg);
+                return;
+            }
+            const sack = g36State.sacks[idx];
+            sack.resolved = true;
+            if (sack.fake) {
+                sack.droppingOut = true;
+                g36State.fakesRejected++;
+                spawnG36Particles(sack.x, 122, '#4ade80', 14);
+                g36State.step2Type = 'ok';
+                g36State.step2Msg = `🚫 <strong>Stoppad! ${sack.label}</strong> kastades ut – kooperationens <strong>butik</strong> säljer bara rena varor till rättvisa <strong>priser</strong>! (${g36State.fakesRejected}/3 fuskvaror stoppade)`;
+                updateG36FeedbackDom('g36-fb-2', g36State.step2Type, g36State.step2Msg);
+                checkG36Step2Complete();
+            } else {
+                sack.droppingOut = true;
+                g36State.inspectMisses++;
+                spawnG36Particles(sack.x, 122, '#ef4444', 12);
+                g36State.step2Type = 'info';
+                if (g36State.inspectMisses >= 3) {
+                    resetG36Step2('⚠️ <strong>3 misstag!</strong> Du kastade ut rena varor eller släppte fram fusk – börja om kvalitetskontrollen!');
+                } else {
+                    g36State.step2Msg = `⚠️ <strong>Oj! ${sack.label}</strong> var en ren och ärlig vara (${g36State.inspectMisses}/3 misstag)! Släpp förbi rena varor till hyllan!`;
+                    updateG36FeedbackDom('g36-fb-2', g36State.step2Type, g36State.step2Msg);
+                }
+            }
+        }
+
+        function resetG36Step2(msg) {
+            g36State.sacks = [];
+            g36State.fakesRejected = 0;
+            g36State.purePassed = 0;
+            g36State.inspectMisses = 0;
+            g36State.step2Type = 'info';
+            g36State.step2Msg = msg;
+            updateG36FeedbackDom('g36-fb-2', g36State.step2Type, g36State.step2Msg);
+        }
+
+        function checkG36Step2Complete() {
+            if (g36State.fakesRejected >= 3 && g36State.purePassed >= 3 && !g36State.transitionTimer) {
+                g36State.sacks = [];
+                g36State.step2Type = 'ok';
+                g36State.step2Msg = '🏬 <strong>Butiken på Toad Lane blomstrar!</strong> Rena varor och rättvisa <strong>priser</strong> lockar hela staden – nu ska <strong>medlemmarna</strong> demokratiskt dela på överskottet!';
+                updateG36FeedbackDom('g36-fb-2', g36State.step2Type, g36State.step2Msg);
+                g36State.transitionTimer = setTimeout(() => {
+                    g36State.transitionTimer = null;
+                    g36State.step = 3;
+                    renderGame36();
+                    startG36Loop();
+                }, 1350);
+            }
+        }
+
+        function triggerG36DividendDrop() {
+            if (g36State.completed || g36State.step !== 3 || g36State.transitionTimer || g36State.coinDrop) return;
+            g36State.coinDrop = {
+                x: 300,
+                y: 48,
+                vy: 195
+            };
+        }
+
+        function updateG36Simulation(dt) {
+            g36State.particles = g36State.particles.filter(p => {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 60 * dt;
+                p.life -= dt;
+                return p.life > 0;
+            });
+
+            if (g36State.completed) return;
+
+            if (g36State.step === 1 && !g36State.transitionTimer) {
+                g36State.spawnTimer1 -= dt;
+                if (g36State.spawnTimer1 <= 0) {
+                    g36State.spawnTimer1 = 0.92;
+                    const isMember = Math.random() < 0.65;
+                    const goodLabels = ['🪙 +7 vävare (1 £)', '🧵 Vävarkassa', '🤝 Medlemsandel'];
+                    const badLabels = ['📜 Skuldfälla', '💸 Mellanhand'];
+                    g36State.items1.push({
+                        x: 65 + Math.random() * 470,
+                        y: -14,
+                        vy: 76 + Math.random() * 34,
+                        good: isMember,
+                        label: isMember
+                            ? goodLabels[Math.floor(Math.random() * goodLabels.length)]
+                            : badLabels[Math.floor(Math.random() * badLabels.length)]
+                    });
+                }
+
+                const chestPx = g36State.chestX * 600;
+                const chestPy = 186;
+                const nextItems = [];
+                for (const it of g36State.items1) {
+                    it.y += it.vy * dt;
+                    const caught = it.y >= chestPy - 14 && it.y <= chestPy + 18 && Math.abs(it.x - chestPx) < 54;
+                    if (caught) {
+                        if (it.good) {
+                            g36State.fundsCaught++;
+                            spawnG36Particles(it.x, chestPy, '#4ade80', 14);
+                            g36State.step1Type = 'ok';
+                            g36State.step1Msg = `🪙 <strong>${g36State.fundsCaught * 7}/28 vävare</strong> har lagt ihop till sin gemensamma startkassa!`;
+                            if (g36State.fundsCaught >= 4) {
+                                g36State.items1 = [];
+                                g36State.step1Msg = '🤝 <strong>Alla 28 vävare har samlat ihop startkapitalet (28 £)!</strong> Nu öppnas den egna <strong>butiken</strong> på Toad Lane – vidare till kvalitetskontrollen!';
+                                updateG36FeedbackDom('g36-fb-1', g36State.step1Type, g36State.step1Msg);
+                                g36State.transitionTimer = setTimeout(() => {
+                                    g36State.transitionTimer = null;
+                                    g36State.step = 2;
+                                    renderGame36();
+                                    startG36Loop();
+                                }, 1350);
+                                break;
+                            }
+                        } else {
+                            g36State.trapsHit++;
+                            g36State.fundsCaught = Math.max(0, g36State.fundsCaught - 1);
+                            spawnG36Particles(it.x, chestPy, '#ef4444', 12);
+                            g36State.step1Type = 'info';
+                            if (g36State.trapsHit >= 3) {
+                                g36State.fundsCaught = 0;
+                                g36State.trapsHit = 0;
+                                g36State.items1 = [];
+                                g36State.step1Msg = '💸 <strong>Handlarnas skuldfälla slukade kassan (3 träffar)!</strong> Undvik skuldnotor och mellanhänder – samla ihop de 28 vävarnas egna insatser!';
+                            } else {
+                                g36State.step1Msg = `📜 <strong>Skuldfälla (${g36State.trapsHit}/3)!</strong> Undvik de gamla handlarnas kreditfällor!`;
+                            }
+                        }
+                        updateG36FeedbackDom('g36-fb-1', g36State.step1Type, g36State.step1Msg);
+                        continue;
+                    }
+                    if (it.y < 235) nextItems.push(it);
+                }
+                if (g36State.fundsCaught < 4) g36State.items1 = nextItems;
+            } else if (g36State.step === 2 && !g36State.transitionTimer) {
+                g36State.spawnTimer2 -= dt;
+                if (g36State.spawnTimer2 <= 0 && g36State.sacks.length < 3) {
+                    g36State.spawnTimer2 = 1.65;
+                    const needMoreFake = g36State.fakesRejected < 3;
+                    const needMorePure = g36State.purePassed < 3;
+                    let isFake = Math.random() < 0.5;
+                    if (needMoreFake && !needMorePure) isFake = true;
+                    else if (!needMoreFake && needMorePure) isFake = false;
+
+                    const fakePool = ['⚪ Mjöl + Krita!', '💸 Överpris 200%', '🪨 Utspätt socker'];
+                    const purePool = ['🌾 Rent mjöl (Ärlig)', '🧈 Äkta smör', '🥣 Havregryn (Rent)'];
+                    g36State.sacks.push({
+                        x: 20,
+                        y: 120,
+                        vx: 94 + (g36State.fakesRejected + g36State.purePassed) * 5,
+                        fake: isFake,
+                        resolved: false,
+                        droppingOut: false,
+                        label: isFake
+                            ? fakePool[Math.floor(Math.random() * fakePool.length)]
+                            : purePool[Math.floor(Math.random() * purePool.length)]
+                    });
+                }
+
+                const nextSacks = [];
+                for (const s of g36State.sacks) {
+                    if (s.droppingOut) {
+                        s.y += 220 * dt;
+                        if (s.y < 235) nextSacks.push(s);
+                        continue;
+                    }
+                    s.x += s.vx * dt;
+                    if (!s.resolved && s.x >= 472) {
+                        s.resolved = true;
+                        if (!s.fake) {
+                            g36State.purePassed++;
+                            spawnG36Particles(485, 120, '#4ade80', 12);
+                            g36State.step2Type = 'ok';
+                            g36State.step2Msg = `✅ <strong>${s.label}</strong> ställdes på hyllan till rättvist pris! (Rena varor: ${g36State.purePassed}/3, stoppat fusk: ${g36State.fakesRejected}/3)`;
+                            updateG36FeedbackDom('g36-fb-2', g36State.step2Type, g36State.step2Msg);
+                            checkG36Step2Complete();
+                        } else {
+                            g36State.inspectMisses++;
+                            spawnG36Particles(485, 120, '#ef4444', 14);
+                            if (g36State.inspectMisses >= 3) {
+                                resetG36Step2('⚠️ <strong>För mycket fusk slank igenom (3 misstag)!</strong> Stoppa de röda fuskvarorna inne i den gröna skannerzonen!');
+                                return;
+                            } else {
+                                g36State.step2Type = 'info';
+                                g36State.step2Msg = `⚪ <strong>Aj! ${s.label}</strong> nådde hyllan (${g36State.inspectMisses}/3 misstag)! Klicka "🚫 Avvisa fuskvara" i mitten när fuskvaror passerar!`;
+                                updateG36FeedbackDom('g36-fb-2', g36State.step2Type, g36State.step2Msg);
+                            }
+                        }
+                        continue;
+                    }
+                    nextSacks.push(s);
+                }
+                if (!g36State.transitionTimer) g36State.sacks = nextSacks;
+            } else if (g36State.step === 3 && !g36State.transitionTimer) {
+                // Medlemmarnas kista och den girige mellanhanden patrullerar olika snabbt
+                g36State.memberChestX += g36State.memberChestDir * dt * 0.44;
+                if (g36State.memberChestX >= 0.84) {
+                    g36State.memberChestX = 0.84;
+                    g36State.memberChestDir = -1;
+                } else if (g36State.memberChestX <= 0.16) {
+                    g36State.memberChestX = 0.16;
+                    g36State.memberChestDir = 1;
+                }
+
+                g36State.middlemanX += g36State.middlemanDir * dt * 0.68;
+                if (g36State.middlemanX >= 0.85) {
+                    g36State.middlemanX = 0.85;
+                    g36State.middlemanDir = -1;
+                } else if (g36State.middlemanX <= 0.15) {
+                    g36State.middlemanX = 0.15;
+                    g36State.middlemanDir = 1;
+                }
+
+                if (g36State.coinDrop) {
+                    const c = g36State.coinDrop;
+                    c.y += c.vy * dt;
+                    const mmPx = g36State.middlemanX * 600;
+                    const chestPx = g36State.memberChestX * 600;
+
+                    // Kontrollera kollision med mellanhand (y = 126)
+                    if (c.y >= 112 && c.y <= 140 && Math.abs(c.x - mmPx) < 46) {
+                        g36State.coinDrop = null;
+                        g36State.dividendMisses++;
+                        spawnG36Particles(c.x, 126, '#ef4444', 14);
+                        g36State.step3Type = 'info';
+                        if (g36State.dividendMisses >= 3) {
+                            g36State.dividendsPaid = 0;
+                            g36State.dividendMisses = 0;
+                            g36State.step3Msg = '🤵 <strong>Mellanhanden tog för stor del (3 missar)!</strong> Tajma återbäringen när mellanhanden är ur vägen och medlemmarnas kista är rakt under!';
+                        } else {
+                            g36State.step3Msg = `🤵 <strong>Mellanhanden snappade överskottet (${g36State.dividendMisses}/3 missar)!</strong> Släpp när 🤵 är borta från mitten!`;
+                        }
+                        updateG36FeedbackDom('g36-fb-3', g36State.step3Type, g36State.step3Msg);
+                    } else if (c.y >= 172) {
+                        // Kontrollera om medlemmarnas kista är under mitten
+                        if (Math.abs(c.x - chestPx) < 54) {
+                            g36State.coinDrop = null;
+                            g36State.dividendsPaid++;
+                            spawnG36Particles(300, 176, '#4ade80', 18);
+                            g36State.step3Type = 'ok';
+                            g36State.step3Msg = `🗳️ <strong>Återbäring utbetald till medlemmarna (${g36State.dividendsPaid}/3)!</strong> 1 medlem = 1 röst!`;
+                            updateG36FeedbackDom('g36-fb-3', g36State.step3Type, g36State.step3Msg);
+
+                            if (g36State.dividendsPaid >= 3) {
+                                g36State.completed = true;
+                                if (!state.g36Done) {
+                                    state.g36Done = true;
+                                    state.coins += 25;
+                                    saveState();
+                                    updateHudStats();
+                                    showToast('🤝 Rochdale-kooperationen klar! +25 bonusmynt!');
+                                }
+                                renderGame36();
+                                return;
+                            }
+                        } else if (c.y >= 208) {
+                            g36State.coinDrop = null;
+                            g36State.dividendMisses++;
+                            spawnG36Particles(c.x, 200, '#f59e0b', 10);
+                            g36State.step3Type = 'info';
+                            if (g36State.dividendMisses >= 3) {
+                                g36State.dividendsPaid = 0;
+                                g36State.dividendMisses = 0;
+                                g36State.step3Msg = '⚠️ <strong>3 missade återbäringar!</strong> Vänta tills 🗳️ Medlemmar passerar mitten under valvet!';
+                            } else {
+                                g36State.step3Msg = `⚠️ <strong>Missade kistan (${g36State.dividendMisses}/3)!</strong> Släpp överskottet när 🗳️ Medlemmar är i mitten!`;
+                            }
+                            updateG36FeedbackDom('g36-fb-3', g36State.step3Type, g36State.step3Msg);
+                        }
+                    }
+                }
+            }
+        }
+
+        function drawG36Canvas(t) {
+            const canvas = document.getElementById('g36-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetW = 600 * dpr;
+            const targetH = 220 * dpr;
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
+            }
+
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            const W = 600;
+            const H = 220;
+
+            if (g36State.completed) {
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#064e3b');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Toad Lane-butik med upplysta fönster
+                ctx.fillStyle = '#78350f';
+                ctx.fillRect(195, 76, 210, 108);
+                ctx.fillStyle = '#fde68a';
+                ctx.fillRect(212, 108, 62, 44);
+                ctx.fillRect(326, 108, 62, 44);
+                ctx.fillStyle = '#10b981';
+                ctx.fillRect(280, 108, 40, 76);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(202, 78, 196, 22);
+                ctx.fillStyle = '#6ee7b7';
+                ctx.font = 'bold 11px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('ROCHDALE EQUITABLE PIONEERS 1844', 300, 93);
+
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 15px Cinzel, serif';
+                ctx.fillText('KOOPERATIONEN – MEDLEMMARNAS DEMOKRATISKA BUTIK', W / 2, 34);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11.5px Inter, sans-serif';
+                ctx.fillText('28 vävare • Rena varor & rättvisa priser • Delat överskott utan mellanhänder', W / 2, 205);
+            } else if (g36State.step === 1) {
+                // Steg 1: Toad Lane på kvällen – 28 vävare samlar startkassan
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#0f172a');
+                bg.addColorStop(1, '#1e293b');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Kullersten i botten
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(0, 196, W, 24);
+
+                // Fallande mynt/skuldfällor
+                for (const it of g36State.items1) {
+                    ctx.fillStyle = it.good ? 'rgba(16, 185, 129, 0.92)' : 'rgba(220, 38, 38, 0.92)';
+                    ctx.strokeStyle = it.good ? '#6ee7b7' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(it.x - 52, it.y - 12, 104, 24, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(it.label, it.x, it.y + 4);
+                }
+
+                // Spelarens gemensamma kista
+                const cx = g36State.chestX * W;
+                ctx.fillStyle = '#059669';
+                ctx.strokeStyle = '#6ee7b7';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(cx - 50, 174, 100, 30, 8);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('🪙 STARTKASSA', cx, 193);
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+                ctx.beginPath();
+                ctx.roundRect(12, 10, 245, 24, 6);
+                ctx.fill();
+                ctx.fillStyle = '#6ee7b7';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Vävare med: ${g36State.fundsCaught * 7}/28  •  Fällor: ${g36State.trapsHit}/3`, 20, 26);
+            } else if (g36State.step === 2) {
+                // Steg 2: Inne i Rochdale-butiken – löpande kvalitetsbänk & skannerzon
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#0f2922');
+                bg.addColorStop(1, '#1e293b');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Skannerzon i mitten
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 4]);
+                ctx.fillRect(225, 48, 150, 122);
+                ctx.strokeRect(225, 48, 150, 122);
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#6ee7b7';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('🔍 GRANSKNINGSZON', 300, 65);
+
+                // Disk / transportband
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(15, 134, 465, 14);
+
+                // Butikshylla till höger
+                ctx.fillStyle = '#78350f';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(482, 74, 106, 98, 8);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillText('🏬 Butikshylla', 535, 96);
+                ctx.font = '10px Inter, sans-serif';
+                ctx.fillText('Rena varor', 535, 114);
+                ctx.fillText('Rättvisa priser', 535, 129);
+                ctx.fillStyle = '#6ee7b7';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillText(`${g36State.purePassed}/3 inne`, 535, 152);
+
+                // Säckar på bänken
+                for (const s of g36State.sacks) {
+                    const inZone = s.x >= 215 && s.x <= 385;
+                    ctx.fillStyle = s.fake ? 'rgba(220, 38, 38, 0.92)' : 'rgba(16, 185, 129, 0.92)';
+                    ctx.strokeStyle = inZone ? '#fde68a' : (s.fake ? '#fca5a5' : '#6ee7b7');
+                    ctx.lineWidth = inZone ? 2.5 : 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(s.x - 56, s.y - 14, 112, 28, 7);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(s.label, s.x, s.y + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+                ctx.beginPath();
+                ctx.roundRect(12, 10, 355, 24, 6);
+                ctx.fill();
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Stoppat fusk: ${g36State.fakesRejected}/3  •  Rena varor: ${g36State.purePassed}/3  •  Misstag: ${g36State.inspectMisses}/3`, 20, 26);
+            } else if (g36State.step === 3) {
+                // Steg 3: Demokratisk återbäring vs Mellanhand
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#0c2720');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Mål-guide i mitten
+                ctx.strokeStyle = 'rgba(110, 231, 183, 0.25)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(300, 48);
+                ctx.lineTo(300, 195);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Topp: Kooperationens överskottskassa
+                ctx.fillStyle = '#065f46';
+                ctx.strokeStyle = '#6ee7b7';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(218, 12, 164, 34, 8);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('🏛️ BUTIKENS ÖVERSKOTT', 300, 33);
+
+                // Patrulerande mellanhand (hinder)
+                const mmX = g36State.middlemanX * W;
+                ctx.fillStyle = 'rgba(220, 38, 38, 0.92)';
+                ctx.strokeStyle = '#fca5a5';
+                ctx.beginPath();
+                ctx.roundRect(mmX - 46, 112, 92, 26, 7);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.fillText('🤵 Mellanhand', mmX, 129);
+
+                // Rörlig medlemskista längst ner
+                const chX = g36State.memberChestX * W;
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.94)';
+                ctx.strokeStyle = '#a7f3d0';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(chX - 56, 174, 112, 32, 8);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillText('🗳️ Medlemmar', chX, 194);
+
+                // Fallande återbäringsmynt
+                if (g36State.coinDrop) {
+                    const c = g36State.coinDrop;
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.strokeStyle = '#fef3c7';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(c.x, c.y, 13, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = 'bold 11px Inter, sans-serif';
+                    ctx.fillText('£', c.x, c.y + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+                ctx.beginPath();
+                ctx.roundRect(12, 10, 185, 24, 6);
+                ctx.fill();
+                ctx.fillStyle = '#6ee7b7';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Återbäring: ${g36State.dividendsPaid}/3  •  Missar: ${g36State.dividendMisses}/3`, 20, 26);
+            }
+
+            for (const p of g36State.particles) {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            ctx.restore();
+        }
+
+        function renderGame36() {
+            const container = document.getElementById('game-36-container');
+            if (!container) return;
+
+            const step1Done = g36State.step > 1 || g36State.completed;
+            const step2Done = g36State.step > 2 || g36State.completed;
+            const step3Done = g36State.completed;
+
+            const compareBanner = `
+                <div class="g31-compare-grid">
+                    <div class="g31-compare-card old" style="border-left-color:#ef4444;">
+                        <span class="g31-compare-title">💸 Före: Privat handlare & mellanhänder</span>
+                        <ul class="g31-compare-list">
+                            <li>• Höga överpriser & arbetare fast i skuld</li>
+                            <li>• Utspädda varor (mjöl blandat med krita!)</li>
+                            <li>• Ensam ägare tar hela vinsten</li>
+                        </ul>
+                    </div>
+                    <div class="g31-compare-card new" style="border-left-color:#10b981;background:rgba(16,185,129,0.12);">
+                        <span class="g31-compare-title">🤝 1844: Rochdale (Kooperationen)</span>
+                        <ul class="g31-compare-list">
+                            <li>${step1Done ? '✅' : '⏳'} 28 <strong>medlemmar</strong> äger sin egen <strong>butik</strong></li>
+                            <li>${step2Done ? '✅' : '⏳'} Rena varor till rättvisa <strong>priser</strong></li>
+                            <li>${step3Done ? '✅' : '⏳'} <strong>Demokratisk</strong> vinstdelning (<strong>kooperation</strong>)</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            let instructionHtml = '';
+            let controlsHtml = '';
+            let fbId = 'g36-fb-1';
+            let fbType = g36State.step1Type;
+            let fbMsg = g36State.step1Msg;
+
+            if (g36State.completed) {
+                instructionHtml = `
+                    <strong>🎉 Rochdalepionjärernas kooperation 1844 är igång!</strong><br>
+                    Du har samlat de 28 <strong>medlemmarnas</strong> startkassa, säkrat rena varor till rättvisa <strong>priser</strong> i den egna <strong>butiken</strong> och betalat ut vinsten genom en <strong>demokratisk</strong> <strong>kooperation</strong> utan mellanhänder.
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g36-replay-btn" style="border-color:#10b981;">🔄 Spela om Rochdale-spelet</button>
+                    </div>
+                `;
+                fbId = 'g36-fb-done';
+                fbType = 'ok';
+                fbMsg = '✅ Använd nu orden <strong>kooperation, butik, medlemmar, demokratisk</strong> och <strong>priser</strong> i svarsrutan nedan!';
+            } else if (g36State.step === 1) {
+                instructionHtml = `
+                    <strong>Steg 1/3 – Lägg ihop startkassan (28 medlemmar):</strong><br>
+                    För musen/fingret över bilden (eller använd knapparna) för att styra <strong>🪙 STARTKASSAN</strong>. Fånga 4 medlemsinsatser (<strong>28 vävare</strong>) och undvik de röda skuldfällorna!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g36-left-btn" style="border-color:#34d399;">⬅️ Flytta vänster</button>
+                        <button type="button" class="g27-btn" id="g36-right-btn" style="border-color:#34d399;">➡️ Flytta höger</button>
+                    </div>
+                `;
+                fbId = 'g36-fb-1';
+                fbType = g36State.step1Type || 'info';
+                fbMsg = g36State.step1Msg || '🪙 Samla 4 gemensamma insatser från vävarna för att öppna er egen <strong>butik</strong>!';
+            } else if (g36State.step === 2) {
+                instructionHtml = `
+                    <strong>Steg 2/3 – Rena varor & rättvisa priser:</strong><br>
+                    Varor åker in i butiken! Klicka <strong>"🚫 Avvisa fuskvara!"</strong> (eller klicka direkt på bilden) när en röd fuskvara (t.ex. mjöl med krita eller överpris) är inne i den <strong>gröna granskningszonen</strong>. Låt gröna rena varor passera till hyllan!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g36-reject-btn" style="border-color:#ef4444;">🚫 Avvisa fuskvara i zonen!</button>
+                    </div>
+                `;
+                fbId = 'g36-fb-2';
+                fbType = g36State.step2Type || 'info';
+                fbMsg = g36State.step2Msg || '🔍 Stoppa 3 fuskvaror i zonen och låt 3 rena varor nå hyllan!';
+            } else {
+                instructionHtml = `
+                    <strong>Steg 3/3 – Demokratisk återbäring utan mellanhänder:</strong><br>
+                    I en <strong>demokratisk kooperation</strong> går vinsten tillbaka till kunderna! Klicka <strong>"🗳️ Betala ut överskott!"</strong> (eller på bilden) när <strong>🤵 Mellanhanden</strong> är borta från mitten och <strong>🗳️ Medlemmarnas</strong> kista passerar rakt under valvet (${g36State.dividendsPaid}/3).
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g36-drop-btn" style="border-color:#10b981;">🗳️ Betala ut överskott till medlemmar!</button>
+                    </div>
+                `;
+                fbId = 'g36-fb-3';
+                fbType = g36State.step3Type || 'info';
+                fbMsg = g36State.step3Msg || '🤝 Tajma släppet så att vinsten når <strong>medlemmarna</strong> förbi mellanhanden!';
+            }
+
+            container.innerHTML = `
+                <div class="g27-header">
+                    <span class="g27-title">🤝 ROCHDALEPIONJÄRERNA 1844: KOOPERATIONEN</span>
+                    <span class="g27-badge">${g36State.completed ? '✅ Klar (+25 🪙)' : `Steg ${g36State.step}/3`}</span>
+                </div>
+                ${compareBanner}
+                <div class="g27-instruction">${instructionHtml}</div>
+                <div class="g36-canvas-wrap">
+                    <canvas id="g36-canvas" width="600" height="220"></canvas>
+                </div>
+                ${controlsHtml}
+                <div class="g27-feedback ${fbType}" id="${fbId}">${fbMsg}</div>
+            `;
+
+            bindGame36Events();
+            drawG36Canvas(performance.now() / 1000);
+        }
+
+        function bindGame36Events() {
+            const container = document.getElementById('game-36-container');
+            if (!container) return;
+
+            const canvas = document.getElementById('g36-canvas');
+            if (canvas) {
+                const moveChest = (clientX) => {
+                    if (g36State.step !== 1 || g36State.completed) return;
+                    const rect = canvas.getBoundingClientRect();
+                    if (!rect.width) return;
+                    g36State.chestX = Math.max(0.1, Math.min(0.9, (clientX - rect.left) / rect.width));
+                };
+                canvas.addEventListener('pointermove', (e) => moveChest(e.clientX));
+                canvas.addEventListener('pointerdown', (e) => {
+                    if (g36State.step === 1 && !g36State.completed) {
+                        moveChest(e.clientX);
+                    } else if (g36State.step === 2 && !g36State.completed) {
+                        triggerG36RejectSack();
+                    } else if (g36State.step === 3 && !g36State.completed) {
+                        triggerG36DividendDrop();
+                    }
+                });
+            }
+
+            const leftBtn = document.getElementById('g36-left-btn');
+            if (leftBtn) {
+                leftBtn.addEventListener('click', () => {
+                    if (g36State.step !== 1 || g36State.completed) return;
+                    g36State.chestX = Math.max(0.1, g36State.chestX - 0.12);
+                });
+            }
+
+            const rightBtn = document.getElementById('g36-right-btn');
+            if (rightBtn) {
+                rightBtn.addEventListener('click', () => {
+                    if (g36State.step !== 1 || g36State.completed) return;
+                    g36State.chestX = Math.min(0.9, g36State.chestX + 0.12);
+                });
+            }
+
+            const rejectBtn = document.getElementById('g36-reject-btn');
+            if (rejectBtn) {
+                rejectBtn.addEventListener('click', triggerG36RejectSack);
+            }
+
+            const dropBtn = document.getElementById('g36-drop-btn');
+            if (dropBtn) {
+                dropBtn.addEventListener('click', triggerG36DividendDrop);
+            }
+
+            const replayBtn = document.getElementById('g36-replay-btn');
+            if (replayBtn) {
+                replayBtn.addEventListener('click', () => {
+                    resetG36Progress();
+                    renderGame36();
+                    startG36Loop();
+                });
+            }
+        }
+
         function openQuestionModal(city) {
             currentModalCity = city;
             bgBlurred = false;
@@ -8750,6 +9616,16 @@
                 g35Box.style.display = 'none';
             }
 
+            const g36Box = document.getElementById('game-36-container');
+            stopG36Timer();
+            if (city.id === 36 && g36Box) {
+                g36Box.style.display = 'block';
+                renderGame36();
+                startG36Loop();
+            } else if (g36Box) {
+                g36Box.style.display = 'none';
+            }
+
             document.getElementById('modal-question').textContent = city.question;
             document.getElementById('answer-input').value = '';
             const fb = document.getElementById('feedback-area');
@@ -8805,6 +9681,7 @@
             stopG33Timer();
             stopG34Timer();
             stopG35Timer();
+            stopG36Timer();
             document.getElementById('question-modal').classList.remove('open');
         });
 
