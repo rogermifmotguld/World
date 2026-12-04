@@ -2192,6 +2192,40 @@
             cursor: pointer;
             touch-action: manipulation;
         }
+
+        /* =====================================================================
+           INBÄDDAT MINISPEL FÖR FRÅGA 44: LIÈGE / SERAING (BELGIEN)
+           Med utvecklad HTML5 Canvas 2D-grafik
+           ===================================================================== */
+        #game-44-container {
+            display: none;
+            background: linear-gradient(160deg, rgba(44, 34, 14, 0.98), rgba(15, 23, 42, 0.99));
+            border: 1px solid rgba(251, 191, 36, 0.58);
+            border-left: 4px solid #f59e0b;
+            border-radius: 14px;
+            padding: 14px 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+        }
+
+        .g44-canvas-wrap {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            background: #14120c;
+            margin-bottom: 9px;
+            box-shadow: inset 0 0 24px rgba(245, 158, 11, 0.18);
+        }
+
+        #g44-canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 600 / 220;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
     </style>
 </head>
 <body>
@@ -2342,6 +2376,9 @@
 
             <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 43 (Le Creusot – Järnverk, ånghammare & lokomotiv) -->
             <div id="game-43-container" aria-label="Interaktivt minispel för fråga 43"></div>
+
+            <!-- Inbäddat pedagogiskt minispel med grafik enbart för fråga 44 (Liège / Seraing – Kontinentens första industriland) -->
+            <div id="game-44-container" aria-label="Interaktivt minispel för fråga 44"></div>
 
             <!-- Själva frågan -->
             <div class="question-box">
@@ -4475,7 +4512,8 @@
             g40Done: false,
             g41Done: false,
             g42Done: false,
-            g43Done: false
+            g43Done: false,
+            g44Done: false
         };
 
         let state = { ...defaultState };
@@ -15029,6 +15067,750 @@
             }
         }
 
+        // =====================================================================
+        // MINISPEL FÖR FRÅGA 44: LIÈGE / SERAING (BELGIEN) – CANVAS 2D
+        // =====================================================================
+        const g44State = {
+            step: 1,
+            completed: false,
+            rafId: null,
+            transitionTimer: null,
+            lastTime: 0,
+            // Steg 1: Skepp över Engelska kanalen med brittisk teknik
+            shipY: 0.5,
+            seaItems: [],
+            spawnTimer1: 0.35,
+            techImported: 0,
+            seaHits: 0,
+            step1Msg: '',
+            step1Type: '',
+            // Steg 2: Floddalen kring Liège – fånga kol & järn till masugnen
+            bargeX: 0.5,
+            oreDrops: [],
+            spawnTimer2: 0.35,
+            resourcesLoaded: 0,
+            rockHits: 0,
+            step2Msg: '',
+            step2Type: '',
+            // Steg 3: Kontinentens första textilfabriker & järnväg
+            activeTrack: 1,
+            exports: [],
+            spawnTimer3: 0.35,
+            exportsDone: 0,
+            blockHits: 0,
+            step3Msg: '',
+            step3Type: '',
+            trainScroll: 0,
+            particles: []
+        };
+
+        function stopG44Timer() {
+            if (g44State.rafId) {
+                cancelAnimationFrame(g44State.rafId);
+                g44State.rafId = null;
+            }
+            if (g44State.transitionTimer) {
+                clearTimeout(g44State.transitionTimer);
+                g44State.transitionTimer = null;
+            }
+        }
+
+        function resetG44Progress() {
+            stopG44Timer();
+            g44State.step = 1;
+            g44State.completed = false;
+            g44State.shipY = 0.5;
+            g44State.seaItems = [];
+            g44State.spawnTimer1 = 0.35;
+            g44State.techImported = 0;
+            g44State.seaHits = 0;
+            g44State.step1Msg = '';
+            g44State.step1Type = '';
+            g44State.bargeX = 0.5;
+            g44State.oreDrops = [];
+            g44State.spawnTimer2 = 0.35;
+            g44State.resourcesLoaded = 0;
+            g44State.rockHits = 0;
+            g44State.step2Msg = '';
+            g44State.step2Type = '';
+            g44State.activeTrack = 1;
+            g44State.exports = [];
+            g44State.spawnTimer3 = 0.35;
+            g44State.exportsDone = 0;
+            g44State.blockHits = 0;
+            g44State.step3Msg = '';
+            g44State.step3Type = '';
+            g44State.trainScroll = 0;
+            g44State.particles = [];
+        }
+
+        function spawnG44Particles(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 25 + Math.random() * 68;
+                g44State.particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 14,
+                    life: 0.5 + Math.random() * 0.4,
+                    maxLife: 0.9,
+                    color,
+                    r: 2 + Math.random() * 2.5
+                });
+            }
+        }
+
+        function updateG44FeedbackDom(id, type, html) {
+            const el = document.getElementById(id);
+            if (el && html) {
+                el.className = `g27-feedback ${type || 'info'}`;
+                el.innerHTML = html;
+            }
+        }
+
+        function startG44Loop() {
+            stopG44Timer();
+            g44State.lastTime = performance.now();
+
+            function tick(now) {
+                const box = document.getElementById('game-44-container');
+                if (!box || box.style.display === 'none') {
+                    stopG44Timer();
+                    return;
+                }
+                const dt = Math.min(0.05, (now - g44State.lastTime) / 1000);
+                g44State.lastTime = now;
+
+                updateG44Simulation(dt);
+                drawG44Canvas(now / 1000);
+
+                g44State.rafId = requestAnimationFrame(tick);
+            }
+            g44State.rafId = requestAnimationFrame(tick);
+        }
+
+        function updateG44Simulation(dt) {
+            g44State.particles = g44State.particles.filter(p => {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 52 * dt;
+                p.life -= dt;
+                return p.life > 0;
+            });
+
+            if (g44State.completed) {
+                g44State.trainScroll = (g44State.trainScroll + dt * 90) % 680;
+                return;
+            }
+
+            if (g44State.step === 1 && !g44State.transitionTimer) {
+                g44State.spawnTimer1 -= dt;
+                if (g44State.spawnTimer1 <= 0 && g44State.seaItems.length < 4) {
+                    g44State.spawnTimer1 = 1.02;
+                    const roll = Math.random();
+                    const isGood = roll < 0.65;
+                    g44State.seaItems.push({
+                        x: 590,
+                        yNorm: 0.16 + Math.random() * 0.68,
+                        vx: -(138 + g44State.techImported * 12),
+                        good: isGood,
+                        label: isGood ? (roll < 0.34 ? '⚙️ Brittisk teknik' : '🧵 Spinnmaskin') : '🌊 Stormvåg'
+                    });
+                }
+
+                const shipPxY = 34 + g44State.shipY * 144;
+                const nextSea = [];
+                for (const it of g44State.seaItems) {
+                    it.x += it.vx * dt;
+                    const itPxY = 34 + it.yNorm * 144;
+                    if (it.x <= 156 && it.x >= 84 && Math.abs(itPxY - shipPxY) < 26) {
+                        if (it.good) {
+                            g44State.techImported++;
+                            spawnG44Particles(124, shipPxY, '#fbbf24', 15);
+                            g44State.step1Type = 'ok';
+                            g44State.step1Msg = `🚢 <strong>Brittisk teknik & maskin hämtad till Belgien (${g44State.techImported}/4)!</strong>`;
+                            updateG44FeedbackDom('g44-fb-1', g44State.step1Type, g44State.step1Msg);
+
+                            if (g44State.techImported >= 4) {
+                                g44State.seaItems = [];
+                                g44State.step1Msg = '⚙️ <strong>Brittiska maskiner & ingenjörer framme!</strong> Nu bryter vi lokalt <strong>kol</strong> och <strong>järn</strong> i Liège!';
+                                updateG44FeedbackDom('g44-fb-1', 'ok', g44State.step1Msg);
+                                g44State.transitionTimer = setTimeout(() => {
+                                    g44State.transitionTimer = null;
+                                    g44State.step = 2;
+                                    renderGame44();
+                                    startG44Loop();
+                                }, 1350);
+                                return;
+                            }
+                        } else {
+                            g44State.seaHits++;
+                            spawnG44Particles(124, shipPxY, '#ef4444', 14);
+                            g44State.step1Type = 'info';
+                            if (g44State.seaHits >= 3) {
+                                g44State.techImported = 0;
+                                g44State.seaHits = 0;
+                                g44State.seaItems = [];
+                                g44State.step1Msg = '🌊 <strong>3 stormvågor sänkte lasten!</strong> Styr skeppet till ⚙️ Brittisk teknik och undvik 🌊 Stormvåg!';
+                            } else {
+                                g44State.step1Msg = `🌊 <strong>Stormvåg (${g44State.seaHits}/3)!</strong> Styr bort skeppet från röda vågor!`;
+                            }
+                            updateG44FeedbackDom('g44-fb-1', g44State.step1Type, g44State.step1Msg);
+                        }
+                        continue;
+                    }
+                    if (it.x > -70) nextSea.push(it);
+                }
+                g44State.seaItems = nextSea;
+            } else if (g44State.step === 2 && !g44State.transitionTimer) {
+                g44State.spawnTimer2 -= dt;
+                if (g44State.spawnTimer2 <= 0 && g44State.oreDrops.length < 4) {
+                    g44State.spawnTimer2 = 0.92;
+                    const roll = Math.random();
+                    const isGood = roll < 0.68;
+                    g44State.oreDrops.push({
+                        xNorm: 0.14 + Math.random() * 0.72,
+                        y: -18,
+                        vy: 108 + g44State.resourcesLoaded * 14,
+                        good: isGood,
+                        label: isGood ? (roll < 0.34 ? '🪨 Kol' : '⛓️ Järn') : '💥 Gråsten'
+                    });
+                }
+
+                const bargePxX = 50 + g44State.bargeX * 500;
+                const nextOre = [];
+                for (const dr of g44State.oreDrops) {
+                    dr.y += dr.vy * dt;
+                    const drPxX = 50 + dr.xNorm * 500;
+                    if (dr.y >= 158 && dr.y <= 194 && Math.abs(drPxX - bargePxX) < 54) {
+                        if (dr.good) {
+                            g44State.resourcesLoaded++;
+                            spawnG44Particles(bargePxX, 166, '#fbbf24', 15);
+                            g44State.step2Type = 'ok';
+                            g44State.step2Msg = `🏭 <strong>Kol & järn lastat vid Liège / Seraing (${g44State.resourcesLoaded}/4)!</strong>`;
+                            updateG44FeedbackDom('g44-fb-2', g44State.step2Type, g44State.step2Msg);
+
+                            if (g44State.resourcesLoaded >= 4) {
+                                g44State.oreDrops = [];
+                                g44State.step2Msg = '🔥 <strong>Kol och järn förenat med brittisk teknik!</strong> Nu startar Belgiens <strong>textil</strong>fabriker och <strong>järnväg</strong>!';
+                                updateG44FeedbackDom('g44-fb-2', 'ok', g44State.step2Msg);
+                                g44State.transitionTimer = setTimeout(() => {
+                                    g44State.transitionTimer = null;
+                                    g44State.step = 3;
+                                    renderGame44();
+                                    startG44Loop();
+                                }, 1350);
+                                return;
+                            }
+                        } else {
+                            g44State.rockHits++;
+                            spawnG44Particles(bargePxX, 166, '#ef4444', 14);
+                            g44State.step2Type = 'info';
+                            if (g44State.rockHits >= 3) {
+                                g44State.resourcesLoaded = 0;
+                                g44State.rockHits = 0;
+                                g44State.oreDrops = [];
+                                g44State.step2Msg = '💥 <strong>3 gråstensras!</strong> Fånga bara 🪨 Kol och ⛓️ Järn till Seraings masugnar!';
+                            } else {
+                                g44State.step2Msg = `💥 <strong>Gråsten i pråmen (${g44State.rockHits}/3)!</strong> Undvik 💥 Gråsten!`;
+                            }
+                            updateG44FeedbackDom('g44-fb-2', g44State.step2Type, g44State.step2Msg);
+                        }
+                        continue;
+                    }
+                    if (dr.y < 230) nextOre.push(dr);
+                }
+                g44State.oreDrops = nextOre;
+            } else if (g44State.step === 3 && !g44State.transitionTimer) {
+                g44State.spawnTimer3 -= dt;
+                if (g44State.spawnTimer3 <= 0 && g44State.exports.length < 3) {
+                    g44State.spawnTimer3 = 1.08;
+                    const roll = Math.random();
+                    const isGood = roll < 0.68;
+                    g44State.exports.push({
+                        lane: Math.floor(Math.random() * 3),
+                        x: 28,
+                        vx: 122 + g44State.exportsDone * 12,
+                        good: isGood,
+                        label: isGood ? (roll < 0.34 ? '🧵 Textil' : '🚂 Järnväg') : '🚧 Skråhinder'
+                    });
+                }
+
+                const nextExp = [];
+                for (const ex of g44State.exports) {
+                    ex.x += ex.vx * dt;
+                    if (ex.x >= 445) {
+                        if (ex.lane === g44State.activeTrack) {
+                            if (ex.good) {
+                                g44State.exportsDone++;
+                                spawnG44Particles(460, 52 + ex.lane * 56, '#fbbf24', 16);
+                                g44State.step3Type = 'ok';
+                                g44State.step3Msg = `🇧🇪 <strong>Kontinentens första industrination växer (${g44State.exportsDone}/4)!</strong>`;
+                                updateG44FeedbackDom('g44-fb-3', g44State.step3Type, g44State.step3Msg);
+
+                                if (g44State.exportsDone >= 4) {
+                                    g44State.exports = [];
+                                    g44State.completed = true;
+                                    if (!state.g44Done) {
+                                        state.g44Done = true;
+                                        state.coins += 25;
+                                        saveState();
+                                        updateHudStats();
+                                        showToast('🇧🇪 Belgien (Liège / Seraing) klart! +25 bonusmynt!');
+                                    }
+                                    renderGame44();
+                                    startG44Loop();
+                                    return;
+                                }
+                            } else {
+                                g44State.blockHits++;
+                                g44State.exportsDone = Math.max(0, g44State.exportsDone - 1);
+                                spawnG44Particles(460, 52 + ex.lane * 56, '#ef4444', 14);
+                                g44State.step3Type = 'info';
+                                if (g44State.blockHits >= 3) {
+                                    g44State.exportsDone = 0;
+                                    g44State.blockHits = 0;
+                                    g44State.exports = [];
+                                    g44State.step3Msg = '🚧 <strong>3 skråhinder blockerade handeln!</strong> Växla bara in 🧵 Textil och 🚂 Järnväg!';
+                                } else {
+                                    g44State.step3Msg = `🚧 <strong>Skråhinder (${g44State.blockHits}/3)!</strong> Flytta växeln bort från röda hinder!`;
+                                }
+                                updateG44FeedbackDom('g44-fb-3', g44State.step3Type, g44State.step3Msg);
+                            }
+                        }
+                        continue;
+                    }
+                    nextExp.push(ex);
+                }
+                g44State.exports = nextExp;
+            }
+        }
+
+        function drawG44Canvas(t) {
+            const canvas = document.getElementById('g44-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetW = 600 * dpr;
+            const targetH = 220 * dpr;
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
+            }
+
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            const W = 600;
+            const H = 220;
+
+            if (g44State.completed) {
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#29200e');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Floddalen & Seraings industrier
+                ctx.fillStyle = '#1e3a8a';
+                ctx.fillRect(0, 166, W, 54);
+                ctx.fillStyle = '#334155';
+                for (let i = 0; i < 4; i++) {
+                    ctx.fillRect(42 + i * 54, 96, 36, 70);
+                    ctx.fillRect(54 + i * 54, 70, 10, 26);
+                }
+
+                // Tåg längs kontinentens första järnväg
+                const tx = g44State.trainScroll - 70;
+                ctx.fillStyle = '#f59e0b';
+                ctx.fillRect(tx, 140, 56, 20);
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(tx + 38, 128, 18, 32);
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.arc(tx + 14, 162, 6, 0, Math.PI * 2);
+                ctx.arc(tx + 42, 162, 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fcd34d';
+                ctx.font = 'bold 14px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('LIÈGE & SERAING – KONTINENTENS FÖRSTA INDUSTRILAND', W / 2, 34);
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.fillText('Brittisk teknik + kol & järn skapade Belgiens textilfabriker och järnväg!', W / 2, 204);
+            } else if (g44State.step === 1) {
+                // Steg 1: Engelska kanalen (Storbritannien -> Belgien)
+                const sea = ctx.createLinearGradient(0, 0, 0, H);
+                sea.addColorStop(0, '#0c4a6e');
+                sea.addColorStop(1, '#0f172a');
+                ctx.fillStyle = sea;
+                ctx.fillRect(0, 0, W, H);
+
+                // Vågränder
+                ctx.strokeStyle = 'rgba(186, 230, 253, 0.22)';
+                ctx.lineWidth = 1.5;
+                for (let row = 0; row < 4; row++) {
+                    const wy = 46 + row * 40;
+                    const off = (t * 95 + row * 65) % 240;
+                    ctx.beginPath();
+                    ctx.moveTo(240 - off, wy);
+                    ctx.lineTo(290 - off, wy);
+                    ctx.stroke();
+                }
+
+                // Skepp med brittisk teknik
+                const shipPxY = 34 + g44State.shipY * 144;
+                ctx.fillStyle = '#d97706';
+                ctx.beginPath();
+                ctx.moveTo(86, shipPxY - 4);
+                ctx.lineTo(154, shipPxY - 4);
+                ctx.lineTo(142, shipPxY + 14);
+                ctx.lineTo(96, shipPxY + 14);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#fef3c7';
+                ctx.fillRect(112, shipPxY - 18, 22, 14);
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 9.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('🚢', 123, shipPxY - 7);
+
+                for (const it of g44State.seaItems) {
+                    const iy = 34 + it.yNorm * 144;
+                    ctx.fillStyle = it.good ? 'rgba(217, 119, 6, 0.94)' : 'rgba(220, 38, 38, 0.94)';
+                    ctx.strokeStyle = it.good ? '#fde68a' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(it.x - 52, iy - 13, 104, 26, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.fillText(it.label, it.x, iy + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(14, 10, 290, 22, 6);
+                ctx.fill();
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Brittisk teknik importerad: ${g44State.techImported}/4  •  Stormar: ${g44State.seaHits}/3`, 22, 25);
+            } else if (g44State.step === 2) {
+                // Steg 2: Floddalen vid Liège – fånga kol & järn
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#1c1917');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                ctx.fillStyle = '#1e3a8a';
+                ctx.fillRect(0, 196, W, 24);
+
+                const bargePxX = 50 + g44State.bargeX * 500;
+                ctx.fillStyle = '#d97706';
+                ctx.strokeStyle = '#fde68a';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(bargePxX - 48, 166, 96, 28, 7);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('⛵ SERAING-PRÅM', bargePxX, 184);
+
+                for (const dr of g44State.oreDrops) {
+                    const dx = 50 + dr.xNorm * 500;
+                    ctx.fillStyle = dr.good ? 'rgba(217, 119, 6, 0.94)' : 'rgba(220, 38, 38, 0.94)';
+                    ctx.strokeStyle = dr.good ? '#fde68a' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(dx - 42, dr.y - 12, 84, 24, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.fillText(dr.label, dx, dr.y + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(14, 10, 290, 22, 6);
+                ctx.fill();
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Kol & järn från Liège: ${g44State.resourcesLoaded}/4  •  Gråsten: ${g44State.rockHits}/3`, 22, 25);
+            } else if (g44State.step === 3) {
+                // Steg 3: Textilfabriker & järnväg ut i Belgien
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#271e0c');
+                bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                for (let lane = 0; lane < 3; lane++) {
+                    const ly = 30 + lane * 56;
+                    const active = g44State.activeTrack === lane;
+                    ctx.fillStyle = active ? 'rgba(245, 158, 11, 0.16)' : 'rgba(30, 41, 59, 0.55)';
+                    ctx.strokeStyle = active ? '#fbbf24' : 'rgba(148, 163, 184, 0.25)';
+                    ctx.lineWidth = active ? 2 : 1;
+                    ctx.beginPath();
+                    ctx.roundRect(14, ly, W - 28, 46, 9);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    if (active) {
+                        ctx.fillStyle = 'rgba(245, 158, 11, 0.32)';
+                        ctx.strokeStyle = '#fde68a';
+                        ctx.beginPath();
+                        ctx.roundRect(445, ly + 5, 134, 36, 8);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = '#fff';
+                        ctx.font = 'bold 10.5px Inter, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('🇧🇪 BELGIENS NÄT', 512, ly + 27);
+                    }
+                }
+
+                for (const ex of g44State.exports) {
+                    const ey = 53 + ex.lane * 56;
+                    ctx.fillStyle = ex.good ? 'rgba(217, 119, 6, 0.94)' : 'rgba(220, 38, 38, 0.94)';
+                    ctx.strokeStyle = ex.good ? '#fde68a' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(ex.x - 48, ey - 13, 96, 26, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(ex.label, ex.x, ey + 4);
+                }
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(14, 6, 290, 20, 6);
+                ctx.fill();
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Textil & järnväg: ${g44State.exportsDone}/4  •  Skråhinder: ${g44State.blockHits}/3`, 22, 20);
+            }
+
+            for (const p of g44State.particles) {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            ctx.restore();
+        }
+
+        function renderGame44() {
+            const container = document.getElementById('game-44-container');
+            if (!container) return;
+
+            const step1Done = g44State.step > 1 || g44State.completed;
+            const step2Done = g44State.step > 2 || g44State.completed;
+            const step3Done = g44State.completed;
+
+            const compareBanner = `
+                <div class="g31-compare-grid">
+                    <div class="g31-compare-card old" style="border-left-color:#94a3b8;">
+                        <span class="g31-compare-title">🌾 Övriga fastlandet: Tidigt 1800-tal</span>
+                        <ul class="g31-compare-list">
+                            <li>• Dominerat av jordbruk & gamla hantverksskrån</li>
+                            <li>• Saknade brittiska ångmaskiner & spinnverk</li>
+                            <li>• Långsam utbyggnad av tunga järnvägar</li>
+                        </ul>
+                    </div>
+                    <div class="g31-compare-card new" style="border-left-color:#f59e0b;background:rgba(245,158,11,0.12);">
+                        <span class="g31-compare-title">🇧🇪 Tidigt 1800-tal: Belgien (Liège / Seraing)</span>
+                        <ul class="g31-compare-list">
+                            <li>${step1Done ? '✅' : '⏳'} Hämtade tidigt <strong>brittisk teknik</strong> & maskiner</li>
+                            <li>${step2Done ? '✅' : '⏳'} Rika fyndigheter av <strong>kol</strong> & <strong>järn</strong> vid Liège</li>
+                            <li>${step3Done ? '✅' : '⏳'} Kontinentens första <strong>textil</strong> & <strong>järnväg</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            let instructionHtml = '';
+            let controlsHtml = '';
+            let fbId = 'g44-fb-1';
+            let fbType = g44State.step1Type;
+            let fbMsg = g44State.step1Msg;
+
+            if (g44State.completed) {
+                instructionHtml = `
+                    <strong>🎉 Belgien blev det europeiska fastlandets första industriland!</strong><br>
+                    Genom att kombinera tidigt importerad <strong>brittisk teknik</strong> med rika tillgångar på <strong>kol</strong> och <strong>järn</strong> kring Liège byggdes kontinentens första moderna <strong>textil</strong>fabriker och <strong>järnväg</strong>snät.
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g44-replay-btn" style="border-color:#f59e0b;">🔄 Spela om Belgien-spelet</button>
+                    </div>
+                `;
+                fbId = 'g44-fb-done';
+                fbType = 'ok';
+                fbMsg = '✅ Använd nu orden <strong>kol, järn, brittisk teknik, textil</strong> och <strong>järnväg</strong> i svarsrutan nedan!';
+            } else if (g44State.step === 1) {
+                instructionHtml = `
+                    <strong>Steg 1/3 – Hämta brittisk teknik över Engelska kanalen:</strong><br>
+                    För musen/fingret upp och ner (eller använd knapparna) för att styra skeppet till 4 <strong>⚙️ Brittisk teknik</strong> / <strong>🧵 Spinnmaskin</strong> och undvik stormvågor!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g44-ship-up" style="border-color:#f59e0b;">⬆️ Styr norrut</button>
+                        <button type="button" class="g27-btn" id="g44-ship-down" style="border-color:#f59e0b;">⬇️ Styr söderut</button>
+                    </div>
+                `;
+                fbId = 'g44-fb-1';
+                fbType = g44State.step1Type || 'info';
+                fbMsg = g44State.step1Msg || '🚢 Entreprenörer hämtar tidigt brittiska maskiner till Belgien!';
+            } else if (g44State.step === 2) {
+                instructionHtml = `
+                    <strong>Steg 2/3 – Floddalen kring Liège (Kol & Järn):</strong><br>
+                    För musen/fingret åt sidorna (eller använd knapparna) för att fånga 4 lass <strong>🪨 Kol</strong> och <strong>⛓️ Järn</strong> till Seraings järnverk – undvik gråsten!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" id="g44-barge-left" style="border-color:#f59e0b;">⬅️ Vänster</button>
+                        <button type="button" class="g27-btn" id="g44-barge-right" style="border-color:#f59e0b;">➡️ Höger</button>
+                    </div>
+                `;
+                fbId = 'g44-fb-2';
+                fbType = g44State.step2Type || 'info';
+                fbMsg = g44State.step2Msg || '⛵ Fånga lokalt kol och järn i floddalen!';
+            } else {
+                instructionHtml = `
+                    <strong>Steg 3/3 – Kontinentens första textilfabriker & järnväg:</strong><br>
+                    Klicka på en linje (eller knapparna) för att koppla in 4 leveranser av <strong>🧵 Textil</strong> och <strong>🚂 Järnväg</strong> i Belgien och undvik skråhinder!
+                `;
+                controlsHtml = `
+                    <div class="g34-controls-row" style="justify-content:center;">
+                        <button type="button" class="g27-btn" data-g44-track="0" style="border-color:#f59e0b;">⬆️ Linje 1</button>
+                        <button type="button" class="g27-btn" data-g44-track="1" style="border-color:#f59e0b;">➡️ Linje 2</button>
+                        <button type="button" class="g27-btn" data-g44-track="2" style="border-color:#f59e0b;">⬇️ Linje 3</button>
+                    </div>
+                `;
+                fbId = 'g44-fb-3';
+                fbType = g44State.step3Type || 'info';
+                fbMsg = g44State.step3Msg || '🇧🇪 Bygg ut textilindustrin och kontinentens första järnvägar!';
+            }
+
+            container.innerHTML = `
+                <div class="g27-header">
+                    <span class="g27-title">🇧🇪 LIÈGE / SERAING: KONTINENTENS FÖRSTA INDUSTRILAND</span>
+                    <span class="g27-badge">${g44State.completed ? '✅ Klar (+25 🪙)' : `Steg ${g44State.step}/3`}</span>
+                </div>
+                ${compareBanner}
+                <div class="g27-instruction">${instructionHtml}</div>
+                <div class="g44-canvas-wrap">
+                    <canvas id="g44-canvas" width="600" height="220"></canvas>
+                </div>
+                ${controlsHtml}
+                <div class="g27-feedback ${fbType}" id="${fbId}">${fbMsg}</div>
+            `;
+
+            bindGame44Events();
+            drawG44Canvas(performance.now() / 1000);
+        }
+
+        function bindGame44Events() {
+            const container = document.getElementById('game-44-container');
+            if (!container) return;
+
+            const canvas = document.getElementById('g44-canvas');
+            if (canvas) {
+                const steerShip = (clientY) => {
+                    if (g44State.step !== 1 || g44State.completed) return;
+                    const rect = canvas.getBoundingClientRect();
+                    if (!rect.height) return;
+                    const relY = ((clientY - rect.top) / rect.height) * 220;
+                    g44State.shipY = Math.max(0.08, Math.min(0.9, (relY - 34) / 144));
+                };
+                const moveBarge = (clientX) => {
+                    if (g44State.step !== 2 || g44State.completed) return;
+                    const rect = canvas.getBoundingClientRect();
+                    if (!rect.width) return;
+                    const relX = ((clientX - rect.left) / rect.width) * 600;
+                    g44State.bargeX = Math.max(0.06, Math.min(0.94, (relX - 50) / 500));
+                };
+                canvas.addEventListener('pointermove', (e) => {
+                    steerShip(e.clientY);
+                    moveBarge(e.clientX);
+                });
+                canvas.addEventListener('pointerdown', (e) => {
+                    if (g44State.completed) return;
+                    if (g44State.step === 1) steerShip(e.clientY);
+                    else if (g44State.step === 2) moveBarge(e.clientX);
+                    else if (g44State.step === 3) {
+                        const rect = canvas.getBoundingClientRect();
+                        const relY = rect.height ? ((e.clientY - rect.top) / rect.height) * 220 : 110;
+                        if (relY < 80) g44State.activeTrack = 0;
+                        else if (relY < 138) g44State.activeTrack = 1;
+                        else g44State.activeTrack = 2;
+                    }
+                });
+            }
+
+            const shipUp = document.getElementById('g44-ship-up');
+            if (shipUp) {
+                shipUp.addEventListener('click', () => {
+                    if (g44State.step !== 1 || g44State.completed) return;
+                    g44State.shipY = Math.max(0.08, g44State.shipY - 0.16);
+                });
+            }
+
+            const shipDown = document.getElementById('g44-ship-down');
+            if (shipDown) {
+                shipDown.addEventListener('click', () => {
+                    if (g44State.step !== 1 || g44State.completed) return;
+                    g44State.shipY = Math.min(0.9, g44State.shipY + 0.16);
+                });
+            }
+
+            const bargeLeft = document.getElementById('g44-barge-left');
+            if (bargeLeft) {
+                bargeLeft.addEventListener('click', () => {
+                    if (g44State.step !== 2 || g44State.completed) return;
+                    g44State.bargeX = Math.max(0.06, g44State.bargeX - 0.14);
+                });
+            }
+
+            const bargeRight = document.getElementById('g44-barge-right');
+            if (bargeRight) {
+                bargeRight.addEventListener('click', () => {
+                    if (g44State.step !== 2 || g44State.completed) return;
+                    g44State.bargeX = Math.min(0.94, g44State.bargeX + 0.14);
+                });
+            }
+
+            container.querySelectorAll('[data-g44-track]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    g44State.activeTrack = Number(btn.getAttribute('data-g44-track'));
+                });
+            });
+
+            const replayBtn = document.getElementById('g44-replay-btn');
+            if (replayBtn) {
+                replayBtn.addEventListener('click', () => {
+                    resetG44Progress();
+                    renderGame44();
+                    startG44Loop();
+                });
+            }
+        }
+
         function openQuestionModal(city) {
             currentModalCity = city;
             bgBlurred = false;
@@ -15199,6 +15981,16 @@
                 g43Box.style.display = 'none';
             }
 
+            const g44Box = document.getElementById('game-44-container');
+            stopG44Timer();
+            if (city.id === 44 && g44Box) {
+                g44Box.style.display = 'block';
+                renderGame44();
+                startG44Loop();
+            } else if (g44Box) {
+                g44Box.style.display = 'none';
+            }
+
             document.getElementById('modal-question').textContent = city.question;
             document.getElementById('answer-input').value = '';
             const fb = document.getElementById('feedback-area');
@@ -15262,6 +16054,7 @@
             stopG41Timer();
             stopG42Timer();
             stopG43Timer();
+            stopG44Timer();
             document.getElementById('question-modal').classList.remove('open');
         });
 
