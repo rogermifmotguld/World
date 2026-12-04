@@ -469,6 +469,210 @@
             transform: scale(1.015);
         }
 
+        /* Mobilvänligt övre kontrollfält ovanför kartan (inga flytande verktyg ovanpå kartan) */
+        @media (max-width: 768px) {
+            body {
+                display: flex;
+                flex-direction: column;
+                height: 100vh;
+            }
+            @supports (height: 100dvh) {
+                body {
+                    height: 100dvh;
+                }
+            }
+
+            #top-hud {
+                position: relative;
+                top: auto;
+                left: auto;
+                right: auto;
+                order: 1;
+                flex-shrink: 0;
+                padding: 6px 8px 5px;
+                gap: 4px;
+                border-bottom: 1px solid rgba(251, 191, 36, 0.18);
+            }
+
+            .hud-row-main {
+                gap: 4px;
+            }
+
+            .brand-group {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .brand-title {
+                font-size: 0.84rem;
+            }
+
+            .version-badge {
+                display: none;
+            }
+
+            .stats-group {
+                width: 100%;
+                gap: 4px;
+            }
+
+            .stat-pill,
+            .hud-btn {
+                font-size: 0.68rem;
+                padding: 3px 7px;
+                gap: 3px;
+            }
+
+            #user-email-pill {
+                max-width: 138px;
+            }
+
+            #user-email-text {
+                display: inline-block;
+                max-width: 96px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                vertical-align: bottom;
+            }
+
+            .era-bar {
+                gap: 4px;
+                padding-bottom: 1px;
+            }
+
+            .era-pill {
+                padding: 3px 8px;
+                font-size: 0.68rem;
+            }
+
+            #sub-controls {
+                position: relative;
+                top: auto !important;
+                left: auto;
+                right: auto;
+                order: 2;
+                flex-shrink: 0;
+                z-index: 19;
+                pointer-events: auto;
+                background: rgba(15, 23, 42, 0.94);
+                border-bottom: 1px solid rgba(251, 191, 36, 0.28);
+                padding: 5px 8px 6px;
+                gap: 5px;
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .left-stack {
+                max-width: 100%;
+                width: 100%;
+                gap: 0;
+            }
+
+            .search-row {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                gap: 5px;
+                scrollbar-width: none;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .search-row::-webkit-scrollbar {
+                display: none;
+            }
+
+            #city-select {
+                min-width: 150px;
+                max-width: 185px;
+                flex-shrink: 0;
+                min-height: 28px;
+                padding: 3px 8px;
+                font-size: 0.72rem;
+                border-radius: 8px;
+            }
+
+            .quick-ancient-btn {
+                flex-shrink: 0;
+                padding: 4px 8px;
+                font-size: 0.68rem;
+            }
+
+            #region-box {
+                display: none;
+            }
+
+            .right-tools {
+                width: 100%;
+                flex-direction: row;
+                align-items: center;
+                justify-content: flex-start;
+                overflow-x: auto;
+                gap: 5px;
+                scrollbar-width: none;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .right-tools::-webkit-scrollbar {
+                display: none;
+            }
+
+            .tool-cluster {
+                flex-direction: row;
+                flex-shrink: 0;
+                padding: 2px;
+                gap: 3px;
+                border-radius: 9px;
+            }
+
+            .icon-btn {
+                min-width: 28px;
+                height: 26px;
+                padding: 0 7px;
+                font-size: 0.7rem;
+                border-radius: 6px;
+                white-space: nowrap;
+            }
+
+            #game-canvas {
+                order: 3;
+                width: 100%;
+                height: auto;
+                flex: 1 1 0%;
+                min-height: 0;
+            }
+
+            #map-tooltip {
+                display: none !important;
+            }
+
+            #nearby-card {
+                bottom: 10px;
+                width: min(94vw, 440px);
+                padding: 10px 12px;
+                border-radius: 14px;
+            }
+
+            .nearby-title {
+                font-size: 0.94rem;
+            }
+
+            .nearby-teaser {
+                font-size: 0.74rem;
+                -webkit-line-clamp: 3;
+                margin-bottom: 6px;
+            }
+
+            .nearby-progress {
+                font-size: 0.7rem;
+                margin-bottom: 8px;
+            }
+
+            .explore-btn {
+                padding: 9px 12px;
+                font-size: 0.84rem;
+            }
+        }
+
         /* Modaler */
         .modal-backdrop {
             position: fixed;
@@ -1578,9 +1782,6 @@
         }
 
         @media (max-width: 640px) {
-            .brand-title { font-size: 0.9rem; }
-            #sub-controls { top: 118px; }
-            #region-box { display: none; }
             .g27-steps { grid-template-columns: 1fr; }
             .g27-cast-grid { grid-template-columns: 1fr; }
             .g29-workshop { height: auto; flex-direction: column; }
@@ -5462,13 +5663,31 @@
         };
 
         function resizeCanvas() {
-            viewW = window.innerWidth;
-            viewH = window.innerHeight;
+            const topHudEl = document.getElementById('top-hud');
+            const subControlsEl = document.getElementById('sub-controls');
+            if (topHudEl && subControlsEl) {
+                if (window.innerWidth > 768) {
+                    subControlsEl.style.top = `${topHudEl.offsetHeight + 8}px`;
+                } else {
+                    subControlsEl.style.top = '';
+                }
+            }
+            const rect = canvas.getBoundingClientRect();
+            viewW = Math.max(1, Math.round(rect.width || window.innerWidth));
+            viewH = Math.max(1, Math.round(rect.height || window.innerHeight));
             dpr = Math.min(window.devicePixelRatio || 1, 2);
             canvas.width = Math.floor(viewW * dpr);
             canvas.height = Math.floor(viewH * dpr);
         }
         window.addEventListener('resize', resizeCanvas);
+        if (typeof ResizeObserver !== 'undefined') {
+            const layoutObserver = new ResizeObserver(() => resizeCanvas());
+            const topHudObserve = document.getElementById('top-hud');
+            const subControlsObserve = document.getElementById('sub-controls');
+            if (topHudObserve) layoutObserver.observe(topHudObserve);
+            if (subControlsObserve) layoutObserver.observe(subControlsObserve);
+            layoutObserver.observe(canvas);
+        }
         resizeCanvas();
 
         function wrapWorldX(wx) {
@@ -5848,6 +6067,14 @@
             camera.targetY = null;
         });
 
+        function getCanvasLocalPoint(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
         window.addEventListener('pointermove', e => {
             if (isDragging) {
                 const dx = e.clientX - dragStartX;
@@ -5858,12 +6085,19 @@
                 dragStartX = e.clientX;
                 dragStartY = e.clientY;
             }
-            updateHoverTooltip(e.clientX, e.clientY);
+            if (!isDragging && e.target !== canvas) {
+                hoveredCity = null;
+                tooltipEl.style.display = 'none';
+                return;
+            }
+            const localPos = getCanvasLocalPoint(e.clientX, e.clientY);
+            updateHoverTooltip(localPos.x, localPos.y, e.clientX, e.clientY);
         });
 
         window.addEventListener('pointerup', e => {
             if (isDragging && !dragMoved) {
-                handleCanvasClick(e.clientX, e.clientY);
+                const localPos = getCanvasLocalPoint(e.clientX, e.clientY);
+                handleCanvasClick(localPos.x, localPos.y);
             }
             isDragging = false;
         });
@@ -5890,7 +6124,7 @@
         }
 
         const tooltipEl = document.getElementById('map-tooltip');
-        function updateHoverTooltip(sx, sy) {
+        function updateHoverTooltip(sx, sy, clientX = sx, clientY = sy) {
             const city = findCityAtScreen(sx, sy, 16);
             hoveredCity = city;
             if (!city || isDragging) {
@@ -5903,8 +6137,8 @@
             document.getElementById('tt-title').textContent = `${city.id}. ${city.city} – ${city.title}`;
             document.getElementById('tt-bg').textContent = city.bg.slice(0, 115) + '...';
             tooltipEl.style.display = 'block';
-            tooltipEl.style.left = Math.min(viewW - 285, sx + 14) + 'px';
-            tooltipEl.style.top = Math.min(viewH - 110, sy + 14) + 'px';
+            tooltipEl.style.left = Math.min(window.innerWidth - 285, clientX + 14) + 'px';
+            tooltipEl.style.top = Math.min(window.innerHeight - 110, clientY + 14) + 'px';
         }
 
         function handleCanvasClick(sx, sy) {
