@@ -3376,8 +3376,10 @@
                 <div class="stat-pill">🏛️ Klarade: <strong id="solved-count">0</strong> / 300</div>
                 <div class="stat-pill">🪙 Mynt: <strong id="coin-count">100</strong></div>
                 <div class="stat-pill" id="transport-pill">🚶 Till fots</div>
-                <button class="hud-btn" id="open-teacher-btn" style="display:inline-flex;background:linear-gradient(135deg,#0284c7,#2563eb);border-color:rgba(125,211,252,0.55);color:#ffffff;" title="Öppna lärarvy för alla elevers svar och studietips">👩‍🏫 Lärarvy</button>
-                <button class="hud-btn" id="open-summary-btn" title="Granska svar och studietips">📧 Sammanfattning (<span id="answered-count">0</span>)</button>
+                <div class="hud-stack-actions" style="display:inline-flex;flex-direction:column;gap:4px;align-items:stretch;">
+                    <button class="hud-btn" id="open-summary-btn" style="background:linear-gradient(135deg,#10b981,#059669);border-color:rgba(167,243,208,0.65);color:#ffffff;font-weight:700;justify-content:center;" title="Skicka in dina svar, ladda ner eller mejla allt till dig själv">✉️ Skicka / Mejla svar (<span id="answered-count">0</span>)</button>
+                    <button class="hud-btn" id="open-teacher-btn" style="display:inline-flex;background:linear-gradient(135deg,#0284c7,#2563eb);border-color:rgba(125,211,252,0.55);color:#ffffff;justify-content:center;" title="Öppna lärarvy för alla elevers svar och studietips">👩‍🏫 Lärarvy</button>
+                </div>
                 <button class="hud-btn" id="open-codex-btn">📚 Historiebok</button>
                 <button class="hud-btn primary" id="open-shop-btn">👑 Stilbutik</button>
                 <button class="hud-btn" id="toggle-routes-btn" title="Visa/dölj epoklinjer">〰️ Linjer: Epok</button>
@@ -3618,9 +3620,24 @@
             </div>
 
             <div class="summary-recipients-box" id="summary-recipients-box">
-                <div><strong>Deltagare:</strong> <span id="summary-recipient-to">—</span></div>
-                <div><strong>Lärarkopia (CC):</strong> roger.ferbe@kunskapscompaniet.se</div>
-                <div style="font-size:0.76rem;color:#94a3b8;margin-top:3px;">Dina svar och personliga studietips sparas löpande till läraren. Tryck på knappen nedan för att skicka ut dem via e-post eller ladda ner en kopia.</div>
+                <div><strong>Elevkod:</strong> <span id="summary-recipient-to">—</span></div>
+                <div><strong>Lärarens e-post:</strong> roger.ferbe@edu.kunskapscompaniet.se</div>
+                <div style="font-size:0.76rem;color:#94a3b8;margin-top:3px;">Skriv din e-post nedan om du vill få allt mejlat till dig själv, skicka till läraren eller ladda ner din rapport.</div>
+            </div>
+
+            <div class="summary-self-mail-box" style="margin-bottom:12px;padding:12px 14px;border-radius:10px;background:rgba(16,185,129,0.09);border:1px solid rgba(52,211,153,0.35);">
+                <div style="font-size:0.84rem;font-weight:700;color:#6ee7b7;margin-bottom:4px;">✉️ Skicka dina svar, tips &amp; facit till dig själv via mejl</div>
+                <div style="font-size:0.76rem;color:#cbd5e1;margin-bottom:8px;">
+                    Fyll i din e-postadress nedan (sparas inte och kräver ingen inloggning). Knappen öppnar ditt eget mejlprogram färdigifyllt så att du kan skicka allt till dig själv.
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                    <input type="email" id="student-self-email-input" class="auth-text-input" style="flex:1;min-width:210px;max-width:340px;" placeholder="Din e-postadress (t.ex. fornamn@skola.se)" autocomplete="off">
+                    <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.77rem;color:#e2e8f0;cursor:pointer;">
+                        <input type="checkbox" id="student-self-cc-teacher"> Skicka kopia till läraren också
+                    </label>
+                    <a class="action-btn submit" id="mailto-self-link" href="#" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">✉️ Skicka allt till min e-post</a>
+                </div>
+                <div id="student-self-email-error" style="font-size:0.75rem;color:#fca5a5;margin-top:5px;"></div>
             </div>
 
             <div class="summary-meta-grid">
@@ -24603,7 +24620,38 @@ ${safeEmbedded}
                 mailtoEl.href = `mailto:${encodeURIComponent('roger.ferbe@edu.kunskapscompaniet.se')}?subject=${encodeURIComponent(subject)}${ccParam}&body=${encodeURIComponent(bodyForMailto)}`;
             }
 
+            updateSelfMailtoLink();
             document.getElementById('summary-send-modal').classList.add('open');
+        }
+
+        function isValidSelfEmail(email) {
+            return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(String(email || '').trim());
+        }
+
+        function updateSelfMailtoLink() {
+            const selfInput = document.getElementById('student-self-email-input');
+            const selfLink = document.getElementById('mailto-self-link');
+            const selfErr = document.getElementById('student-self-email-error');
+            const ccTeacher = document.getElementById('student-self-cc-teacher');
+            if (!selfLink || !selfInput) return;
+
+            const rawEmail = selfInput.value.trim();
+            if (!isValidSelfEmail(rawEmail)) {
+                selfLink.href = '#';
+                return;
+            }
+            if (selfErr) selfErr.textContent = '';
+
+            const entries = buildSummaryEntries();
+            const subject = `Revolutionsresan – Mina svar, studietips & facit (${entries.length} frågor)`;
+            const fullText = buildPlainTextSummary();
+            const bodyForMailto = fullText.length > 1550
+                ? fullText.slice(0, 1500) + '\n\n[Rapporten var lång – hela texten har kopierats till urklipp. Klistra in med Ctrl+V / Cmd+V eller bifoga din nedladdade rapportfil.]'
+                : fullText;
+            const ccParam = ccTeacher && ccTeacher.checked
+                ? `&cc=${encodeURIComponent('roger.ferbe@edu.kunskapscompaniet.se')}`
+                : '';
+            selfLink.href = `mailto:${encodeURIComponent(rawEmail)}?subject=${encodeURIComponent(subject)}${ccParam}&body=${encodeURIComponent(bodyForMailto)}`;
         }
 
         async function executeSummaryEmailSend(forceRefreshToken = false) {
@@ -24708,6 +24756,27 @@ ${safeEmbedded}
                     await navigator.clipboard.writeText(fullText);
                     showToast('📋 Hela sammanfattningen kopierades – klistra in i mejlet om texten kortas av!');
                 } catch (e) {}
+            }
+        });
+        document.getElementById('student-self-email-input').addEventListener('input', updateSelfMailtoLink);
+        document.getElementById('student-self-cc-teacher').addEventListener('change', updateSelfMailtoLink);
+        document.getElementById('mailto-self-link').addEventListener('click', async e => {
+            const selfInput = document.getElementById('student-self-email-input');
+            const selfErr = document.getElementById('student-self-email-error');
+            const rawEmail = selfInput ? selfInput.value.trim() : '';
+            if (!isValidSelfEmail(rawEmail)) {
+                e.preventDefault();
+                if (selfErr) selfErr.textContent = 'Skriv in en giltig e-postadress först (t.ex. fornamn@skola.se).';
+                if (selfInput) selfInput.focus();
+                return;
+            }
+            updateSelfMailtoLink();
+            const fullText = buildPlainTextSummary();
+            if (fullText.length > 1550) {
+                try {
+                    await navigator.clipboard.writeText(fullText);
+                    showToast('📋 Hela texten kopierades – klistra in med Ctrl+V i mejlet om något kapades!');
+                } catch (err) {}
             }
         });
         document.getElementById('copy-summary-btn').addEventListener('click', async () => {
