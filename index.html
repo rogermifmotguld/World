@@ -3652,7 +3652,7 @@
         <div class="modal-box teacher-modal-box">
             <div class="modal-header">
                 <div>
-                    <div class="nearby-meta">FIRESTORE MOLNDATABAS &amp; REALTIME-ÖVERSIKT</div>
+                    <div class="nearby-meta">ÖPPEN KLASSRUMSÖVERSIKT • LIVE &amp; IMPORT</div>
                     <h2 class="nearby-title" id="teacher-modal-title" style="text-align:left;font-size:1.22rem;">👩‍🏫 Lärarvy – Elevers resultat &amp; studietips</h2>
                 </div>
                 <button class="close-modal" id="close-teacher-btn" title="Stäng">✕</button>
@@ -3677,7 +3677,7 @@
                 <div class="teacher-kpi-grid" id="teacher-kpi-grid"></div>
 
                 <div class="teacher-toolbar">
-                    <input type="text" id="teacher-search-input" class="teacher-search-input" placeholder="🔍 Sök elev på namn eller e-post...">
+                    <input type="text" id="teacher-search-input" class="teacher-search-input" placeholder="🔍 Sök på elevkod eller namn...">
                     <select id="teacher-filter-select" class="teacher-filter-select" aria-label="Filtrera status">
                         <option value="all">Alla sessioner</option>
                         <option value="expired">Avslutade (60 min klara)</option>
@@ -3689,6 +3689,7 @@
                     <button type="button" class="action-btn" id="teacher-refresh-btn">🔄 Uppdatera</button>
                     <button type="button" class="action-btn submit" id="teacher-export-all-html-btn">📦 Ladda ner alla elever (.html)</button>
                     <button type="button" class="action-btn" id="teacher-export-csv-btn">📊 Exportera klass (.csv)</button>
+                    <button type="button" class="action-btn" id="teacher-clear-imported-btn" style="display:none;">🗑️ Rensa inlästa</button>
                 </div>
 
                 <div class="summary-status-banner" id="teacher-status-banner"></div>
@@ -23270,7 +23271,7 @@
             if (draftSaveTimer) clearTimeout(draftSaveTimer);
             draftSaveTimer = setTimeout(() => {
                 if (saveDraftAnswerFromInput()) {
-                    syncSessionToServer(false);
+                    syncSessionToServer(true);
                 }
             }, 800);
         });
@@ -23690,22 +23691,26 @@
         // =========================================================================
         // 8. OBLIGATORISK INLOGGNING, 60-MINUTERSNEDRÄKNING, STUDIETIPS & AUTO-UTSKICK
         // =========================================================================
-        let serverMailStatus = { autoMailerConfigured: false, provider: 'none', teacherEmail: TEACHER_COPY_EMAIL };
+        let serverMailStatus = { autoMailerConfigured: false, provider: 'none', teacherEmail: TEACHER_COPY_EMAIL, serverAvailable: null };
         let autoEmailInFlight = false;
         let lastServerSyncAt = 0;
 
         async function fetchServerMailStatus() {
             try {
                 const resp = await fetch('/api/mail-status', { cache: 'no-store' });
-                if (resp.ok) {
+                const ct = (resp.headers.get('content-type') || '').toLowerCase();
+                if (resp.ok && ct.includes('application/json')) {
                     const data = await resp.json();
                     serverMailStatus = {
                         autoMailerConfigured: Boolean(data.autoMailerConfigured),
                         provider: data.provider || 'none',
-                        teacherEmail: data.teacherEmail || TEACHER_COPY_EMAIL
+                        teacherEmail: data.teacherEmail || TEACHER_COPY_EMAIL,
+                        serverAvailable: true
                     };
+                    return;
                 }
             } catch (err) {}
+            serverMailStatus.serverAvailable = false;
         }
         fetchServerMailStatus();
 
@@ -23990,13 +23995,16 @@
             lastServerSyncAt = now;
             const payload = serializeSessionPayload();
             syncFirestoreSession(payload, force && !initialFirestoreBackfillDone);
+            if (serverMailStatus.serverAvailable === false) return;
             try {
                 const resp = await fetch('/api/session/sync', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
-                if (resp.ok) {
+                const ct = (resp.headers.get('content-type') || '').toLowerCase();
+                if (resp.ok && ct.includes('application/json')) {
+                    serverMailStatus.serverAvailable = true;
                     const data = await resp.json().catch(() => ({}));
                     if (typeof data.autoMailerConfigured === 'boolean') {
                         serverMailStatus.autoMailerConfigured = data.autoMailerConfigured;
@@ -24008,6 +24016,8 @@
                         saveState();
                         updateTimerDisplay();
                     }
+                } else if (resp.status === 404 || resp.status === 405) {
+                    serverMailStatus.serverAvailable = false;
                 }
             } catch (err) {}
         }
@@ -24027,8 +24037,19 @@
             if (openModal) {
                 openSummaryModal(true);
             }
-            setSummaryStatus('info', `⏰ <strong>De 60 minuterna är slut!</strong> Sparar ditt resultat och dina studietips automatiskt...`);
 
+            if (serverMailStatus.serverAvailable === false) {
+                state.summarySentAt = new Date().toISOString();
+                state.summaryEmailSent = false;
+                state.summarySentCount = payload.entries.length;
+                saveState();
+                updateTimerDisplay();
+                setSummaryStatus('success', `✅ <strong>60-minuterspasset är klart!</strong> Dina svar, studietips och facit finns redo nedan. Klicka på <strong>💾 Ladda ner rapport (.html)</strong> eller <strong>📄 Ladda ner (.txt)</strong> för att spara din fil och lämna in till läraren.`);
+                autoEmailInFlight = false;
+                return;
+            }
+
+            setSummaryStatus('info', `⏰ <strong>De 60 minuterna är slut!</strong> Sparar ditt resultat och dina studietips...`);
             const savedToCloud = await syncFirestoreSession(payload, true);
 
             try {
@@ -24037,6 +24058,17 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
+                const ct = (resp.headers.get('content-type') || '').toLowerCase();
+                if (!ct.includes('application/json')) {
+                    serverMailStatus.serverAvailable = false;
+                    state.summarySentAt = new Date().toISOString();
+                    state.summaryEmailSent = false;
+                    state.summarySentCount = payload.entries.length;
+                    saveState();
+                    updateTimerDisplay();
+                    setSummaryStatus('success', `✅ <strong>60-minuterspasset är klart!</strong> Klicka på <strong>💾 Ladda ner rapport (.html)</strong> eller <strong>📄 Ladda ner (.txt)</strong> nedan för att spara filen och lämna in till läraren.`);
+                    return;
+                }
                 const data = await resp.json().catch(() => ({}));
 
                 if (resp.ok && data.ok) {
@@ -24056,23 +24088,20 @@
                     updateTimerDisplay();
                     const cloudTxt = savedToCloud
                         ? 'Dina svar och personliga studietips är nu sparade automatiskt i molndatabasen (Firestore) och syns direkt i lärarens Lärarvy.'
-                        : 'Dina svar och personliga studietips är synkade automatiskt till servern och lärarens Lärarvy.';
-                    setSummaryStatus('success', `✅ <strong>60-minuterspasset är avslutat och sparat!</strong> ${cloudTxt} Läs gärna dina studietips nedan eller ladda ner en kopia till dig själv.`);
-                    showToast('✅ Dina svar & studietips är sparade till läraren!');
+                        : 'Dina svar och personliga studietips är synkade till lärarens Lärarvy.';
+                    setSummaryStatus('success', `✅ <strong>60-minuterspasset är avslutat!</strong> ${cloudTxt} Ladda gärna ner din kompletta rapport (.html/.txt) nedan.`);
+                    showToast('✅ Passet avslutat – ladda ner din rapport nedan!');
                 } else {
-                    const detail = (data && data.message) ? data.message : 'Kunde inte nå e-postservern.';
-                    setSummaryStatus('error', `⚠️ Tillfälligt fel (${escapeHtml(detail)}) – försöker automatiskt igen.`);
+                    const detail = (data && data.message) ? data.message : 'Kunde inte nå servern.';
+                    setSummaryStatus('error', `⚠️ Tillfälligt fel (${escapeHtml(detail)}) – använd nedladdningsknapparna nedan.`);
                 }
             } catch (err) {
-                if (savedToCloud) {
-                    state.summarySentAt = new Date().toISOString();
-                    state.summaryEmailSent = false;
-                    state.summarySentCount = payload.entries.length;
-                    saveState();
-                    setSummaryStatus('success', `✅ <strong>Sparat i molndatabasen!</strong> Alla dina svar och studietips är sparade till lärarens Lärarvy.`);
-                } else {
-                    setSummaryStatus('error', `⚠️ Ingen nätverksanslutning just nu (t.ex. efter viloläge). Försöker spara automatiskt igen så snart nätet kommer tillbaka...`);
-                }
+                state.summarySentAt = new Date().toISOString();
+                state.summaryEmailSent = false;
+                state.summarySentCount = payload.entries.length;
+                saveState();
+                updateTimerDisplay();
+                setSummaryStatus('success', `✅ <strong>60-minuterspasset är klart!</strong> Klicka på <strong>💾 Ladda ner rapport (.html)</strong> eller <strong>📄 Ladda ner (.txt)</strong> nedan för att spara din fil och lämna in till läraren.`);
             } finally {
                 autoEmailInFlight = false;
             }
@@ -24503,20 +24532,23 @@ ${safeEmbedded}
                 mailtoBtn.style.display = 'inline-flex';
             }
 
+            const isStaticOnly = serverMailStatus.serverAvailable === false;
             if (state.summarySentAt) {
                 if (state.summaryEmailSent) {
                     setSummaryStatus('success', `✅ Skickat ${escapeHtml(new Date(state.summarySentAt).toLocaleString('sv-SE'))} (${state.summarySentCount || 0} frågor) till <strong>${escapeHtml(currentUserEmail)}</strong> och <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>.`);
                 } else {
-                    setSummaryStatus('success', `✅ <strong>Passet är avslutat och sparat!</strong> (${escapeHtml(new Date(state.summarySentAt).toLocaleString('sv-SE'))}, ${state.summarySentCount || 0} frågor). Dina svar och studietips finns i lärarens Lärarvy – tryck på <strong>📧 Skicka svar &amp; studietips via e-post</strong> nedan om du vill skicka en kopia.`);
+                    setSummaryStatus('success', `✅ <strong>60-minuterspasset är avslutat!</strong> (${state.summarySentCount || entries.length} besvarade frågor). Klicka på <strong>💾 Ladda ner rapport (.html)</strong> eller <strong>📄 Ladda ner (.txt)</strong> nedan för att spara dina resultat, tips och facit.`);
                 }
             } else if (expiredTrigger) {
-                setSummaryStatus('info', `⏰ <strong>De 60 minuterna är slut!</strong> Dina svar och studietips sparas nu till lärarens Lärarvy.`);
+                setSummaryStatus('info', `⏰ <strong>De 60 minuterna är slut!</strong> Ladda ner din kompletta rapport (.html eller .txt) nedan för att spara resultat, tips och facit och lämna in till läraren.`);
             } else if (serverMailStatus.autoMailerConfigured) {
                 setSummaryStatus('info', `🕒 <strong>Automatiskt utskick är aktivt:</strong> När 60 minuter har gått skickas dina svar och studietips automatiskt till <strong>${escapeHtml(currentUserEmail)}</strong> och <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>.`);
             } else if (entries.length === 0) {
-                setSummaryStatus('info', 'Du har inte besvarat någon fråga än. Alla svar sparas löpande till läraren så fort du börjar skriva.');
+                setSummaryStatus('info', 'Du har inte besvarat någon fråga än. Svara på en stad på kartan – sedan kan du ladda ner din kompletta rapport med resultat, tips och facit här.');
+            } else if (isStaticOnly) {
+                setSummaryStatus('info', `💾 Dina ${entries.length} svar sparas lokalt här i webbläsaren. Klicka på <strong>💾 Ladda ner rapport (.html)</strong> eller <strong>📄 Ladda ner (.txt)</strong> nedan och lämna in filen till din lärare.`);
             } else {
-                setSummaryStatus('info', `🕒 Dina ${entries.length} svar och studietips sparas löpande till läraren. Tryck på <strong>📧 Skicka svar &amp; studietips via e-post</strong> nedan när du vill skicka ut dem, eller ladda ner en kopia.`);
+                setSummaryStatus('info', `🕒 Dina ${entries.length} svar och studietips är redo. Klicka på <strong>💾 Ladda ner rapport (.html)</strong> eller <strong>📄 Ladda ner (.txt)</strong> nedan för att spara och lämna in.`);
             }
 
             renderStudyTipsBox(tips);
@@ -24873,11 +24905,81 @@ ${safeEmbedded}
         // =========================================================================
         // LÄRARVY (FIRESTORE + SERVER-SESSIONER, STUDIETIPS & EXPORT)
         // =========================================================================
+        const TEACHER_IMPORTED_STORAGE_KEY = 'revolutionsresan_v9_6_teacher_imported';
         let teacherSessionsCache = [];
-        let teacherImportedSessions = [];
+        let teacherImportedSessions = (() => {
+            try {
+                const raw = localStorage.getItem(TEACHER_IMPORTED_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        })();
+        function saveTeacherImportedSessions() {
+            try {
+                localStorage.setItem(TEACHER_IMPORTED_STORAGE_KEY, JSON.stringify(teacherImportedSessions.slice(0, 120)));
+            } catch (e) {}
+        }
         let selectedTeacherSessionKey = null;
         let teacherServerToken = null; // Lagras enbart i RAM-minne
         let teacherGateMode = 'login'; // 'claim' | 'login'
+        let lastTeacherBackendAvailable = false;
+        let teacherLivePollTimer = null;
+
+        function collectLocalDeviceSessions() {
+            const found = [];
+            try {
+                if (currentUserEmail) {
+                    const currentPayload = serializeSessionPayload();
+                    const startedAt = Math.floor(Number(currentPayload.startedAt) || Date.now());
+                    const expiresAt = startedAt + SESSION_DURATION_MS;
+                    found.push({
+                        ...currentPayload,
+                        sessionKey: `${String(currentUserEmail).toLowerCase()}::${startedAt}`,
+                        startedAt,
+                        expiresAt,
+                        answeredCount: Array.isArray(currentPayload.entries) ? currentPayload.entries.length : 0,
+                        expired: Date.now() >= expiresAt,
+                        _source: 'local'
+                    });
+                }
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (!key || !key.startsWith(STORAGE_KEY_PREFIX)) continue;
+                    const participant = key.slice(STORAGE_KEY_PREFIX.length);
+                    if (!participant || (currentUserEmail && participant === String(currentUserEmail).toLowerCase().trim().replace(/[^a-z0-9._-]/g, '_'))) continue;
+                    const parsed = JSON.parse(localStorage.getItem(key) || 'null');
+                    if (!parsed || typeof parsed !== 'object') continue;
+                    const ansCount = parsed.answers ? Object.keys(parsed.answers).length : 0;
+                    if (ansCount === 0 && !parsed.sessionStartMs) continue;
+                    const startedAt = Math.floor(Number(parsed.sessionStartMs) || Date.now());
+                    const expiresAt = startedAt + SESSION_DURATION_MS;
+                    const usedMs = Math.min(Math.max(0, Date.now() - startedAt), SESSION_DURATION_MS);
+                    const entries = Object.entries(parsed.answers || {}).map(([cid, obj]) => enrichAnswerEntryWithCity({
+                        id: Number(cid),
+                        userAnswer: obj && obj.answer ? obj.answer : '',
+                        solved: Array.isArray(parsed.solvedIds) && parsed.solvedIds.includes(Number(cid)),
+                        foundCount: Array.isArray(parsed.foundKeywords && parsed.foundKeywords[cid]) ? parsed.foundKeywords[cid].length : 0
+                    })).filter(e => e.userAnswer);
+                    found.push({
+                        sessionKey: `${participant}::${startedAt}`,
+                        email: participant,
+                        name: '',
+                        startedAt,
+                        expiresAt,
+                        usedMin: formatMinSec(usedMs),
+                        answeredCount: entries.length,
+                        solvedCount: Array.isArray(parsed.solvedIds) ? parsed.solvedIds.length : 0,
+                        entries,
+                        studyTips: buildStudyTips(entries),
+                        expired: Date.now() >= expiresAt,
+                        _source: 'local'
+                    });
+                }
+            } catch (e) {}
+            return found;
+        }
 
         function setTeacherStatus(type, htmlMsg) {
             const el = document.getElementById('teacher-status-banner');
@@ -24957,8 +25059,19 @@ ${safeEmbedded}
             const listEl = document.getElementById('teacher-student-list');
             if (!listEl) return;
             const items = getFilteredTeacherSessions();
+            const filterVal = document.getElementById('teacher-filter-select')?.value || 'all';
             if (items.length === 0) {
-                listEl.innerHTML = `<div style="color:#94a3b8;font-size:0.83rem;padding:16px;text-align:center;">Inga elevsessioner hittades ännu.</div>`;
+                let emptyHint = 'Inga elevsessioner hittades ännu.';
+                if (filterVal === 'active' && teacherSessionsCache.length > 0) {
+                    emptyHint = lastTeacherBackendAvailable
+                        ? 'Inga sessioner är markerade som pågående just nu (byt till "Alla sessioner" i filtret ovan).'
+                        : 'På ren GitHub Pages sparas varje elev lokalt på sin dator (ingen server samlar in andra elevers skärmar i realtid). Byt till "Alla sessioner" ovan eller dra in elevernas nedladdade .html/.txt-filer här.';
+                } else if (!lastTeacherBackendAvailable) {
+                    emptyHint = '🌐 GitHub Pages-läge (GDPR-säkert, ingen extern server): Dra och släpp elevernas nedladdade .html- eller .txt-filer direkt hit, eller klicka på "📂 Läs in elevfiler (.html/.txt)" ovan.';
+                } else {
+                    emptyHint = 'Inga pågående elever på denna server ännu. Kontrollera att eleverna spelar på exakt samma webbadress som du har öppen här och klicka på Uppdatera.';
+                }
+                listEl.innerHTML = `<div style="color:#94a3b8;font-size:0.82rem;line-height:1.5;padding:16px;text-align:center;">${emptyHint}</div>`;
                 return;
             }
             const now = Date.now();
@@ -24969,7 +25082,11 @@ ${safeEmbedded}
                 const activeCls = s.sessionKey === selectedTeacherSessionKey ? 'active' : '';
                 const sourceLabel = s._source === 'firestore'
                     ? '☁️ Firestore'
-                    : (s._source === 'both' ? '☁️+🖥️ Synkad' : (s._source === 'imported' ? '📥 Inläst' : '🖥️ Server'));
+                    : (s._source === 'both'
+                        ? '☁️+🖥️ Synkad'
+                        : (s._source === 'imported'
+                            ? '📥 Inläst'
+                            : (s._source === 'local' ? '💻 Denna enhet' : '🖥️ Server')));
                 return `
                     <button type="button" class="teacher-student-item ${activeCls}" data-session-key="${escapeHtml(s.sessionKey)}">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -25271,39 +25388,43 @@ ${safeEmbedded}
             }
 
             // 3. Tolka vanlig text/mejlrapport från Revolutionsresan
-            const participantMatch = text.match(/Deltagare:\s*(.+)/i);
+            const participantMatch = text.match(/^(?:Deltagare|Elev):\s*(.+)$/im);
             let email = '';
             let name = '';
             if (participantMatch) {
                 const rawP = participantMatch[1].trim();
-                const parenMatch = rawP.match(/^(.*?)\s*\(([^\s@]+@[^\s@]+\.[^\s@]{2,})\)/);
+                const parenMatch = rawP.match(/^(.*?)\s*\(([^()\r\n]+)\)/);
                 if (parenMatch) {
                     name = parenMatch[1].trim();
                     email = parenMatch[2].trim().toLowerCase();
                 } else {
                     const mailOnly = rawP.match(/[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}/);
-                    if (mailOnly) email = mailOnly[0].toLowerCase();
+                    email = mailOnly ? mailOnly[0].toLowerCase() : rawP.toLowerCase();
                 }
             }
             if (!email) {
-                const fallbackMail = text.match(/[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}/);
-                email = fallbackMail ? fallbackMail[0].toLowerCase() : `import-${Date.now()}@okand.se`;
+                const linesWithoutTeacher = text
+                    .split(/\r?\n/)
+                    .filter(l => !/^Kopia till lärare:/i.test(l.trim()))
+                    .join('\n');
+                const fallbackMail = linesWithoutTeacher.match(/[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}/);
+                email = fallbackMail ? fallbackMail[0].toLowerCase() : (fallbackName ? fallbackName.replace(/\.(txt|html?|json)$/i, '').toLowerCase() : `elev-${Date.now()}`);
             }
-            if (!name && fallbackName) name = fallbackName.replace(/\.txt$/i, '');
+            if (!name && fallbackName) name = fallbackName.replace(/\.(txt|html?|json)$/i, '');
 
             const timeMatch = text.match(/Tid i (?:sessionen|passet):\s*([0-9]{1,2}:[0-9]{2})/i);
             const usedMin = timeMatch ? timeMatch[1] : '60:00';
 
             const entries = [];
-            const blocks = text.split(/(?=^\d+\.\s*Fråga\s*#\d+)/m);
+            const blocks = text.split(/(?=^\d+\.\s*(?:Fråga\s*)?#\d+)/m);
             for (const blk of blocks) {
-                const head = blk.match(/^\d+\.\s*Fråga\s*#(\d+)[^\n]*/m);
+                const head = blk.match(/^\d+\.\s*(?:Fråga\s*)?#(\d+)[^\n]*/m);
                 if (!head) continue;
                 const cityId = Number(head[1]);
-                const ansMatch = blk.match(/DELTAGARENS SVAR:\s*\n([\s\S]*?)(?:\n\s*\nSAKNADE NYCKELBEGREPP|\n-{10,}|$)/i);
+                const ansMatch = blk.match(/(?:DELTAGARENS SVAR:\s*\n|Elevens svar:\s*)([\s\S]*?)(?:\n\s*\nSAKNADE NYCKELBEGREPP|\nSaknade begrepp:|\n-{10,}|$)/i);
                 const userAnswer = ansMatch ? ansMatch[1].trim() : '';
                 const solved = /Status:\s*Avklarad/i.test(blk);
-                const countMatch = blk.match(/\((\d+)\/(\d+)\s*nyckelbegrepp\)/i);
+                const countMatch = blk.match(/\((\d+)\/(\d+)\s*(?:nyckelbegrepp|begrepp)\)/i);
                 const cityObj = CITIES.find(c => c.id === cityId);
                 entries.push(enrichAnswerEntryWithCity({
                     id: cityId,
@@ -25314,7 +25435,7 @@ ${safeEmbedded}
                 }));
             }
 
-            const tipsMatch = text.match(/TIPS PÅ VAD DU BÖR PLUGGA MER PÅ[\s\S]*?\n=+\n([\s\S]*?)(?:\n=+\nBESVARADE FRÅGOR|$)/i);
+            const tipsMatch = text.match(/(?:TIPS PÅ VAD DU BÖR PLUGGA MER PÅ[\s\S]*?\n=+[\s\S]*?\n|TIPS PÅ VAD ELEVEN BÖR PLUGGA MER PÅ:\s*\n)([\s\S]*?)(?:\n=+\n|\nSaknade begrepp att repetera:|$)/i);
             const overallSummary = tipsMatch ? tipsMatch[1].trim().slice(0, 1400) : 'Inläst från elevens textrapport.';
 
             return {
@@ -25348,6 +25469,7 @@ ${safeEmbedded}
                 else teacherImportedSessions.unshift(s);
                 added++;
             });
+            if (added > 0) saveTeacherImportedSessions();
             return added;
         }
 
@@ -25388,7 +25510,8 @@ ${safeEmbedded}
             });
         }
 
-        async function refreshTeacherDashboard() {
+        async function refreshTeacherDashboard(options = {}) {
+            const silent = Boolean(options && options.silent);
             const gateEl = document.getElementById('teacher-auth-gate');
             const mainEl = document.getElementById('teacher-main-content');
             const hasGoogleTeacher = Boolean(window.__revAuth && window.__revAuth.hasVerifiedFirebaseUser());
@@ -25404,6 +25527,7 @@ ${safeEmbedded}
                     }
                 }
             } catch (e) {}
+            lastTeacherBackendAvailable = Boolean(authStatus.serverBackendAvailable);
 
             if (authStatus.serverBackendAvailable && !hasGoogleTeacher && !teacherServerToken) {
                 gateEl.style.display = 'block';
@@ -25429,9 +25553,15 @@ ${safeEmbedded}
 
             gateEl.style.display = 'none';
             mainEl.style.display = 'flex';
-            setTeacherStatus('info', authStatus.serverBackendAvailable
-                ? '⏳ Hämtar elevresultat...'
-                : '🌐 GitHub/Lokal Lärarvy aktiv – läs in elevernas svarsfiler (.txt) eller klistra in elevmejl ovan.');
+            const clearImpBtn = document.getElementById('teacher-clear-imported-btn');
+            if (clearImpBtn) {
+                clearImpBtn.style.display = teacherImportedSessions.length > 0 ? 'inline-flex' : 'none';
+            }
+            if (!silent) {
+                setTeacherStatus('info', authStatus.serverBackendAvailable
+                    ? '⏳ Hämtar elevresultat...'
+                    : '🌐 GitHub Pages-läge (GDPR-säkert): Läs in eller dra in elevernas nedladdade .html/.txt-filer nedan.');
+            }
 
             try {
                 const mergedMap = new Map();
@@ -25464,7 +25594,8 @@ ${safeEmbedded}
                         const bearerToken = teacherServerToken || (hasGoogleTeacher ? await window.__revAuth.getIdToken() : null);
                         if (bearerToken) {
                             const srvResp = await fetch('/api/teacher/sessions', {
-                                headers: { 'Authorization': `Bearer ${bearerToken}` }
+                                headers: { 'Authorization': `Bearer ${bearerToken}` },
+                                cache: 'no-store'
                             });
                             if (srvResp.status === 401 && teacherServerToken) {
                                 teacherServerToken = null;
@@ -25501,12 +25632,21 @@ ${safeEmbedded}
                     } catch (srvErr) {}
                 }
 
-                // 3. Lägg alltid till inlästa (.txt/.json/inklistrade) elevrapporter
+                // 3. Lägg alltid till inlästa (.html/.txt/.json/inklistrade) elevrapporter
                 teacherImportedSessions.forEach(s => {
                     if (!mergedMap.has(s.sessionKey)) {
                         mergedMap.set(s.sessionKey, s);
                     }
                 });
+
+                // 4. Om ingen server är aktiv (GitHub Pages), visa lokal enhets session(er) som reserv
+                if (!authStatus.serverBackendAvailable) {
+                    collectLocalDeviceSessions().forEach(s => {
+                        if (!mergedMap.has(s.sessionKey)) {
+                            mergedMap.set(s.sessionKey, s);
+                        }
+                    });
+                }
 
                 teacherSessionsCache = Array.from(mergedMap.values())
                     .sort((a, b) => (Number(b.startedAt) || 0) - (Number(a.startedAt) || 0));
@@ -25516,14 +25656,19 @@ ${safeEmbedded}
 
                 if (teacherSessionsCache.length === 0) {
                     setTeacherStatus('info', authStatus.serverBackendAvailable
-                        ? 'Inga elevsessioner har sparats än. Så fort en elev loggar in och börjar skriva dyker resultaten upp här, eller läs in en svarsfil via knappen ovan.'
-                        : '🌐 GitHub/Lokal Lärarvy redo! Klicka på <strong>📂 Läs in elevsvar (.txt)</strong> eller <strong>📋 Klistra in elevsvar</strong> ovan för att lägga in elevernas inlämningar.');
+                        ? 'Inga elevsessioner har sparats på den här servern än. Så fort en elev öppnar samma länk och börjar spela/skriva dyker resultaten upp här, eller läs in en svarsfil ovan.'
+                        : '🌐 GitHub Pages-läge: Inga filer inlästa ännu. Låt eleverna ladda ner sin <strong>.html</strong>- eller <strong>.txt</strong>-fil under <em>Sammanfattning</em> och lämna in – dra in alla filer hit eller klicka <strong>📂 Läs in elevfiler (.html/.txt)</strong>.');
                 } else {
-                    setTeacherStatus('success', `✅ Visar ${teacherSessionsCache.length} elevsession(er). Klicka på en elev för att se studietips och skicka tillbaka svar.`);
-                    if (!selectedTeacherSessionKey || !teacherSessionsCache.some(s => s.sessionKey === selectedTeacherSessionKey)) {
-                        selectTeacherStudent(teacherSessionsCache[0].sessionKey);
-                    } else {
-                        selectTeacherStudent(selectedTeacherSessionKey);
+                    const modeNote = authStatus.serverBackendAvailable
+                        ? 'Uppdateras automatiskt var 10:e sekund medan fönstret är öppet.'
+                        : 'GitHub Pages-läge: Du kan läsa in fler elevfiler (eller dra & släppa dem hit) och ladda ner hela klassen som en samlad .html-fil.';
+                    setTeacherStatus('success', `✅ Visar ${teacherSessionsCache.length} elevsession(er). ${modeNote}`);
+                    if (!silent || !selectedTeacherSessionKey || !teacherSessionsCache.some(s => s.sessionKey === selectedTeacherSessionKey)) {
+                        if (!selectedTeacherSessionKey || !teacherSessionsCache.some(s => s.sessionKey === selectedTeacherSessionKey)) {
+                            selectTeacherStudent(teacherSessionsCache[0].sessionKey);
+                        } else {
+                            selectTeacherStudent(selectedTeacherSessionKey);
+                        }
                     }
                 }
             } catch (err) {
@@ -25600,23 +25745,44 @@ ${safeEmbedded}
             showToast(`📦 Samlad rapport för ${teacherSessionsCache.length} elev(er) nedladdad!`);
         }
 
+        function startTeacherLivePolling() {
+            stopTeacherLivePolling();
+            teacherLivePollTimer = setInterval(() => {
+                const modalOpen = document.getElementById('teacher-dashboard-modal')?.classList.contains('open');
+                if (!modalOpen) {
+                    stopTeacherLivePolling();
+                    return;
+                }
+                const hasGoogleTeacher = Boolean(window.__revAuth && window.__revAuth.hasVerifiedFirebaseUser());
+                if (lastTeacherBackendAvailable && (teacherServerToken || hasGoogleTeacher)) {
+                    refreshTeacherDashboard({ silent: true });
+                }
+            }, 10000);
+        }
+
+        function stopTeacherLivePolling() {
+            if (teacherLivePollTimer) {
+                clearInterval(teacherLivePollTimer);
+                teacherLivePollTimer = null;
+            }
+        }
+
         document.getElementById('open-teacher-btn').addEventListener('click', () => {
             document.getElementById('teacher-dashboard-modal').classList.add('open');
             refreshTeacherDashboard();
+            startTeacherLivePolling();
         });
         document.getElementById('close-teacher-btn').addEventListener('click', () => {
+            stopTeacherLivePolling();
             document.getElementById('teacher-dashboard-modal').classList.remove('open');
         });
-        document.getElementById('teacher-refresh-btn').addEventListener('click', refreshTeacherDashboard);
+        document.getElementById('teacher-refresh-btn').addEventListener('click', () => refreshTeacherDashboard());
         document.getElementById('teacher-export-all-html-btn').addEventListener('click', exportAllTeacherHtml);
         document.getElementById('teacher-export-csv-btn').addEventListener('click', exportTeacherCsv);
         document.getElementById('teacher-search-input').addEventListener('input', renderTeacherStudentList);
         document.getElementById('teacher-filter-select').addEventListener('change', renderTeacherStudentList);
-        document.getElementById('teacher-import-files-btn').addEventListener('click', () => {
-            document.getElementById('teacher-import-files-input').click();
-        });
-        document.getElementById('teacher-import-files-input').addEventListener('change', async e => {
-            const files = Array.from(e.target.files || []);
+        async function handleTeacherFileList(fileList) {
+            const files = Array.from(fileList || []);
             if (files.length === 0) return;
             const parsedList = [];
             for (const f of files) {
@@ -25626,7 +25792,6 @@ ${safeEmbedded}
                     if (p) parsedList.push(p);
                 } catch (err) {}
             }
-            e.target.value = '';
             const count = addImportedTeacherSessions(parsedList);
             if (count > 0) {
                 selectedTeacherSessionKey = parsedList[0].sessionKey;
@@ -25635,7 +25800,35 @@ ${safeEmbedded}
             } else {
                 showToast('Kunde inte läsa några giltiga elevsvar i de valda filerna.');
             }
+        }
+
+        document.getElementById('teacher-import-files-btn').addEventListener('click', () => {
+            document.getElementById('teacher-import-files-input').click();
         });
+        document.getElementById('teacher-import-files-input').addEventListener('change', async e => {
+            const files = e.target.files;
+            await handleTeacherFileList(files);
+            e.target.value = '';
+        });
+        document.getElementById('teacher-clear-imported-btn').addEventListener('click', () => {
+            teacherImportedSessions = [];
+            saveTeacherImportedSessions();
+            selectedTeacherSessionKey = null;
+            refreshTeacherDashboard();
+            showToast('🗑️ Rensade inlästa elevrapporter.');
+        });
+        const teacherModalEl = document.getElementById('teacher-dashboard-modal');
+        if (teacherModalEl) {
+            teacherModalEl.addEventListener('dragover', e => {
+                e.preventDefault();
+            });
+            teacherModalEl.addEventListener('drop', async e => {
+                e.preventDefault();
+                if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    await handleTeacherFileList(e.dataTransfer.files);
+                }
+            });
+        }
         document.getElementById('teacher-paste-report-btn').addEventListener('click', openTeacherPastePanel);
         document.getElementById('teacher-pin-form').addEventListener('submit', async e => {
             e.preventDefault();
