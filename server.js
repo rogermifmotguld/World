@@ -37,6 +37,12 @@ function isValidEmail(email) {
   return typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) && email.length <= 180;
 }
 
+function isValidParticipantId(val) {
+  if (typeof val !== 'string') return false;
+  const s = val.trim();
+  return s.length >= 2 && s.length <= 180 && !/[\r\n<>]/.test(s);
+}
+
 function sanitizeHeader(val) {
   return String(val || '').replace(/[\r\n<>]/g, '').trim();
 }
@@ -108,7 +114,7 @@ function loadSessionsFromDisk() {
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
       for (const item of parsed) {
-        if (item && typeof item.sessionKey === 'string' && isValidEmail(item.email)) {
+        if (item && typeof item.sessionKey === 'string' && isValidParticipantId(item.email)) {
           item.sending = false;
           sessionsMap.set(item.sessionKey, item);
         }
@@ -142,8 +148,9 @@ loadSessionsFromDisk();
 
 function sanitizeSessionPayload(body) {
   if (!body || typeof body !== 'object') return null;
-  const email = sanitizeHeader(body.email).toLowerCase();
-  if (!isValidEmail(email)) return null;
+  const rawId = sanitizeHeader(body.email || body.participantId || '').toLowerCase();
+  if (!isValidParticipantId(rawId)) return null;
+  const email = rawId;
 
   const name = truncateStr(String(body.name || '').replace(/[\r\n]/g, ' '), 120);
   const now = Date.now();
@@ -503,7 +510,7 @@ async function dispatchExpiredSessions() {
   const now = Date.now();
   let sent = 0;
   for (const session of sessionsMap.values()) {
-    if (!session.emailedAt && !session.sending && now >= session.expiresAt) {
+    if (isValidEmail(session.email) && !session.emailedAt && !session.sending && now >= session.expiresAt) {
       const res = await sendSessionEmails(session);
       if (res && res.ok && !res.alreadySent) sent += 1;
     }
@@ -540,7 +547,7 @@ app.get('/api/dispatch-expired', async (_req, res) => {
 app.post('/api/session/sync', async (req, res) => {
   const session = sanitizeSessionPayload(req.body);
   if (!session) {
-    return res.status(400).json({ ok: false, message: 'Ogiltig e-postadress eller sessionsdata.' });
+    return res.status(400).json({ ok: false, message: 'Ogiltigt deltagar-ID eller sessionsdata.' });
   }
   const cfg = getMailTransportConfig();
   if (cfg.configured && !session.emailedAt && !session.sending && Date.now() >= session.expiresAt) {

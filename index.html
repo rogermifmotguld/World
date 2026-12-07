@@ -3371,17 +3371,16 @@
                 <span class="version-badge">v9.6 • 300 städer + GitHub Pages</span>
             </div>
             <div class="stats-group">
-                <div class="stat-pill" id="user-email-pill" title="Inloggad deltagare">✉️ <strong id="user-email-text">Ej inloggad</strong></div>
+                <button type="button" class="hud-btn" id="user-email-pill" title="Klicka för att välja eller byta anonym elevkod (t.ex. 8A-14)">🏷️ Elevkod: <strong id="user-email-text">Elev</strong></button>
                 <div class="stat-pill" id="session-timer-pill" title="Återstående tid av 60-minutersrundan">⏱️ <strong id="session-timer-text">60:00</strong></div>
                 <div class="stat-pill">🏛️ Klarade: <strong id="solved-count">0</strong> / 300</div>
                 <div class="stat-pill">🪙 Mynt: <strong id="coin-count">100</strong></div>
                 <div class="stat-pill" id="transport-pill">🚶 Till fots</div>
-                <button class="hud-btn" id="open-teacher-btn" style="display:none;background:linear-gradient(135deg,#0284c7,#2563eb);border-color:rgba(125,211,252,0.55);color:#ffffff;" title="Öppna lärarvy för alla elevers svar och studietips">👩‍🏫 Lärarvy</button>
+                <button class="hud-btn" id="open-teacher-btn" style="display:inline-flex;background:linear-gradient(135deg,#0284c7,#2563eb);border-color:rgba(125,211,252,0.55);color:#ffffff;" title="Öppna lärarvy för alla elevers svar och studietips">👩‍🏫 Lärarvy</button>
                 <button class="hud-btn" id="open-summary-btn" title="Granska svar och studietips">📧 Sammanfattning (<span id="answered-count">0</span>)</button>
                 <button class="hud-btn" id="open-codex-btn">📚 Historiebok</button>
                 <button class="hud-btn primary" id="open-shop-btn">👑 Stilbutik</button>
                 <button class="hud-btn" id="toggle-routes-btn" title="Visa/dölj epoklinjer">〰️ Linjer: Epok</button>
-                <button class="hud-btn" id="logout-btn" title="Logga ut">🚪 Logga ut</button>
             </div>
         </div>
         <nav class="era-bar" id="era-bar" aria-label="Epokfilter"></nav>
@@ -3637,11 +3636,12 @@
             <div class="summary-list" id="summary-preview-list"></div>
 
             <div class="modal-actions">
-                <a class="action-btn submit" id="mailto-summary-link" href="#" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">📧 Skicka svar till läraren</a>
+                <button class="action-btn submit" id="download-html-summary-btn">💾 Ladda ner rapport (.html)</button>
+                <button class="action-btn" id="download-summary-btn">📄 Ladda ner (.txt)</button>
+                <a class="action-btn" id="mailto-summary-link" href="#" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">📧 Skicka till läraren</a>
                 <button class="action-btn" id="confirm-send-summary-btn" style="display:none;">✉️ Skicka via server/Gmail</button>
                 <button class="action-btn submit" id="reauth-send-btn" style="display:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;">🔐 Förnya Gmail-behörighet &amp; skicka</button>
                 <button class="action-btn" id="copy-summary-btn">📋 Kopiera text</button>
-                <button class="action-btn" id="download-summary-btn">💾 Ladda ner svarsfil (.txt)</button>
                 <button class="action-btn" id="summary-continue-btn">Fortsätt spela</button>
             </div>
         </div>
@@ -3683,11 +3683,12 @@
                         <option value="expired">Avslutade (60 min klara)</option>
                         <option value="active">Pågående just nu</option>
                     </select>
-                    <input type="file" id="teacher-import-files-input" accept=".txt,.json,text/plain,application/json" multiple style="display:none;">
-                    <button type="button" class="action-btn" id="teacher-import-files-btn">📂 Läs in elevsvar (.txt)</button>
+                    <input type="file" id="teacher-import-files-input" accept=".txt,.html,.htm,.json,text/plain,text/html,application/json" multiple style="display:none;">
+                    <button type="button" class="action-btn" id="teacher-import-files-btn">📂 Läs in elevfiler (.html/.txt)</button>
                     <button type="button" class="action-btn" id="teacher-paste-report-btn">📋 Klistra in elevsvar</button>
                     <button type="button" class="action-btn" id="teacher-refresh-btn">🔄 Uppdatera</button>
-                    <button type="button" class="action-btn submit" id="teacher-export-csv-btn">📊 Exportera klass (.csv)</button>
+                    <button type="button" class="action-btn submit" id="teacher-export-all-html-btn">📦 Ladda ner alla elever (.html)</button>
+                    <button type="button" class="action-btn" id="teacher-export-csv-btn">📊 Exportera klass (.csv)</button>
                 </div>
 
                 <div class="summary-status-banner" id="teacher-status-banner"></div>
@@ -3702,50 +3703,24 @@
         </div>
     </div>
 
-    <!-- Obligatorisk E-postinloggning -->
-    <div id="auth-gate-overlay" class="open" role="dialog" aria-modal="true" aria-labelledby="auth-gate-title">
+    <!-- Valfri anonym elevkod / alias (öppnas bara om man själv klickar på Elevkod uppe i menyn) -->
+    <div id="auth-gate-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-gate-title">
         <div class="auth-gate-card">
-            <span class="auth-gate-badge">Revolutionsresan • 60-minutersutmaning</span>
-            <h1 class="auth-gate-title" id="auth-gate-title">🧭 Logga in med din mail</h1>
+            <span class="auth-gate-badge">Öppen länk • Ingen inloggning krävs</span>
+            <h1 class="auth-gate-title" id="auth-gate-title">🏷️ Välj elevkod eller alias</h1>
             <p class="auth-gate-sub">
-                Alla som öppnar länken måste logga in med sin e-postadress innan resan på världskartan börjar.
+                Spelet är öppet direkt utan inloggning eller lösenord. Här kan du (valfritt) välja en anonym elevkod så läraren känner igen dina svar utan att spara personuppgifter.
             </p>
-            <div class="auth-gate-steps">
-                <div>1. <strong>Logga in med Google</strong> (rekommenderas – då sparas alla svar direkt till lärarens Lärarvy).</div>
-                <div>2. <strong>Svara på frågor i 60 minuter</strong> — varje svar och utkast sparas löpande, även om du fäller ned skärmen.</div>
-                <div>3. <strong>Resultat &amp; studietips:</strong> När som helst eller efter 60 minuter kan du se <strong>personliga studietips</strong> och skicka ut svaren med e-postknappen.</div>
-            </div>
-
-            <div id="auth-signin-actions">
-                <button type="button" class="gsi-material-button" id="google-signin-btn">
-                    <div class="gsi-material-button-state"></div>
-                    <div class="gsi-material-button-content-wrapper">
-                        <div class="gsi-material-button-icon">
-                            <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" style="display:block;">
-                                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
-                                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
-                                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
-                                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
-                                <path fill="none" d="M0 0h48v48H0z"></path>
-                            </svg>
-                        </div>
-                        <span class="gsi-material-button-contents">Logga in med Google</span>
-                    </div>
-                </button>
-            </div>
-
-            <div class="auth-divider">eller skriv in din e-postadress</div>
 
             <form id="email-login-form" class="auth-email-form" novalidate>
                 <div>
-                    <label class="auth-input-label" for="login-email-input">Din e-postadress (obligatorisk)</label>
-                    <input type="email" id="login-email-input" class="auth-text-input" placeholder="t.ex. fornamn.efternamn@edu.kunskapscompaniet.se" autocomplete="email" required>
+                    <label class="auth-input-label" for="login-email-input">Elevkod / alias (t.ex. 8A-14 eller elev-4821)</label>
+                    <input type="text" id="login-email-input" class="auth-text-input" placeholder="t.ex. 8A-14" autocomplete="off" maxlength="80" required>
                 </div>
-                <div>
-                    <label class="auth-input-label" for="login-name-input">Ditt namn (valfritt)</label>
-                    <input type="text" id="login-name-input" class="auth-text-input" placeholder="För- och efternamn" autocomplete="name">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+                    <button type="submit" class="auth-submit-btn" id="email-signin-submit-btn" style="flex:1;min-width:170px;">✅ Spara elevkod</button>
+                    <button type="button" class="action-btn" id="close-alias-btn" style="min-width:110px;">Stäng</button>
                 </div>
-                <button type="submit" class="auth-submit-btn" id="email-signin-submit-btn">🚀 Logga in &amp; starta 60-minuterspasset</button>
             </form>
 
             <div id="auth-error-msg" class="auth-status-box"></div>
@@ -24338,6 +24313,136 @@
             `;
         }
 
+        function buildStandaloneHtmlReportSection(reportData) {
+            const label = reportData.name ? `${reportData.name} (${reportData.email})` : (reportData.email || 'Deltagare');
+            const usedMin = reportData.usedMin || '00:00';
+            const entries = (reportData.entries || []).map(enrichAnswerEntryWithCity);
+            const solvedCount = Number(reportData.solvedCount) || entries.filter(e => e.solved).length;
+            const tips = reportData.studyTips || {
+                overallSummary: reportData.overallSummary || '',
+                weakEras: reportData.weakErasSummary || [],
+                checklistConcepts: reportData.checklistConcepts || [],
+                questionTips: reportData.questionTipsSummary || [],
+                strengths: reportData.strengths || []
+            };
+
+            const checklistHtml = Array.isArray(tips.checklistConcepts) && tips.checklistConcepts.length > 0
+                ? `<div style="margin:10px 0;padding:10px 12px;background:#fef2f2;border-left:4px solid #dc2626;border-radius:6px;">
+                     <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#991b1b;margin-bottom:4px;">Begrepp att plugga mer på</div>
+                     <div style="font-size:13px;color:#7f1d1d;font-weight:600;">${tips.checklistConcepts.map(escapeHtml).join(' • ')}</div>
+                   </div>`
+                : '';
+
+            const weakErasHtml = Array.isArray(tips.weakEras) ? tips.weakEras.map(w => `
+                <div style="margin-bottom:8px;padding:10px 12px;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;">
+                    <div style="font-weight:700;color:#92400e;font-size:13px;">${escapeHtml(w.eraLabel || '')} ${w.span ? `(${escapeHtml(w.span)})` : ''} • ${Number(w.avgPct) || 0}% begreppsmatch</div>
+                    ${w.advice ? `<div style="font-size:13px;color:#78350f;margin-top:3px;">${escapeHtml(w.advice)}</div>` : ''}
+                    ${w.concepts ? `<div style="font-size:12px;color:#b45309;margin-top:4px;"><strong>Nyckelbegrepp:</strong> ${escapeHtml(w.concepts)}</div>` : ''}
+                </div>
+            `).join('') : '';
+
+            const qTipsHtml = Array.isArray(tips.questionTips) && tips.questionTips.length > 0
+                ? `<div style="margin-top:10px;">
+                     <div style="font-size:12px;font-weight:700;color:#0f172a;margin-bottom:4px;">Konkreta råd per fråga:</div>
+                     <ul style="margin:0;padding-left:18px;font-size:13px;color:#334155;line-height:1.5;">
+                       ${tips.questionTips.map(q => `<li style="margin-bottom:4px;"><strong>#${Number(q.id) || 0} ${escapeHtml(q.city || '')}:</strong> ${escapeHtml(q.tip || '')}</li>`).join('')}
+                     </ul>
+                   </div>`
+                : '';
+
+            const strengthsHtml = Array.isArray(tips.strengths) && tips.strengths.length > 0
+                ? `<div style="margin-top:10px;padding:10px 12px;background:#f0fdf4;border-left:4px solid #16a34a;border-radius:6px;font-size:13px;color:#14532d;">
+                     <strong>✨ Styrkor:</strong> ${tips.strengths.map(escapeHtml).join(' • ')}
+                   </div>`
+                : '';
+
+            const cardsHtml = entries.length === 0
+                ? `<p style="color:#475569;padding:12px;background:#ffffff;border-radius:8px;border:1px solid #cbd5e1;">Inga skriftliga svar sparades i detta pass.</p>`
+                : entries.map((item, idx) => `
+                    <div style="margin-bottom:14px;padding:14px 16px;border:1px solid #cbd5e1;border-radius:10px;background:#ffffff;page-break-inside:avoid;">
+                        <div style="font-weight:700;font-size:15px;color:#0f172a;margin-bottom:4px;">
+                            ${idx + 1}. Fråga #${item.id}: ${escapeHtml(item.city)} (${escapeHtml(item.country)}) – ${escapeHtml(item.title)}
+                        </div>
+                        <div style="font-size:12px;color:#64748b;margin-bottom:10px;">
+                            ${escapeHtml(item.era)} • ${escapeHtml(item.year)} • ${item.solved ? '✅ Avklarad' : '📝 Påbörjad / Behöver kompletteras'} (${item.foundCount}/${item.totalKeywords} nyckelbegrepp)
+                        </div>
+                        <div style="margin-bottom:8px;padding-top:8px;border-top:1px solid #e2e8f0;">
+                            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#b45309;margin-bottom:2px;">Bakgrund</div>
+                            <div style="font-size:13px;line-height:1.55;color:#1e293b;">${escapeHtml(item.bg)}</div>
+                        </div>
+                        <div style="margin-bottom:8px;padding-top:8px;border-top:1px solid #e2e8f0;">
+                            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#0369a1;margin-bottom:2px;">Fråga</div>
+                            <div style="font-size:13px;line-height:1.55;color:#0f172a;font-weight:600;">${escapeHtml(item.question)}</div>
+                        </div>
+                        <div style="margin-bottom:8px;padding-top:8px;border-top:1px solid #e2e8f0;">
+                            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#15803d;margin-bottom:2px;">Facit</div>
+                            <div style="font-size:13px;line-height:1.55;color:#14532d;">${escapeHtml(item.facit)}</div>
+                        </div>
+                        <div style="padding:10px 12px;border-left:4px solid #0284c7;background:#f0f9ff;border-radius:6px;">
+                            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#0369a1;margin-bottom:2px;">Elevens svar</div>
+                            <div style="font-size:13px;line-height:1.55;color:#0c4a6e;white-space:pre-wrap;">${escapeHtml(item.userAnswer)}</div>
+                        </div>
+                        ${item.missingKeywords && item.missingKeywords.length > 0 ? `
+                            <div style="margin-top:8px;padding:8px 10px;background:#fff7ed;border-left:3px solid #f97316;border-radius:6px;font-size:12px;color:#9a3412;">
+                                <strong>Saknade nyckelbegrepp att plugga på:</strong> ${item.missingKeywords.map(escapeHtml).join(', ')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('');
+
+            return `
+                <section class="report-student-section" style="max-width:780px;margin:0 auto 32px auto;">
+                    <div style="background:#0f172a;color:#f8fafc;padding:18px 20px;border-radius:12px;margin-bottom:16px;border-bottom:4px solid #f59e0b;">
+                        <h2 style="margin:0 0 6px 0;color:#fbbf24;font-size:20px;">🧭 Revolutionsresan – Resultat, studietips &amp; facit</h2>
+                        <div style="font-size:13px;color:#cbd5e1;line-height:1.6;">
+                            <strong>Deltagare / Elevkod:</strong> ${escapeHtml(label)}<br>
+                            <strong>Tid i passet:</strong> ${escapeHtml(usedMin)} / 60:00 • <strong>Besvarade frågor:</strong> ${entries.length} st • <strong>Avklarade städer:</strong> ${solvedCount} st<br>
+                            <strong>Skapad:</strong> ${escapeHtml(new Date().toLocaleString('sv-SE'))}
+                        </div>
+                    </div>
+                    <div style="margin-bottom:18px;padding:16px;background:#ffffff;border:1px solid #cbd5e1;border-left:5px solid #f59e0b;border-radius:12px;page-break-inside:avoid;">
+                        <h3 style="margin:0 0 8px 0;color:#0f172a;font-size:16px;">📚 Tips på vad du bör plugga mer på utifrån svaren</h3>
+                        <p style="margin:0 0 10px 0;font-size:13px;line-height:1.55;color:#1e293b;">${escapeHtml(tips.overallSummary || '—')}</p>
+                        ${checklistHtml}
+                        ${weakErasHtml}
+                        ${qTipsHtml}
+                        ${strengthsHtml}
+                    </div>
+                    ${cardsHtml}
+                </section>
+            `;
+        }
+
+        function wrapStandaloneHtmlDocument(title, bodyHtml, embeddedJsonPayload = null) {
+            const safeEmbedded = embeddedJsonPayload
+                ? `<script type="application/json" id="rev-report-data">${JSON.stringify(embeddedJsonPayload).replace(/</g, '\\u003c')}<\/script>`
+                : '';
+            return `<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${escapeHtml(title)}</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 24px 16px; }
+  .print-bar { max-width: 780px; margin: 0 auto 16px auto; display: flex; justify-content: flex-end; gap: 8px; }
+  .print-btn { background: #0f172a; color: #fbbf24; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+  @media print {
+    body { background: #ffffff; padding: 0; }
+    .print-bar { display: none; }
+    .report-student-section { page-break-after: always; }
+    .report-student-section:last-of-type { page-break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="print-bar"><button class="print-btn" onclick="window.print()">🖨️ Skriv ut / Spara som PDF</button></div>
+${bodyHtml}
+${safeEmbedded}
+</body>
+</html>`;
+        }
+
         function renderStudyTipsBox(tips) {
             const box = document.getElementById('summary-tips-box');
             if (!box) return;
@@ -24462,7 +24567,8 @@
                 const bodyForMailto = fullText.length > 1550
                     ? fullText.slice(0, 1500) + '\n\n[Sammanfattningen är lång – klicka på "Kopiera text" i spelet och klistra in hela texten här om något kapades.]'
                     : fullText;
-                mailtoEl.href = `mailto:${encodeURIComponent('roger.ferbe@edu.kunskapscompaniet.se')}?cc=${encodeURIComponent(currentUserEmail)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyForMailto)}`;
+                const ccParam = String(currentUserEmail || '').includes('@') ? `&cc=${encodeURIComponent(currentUserEmail)}` : '';
+                mailtoEl.href = `mailto:${encodeURIComponent('roger.ferbe@edu.kunskapscompaniet.se')}?subject=${encodeURIComponent(subject)}${ccParam}&body=${encodeURIComponent(bodyForMailto)}`;
             }
 
             document.getElementById('summary-send-modal').classList.add('open');
@@ -24580,16 +24686,27 @@
                 showToast('Kunde inte kopiera automatiskt.');
             }
         });
-        document.getElementById('download-summary-btn').addEventListener('click', () => {
+        document.getElementById('download-html-summary-btn').addEventListener('click', () => {
             const payload = serializeSessionPayload();
-            const jsonStr = JSON.stringify(payload);
-            const bytes = new TextEncoder().encode(jsonStr);
-            let bin = '';
-            for (let i = 0; i < bytes.length; i += 0x8000) {
-                bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-            }
-            const encodedData = btoa(bin);
-            const text = `${buildPlainTextSummary()}\n\n---REVOLUTIONSRESAN_DATA_V1---\n${encodedData}\n`;
+            const htmlBody = buildStandaloneHtmlReportSection(payload);
+            const fullHtml = wrapStandaloneHtmlDocument(
+                `Revolutionsresan – Rapport (${currentUserEmail || 'elev'})`,
+                htmlBody,
+                payload
+            );
+            const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `revolutionsresan-rapport-${(currentUserEmail || 'elev').replace(/[^a-z0-9]/gi, '_')}.html`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('💾 Komplett rapport (.html) med resultat, tips & facit laddades ner!');
+        });
+        document.getElementById('download-summary-btn').addEventListener('click', () => {
+            const text = buildPlainTextSummary();
             const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -24599,7 +24716,7 @@
             a.click();
             a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
-            showToast('💾 Svarsfilen (.txt) laddades ner!');
+            showToast('📄 Textfilen (.txt) laddades ner!');
         });
 
         const ACTIVE_SESSION_KEY = 'revolutionsresan_v9_6_active_session';
@@ -24619,11 +24736,12 @@
                 const raw = localStorage.getItem(ACTIVE_SESSION_KEY);
                 if (!raw) return null;
                 const parsed = JSON.parse(raw);
-                if (parsed && typeof parsed.email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(parsed.email.trim())) {
+                const id = parsed && typeof parsed.email === 'string' ? parsed.email.trim().toLowerCase() : '';
+                if (id.length >= 2 && id.length <= 180 && !/[\r\n<>]/.test(id)) {
                     return {
-                        email: parsed.email.trim().toLowerCase(),
+                        email: id,
                         displayName: parsed.displayName || '',
-                        method: parsed.method || 'email'
+                        method: parsed.method || 'open'
                     };
                 }
             } catch (e) {}
@@ -24668,7 +24786,7 @@
 
             const teacherBtn = document.getElementById('open-teacher-btn');
             if (teacherBtn) {
-                teacherBtn.style.display = isTeacherEmail(currentUserEmail) ? 'inline-flex' : 'none';
+                teacherBtn.style.display = 'inline-flex';
             }
 
             initialFirestoreBackfillDone = false;
@@ -24685,24 +24803,17 @@
                     saveState();
                     openSummaryModal(true);
                 }
-            } else if (!alreadySameUser) {
-                showToast(`Välkommen ${currentUserEmail}! 60-minutersrundan är igång.`);
+            } else if (!alreadySameUser && !String(normalizedEmail).startsWith('elev-')) {
+                showToast(`Elevkod ändrad till ${currentUserEmail}.`);
             }
         }
 
-        function deactivateUserSession() {
-            stopSessionCountdown();
-            currentUserEmail = null;
-            currentUserName = '';
-            initialFirestoreBackfillDone = false;
-            dirtyFirestoreCityIds.clear();
-            state = { ...defaultState };
-            const teacherBtn = document.getElementById('open-teacher-btn');
-            if (teacherBtn) teacherBtn.style.display = 'none';
-            updateHudStats();
-            updateTimerDisplay();
-            document.querySelectorAll('.modal-backdrop.open').forEach(el => el.classList.remove('open'));
-            document.getElementById('auth-gate-overlay').classList.add('open');
+        function ensureOpenGuestSession() {
+            const stored = getStoredEmailSession();
+            if (stored && stored.email) return stored;
+            const code = `elev-${Math.floor(1000 + Math.random() * 9000)}`;
+            saveStoredEmailSession(code, '', 'open');
+            return { email: code, displayName: '', method: 'open' };
         }
 
         function setAuthError(msg) {
@@ -24717,83 +24828,46 @@
             }
         }
 
+        document.getElementById('user-email-pill').addEventListener('click', () => {
+            const input = document.getElementById('login-email-input');
+            if (input) input.value = currentUserEmail || '';
+            setAuthError('');
+            document.getElementById('auth-gate-overlay').classList.add('open');
+            if (input) input.focus();
+        });
+
+        document.getElementById('close-alias-btn').addEventListener('click', () => {
+            document.getElementById('auth-gate-overlay').classList.remove('open');
+        });
+
         document.getElementById('email-login-form').addEventListener('submit', e => {
             e.preventDefault();
             const emailInput = document.getElementById('login-email-input');
-            const nameInput = document.getElementById('login-name-input');
-            const email = (emailInput.value || '').trim().toLowerCase();
-            const name = (nameInput.value || '').trim();
+            const newCode = (emailInput.value || '').trim().toLowerCase();
 
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-                setAuthError('Skriv in en giltig e-postadress (t.ex. namn@edu.kunskapscompaniet.se).');
+            if (newCode.length < 2 || newCode.length > 80 || /[\r\n<>]/.test(newCode)) {
+                setAuthError('Skriv in en giltig elevkod eller alias (minst 2 tecken, utan specialtecken som < >).');
                 emailInput.focus();
                 return;
             }
 
+            if (currentUserEmail && currentUserEmail !== newCode) {
+                try {
+                    localStorage.setItem(getStorageKeyForEmail(newCode), JSON.stringify(state));
+                } catch (err) {}
+            }
+
             setAuthError('');
-            saveStoredEmailSession(email, name, 'email');
-            activateUserSession({ email, displayName: name });
+            saveStoredEmailSession(newCode, '', 'open');
+            activateUserSession({ email: newCode, displayName: '' });
         });
 
         window.addEventListener('rev-auth-changed', e => {
             const detail = e.detail || {};
-            if (detail.initError) {
-                if (!getStoredEmailSession() && !currentUserEmail) {
-                    // Visa inte blockerat fel innan användaren själv trycker på Google-knappen
-                }
-                return;
-            }
-
             if (detail.user && detail.user.email) {
-                setAuthError('');
                 saveStoredEmailSession(detail.user.email, detail.user.displayName || '', 'google');
                 activateUserSession(detail.user);
-            } else {
-                const stored = getStoredEmailSession();
-                if (stored) {
-                    activateUserSession(stored);
-                } else {
-                    deactivateUserSession();
-                }
             }
-        });
-
-        document.getElementById('google-signin-btn').addEventListener('click', async () => {
-            if (!window.__revAuth) {
-                setAuthError('Google-inloggning är inte redo än. Skriv in din e-postadress i fältet nedan för att logga in direkt!');
-                return;
-            }
-            const btn = document.getElementById('google-signin-btn');
-            btn.disabled = true;
-            setAuthError('');
-            try {
-                const user = await window.__revAuth.signIn();
-                if (user && user.email) {
-                    saveStoredEmailSession(user.email, user.displayName || '', 'google');
-                    activateUserSession(user);
-                }
-            } catch (err) {
-                const code = err && err.code ? err.code : '';
-                let msg = `Google-inloggning gick inte (${(err && err.message) ? err.message : 'okänt fel'}). Skriv in din e-postadress i fältet nedan istället så startar spelet direkt!`;
-                if (code === 'auth/popup-closed-by-user') {
-                    msg = 'Google-fönstret stängdes innan inloggningen blev klar. Du kan även skriva in din e-postadress i fältet nedan.';
-                } else if (code === 'auth/unauthorized-domain') {
-                    msg = `Domänen "${window.location.hostname}" behöver godkännas i Firebase (Authentication → Settings → Authorized domains) för Google-inloggning. Tills dess kan du skriva in din e-postadress i fältet nedan.`;
-                }
-                setAuthError(msg);
-            } finally {
-                btn.disabled = false;
-            }
-        });
-
-        document.getElementById('logout-btn').addEventListener('click', async () => {
-            clearStoredEmailSession();
-            if (window.__revAuth) {
-                try {
-                    await window.__revAuth.signOut();
-                } catch (err) {}
-            }
-            deactivateUserSession();
         });
 
         // =========================================================================
@@ -24952,6 +25026,11 @@
                 tips.questionTips.forEach(q => lines.push(`- #${q.id} ${q.city}: ${q.tip}`));
                 lines.push('');
             }
+            if (Array.isArray(tips.strengths) && tips.strengths.length > 0) {
+                lines.push('Styrkor:');
+                tips.strengths.forEach(s => lines.push(`✓ ${s}`));
+                lines.push('');
+            }
             lines.push('======================================================', 'SVAR & FACIT:', '');
             entries.forEach((item, idx) => {
                 lines.push(`${idx + 1}. #${item.id} ${item.city} (${item.country}) – ${item.title}`);
@@ -25046,9 +25125,10 @@
                         <div style="font-size:0.8rem;color:#94a3b8;">${escapeHtml(session.email)} • Tid: ${escapeHtml(session.usedMin || '00:00')} / 60:00 • ${entries.length} svar (${session.solvedCount || 0} avklarade)</div>
                     </div>
                     <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                        <a class="action-btn submit" id="teacher-email-student-btn" href="#" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">📧 Skicka svar till eleven</a>
-                        <button type="button" class="action-btn" id="teacher-copy-student-btn">📋 Kopiera rapport</button>
-                        <button type="button" class="action-btn" id="teacher-dl-student-btn">💾 Ladda ner (.txt)</button>
+                        ${session.email && String(session.email).includes('@') ? `<a class="action-btn submit" id="teacher-email-student-btn" href="#" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">📧 Skicka svar till eleven</a>` : ''}
+                        <button type="button" class="action-btn submit" id="teacher-dl-html-student-btn">💾 Ladda ner elevrapport (.html)</button>
+                        <button type="button" class="action-btn" id="teacher-dl-student-btn">📄 Ladda ner (.txt)</button>
+                        <button type="button" class="action-btn" id="teacher-copy-student-btn">📋 Kopiera</button>
                     </div>
                 </div>
                 <div class="summary-tips-card">
@@ -25082,6 +25162,25 @@
                 });
             }
 
+            document.getElementById('teacher-dl-html-student-btn').addEventListener('click', () => {
+                const htmlBody = buildStandaloneHtmlReportSection({ ...session, entries, studyTips: tips });
+                const fullHtml = wrapStandaloneHtmlDocument(
+                    `Revolutionsresan – Elevrapport (${session.name || session.email})`,
+                    htmlBody,
+                    { ...session, entries, studyTips: tips }
+                );
+                const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `elevrapport-${String(session.email || 'elev').replace(/[^a-z0-9]/gi, '_')}.html`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast('💾 Komplett elevrapport (.html) laddades ner!');
+            });
+
             document.getElementById('teacher-copy-student-btn').addEventListener('click', async () => {
                 try {
                     await navigator.clipboard.writeText(buildTeacherStudentReportText(session));
@@ -25113,7 +25212,26 @@
             const text = String(rawText || '').trim();
             if (!text) return null;
 
-            // 1. Försök läsa inbäddad strukturerad data från .txt-svarsfil
+            // 0. Försök läsa inbäddad JSON från nedladdad .html-rapport
+            const htmlScriptMatch = text.match(/<script[^>]+id=["']rev-report-data["'][^>]*>([\s\S]*?)<\/script>/i);
+            if (htmlScriptMatch) {
+                try {
+                    const parsed = JSON.parse(htmlScriptMatch[1]);
+                    if (parsed && parsed.email) {
+                        const entries = Array.isArray(parsed.entries) ? parsed.entries.map(enrichAnswerEntryWithCity) : [];
+                        return {
+                            ...parsed,
+                            sessionKey: `${String(parsed.email).toLowerCase()}::${Number(parsed.startedAt) || Date.now()}`,
+                            answeredCount: entries.length,
+                            solvedCount: Number(parsed.solvedCount) || entries.filter(e => e.solved).length,
+                            expired: true,
+                            _source: 'imported'
+                        };
+                    }
+                } catch (e) {}
+            }
+
+            // 1. Försök läsa ev. tidigare Base64-data från .txt-svarsfil
             const marker = '---REVOLUTIONSRESAN_DATA_V1---';
             const mIdx = text.indexOf(marker);
             if (mIdx !== -1) {
@@ -25449,8 +25567,40 @@
             showToast('📊 Klassöversikt exporterad (.csv)!');
         }
 
+        async function exportAllTeacherHtml() {
+            if (teacherSessionsCache.length === 0) {
+                showToast('Inga elevresultat att ladda ner än.');
+                return;
+            }
+            setTeacherStatus('info', '⏳ Förbereder komplett klassfil med resultat, studietips och facit...');
+            const sections = [];
+            for (const session of teacherSessionsCache) {
+                if (session._firestoreId && (!Array.isArray(session.entries) || session.entries.length === 0) && Number(session.answeredCount) > 0 && window.__revAuth) {
+                    try {
+                        const loadedAnswers = await window.__revAuth.loadTeacherSessionAnswers(session._firestoreId);
+                        session.entries = loadedAnswers.sort((a, b) => (a.cityId || 0) - (b.cityId || 0));
+                    } catch (err) {}
+                }
+                sections.push(buildStandaloneHtmlReportSection(session));
+            }
+            const fullHtml = wrapStandaloneHtmlDocument(
+                `Revolutionsresan – Alla elevrapporter (${new Date().toISOString().slice(0, 10)})`,
+                sections.join('\n')
+            );
+            const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `revolutionsresan-alla-elever-${new Date().toISOString().slice(0, 10)}.html`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            setTeacherStatus('success', `✅ Laddade ner samlad rapport (.html) för ${teacherSessionsCache.length} elev(er)!`);
+            showToast(`📦 Samlad rapport för ${teacherSessionsCache.length} elev(er) nedladdad!`);
+        }
+
         document.getElementById('open-teacher-btn').addEventListener('click', () => {
-            if (!isTeacherEmail(currentUserEmail)) return;
             document.getElementById('teacher-dashboard-modal').classList.add('open');
             refreshTeacherDashboard();
         });
@@ -25458,6 +25608,7 @@
             document.getElementById('teacher-dashboard-modal').classList.remove('open');
         });
         document.getElementById('teacher-refresh-btn').addEventListener('click', refreshTeacherDashboard);
+        document.getElementById('teacher-export-all-html-btn').addEventListener('click', exportAllTeacherHtml);
         document.getElementById('teacher-export-csv-btn').addEventListener('click', exportTeacherCsv);
         document.getElementById('teacher-search-input').addEventListener('input', renderTeacherStudentList);
         document.getElementById('teacher-filter-select').addEventListener('change', renderTeacherStudentList);
@@ -25531,18 +25682,8 @@
             }
         });
 
-        // Starta UI och huvudloop (aktivera ev. tidigare inloggad e-post direkt)
-        const initialStoredSession = getStoredEmailSession();
-        if (initialStoredSession) {
-            activateUserSession(initialStoredSession);
-        } else {
-            updateHudStats();
-            updateTimerDisplay();
-            buildEraBar();
-            setActiveEra(state.activeEra || 'all');
-            document.getElementById('map-style-btn').textContent = (MAP_STYLES[state.mapStyle] || MAP_STYLES.voyager).label;
-            document.getElementById('toggle-routes-btn').textContent = state.routeMode === 'era' ? '〰️ Linjer: Epok' : '〰️ Linjer: Av';
-        }
+        // Starta UI och huvudloop direkt i öppet läge (ingen inloggning krävs för elever)
+        activateUserSession(ensureOpenGuestSession());
 
         let lastTime = performance.now();
         function gameLoop(now) {
