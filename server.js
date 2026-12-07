@@ -1,13 +1,534 @@
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import nodemailer from 'nodemailer';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
+const TEACHER_EMAIL = String(process.env.TEACHER_EMAIL || 'roger.ferbe@kunskapscompaniet.se')
+  .replace(/[\r\n<>]/g, '')
+  .trim();
+const SESSION_DURATION_MS = 60 * 60 * 1000;
+const SESSIONS_FILE = path.join('/tmp', 'revolutionsresan-sessions.json');
 
+app.use(express.json({ limit: '1mb' }));
+
+// =========================================================================
+// SÄKRA HJÄLPFUNKTIONER & E-POSTKONFIGURATION
+// =========================================================================
+function isValidEmail(email) {
+  return typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) && email.length <= 180;
+}
+
+function sanitizeHeader(val) {
+  return String(val || '').replace(/[\r\n<>]/g, '').trim();
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function truncateStr(val, maxLen = 4000) {
+  const s = String(val ?? '').trim();
+  return s.length > maxLen ? s.slice(0, maxLen) + '…' : s;
+}
+
+function getMailTransportConfig() {
+  const resendKey = (process.env.RESEND_API_KEY || '').trim();
+  const gmailUser = sanitizeHeader(process.env.GMAIL_USER || '');
+  const gmailPass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
+  const smtpHost = (process.env.SMTP_HOST || '').trim();
+  const smtpUser = sanitizeHeader(process.env.SMTP_USER || '');
+  const smtpPass = process.env.SMTP_PASS || '';
+  const mailFrom = (process.env.MAIL_FROM || gmailUser || smtpUser || '').trim();
+
+  if (resendKey) {
+    return {
+      configured: true,
+      provider: 'resend',
+      from: mailFrom || 'Revolutionsresan <onboarding@resend.dev>',
+      resendKey
+    };
+  }
+  if (gmailUser && gmailPass) {
+    return {
+      configured: true,
+      provider: 'gmail-smtp',
+      from: mailFrom || `Revolutionsresan <${gmailUser}>`,
+      gmailUser,
+      gmailPass
+    };
+  }
+  if (smtpHost && smtpUser && smtpPass) {
+    return {
+      configured: true,
+      provider: 'smtp',
+      from: mailFrom || smtpUser,
+      smtpHost,
+      smtpPort: Number(process.env.SMTP_PORT) || 587,
+      smtpSecure: String(process.env.SMTP_SECURE || '').toLowerCase() === 'true',
+      smtpUser,
+      smtpPass
+    };
+  }
+  return { configured: false, provider: 'none' };
+}
+
+// =========================================================================
+// LAGRING AV AKTIVA 60-MINUTERSSESSIONER (FÖR AUTOMATISKT UTSKICK)
+// =========================================================================
+const sessionsMap = new Map();
+
+function loadSessionsFromDisk() {
+  try {
+    if (!fs.existsSync(SESSIONS_FILE)) return;
+    const raw = fs.readFileSync(SESSIONS_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      for (const item of parsed) {
+        if (item && typeof item.sessionKey === 'string' && isValidEmail(item.email)) {
+          item.sending = false;
+          sessionsMap.set(item.sessionKey, item);
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('Could not read persisted sessions:', err.message);
+  }
+}
+
+function persistSessionsToDisk() {
+  try {
+    const now = Date.now();
+    const list = [];
+    for (const [key, sess] of sessionsMap.entries()) {
+      // Rensa mycket gamla avslutade sessioner (> 7 dagar)
+      if (sess.emailedAt && now - sess.expiresAt > 7 * 24 * 60 * 60 * 1000) {
+        sessionsMap.delete(key);
+        continue;
+      }
+      const { sending: _ignored, ...serializable } = sess;
+      list.push(serializable);
+    }
+    fs.writeFileSync(SESSIONS_FILE, JSON.stringify(list), 'utf8');
+  } catch (err) {
+    console.warn('Could not persist sessions:', err.message);
+  }
+}
+
+loadSessionsFromDisk();
+
+function sanitizeSessionPayload(body) {
+  if (!body || typeof body !== 'object') return null;
+  const email = sanitizeHeader(body.email).toLowerCase();
+  if (!isValidEmail(email)) return null;
+
+  const name = truncateStr(String(body.name || '').replace(/[\r\n]/g, ' '), 120);
+  const now = Date.now();
+  const rawStarted = Number(body.startedAt);
+  const startedAt = Number.isFinite(rawStarted) && rawStarted > 0 && rawStarted <= now + 60000
+    ? rawStarted
+    : now;
+
+  const sessionKey = `${email}::${Math.floor(startedAt)}`;
+  const existing = sessionsMap.get(sessionKey);
+
+  // Bevara ursprunglig starttid och sluttid om sessionen redan är registrerad på servern
+  const stableStartedAt = existing ? existing.startedAt : startedAt;
+  const stableExpiresAt = existing ? existing.expiresAt : stableStartedAt + SESSION_DURATION_MS;
+
+  const rawEntries = Array.isArray(body.entries) ? body.entries.slice(0, 300) : [];
+  const entries = rawEntries
+    .filter(item => item && typeof item === 'object')
+    .map(item => ({
+      id: Number(item.id) || 0,
+      city: truncateStr(item.city, 120),
+      country: truncateStr(item.country, 120),
+      era: truncateStr(item.era, 120),
+      year: truncateStr(item.year, 80),
+      title: truncateStr(item.title, 200),
+      bg: truncateStr(item.bg, 3000),
+      question: truncateStr(item.question, 1000),
+      facit: truncateStr(item.facit, 2000),
+      userAnswer: truncateStr(item.userAnswer, 4000),
+      solved: Boolean(item.solved),
+      foundCount: Math.max(0, Number(item.foundCount) || 0),
+      totalKeywords: Math.max(0, Number(item.totalKeywords) || 0),
+      missingKeywords: Array.isArray(item.missingKeywords)
+        ? item.missingKeywords.slice(0, 12).map(k => truncateStr(k, 80))
+        : []
+    }));
+
+  const rawTips = body.studyTips && typeof body.studyTips === 'object' ? body.studyTips : {};
+  const studyTips = {
+    overallSummary: truncateStr(rawTips.overallSummary || '', 1200),
+    weakEras: Array.isArray(rawTips.weakEras)
+      ? rawTips.weakEras.slice(0, 12).map(w => ({
+          eraLabel: truncateStr(w?.eraLabel, 120),
+          span: truncateStr(w?.span, 80),
+          answeredInEra: Math.max(0, Number(w?.answeredInEra) || 0),
+          solvedInEra: Math.max(0, Number(w?.solvedInEra) || 0),
+          avgPct: Math.min(100, Math.max(0, Number(w?.avgPct) || 0)),
+          concepts: truncateStr(w?.concepts, 600),
+          advice: truncateStr(w?.advice, 600)
+        }))
+      : [],
+    checklistConcepts: Array.isArray(rawTips.checklistConcepts)
+      ? rawTips.checklistConcepts.slice(0, 20).map(c => truncateStr(c, 80))
+      : [],
+    questionTips: Array.isArray(rawTips.questionTips)
+      ? rawTips.questionTips.slice(0, 100).map(q => ({
+          id: Number(q?.id) || 0,
+          city: truncateStr(q?.city, 120),
+          title: truncateStr(q?.title, 180),
+          foundCount: Math.max(0, Number(q?.foundCount) || 0),
+          totalKeywords: Math.max(0, Number(q?.totalKeywords) || 0),
+          missingKeywords: Array.isArray(q?.missingKeywords)
+            ? q.missingKeywords.slice(0, 10).map(k => truncateStr(k, 80))
+            : [],
+          tip: truncateStr(q?.tip, 500)
+        }))
+      : [],
+    strengths: Array.isArray(rawTips.strengths)
+      ? rawTips.strengths.slice(0, 20).map(s => truncateStr(s, 200))
+      : []
+  };
+
+  const sessionRecord = {
+    sessionKey,
+    email,
+    name,
+    startedAt: stableStartedAt,
+    expiresAt: stableExpiresAt,
+    usedMin: truncateStr(body.usedMin || '60:00', 20),
+    solvedCount: Math.max(0, Number(body.solvedCount) || 0),
+    entries,
+    studyTips,
+    updatedAt: now,
+    emailedAt: existing ? existing.emailedAt : null,
+    emailError: existing ? existing.emailError : null,
+    sending: existing ? existing.sending : false
+  };
+
+  sessionsMap.set(sessionKey, sessionRecord);
+  persistSessionsToDisk();
+  return sessionRecord;
+}
+
+// =========================================================================
+// BYGG SAMMANFATTNINGSMEJL (INKL. STUDIETIPS) & SKICKA VIA SERVERN
+// =========================================================================
+function buildServerEmailContent(session) {
+  const participantLabel = session.name ? `${session.name} (${session.email})` : session.email;
+  const dateStr = new Date().toLocaleString('sv-SE');
+  const tips = session.studyTips || {};
+  const entries = Array.isArray(session.entries) ? session.entries : [];
+
+  const textLines = [
+    'REVOLUTIONSRESAN – RESULTAT & STUDIETIPS EFTER 60 MINUTER',
+    '=============================================================',
+    `Deltagare: ${participantLabel}`,
+    `Kopia till lärare: ${TEACHER_EMAIL}`,
+    `Tid i passet: ${session.usedMin || '60:00'} / 60:00`,
+    `Besvarade frågor: ${entries.length} st | Helt avklarade städer: ${session.solvedCount} st`,
+    `Skickad automatiskt: ${dateStr}`,
+    '',
+    '=============================================================',
+    'TIPS PÅ VAD DU BÖR PLUGGA MER PÅ UTIFRÅN DINA SVAR',
+    '============================================================='
+  ];
+
+  if (tips.overallSummary) {
+    textLines.push(tips.overallSummary, '');
+  }
+  if (Array.isArray(tips.checklistConcepts) && tips.checklistConcepts.length > 0) {
+    textLines.push('Centrala begrepp att repetera särskilt:');
+    textLines.push('• ' + tips.checklistConcepts.join(', '), '');
+  }
+  if (Array.isArray(tips.weakEras) && tips.weakEras.length > 0) {
+    textLines.push('Epoker att läsa på extra om:');
+    for (const w of tips.weakEras) {
+      textLines.push(`- ${w.eraLabel} (${w.span}) – ${w.avgPct}% träffsäkerhet (${w.solvedInEra}/${w.answeredInEra} avklarade)`);
+      if (w.advice) textLines.push(`  Tips: ${w.advice}`);
+      if (w.concepts) textLines.push(`  Nyckelbegrepp i epoken: ${w.concepts}`);
+    }
+    textLines.push('');
+  }
+  if (Array.isArray(tips.questionTips) && tips.questionTips.length > 0) {
+    textLines.push('Konkreta råd per fråga:');
+    for (const q of tips.questionTips) {
+      textLines.push(`- Fråga #${q.id} (${q.city} – ${q.title}): ${q.tip}`);
+    }
+    textLines.push('');
+  }
+  if (Array.isArray(tips.strengths) && tips.strengths.length > 0) {
+    textLines.push('Styrkor (detta satte du riktigt bra):');
+    for (const s of tips.strengths) {
+      textLines.push(`✓ ${s}`);
+    }
+    textLines.push('');
+  }
+
+  textLines.push('=============================================================');
+  textLines.push('ALLA BESVARADE FRÅGOR (BAKGRUND, FRÅGA, FACIT & DITT SVAR)');
+  textLines.push('=============================================================', '');
+
+  if (entries.length === 0) {
+    textLines.push('Inga svar hann skickas in under de 60 minuterna.');
+  } else {
+    entries.forEach((item, idx) => {
+      textLines.push('-------------------------------------------------------------');
+      textLines.push(`${idx + 1}. Fråga #${item.id}: ${item.city} (${item.country}) – ${item.title}`);
+      textLines.push(`Epok & Årtal: ${item.era} • ${item.year} • Status: ${item.solved ? 'Avklarad' : 'Behöver kompletteras'} (${item.foundCount}/${item.totalKeywords} nyckelbegrepp)`);
+      textLines.push('');
+      textLines.push(`BAKGRUND:\n${item.bg}`);
+      textLines.push('');
+      textLines.push(`FRÅGA:\n${item.question}`);
+      textLines.push('');
+      textLines.push(`FACIT:\n${item.facit}`);
+      textLines.push('');
+      textLines.push(`DELTAGARENS SVAR:\n${item.userAnswer}`);
+      if (item.missingKeywords && item.missingKeywords.length > 0) {
+        textLines.push('');
+        textLines.push(`SAKNADE NYCKELBEGREPP ATT PLUGGA PÅ:\n${item.missingKeywords.join(', ')}`);
+      }
+      textLines.push('');
+    });
+  }
+
+  const weakErasHtml = (tips.weakEras || []).map(w => `
+    <div style="margin-bottom:8px;padding:10px 12px;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;">
+      <div style="font-weight:700;color:#92400e;font-size:13px;">${escapeHtml(w.eraLabel)} (${escapeHtml(w.span)}) • ${w.avgPct}% begreppsmatch (${w.solvedInEra}/${w.answeredInEra} avklarade)</div>
+      ${w.advice ? `<div style="font-size:13px;color:#78350f;margin-top:3px;">${escapeHtml(w.advice)}</div>` : ''}
+      ${w.concepts ? `<div style="font-size:12px;color:#b45309;margin-top:4px;"><strong>Plugga särskilt på:</strong> ${escapeHtml(w.concepts)}</div>` : ''}
+    </div>
+  `).join('');
+
+  const qTipsHtml = (tips.questionTips || []).map(q => `
+    <li style="margin-bottom:5px;font-size:13px;color:#1e293b;">
+      <strong>Fråga #${q.id} (${escapeHtml(q.city)} – ${escapeHtml(q.title)}):</strong> ${escapeHtml(q.tip)}
+    </li>
+  `).join('');
+
+  const checklistHtml = (tips.checklistConcepts && tips.checklistConcepts.length > 0)
+    ? `<div style="margin:10px 0;padding:10px 12px;background:#fef2f2;border-left:4px solid #dc2626;border-radius:6px;">
+         <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#991b1b;margin-bottom:4px;">Checklista – begrepp att plugga mer på</div>
+         <div style="font-size:13px;color:#7f1d1d;font-weight:600;">${tips.checklistConcepts.map(escapeHtml).join(' • ')}</div>
+       </div>`
+    : '';
+
+  const strengthsHtml = (tips.strengths && tips.strengths.length > 0)
+    ? `<div style="margin-top:10px;padding:10px 12px;background:#f0fdf4;border-left:4px solid #16a34a;border-radius:6px;">
+         <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#166534;margin-bottom:4px;">Detta kunde du extra bra</div>
+         <ul style="margin:0;padding-left:18px;font-size:13px;color:#14532d;">
+           ${tips.strengths.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+         </ul>
+       </div>`
+    : '';
+
+  const cardsHtml = entries.length === 0
+    ? `<div style="padding:16px;border:1px solid #cbd5e1;border-radius:10px;background:#ffffff;color:#334155;">Inga svar hann skickas in under de 60 minuterna.</div>`
+    : entries.map((item, idx) => `
+      <div style="margin-bottom:16px;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;">
+        <div style="font-weight:700;font-size:15px;color:#0f172a;margin-bottom:4px;">
+          ${idx + 1}. Fråga #${item.id}: ${escapeHtml(item.city)} (${escapeHtml(item.country)}) – ${escapeHtml(item.title)}
+        </div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:10px;">
+          ${escapeHtml(item.era)} • ${escapeHtml(item.year)} • ${item.solved ? '✅ Avklarad' : '📝 Behöver kompletteras'} (${item.foundCount}/${item.totalKeywords} nyckelbegrepp)
+        </div>
+        <div style="margin-bottom:8px;padding-top:8px;border-top:1px solid #e2e8f0;">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#b45309;margin-bottom:2px;">Bakgrund</div>
+          <div style="font-size:13px;line-height:1.55;color:#1e293b;">${escapeHtml(item.bg)}</div>
+        </div>
+        <div style="margin-bottom:8px;padding-top:8px;border-top:1px solid #e2e8f0;">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#0369a1;margin-bottom:2px;">Fråga</div>
+          <div style="font-size:13px;line-height:1.55;color:#0f172a;font-weight:600;">${escapeHtml(item.question)}</div>
+        </div>
+        <div style="margin-bottom:8px;padding-top:8px;border-top:1px solid #e2e8f0;">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#15803d;margin-bottom:2px;">Facit</div>
+          <div style="font-size:13px;line-height:1.55;color:#14532d;">${escapeHtml(item.facit)}</div>
+        </div>
+        <div style="padding:10px 12px;border-left:4px solid #0284c7;background:#f0f9ff;border-radius:6px;">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#0369a1;margin-bottom:2px;">Deltagarens svar</div>
+          <div style="font-size:13px;line-height:1.55;color:#0c4a6e;white-space:pre-wrap;">${escapeHtml(item.userAnswer)}</div>
+        </div>
+        ${item.missingKeywords && item.missingKeywords.length > 0 ? `
+          <div style="margin-top:8px;padding:8px 10px;background:#fff7ed;border-left:3px solid #f97316;border-radius:6px;font-size:12px;color:#9a3412;">
+            <strong>Saknade nyckelbegrepp att plugga på:</strong> ${item.missingKeywords.map(escapeHtml).join(', ')}
+          </div>
+        ` : ''}
+      </div>
+    `).join('');
+
+  const html = `
+    <div style="font-family:Arial,Helvetica,sans-serif;max-width:760px;margin:0 auto;padding:20px;background:#f1f5f9;color:#0f172a;">
+      <div style="background:#0f172a;color:#f8fafc;padding:18px 20px;border-radius:12px;margin-bottom:16px;border-bottom:4px solid #f59e0b;">
+        <h2 style="margin:0 0 6px 0;color:#fbbf24;font-size:20px;">🧭 Revolutionsresan – Automatisk sammanfattning &amp; studietips</h2>
+        <div style="font-size:13px;color:#cbd5e1;line-height:1.55;">
+          <strong>Deltagare:</strong> ${escapeHtml(participantLabel)}<br>
+          <strong>Kopia till lärare:</strong> ${escapeHtml(TEACHER_EMAIL)}<br>
+          <strong>Tid i passet:</strong> ${escapeHtml(session.usedMin || '60:00')} / 60:00 • <strong>Besvarade frågor:</strong> ${entries.length} st • <strong>Avklarade städer:</strong> ${session.solvedCount} st<br>
+          <strong>Skickad:</strong> ${escapeHtml(dateStr)}
+        </div>
+      </div>
+
+      <div style="margin-bottom:18px;padding:16px;background:#ffffff;border:1px solid #cbd5e1;border-left:5px solid #f59e0b;border-radius:12px;">
+        <h3 style="margin:0 0 8px 0;color:#0f172a;font-size:16px;">📚 Tips på vad du bör plugga mer på utifrån dina svar</h3>
+        ${tips.overallSummary ? `<p style="margin:0 0 10px 0;font-size:13px;line-height:1.55;color:#1e293b;">${escapeHtml(tips.overallSummary)}</p>` : ''}
+        ${checklistHtml}
+        ${weakErasHtml}
+        ${qTipsHtml ? `<div style="margin-top:10px;"><div style="font-size:12px;font-weight:700;color:#0f172a;margin-bottom:4px;">Råd per fråga:</div><ul style="margin:0;padding-left:18px;">${qTipsHtml}</ul></div>` : ''}
+        ${strengthsHtml}
+      </div>
+
+      <h3 style="margin:0 0 12px 0;color:#0f172a;font-size:16px;">📝 Alla besvarade frågor (${entries.length} st)</h3>
+      ${cardsHtml}
+    </div>
+  `;
+
+  const subject = `Revolutionsresan – Resultat & studietips (${entries.length} frågor) – ${session.email}`;
+  return { subject, text: textLines.join('\n'), html };
+}
+
+async function sendSessionEmails(session) {
+  const cfg = getMailTransportConfig();
+  if (!cfg.configured) {
+    return {
+      ok: false,
+      configured: false,
+      message: 'Serverns e-postutskick saknar konfiguration (GMAIL_USER/GMAIL_APP_PASSWORD, RESEND_API_KEY eller SMTP_* i miljövariablerna).'
+    };
+  }
+  if (session.emailedAt) {
+    return { ok: true, configured: true, emailedAt: session.emailedAt, alreadySent: true };
+  }
+  if (session.sending) {
+    return { ok: false, configured: true, message: 'Utskick pågår redan.' };
+  }
+
+  session.sending = true;
+  session.emailError = null;
+  const { subject, text, html } = buildServerEmailContent(session);
+  const toAddr = sanitizeHeader(session.email);
+  const ccAddr = sanitizeHeader(TEACHER_EMAIL);
+
+  try {
+    if (cfg.provider === 'resend') {
+      const resp = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${cfg.resendKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          from: cfg.from,
+          to: [toAddr],
+          cc: ccAddr && ccAddr.toLowerCase() !== toAddr.toLowerCase() ? [ccAddr] : undefined,
+          subject,
+          html,
+          text
+        })
+      });
+      if (!resp.ok) {
+        const errBody = await resp.text().catch(() => '');
+        throw new Error(`Resend API ${resp.status}: ${errBody.slice(0, 200)}`);
+      }
+    } else {
+      const transporter = cfg.provider === 'gmail-smtp'
+        ? nodemailer.createTransport({
+            service: 'gmail',
+            auth: { user: cfg.gmailUser, pass: cfg.gmailPass }
+          })
+        : nodemailer.createTransport({
+            host: cfg.smtpHost,
+            port: cfg.smtpPort,
+            secure: cfg.smtpSecure,
+            auth: { user: cfg.smtpUser, pass: cfg.smtpPass }
+          });
+
+      await transporter.sendMail({
+        from: cfg.from,
+        to: toAddr,
+        cc: ccAddr && ccAddr.toLowerCase() !== toAddr.toLowerCase() ? ccAddr : undefined,
+        subject,
+        text,
+        html
+      });
+    }
+
+    session.emailedAt = new Date().toISOString();
+    session.emailError = null;
+    session.sending = false;
+    persistSessionsToDisk();
+    return { ok: true, configured: true, emailedAt: session.emailedAt };
+  } catch (err) {
+    session.sending = false;
+    session.emailError = err && err.message ? err.message : 'Okänt utskicksfel';
+    persistSessionsToDisk();
+    console.error('Automatic summary email failed:', session.emailError);
+    return { ok: false, configured: true, message: session.emailError };
+  }
+}
+
+// Bakgrundskontroll var 20:e sekund: skickar automatiskt när 60 minuter har passerat
+// (även om eleven har stängt webbläsaren!)
+setInterval(async () => {
+  const cfg = getMailTransportConfig();
+  if (!cfg.configured) return;
+  const now = Date.now();
+  for (const session of sessionsMap.values()) {
+    if (!session.emailedAt && !session.sending && now >= session.expiresAt) {
+      await sendSessionEmails(session);
+    }
+  }
+}, 20000);
+
+// =========================================================================
+// API-ENDPOINTS
+// =========================================================================
+app.get('/api/mail-status', (_req, res) => {
+  const cfg = getMailTransportConfig();
+  res.json({
+    autoMailerConfigured: cfg.configured,
+    provider: cfg.provider,
+    teacherEmail: TEACHER_EMAIL
+  });
+});
+
+app.post('/api/session/sync', (req, res) => {
+  const session = sanitizeSessionPayload(req.body);
+  if (!session) {
+    return res.status(400).json({ ok: false, message: 'Ogiltig e-postadress eller sessionsdata.' });
+  }
+  res.json({
+    ok: true,
+    expiresAt: session.expiresAt,
+    emailedAt: session.emailedAt
+  });
+});
+
+app.post('/api/session/complete', async (req, res) => {
+  const session = sanitizeSessionPayload(req.body);
+  if (!session) {
+    return res.status(400).json({ ok: false, message: 'Ogiltig e-postadress eller sessionsdata.' });
+  }
+  const result = await sendSessionEmails(session);
+  const statusCode = result.ok ? 200 : (result.configured ? 502 : 200);
+  res.status(statusCode).json(result);
+});
+
+// =========================================================================
+// STATISKA PUBLIKA FILER
+// =========================================================================
 app.get('/firebase-applet-config.json', (_req, res) => {
   res.sendFile(path.join(__dirname, 'firebase-applet-config.json'));
 });

@@ -3160,6 +3160,85 @@
             border: 1px solid rgba(248, 113, 113, 0.5);
             color: #fecaca;
         }
+
+        .summary-tips-card {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(30, 41, 59, 0.85));
+            border: 1px solid rgba(251, 191, 36, 0.42);
+            border-left: 4px solid #fbbf24;
+            border-radius: 12px;
+            padding: 13px 15px;
+            margin-bottom: 12px;
+            color: #e2e8f0;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .summary-tips-title {
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: #fbbf24;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .summary-tips-summary {
+            font-size: 0.83rem;
+            line-height: 1.5;
+            color: #f1f5f9;
+            margin-bottom: 10px;
+        }
+
+        .summary-tips-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .summary-tip-chip {
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(248, 113, 113, 0.18);
+            border: 1px solid rgba(248, 113, 113, 0.45);
+            color: #fecaca;
+        }
+
+        .summary-era-tip {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(251, 191, 36, 0.25);
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin-bottom: 7px;
+            font-size: 0.79rem;
+            line-height: 1.45;
+        }
+
+        .summary-question-tips {
+            margin: 6px 0 0 0;
+            padding-left: 18px;
+            font-size: 0.79rem;
+            line-height: 1.45;
+            color: #cbd5e1;
+        }
+
+        .summary-question-tips li {
+            margin-bottom: 4px;
+        }
+
+        .summary-strengths-box {
+            margin-top: 9px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: rgba(34, 197, 94, 0.12);
+            border: 1px solid rgba(34, 197, 94, 0.35);
+            font-size: 0.78rem;
+            color: #bbf7d0;
+            line-height: 1.45;
+        }
     </style>
 </head>
 <body>
@@ -3422,7 +3501,7 @@
             <div class="summary-recipients-box" id="summary-recipients-box">
                 <div><strong>Till deltagare:</strong> <span id="summary-recipient-to">—</span></div>
                 <div><strong>Kopia (CC):</strong> roger.ferbe@kunskapscompaniet.se</div>
-                <div style="font-size:0.76rem;color:#94a3b8;margin-top:3px;">Samtliga besvarade frågor skickas med bakgrund, fråga, facit och ditt svar efter din bekräftelse nedan.</div>
+                <div style="font-size:0.76rem;color:#94a3b8;margin-top:3px;">När 60-minutersklockan når 00:00 skickas sammanfattningen (bakgrund, fråga, facit, ditt svar + personliga studietips) <strong>automatiskt</strong> till båda adresserna utan att du behöver trycka skicka.</div>
             </div>
 
             <div class="summary-meta-grid">
@@ -3432,6 +3511,8 @@
             </div>
 
             <div class="summary-status-banner" id="summary-send-status"></div>
+
+            <div id="summary-tips-box" class="summary-tips-card" style="display:none;"></div>
 
             <div class="summary-list" id="summary-preview-list"></div>
 
@@ -3456,8 +3537,8 @@
             </p>
             <div class="auth-gate-steps">
                 <div>1. <strong>Skriv in din e-postadress</strong> nedan (eller logga in med Google).</div>
-                <div>2. <strong>Svara på frågor i 60 minuter</strong> — timern startar automatiskt och sparar alla dina svar.</div>
-                <div>3. <strong>Komplett sammanfattning:</strong> När 60 minuter har gått sammanställs varje besvarad fråga (bakgrund, fråga, facit och ditt svar) för utskick till <strong>din mailadress</strong> samt kopia till <strong>roger.ferbe@kunskapscompaniet.se</strong>.</div>
+                <div>2. <strong>Svara på frågor i 60 minuter</strong> — timern startar automatiskt och sparar alla dina svar löpande.</div>
+                <div>3. <strong>Automatiskt utskick &amp; studietips:</strong> När klockan tickat ner till 00:00 skickas alla besvarade frågor (bakgrund, fråga, facit och ditt svar) + <strong>personliga tips på vad du bör plugga mer på</strong> <strong>automatiskt</strong> till din mailadress och <strong>roger.ferbe@kunskapscompaniet.se</strong> – du behöver inte trycka på skicka.</div>
             </div>
 
             <form id="email-login-form" class="auth-email-form" novalidate>
@@ -5572,6 +5653,7 @@
             sessionStartMs: null,
             sessionDurationMs: SESSION_DURATION_MS,
             summaryExpiredPrompted: false,
+            autoEmailAttempted: false,
             summarySentAt: null,
             summarySentCount: 0,
             g27Done: false,
@@ -23102,6 +23184,7 @@
 
             saveState();
             updateHudStats();
+            syncSessionToServer(true);
             activeNearbyCity = null;
             updateNearbyCard();
 
@@ -23420,8 +23503,27 @@
         }
 
         // =========================================================================
-        // 8. OBLIGATORISK INLOGGNING, 60-MINUTERSNEDRÄKNING & E-POSTSAMMANFATTNING
+        // 8. OBLIGATORISK INLOGGNING, 60-MINUTERSNEDRÄKNING, STUDIETIPS & AUTO-UTSKICK
         // =========================================================================
+        let serverMailStatus = { autoMailerConfigured: false, provider: 'none', teacherEmail: TEACHER_COPY_EMAIL };
+        let autoEmailInFlight = false;
+        let lastServerSyncAt = 0;
+
+        async function fetchServerMailStatus() {
+            try {
+                const resp = await fetch('/api/mail-status', { cache: 'no-store' });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    serverMailStatus = {
+                        autoMailerConfigured: Boolean(data.autoMailerConfigured),
+                        provider: data.provider || 'none',
+                        teacherEmail: data.teacherEmail || TEACHER_COPY_EMAIL
+                    };
+                }
+            } catch (err) {}
+        }
+        fetchServerMailStatus();
+
         function formatMinSec(ms) {
             const clamped = Math.max(0, Math.floor(ms / 1000));
             const mins = Math.floor(clamped / 60);
@@ -23452,7 +23554,7 @@
             pill.classList.remove('timer-warning', 'timer-expired');
             if (expired) {
                 pill.classList.add('timer-expired');
-                textEl.textContent = '00:00 • Tid ute';
+                textEl.textContent = state.summarySentAt ? '00:00 • Skickad' : '00:00 • Tid ute';
             } else {
                 if (remaining <= 5 * 60 * 1000) {
                     pill.classList.add('timer-warning');
@@ -23468,6 +23570,243 @@
             }
         }
 
+        function buildSummaryEntries() {
+            const ansMap = state.answers && typeof state.answers === 'object' ? state.answers : {};
+            const solvedSet = new Set(state.solvedIds || []);
+            const entries = [];
+            for (const city of CITIES) {
+                const entry = ansMap[city.id];
+                if (entry && typeof entry.answer === 'string' && entry.answer.trim().length > 0) {
+                    const userAnswer = entry.answer.trim();
+                    const normAns = normalizeText(userAnswer);
+                    const storedFound = new Set(state.foundKeywords[city.id] || []);
+                    const keywords = Array.isArray(city.keywords) ? city.keywords : [];
+                    const matchedNow = new Set();
+                    for (const kw of keywords) {
+                        if (storedFound.has(kw) || keywordMatches(normAns, kw)) {
+                            matchedNow.add(kw);
+                        }
+                    }
+                    const missingKeywords = keywords.filter(kw => !matchedNow.has(kw));
+                    entries.push({
+                        city,
+                        userAnswer,
+                        updatedAt: entry.updatedAt || null,
+                        solved: solvedSet.has(city.id),
+                        foundCount: matchedNow.size,
+                        totalKeywords: keywords.length,
+                        missingKeywords
+                    });
+                }
+            }
+            return entries;
+        }
+
+        function getEraMetaForCity(cityId) {
+            return ERAS.find(e => e.id !== 'all' && cityId >= e.min && cityId <= e.max) || null;
+        }
+
+        function buildStudyTips(entries) {
+            if (!entries || entries.length === 0) {
+                return {
+                    overallSummary: 'Du hann inte skicka in några skriftliga svar under detta pass. Nästa gång: börja i en av de tidiga epokerna (t.ex. 1–26 Revolutionerna eller 27–51 Industrialiseringen), läs bakgrunden noga och väv in de historiska nyckelbegreppen direkt i ditt svar.',
+                    weakEras: [
+                        {
+                            eraLabel: '1–26 Revolutionerna',
+                            span: '1773 – 1825',
+                            answeredInEra: 0,
+                            solvedInEra: 0,
+                            avgPct: 0,
+                            concepts: 'Generalständerna • Bastiljen • Mänskliga rättigheter • Skräckväldet • Napoleon',
+                            advice: 'Börja gärna med att repetera varför tredje ståndet bröt sig ur generalständerna 1789 och vilka idéer som drev upplysningen.'
+                        }
+                    ],
+                    checklistConcepts: ['Tredje ståndet', 'Mänskliga rättigheter', 'Ångmaskinen', 'Urbanisering'],
+                    questionTips: [],
+                    strengths: []
+                };
+            }
+
+            const eraStatsMap = new Map();
+            let totalKwAll = 0;
+            let foundKwAll = 0;
+            const checklistSet = new Set();
+            const questionTips = [];
+            const strengths = [];
+
+            for (const item of entries) {
+                const c = item.city;
+                totalKwAll += item.totalKeywords;
+                foundKwAll += item.foundCount;
+
+                const eraMeta = getEraMetaForCity(c.id);
+                const eraKey = eraMeta ? eraMeta.id : c.era;
+                if (!eraStatsMap.has(eraKey)) {
+                    eraStatsMap.set(eraKey, {
+                        eraLabel: eraMeta ? eraMeta.label : c.era,
+                        span: eraMeta ? eraMeta.span : c.year,
+                        concepts: eraMeta ? eraMeta.concepts : '',
+                        answeredInEra: 0,
+                        solvedInEra: 0,
+                        kwFound: 0,
+                        kwTotal: 0
+                    });
+                }
+                const st = eraStatsMap.get(eraKey);
+                st.answeredInEra += 1;
+                if (item.solved) st.solvedInEra += 1;
+                st.kwFound += item.foundCount;
+                st.kwTotal += item.totalKeywords;
+
+                if (item.missingKeywords.length > 0 && (!item.solved || item.foundCount < item.totalKeywords)) {
+                    item.missingKeywords.slice(0, 3).forEach(k => checklistSet.add(k));
+                }
+
+                const pct = item.totalKeywords > 0 ? Math.round((item.foundCount / item.totalKeywords) * 100) : (item.solved ? 100 : 50);
+                if (!item.solved || pct < 75) {
+                    const missingTxt = item.missingKeywords.length > 0
+                        ? `Utveckla med begreppen: ${item.missingKeywords.join(', ')}.`
+                        : 'Fördjupa orsak och konsekvens utifrån facit.';
+                    questionTips.push({
+                        id: c.id,
+                        city: c.city,
+                        title: c.title,
+                        foundCount: item.foundCount,
+                        totalKeywords: item.totalKeywords,
+                        missingKeywords: item.missingKeywords,
+                        tip: `Du fick med ${item.foundCount} av ${item.totalKeywords} nyckelbegrepp. ${missingTxt}`
+                    });
+                } else {
+                    strengths.push(`Fråga #${c.id} (${c.city} – ${c.title}): starkt svar med ${item.foundCount}/${item.totalKeywords} nyckelbegrepp.`);
+                }
+            }
+
+            const weakEras = [];
+            const strongEraNames = [];
+            for (const st of eraStatsMap.values()) {
+                const avgPct = st.kwTotal > 0 ? Math.round((st.kwFound / st.kwTotal) * 100) : 0;
+                if (avgPct < 80 || st.solvedInEra < st.answeredInEra) {
+                    weakEras.push({
+                        eraLabel: st.eraLabel,
+                        span: st.span,
+                        answeredInEra: st.answeredInEra,
+                        solvedInEra: st.solvedInEra,
+                        avgPct,
+                        concepts: st.concepts,
+                        advice: avgPct < 50
+                            ? `Här finns mest att hämta! Repetera orsak–verkan i "${st.eraLabel}" och öva på att förklara sambanden med egna ord utifrån epokens nyckelbegrepp.`
+                            : `Bra grund i "${st.eraLabel}", men för att nå full pott behöver du knyta ihop svaren tydligare med de saknade fackbegreppen.`
+                    });
+                } else {
+                    strongEraNames.push(st.eraLabel);
+                }
+            }
+            weakEras.sort((a, b) => a.avgPct - b.avgPct);
+
+            const overallKwPct = totalKwAll > 0 ? Math.round((foundKwAll / totalKwAll) * 100) : 0;
+            const solvedCount = entries.filter(e => e.solved).length;
+            let overallSummary = `Du besvarade ${entries.length} frågor (${solvedCount} helt avklarade) med en genomsnittlig begreppsmatchning på ${overallKwPct}%. `;
+            if (weakEras.length > 0) {
+                overallSummary += `Utifrån dina svar bör du framför allt plugga mer på "${weakEras[0].eraLabel}" (${weakEras[0].avgPct}% begreppsmatch). `;
+            } else {
+                overallSummary += 'Mycket stark insats över samtliga epoker du hann med! ';
+            }
+            if (strongEraNames.length > 0) {
+                overallSummary += `Starkast var du inom: ${strongEraNames.slice(0, 2).join(', ')}.`;
+            }
+
+            return {
+                overallSummary,
+                weakEras: weakEras.slice(0, 6),
+                checklistConcepts: Array.from(checklistSet).slice(0, 14),
+                questionTips: questionTips.slice(0, 25),
+                strengths: strengths.slice(0, 8)
+            };
+        }
+
+        function serializeSessionPayload() {
+            const entries = buildSummaryEntries();
+            const studyTips = buildStudyTips(entries);
+            const timing = getSessionTiming();
+            const usedMin = formatMinSec(Math.min(timing.elapsed, timing.duration));
+            return {
+                email: currentUserEmail,
+                name: currentUserName || '',
+                startedAt: state.sessionStartMs || Date.now(),
+                usedMin,
+                solvedCount: Array.isArray(state.solvedIds) ? state.solvedIds.length : 0,
+                entries: entries.map(item => ({
+                    id: item.city.id,
+                    city: item.city.city,
+                    country: item.city.country,
+                    era: item.city.era,
+                    year: item.city.year,
+                    title: item.city.title,
+                    bg: item.city.bg,
+                    question: item.city.question,
+                    facit: item.city.facit,
+                    userAnswer: item.userAnswer,
+                    solved: item.solved,
+                    foundCount: item.foundCount,
+                    totalKeywords: item.totalKeywords,
+                    missingKeywords: item.missingKeywords
+                })),
+                studyTips
+            };
+        }
+
+        async function syncSessionToServer(force = false) {
+            if (!currentUserEmail) return;
+            const now = Date.now();
+            if (!force && now - lastServerSyncAt < 30000) return;
+            lastServerSyncAt = now;
+            try {
+                await fetch('/api/session/sync', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(serializeSessionPayload())
+                });
+            } catch (err) {}
+        }
+
+        async function triggerAutomatic60MinEmail() {
+            if (!currentUserEmail || state.summarySentAt || autoEmailInFlight) return;
+            autoEmailInFlight = true;
+            state.autoEmailAttempted = true;
+            saveState();
+
+            const payload = serializeSessionPayload();
+            openSummaryModal(true);
+            setSummaryStatus('info', `⏰ <strong>De 60 minuterna har tickat ner till 00:00!</strong> Skickar automatiskt ditt resultat och dina studietips till <strong>${escapeHtml(currentUserEmail)}</strong> samt kopia till <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>...`);
+
+            try {
+                const resp = await fetch('/api/session/complete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await resp.json().catch(() => ({}));
+
+                if (resp.ok && data.ok) {
+                    state.summarySentAt = data.emailedAt || new Date().toISOString();
+                    state.summarySentCount = payload.entries.length;
+                    saveState();
+                    updateTimerDisplay();
+                    setSummaryStatus('success', `✅ <strong>Automatiskt utskick klart!</strong> Resultat och studietips skickades kl. ${escapeHtml(new Date(state.summarySentAt).toLocaleTimeString('sv-SE'))} till <strong>${escapeHtml(currentUserEmail)}</strong> samt kopia till <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>. Ingen knapp behövde tryckas!`);
+                    showToast('📧 Resultat & studietips skickat automatiskt!');
+                } else if (data && data.configured === false) {
+                    setSummaryStatus('error', `⚠️ <strong>Automatiskt serverutskick är inte aktiverat i serverns miljövariabler ännu</strong> (<code>GMAIL_USER</code> + <code>GMAIL_APP_PASSWORD</code>, <code>RESEND_API_KEY</code> eller <code>SMTP_*</code> saknas på servern). Dina svar och studietips är sparade nedan — använd <strong>✉️ Skicka direkt via Gmail</strong> eller <strong>📨 Öppna i e-postapp</strong> nedan så länge.`);
+                } else {
+                    const detail = (data && data.message) ? data.message : 'Kunde inte nå e-postservern.';
+                    setSummaryStatus('error', `⚠️ Automatiskt utskick misslyckades (${escapeHtml(detail)}). Du kan direkt skicka via <strong>✉️ Skicka direkt via Gmail</strong>, <strong>📨 Öppna i e-postapp</strong> eller <strong>💾 Ladda ner (.txt)</strong> nedan.`);
+                }
+            } catch (err) {
+                setSummaryStatus('error', `⚠️ Nätverksfel vid automatiskt utskick. Använd <strong>✉️ Skicka direkt via Gmail</strong> eller <strong>📨 Öppna i e-postapp</strong> nedan.`);
+            } finally {
+                autoEmailInFlight = false;
+            }
+        }
+
         function startSessionCountdown() {
             stopSessionCountdown();
             updateTimerDisplay();
@@ -23477,31 +23816,14 @@
                     return;
                 }
                 updateTimerDisplay();
+                syncSessionToServer(false);
                 const { expired } = getSessionTiming();
                 if (expired && !state.summaryExpiredPrompted) {
                     state.summaryExpiredPrompted = true;
                     saveState();
-                    openSummaryModal(true);
+                    triggerAutomatic60MinEmail();
                 }
             }, 1000);
-        }
-
-        function buildSummaryEntries() {
-            const ansMap = state.answers && typeof state.answers === 'object' ? state.answers : {};
-            const solvedSet = new Set(state.solvedIds || []);
-            const entries = [];
-            for (const city of CITIES) {
-                const entry = ansMap[city.id];
-                if (entry && typeof entry.answer === 'string' && entry.answer.trim().length > 0) {
-                    entries.push({
-                        city,
-                        userAnswer: entry.answer.trim(),
-                        updatedAt: entry.updatedAt || null,
-                        solved: solvedSet.has(city.id)
-                    });
-                }
-            }
-            return entries;
         }
 
         function setSummaryStatus(type, messageHtml) {
@@ -23518,18 +23840,54 @@
 
         function buildPlainTextSummary() {
             const entries = buildSummaryEntries();
+            const tips = buildStudyTips(entries);
             const timing = getSessionTiming();
             const usedMin = formatMinSec(Math.min(timing.elapsed, timing.duration));
             const lines = [
-                'REVOLUTIONSRESAN – SAMMANFATTNING AV HISTORISKA FRÅGOR',
+                'REVOLUTIONSRESAN – SAMMANFATTNING & STUDIETIPS',
                 '======================================================',
                 `Deltagare: ${currentUserName ? `${currentUserName} (${currentUserEmail})` : currentUserEmail}`,
-                `Kopia skickad till: ${TEACHER_COPY_EMAIL}`,
+                `Kopia till lärare: ${TEACHER_COPY_EMAIL}`,
                 `Tid i sessionen: ${usedMin} / 60:00`,
                 `Besvarade frågor: ${entries.length} st (Helt avklarade städer: ${state.solvedIds.length} st)`,
                 `Datum: ${new Date().toLocaleString('sv-SE')}`,
+                '',
+                '======================================================',
+                'TIPS PÅ VAD DU BÖR PLUGGA MER PÅ UTIFRÅN DINA SVAR',
+                '======================================================',
+                tips.overallSummary,
                 ''
             ];
+
+            if (tips.checklistConcepts.length > 0) {
+                lines.push('Centrala begrepp att repetera särskilt:');
+                lines.push('• ' + tips.checklistConcepts.join(', '), '');
+            }
+            if (tips.weakEras.length > 0) {
+                lines.push('Epoker att läsa på extra om:');
+                tips.weakEras.forEach(w => {
+                    lines.push(`- ${w.eraLabel} (${w.span}) – ${w.avgPct}% begreppsmatch`);
+                    lines.push(`  Tips: ${w.advice}`);
+                    if (w.concepts) lines.push(`  Nyckelbegrepp i epoken: ${w.concepts}`);
+                });
+                lines.push('');
+            }
+            if (tips.questionTips.length > 0) {
+                lines.push('Konkreta råd per fråga:');
+                tips.questionTips.forEach(q => {
+                    lines.push(`- Fråga #${q.id} (${q.city} – ${q.title}): ${q.tip}`);
+                });
+                lines.push('');
+            }
+            if (tips.strengths.length > 0) {
+                lines.push('Detta satte du riktigt bra:');
+                tips.strengths.forEach(s => lines.push(`✓ ${s}`));
+                lines.push('');
+            }
+
+            lines.push('======================================================');
+            lines.push('BESVARADE FRÅGOR (BAKGRUND, FRÅGA, FACIT & DITT SVAR)');
+            lines.push('======================================================', '');
 
             if (entries.length === 0) {
                 lines.push('Inga frågor hade besvarats när sammanfattningen skapades.');
@@ -23538,7 +23896,7 @@
                     const c = item.city;
                     lines.push('------------------------------------------------------');
                     lines.push(`${idx + 1}. Fråga #${c.id}: ${c.city} (${c.country}) – ${c.title}`);
-                    lines.push(`Epok & Årtal: ${c.era} • ${c.year} • Status: ${item.solved ? 'Avklarad' : 'Besvarad'}`);
+                    lines.push(`Epok & Årtal: ${c.era} • ${c.year} • Status: ${item.solved ? 'Avklarad' : 'Behöver kompletteras'} (${item.foundCount}/${item.totalKeywords} nyckelbegrepp)`);
                     lines.push('');
                     lines.push(`BAKGRUND:\n${c.bg}`);
                     lines.push('');
@@ -23547,6 +23905,10 @@
                     lines.push(`FACIT:\n${c.facit}`);
                     lines.push('');
                     lines.push(`DELTAGARENS SVAR:\n${item.userAnswer}`);
+                    if (item.missingKeywords.length > 0) {
+                        lines.push('');
+                        lines.push(`SAKNADE NYCKELBEGREPP ATT PLUGGA PÅ:\n${item.missingKeywords.join(', ')}`);
+                    }
                     lines.push('');
                 });
             }
@@ -23555,11 +23917,38 @@
 
         function buildHtmlSummaryEmail() {
             const entries = buildSummaryEntries();
+            const tips = buildStudyTips(entries);
             const timing = getSessionTiming();
             const usedMin = formatMinSec(Math.min(timing.elapsed, timing.duration));
             const participantDisplay = currentUserName
                 ? `${escapeHtml(currentUserName)} (${escapeHtml(currentUserEmail)})`
                 : escapeHtml(currentUserEmail);
+
+            const checklistHtml = tips.checklistConcepts.length > 0
+                ? `<div style="margin:10px 0;padding:10px 12px;background:#fef2f2;border-left:4px solid #dc2626;border-radius:6px;">
+                     <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#991b1b;margin-bottom:4px;">Begrepp att plugga mer på</div>
+                     <div style="font-size:13px;color:#7f1d1d;font-weight:600;">${tips.checklistConcepts.map(escapeHtml).join(' • ')}</div>
+                   </div>`
+                : '';
+
+            const weakErasHtml = tips.weakEras.map(w => `
+                <div style="margin-bottom:8px;padding:10px 12px;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;">
+                    <div style="font-weight:700;color:#92400e;font-size:13px;">${escapeHtml(w.eraLabel)} (${escapeHtml(w.span)}) • ${w.avgPct}% begreppsmatch</div>
+                    <div style="font-size:13px;color:#78350f;margin-top:3px;">${escapeHtml(w.advice)}</div>
+                    ${w.concepts ? `<div style="font-size:12px;color:#b45309;margin-top:4px;"><strong>Nyckelbegrepp:</strong> ${escapeHtml(w.concepts)}</div>` : ''}
+                </div>
+            `).join('');
+
+            const qTipsHtml = tips.questionTips.length > 0
+                ? `<div style="margin-top:10px;"><div style="font-size:12px;font-weight:700;color:#0f172a;margin-bottom:4px;">Råd per fråga:</div><ul style="margin:0;padding-left:18px;font-size:13px;color:#1e293b;">${tips.questionTips.map(q => `<li style="margin-bottom:4px;"><strong>Fråga #${q.id} (${escapeHtml(q.city)}):</strong> ${escapeHtml(q.tip)}</li>`).join('')}</ul></div>`
+                : '';
+
+            const strengthsHtml = tips.strengths.length > 0
+                ? `<div style="margin-top:10px;padding:10px 12px;background:#f0fdf4;border-left:4px solid #16a34a;border-radius:6px;">
+                     <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#166534;margin-bottom:4px;">Detta satte du riktigt bra</div>
+                     <ul style="margin:0;padding-left:18px;font-size:13px;color:#14532d;">${tips.strengths.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul>
+                   </div>`
+                : '';
 
             const cardsHtml = entries.length === 0
                 ? `<div style="padding:16px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#334155;">Inga frågor hade besvarats när sammanfattningen skapades.</div>`
@@ -23571,7 +23960,7 @@
                                 ${idx + 1}. Fråga #${c.id}: ${escapeHtml(c.city)} (${escapeHtml(c.country)}) – ${escapeHtml(c.title)}
                             </div>
                             <div style="font-size:12px;color:#64748b;margin-bottom:10px;">
-                                ${escapeHtml(c.era)} • ${escapeHtml(c.year)} • ${item.solved ? '✅ Avklarad' : '📝 Besvarad'}
+                                ${escapeHtml(c.era)} • ${escapeHtml(c.year)} • ${item.solved ? '✅ Avklarad' : '📝 Behöver kompletteras'} (${item.foundCount}/${item.totalKeywords} nyckelbegrepp)
                             </div>
                             <div style="margin-bottom:8px;padding-top:8px;border-top:1px solid #e2e8f0;">
                                 <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#b45309;margin-bottom:2px;">Bakgrund</div>
@@ -23589,6 +23978,11 @@
                                 <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#0369a1;margin-bottom:2px;">Deltagarens svar</div>
                                 <div style="font-size:13px;line-height:1.55;color:#0c4a6e;white-space:pre-wrap;">${escapeHtml(item.userAnswer)}</div>
                             </div>
+                            ${item.missingKeywords.length > 0 ? `
+                                <div style="margin-top:8px;padding:8px 10px;background:#fff7ed;border-left:3px solid #f97316;border-radius:6px;font-size:12px;color:#9a3412;">
+                                    <strong>Saknade nyckelbegrepp att plugga på:</strong> ${item.missingKeywords.map(escapeHtml).join(', ')}
+                                </div>
+                            ` : ''}
                         </div>
                     `;
                 }).join('');
@@ -23596,7 +23990,7 @@
             return `
                 <div style="font-family:Arial,Helvetica,sans-serif;max-width:740px;margin:0 auto;padding:20px;background:#f1f5f9;color:#0f172a;">
                     <div style="background:#0f172a;color:#f8fafc;padding:18px 20px;border-radius:12px;margin-bottom:16px;border-bottom:4px solid #f59e0b;">
-                        <h2 style="margin:0 0 6px 0;color:#fbbf24;font-size:20px;">🧭 Revolutionsresan – Sammanfattning av genomförda frågor</h2>
+                        <h2 style="margin:0 0 6px 0;color:#fbbf24;font-size:20px;">🧭 Revolutionsresan – Sammanfattning &amp; studietips</h2>
                         <div style="font-size:13px;color:#cbd5e1;line-height:1.5;">
                             <strong>Deltagare:</strong> ${participantDisplay}<br>
                             <strong>Kopia (CC):</strong> ${escapeHtml(TEACHER_COPY_EMAIL)}<br>
@@ -23604,14 +23998,59 @@
                             <strong>Skapad:</strong> ${escapeHtml(new Date().toLocaleString('sv-SE'))}
                         </div>
                     </div>
+                    <div style="margin-bottom:18px;padding:16px;background:#ffffff;border:1px solid #cbd5e1;border-left:5px solid #f59e0b;border-radius:12px;">
+                        <h3 style="margin:0 0 8px 0;color:#0f172a;font-size:16px;">📚 Tips på vad du bör plugga mer på utifrån dina svar</h3>
+                        <p style="margin:0 0 10px 0;font-size:13px;line-height:1.55;color:#1e293b;">${escapeHtml(tips.overallSummary)}</p>
+                        ${checklistHtml}
+                        ${weakErasHtml}
+                        ${qTipsHtml}
+                        ${strengthsHtml}
+                    </div>
                     ${cardsHtml}
                 </div>
             `;
         }
 
+        function renderStudyTipsBox(tips) {
+            const box = document.getElementById('summary-tips-box');
+            if (!box) return;
+            const chipsHtml = tips.checklistConcepts.length > 0
+                ? `<div style="font-size:0.74rem;font-weight:700;color:#fca5a5;margin-bottom:4px;">Begrepp att repetera särskilt:</div>
+                   <div class="summary-tips-chips">${tips.checklistConcepts.map(c => `<span class="summary-tip-chip">${escapeHtml(c)}</span>`).join('')}</div>`
+                : '';
+
+            const erasHtml = tips.weakEras.map(w => `
+                <div class="summary-era-tip">
+                    <div style="font-weight:700;color:#fcd34d;">📖 ${escapeHtml(w.eraLabel)} (${escapeHtml(w.span)}) • ${w.avgPct}% begreppsmatch</div>
+                    <div style="color:#e2e8f0;margin-top:2px;">${escapeHtml(w.advice)}</div>
+                    ${w.concepts ? `<div style="color:#94a3b8;font-size:0.73rem;margin-top:3px;"><strong>Nyckelbegrepp:</strong> ${escapeHtml(w.concepts)}</div>` : ''}
+                </div>
+            `).join('');
+
+            const qTipsHtml = tips.questionTips.length > 0
+                ? `<div style="font-size:0.75rem;font-weight:700;color:#bae6fd;margin-top:6px;">Konkreta tips per fråga:</div>
+                   <ul class="summary-question-tips">${tips.questionTips.map(q => `<li><strong>#${q.id} ${escapeHtml(q.city)}:</strong> ${escapeHtml(q.tip)}</li>`).join('')}</ul>`
+                : '';
+
+            const strengthsHtml = tips.strengths.length > 0
+                ? `<div class="summary-strengths-box"><strong>✨ Detta kunde du extra bra:</strong> ${tips.strengths.map(escapeHtml).join(' • ')}</div>`
+                : '';
+
+            box.innerHTML = `
+                <div class="summary-tips-title">📚 Tips på vad du bör plugga mer på utifrån dina svar</div>
+                <div class="summary-tips-summary">${escapeHtml(tips.overallSummary)}</div>
+                ${chipsHtml}
+                ${erasHtml}
+                ${qTipsHtml}
+                ${strengthsHtml}
+            `;
+            box.style.display = 'block';
+        }
+
         function openSummaryModal(expiredTrigger = false) {
             if (!currentUserEmail) return;
             const entries = buildSummaryEntries();
+            const tips = buildStudyTips(entries);
             const timing = getSessionTiming();
             const usedMin = formatMinSec(Math.min(timing.elapsed, timing.duration));
 
@@ -23628,15 +24067,19 @@
                 confirmBtn.disabled = false;
             }
 
-            if (expiredTrigger) {
-                setSummaryStatus('info', `⏰ <strong>De 60 minuterna är slut!</strong> Granska alla dina besvarade frågor nedan och klicka på <em>Bekräfta &amp; skicka e-post nu</em> för att skicka sammanfattningen till <strong>${escapeHtml(currentUserEmail)}</strong> samt kopia till <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>.`);
-            } else if (state.summarySentAt) {
-                setSummaryStatus('success', `✅ Senast skickad ${escapeHtml(new Date(state.summarySentAt).toLocaleString('sv-SE'))} (${state.summarySentCount || 0} frågor). Du kan skicka en uppdaterad sammanfattning igen nedan.`);
+            if (state.summarySentAt) {
+                setSummaryStatus('success', `✅ Skickat automatiskt ${escapeHtml(new Date(state.summarySentAt).toLocaleString('sv-SE'))} (${state.summarySentCount || 0} frågor) till <strong>${escapeHtml(currentUserEmail)}</strong> och <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>.`);
+            } else if (expiredTrigger) {
+                setSummaryStatus('info', `⏰ <strong>De 60 minuterna är slut!</strong> Sammanfattningen och dina studietips förbereds för automatiskt utskick till <strong>${escapeHtml(currentUserEmail)}</strong> och <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>.`);
+            } else if (serverMailStatus.autoMailerConfigured) {
+                setSummaryStatus('info', `🕒 <strong>Automatiskt utskick är aktivt:</strong> När 60-minutersklockan når 00:00 skickas alla besvarade frågor och dina studietips automatiskt till <strong>${escapeHtml(currentUserEmail)}</strong> och <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>.`);
             } else if (entries.length === 0) {
-                setSummaryStatus('info', 'Du har inte besvarat någon fråga än. Skriv och rätta svar i städerna på kartan så samlas de automatiskt här!');
+                setSummaryStatus('info', 'Du har inte besvarat någon fråga än. Skriv och rätta svar i städerna på kartan så samlas de automatiskt här med studietips!');
             } else {
                 setSummaryStatus(null, '');
             }
+
+            renderStudyTipsBox(tips);
 
             const listEl = document.getElementById('summary-preview-list');
             if (entries.length === 0) {
@@ -23648,7 +24091,7 @@
                         <div class="summary-item-card">
                             <div class="summary-item-head">
                                 <span class="summary-item-title">${idx + 1}. #${c.id} ${escapeHtml(c.city)} (${escapeHtml(c.country)}) – ${escapeHtml(c.title)}</span>
-                                <span class="summary-item-badge ${item.solved ? '' : 'partial'}">${item.solved ? '✅ Avklarad' : '📝 Besvarad'}</span>
+                                <span class="summary-item-badge ${item.solved ? '' : 'partial'}">${item.solved ? '✅ Avklarad' : '📝 Besvarad'} (${item.foundCount}/${item.totalKeywords})</span>
                             </div>
                             <div style="font-size:0.74rem;color:#94a3b8;">${escapeHtml(c.era)} • ${escapeHtml(c.year)}</div>
                             <div class="summary-field">
@@ -23667,6 +24110,11 @@
                                 <div class="summary-field-label">✍️ Ditt svar</div>
                                 <div class="summary-answer-highlight">${escapeHtml(item.userAnswer)}</div>
                             </div>
+                            ${item.missingKeywords.length > 0 ? `
+                                <div style="margin-top:6px;font-size:0.75rem;color:#fdba74;">
+                                    <strong>💡 Saknade nyckelbegrepp att plugga på:</strong> ${item.missingKeywords.map(escapeHtml).join(', ')}
+                                </div>
+                            ` : ''}
                         </div>
                     `;
                 }).join('');
@@ -23674,7 +24122,7 @@
 
             const mailtoEl = document.getElementById('mailto-summary-link');
             if (mailtoEl) {
-                const subject = `Revolutionsresan – Sammanfattning av svar (${entries.length} frågor) – ${currentUserEmail}`;
+                const subject = `Revolutionsresan – Resultat & studietips (${entries.length} frågor) – ${currentUserEmail}`;
                 const fullText = buildPlainTextSummary();
                 const bodyForMailto = fullText.length > 1550
                     ? fullText.slice(0, 1500) + '\n\n[Sammanfattningen är lång – klicka på "Kopiera text" i spelet och klistra in hela texten här om något kapades.]'
@@ -23687,14 +24135,41 @@
 
         async function executeSummaryEmailSend(forceRefreshToken = false) {
             if (!currentUserEmail) return;
-            if (!window.__revAuth) {
-                setSummaryStatus('error', '⚠️ Gmail-tjänsten laddas fortfarande eller blockeras av webbläsaren. Använd <strong>📨 Öppna i e-postapp</strong> eller <strong>📋 Kopiera text</strong> nedan.');
-                return;
-            }
             const confirmBtn = document.getElementById('confirm-send-summary-btn');
             const reauthBtn = document.getElementById('reauth-send-btn');
             confirmBtn.disabled = true;
             reauthBtn.disabled = true;
+
+            // Försök först via serverns automatutskick om det inte har gått iväg ännu
+            if (!state.summarySentAt) {
+                try {
+                    const payload = serializeSessionPayload();
+                    const srvResp = await fetch('/api/session/complete', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const srvData = await srvResp.json().catch(() => ({}));
+                    if (srvResp.ok && srvData.ok) {
+                        state.summarySentAt = srvData.emailedAt || new Date().toISOString();
+                        state.summarySentCount = payload.entries.length;
+                        saveState();
+                        updateTimerDisplay();
+                        confirmBtn.disabled = false;
+                        reauthBtn.disabled = false;
+                        setSummaryStatus('success', `✅ Sammanfattningen och studietipsen har skickats till <strong>${escapeHtml(currentUserEmail)}</strong> och <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>!`);
+                        showToast('📧 Sammanfattningen skickad!');
+                        return;
+                    }
+                } catch (err) {}
+            }
+
+            if (!window.__revAuth) {
+                confirmBtn.disabled = false;
+                reauthBtn.disabled = false;
+                setSummaryStatus('error', '⚠️ Direktutskick via Gmail-popup är inte tillgängligt. Använd <strong>📨 Öppna i e-postapp</strong> eller <strong>📋 Kopiera text</strong> nedan.');
+                return;
+            }
 
             try {
                 if (forceRefreshToken || !window.__revAuth.hasToken()) {
@@ -23702,9 +24177,9 @@
                     await window.__revAuth.refreshToken(currentUserEmail);
                 }
 
-                setSummaryStatus('info', `📤 Skickar sammanfattningen till ${escapeHtml(currentUserEmail)} och kopia till ${escapeHtml(TEACHER_COPY_EMAIL)}...`);
+                setSummaryStatus('info', `📤 Skickar sammanfattningen & studietips till ${escapeHtml(currentUserEmail)} och kopia till ${escapeHtml(TEACHER_COPY_EMAIL)}...`);
                 const entries = buildSummaryEntries();
-                const subject = `Revolutionsresan – Sammanfattning av svar (${entries.length} frågor) – ${currentUserEmail}`;
+                const subject = `Revolutionsresan – Resultat & studietips (${entries.length} frågor) – ${currentUserEmail}`;
                 await window.__revAuth.sendEmail({
                     to: currentUserEmail,
                     cc: TEACHER_COPY_EMAIL,
@@ -23728,7 +24203,7 @@
                 if (err && (err.code === 'TOKEN_EXPIRED' || err.code === 'NO_TOKEN')) {
                     confirmBtn.style.display = 'none';
                     reauthBtn.style.display = 'inline-flex';
-                    setSummaryStatus('error', '⚠️ Din tillfälliga Gmail-behörighet har gått ut (normalt efter 60 minuter). Klicka på <strong>🔐 Förnya Gmail-behörighet &amp; skicka</strong>, eller använd <strong>📨 Öppna i e-postapp</strong> / <strong>📋 Kopiera text</strong>.');
+                    setSummaryStatus('error', '⚠️ Din tillfälliga Gmail-behörighet har gått ut. Klicka på <strong>🔐 Förnya Gmail-behörighet &amp; skicka</strong>, eller använd <strong>📨 Öppna i e-postapp</strong> / <strong>📋 Kopiera text</strong>.');
                 } else {
                     const detail = err && err.message ? err.message : 'Okänt fel vid e-postutskick.';
                     setSummaryStatus('error', `❌ Direktutskick via Gmail blockerades (${escapeHtml(detail)}). Du kan direkt klicka på <strong>📨 Öppna i e-postapp</strong> eller <strong>📋 Kopiera text</strong> / <strong>💾 Ladda ner (.txt)</strong> nedan för att skicka till dig själv och ${escapeHtml(TEACHER_COPY_EMAIL)}.`);
@@ -23754,7 +24229,7 @@
         document.getElementById('copy-summary-btn').addEventListener('click', async () => {
             try {
                 await navigator.clipboard.writeText(buildPlainTextSummary());
-                showToast('📋 Sammanfattningen kopierad till urklipp!');
+                showToast('📋 Sammanfattningen & studietipsen kopierades!');
             } catch (e) {
                 showToast('Kunde inte kopiera automatiskt.');
             }
@@ -23837,12 +24312,19 @@
             document.getElementById('toggle-routes-btn').textContent = state.routeMode === 'era' ? '〰️ Linjer: Epok' : '〰️ Linjer: Av';
             document.getElementById('auth-gate-overlay').classList.remove('open');
 
+            syncSessionToServer(true);
             startSessionCountdown();
             const timing = getSessionTiming();
-            if (timing.expired && !state.summaryExpiredPrompted) {
-                state.summaryExpiredPrompted = true;
-                saveState();
-                openSummaryModal(true);
+            if (timing.expired) {
+                if (!state.autoEmailAttempted && !state.summarySentAt) {
+                    state.summaryExpiredPrompted = true;
+                    saveState();
+                    triggerAutomatic60MinEmail();
+                } else if (!state.summaryExpiredPrompted) {
+                    state.summaryExpiredPrompted = true;
+                    saveState();
+                    openSummaryModal(true);
+                }
             } else if (!alreadySameUser) {
                 showToast(`Välkommen ${currentUserEmail}! 60-minutersrundan är igång.`);
             }
