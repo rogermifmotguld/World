@@ -1,4 +1,5 @@
 import express from 'express';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -563,22 +564,172 @@ app.post('/api/session/complete', async (req, res) => {
   res.status(statusCode).json(result);
 });
 
-async function verifyTeacherIdToken(authHeader) {
-  if (!firebaseWebApiKey) {
-    return { ok: false, status: 500, message: 'Firebase-konfiguration saknas på servern.' };
+const TEACHER_AUTH_FILE = path.join('/tmp', 'revolutionsresan-teacher-auth.json');
+const TEACHER_SESSION_SECRET = String(process.env.TEACHER_SESSION_SECRET || '').trim() || crypto.randomBytes(32).toString('hex');
+const teacherLoginAttempts = new Map();
+
+function readClaimedTeacherAuth() {
+  try {
+    if (!fs.existsSync(TEACHER_AUTH_FILE)) return null;
+    const raw = JSON.parse(fs.readFileSync(TEACHER_AUTH_FILE, 'utf8'));
+    if (raw && typeof raw.salt === 'string' && typeof raw.hash === 'string') {
+      return raw;
+    }
+  } catch (err) {}
+  return null;
+}
+
+function hashTeacherPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  return { salt, hash, createdAt: new Date().toISOString() };
+}
+
+function verifyScryptPassword(password, record) {
+  if (!record || typeof record.salt !== 'string' || typeof record.hash !== 'string') return false;
+  const derived = crypto.scryptSync(String(password), record.salt, 64);
+  const expected = Buffer.from(record.hash, 'hex');
+  if (derived.length !== expected.length) return false;
+  return crypto.timingSafeEqual(derived, expected);
+}
+
+function timingSafeTextEqual(a, b) {
+  const ha = crypto.createHash('sha256').update(String(a)).digest();
+  const hb = crypto.createHash('sha256').update(String(b)).digest();
+  return crypto.timingSafeEqual(ha, hb);
+}
+
+function signTeacherServerToken(email = TEACHER_EMAIL) {
+  const payload = {
+    role: 'teacher',
+    email: String(email || TEACHER_EMAIL),
+    exp: Date.now() + 12 * 60 * 60 * 1000
+  };
+  const payloadB64 = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sigB64 = crypto.createHmac('sha256', TEACHER_SESSION_SECRET).update(payloadB64).digest('base64url');
+  return `srv.${payloadB64}.${sigB64}`;
+}
+
+function verifyTeacherServerToken(token) {
+  if (typeof token !== 'string' || !token.startsWith('srv.')) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const [, payloadB64, sigB64] = parts;
+  if (!payloadB64 || !sigB64) return null;
+  const expectedSig = crypto.createHmac('sha256', TEACHER_SESSION_SECRET).update(payloadB64).digest('base64url');
+  const a = Buffer.from(sigB64, 'utf8');
+  const b = Buffer.from(expectedSig, 'utf8');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+    if (!parsed || parsed.role !== 'teacher' || typeof parsed.exp !== 'number' || Date.now() > parsed.exp) {
+      return null;
+    }
+    return { ok: true, email: parsed.email || TEACHER_EMAIL, uid: 'server-teacher' };
+  } catch (err) {
+    return null;
   }
+}
+
+function checkTeacherRateLimit(ip) {
+  const key = String(ip || 'unknown');
+  const now = Date.now();
+  const entry = teacherLoginAttempts.get(key) || { count: 0, resetAt: now + 5 * 60 * 1000 };
+  if (now > entry.resetAt) {
+    entry.count = 0;
+    entry.resetAt = now + 5 * 60 * 1000;
+  }
+  return { entry, key };
+}
+
+app.get('/api/teacher/auth-status', (_req, res) => {
+  const envPin = String(process.env.TEACHER_PIN || '').trim();
+  const claimed = readClaimedTeacherAuth();
+  res.json({
+    ok: true,
+    serverBackendAvailable: true,
+    hasEnvPin: Boolean(envPin),
+    hasClaimedPin: Boolean(claimed),
+    requiresSetup: !envPin && !claimed
+  });
+});
+
+app.post('/api/teacher/claim', (req, res) => {
+  const envPin = String(process.env.TEACHER_PIN || '').trim();
+  const existing = readClaimedTeacherAuth();
+  if (envPin || existing) {
+    return res.status(409).json({ ok: false, message: 'Ett lärarlösenord är redan aktiverat på servern.' });
+  }
+  const password = typeof req.body?.password === 'string' ? req.body.password.trim() : '';
+  if (password.length < 8 || password.length > 128) {
+    return res.status(400).json({ ok: false, message: 'Välj ett lärarlösenord med minst 8 tecken.' });
+  }
+  try {
+    const record = hashTeacherPassword(password);
+    fs.writeFileSync(TEACHER_AUTH_FILE, JSON.stringify(record), { encoding: 'utf8', mode: 0o600 });
+    return res.json({ ok: true, token: signTeacherServerToken(TEACHER_EMAIL) });
+  } catch (err) {
+    return res.status(500).json({ ok: false, message: 'Kunde inte spara lärarlösenordet på servern.' });
+  }
+});
+
+app.post('/api/teacher/login', (req, res) => {
+  const { entry, key } = checkTeacherRateLimit(req.ip);
+  if (entry.count >= 12) {
+    return res.status(429).json({ ok: false, message: 'För många försök. Vänta några minuter och prova igen.' });
+  }
+  const password = typeof req.body?.password === 'string' ? req.body.password.trim() : '';
+  if (!password || password.length > 128) {
+    return res.status(400).json({ ok: false, message: 'Ange ditt lärarlösenord.' });
+  }
+
+  const envPin = String(process.env.TEACHER_PIN || '').trim();
+  let valid = false;
+  if (envPin) {
+    valid = timingSafeTextEqual(password, envPin);
+  } else {
+    const claimed = readClaimedTeacherAuth();
+    if (!claimed) {
+      return res.status(409).json({ ok: false, message: 'Inget lärarlösenord är skapat ännu.' });
+    }
+    valid = verifyScryptPassword(password, claimed);
+  }
+
+  if (!valid) {
+    entry.count += 1;
+    teacherLoginAttempts.set(key, entry);
+    return res.status(401).json({ ok: false, message: 'Fel lärarlösenord.' });
+  }
+
+  teacherLoginAttempts.delete(key);
+  return res.json({ ok: true, token: signTeacherServerToken(TEACHER_EMAIL) });
+});
+
+async function verifyTeacherAuth(authHeader) {
   if (typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {
     return { ok: false, status: 401, message: 'Saknar autentiseringstoken.' };
   }
-  const idToken = authHeader.slice(7).trim();
-  if (!idToken || idToken.length > 8192) {
+  const token = authHeader.slice(7).trim();
+  if (!token || token.length > 8192) {
     return { ok: false, status: 401, message: 'Ogiltigt tokenformat.' };
+  }
+
+  if (token.startsWith('srv.')) {
+    const serverCheck = verifyTeacherServerToken(token);
+    if (!serverCheck) {
+      return { ok: false, status: 401, message: 'Lärarsessionen har gått ut eller är ogiltig. Logga in igen.' };
+    }
+    return serverCheck;
+  }
+
+  if (!firebaseWebApiKey) {
+    return { ok: false, status: 500, message: 'Firebase-konfiguration saknas på servern.' };
   }
   try {
     const resp = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(firebaseWebApiKey)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ idToken })
+      body: JSON.stringify({ idToken: token })
     });
     if (!resp.ok) {
       return { ok: false, status: 401, message: 'Kunde inte verifiera Google-inloggningen.' };
@@ -598,7 +749,7 @@ async function verifyTeacherIdToken(authHeader) {
 }
 
 app.get('/api/teacher/sessions', async (req, res) => {
-  const authCheck = await verifyTeacherIdToken(req.headers.authorization);
+  const authCheck = await verifyTeacherAuth(req.headers.authorization);
   if (!authCheck.ok) {
     return res.status(authCheck.status).json({ ok: false, message: authCheck.message });
   }
@@ -609,7 +760,7 @@ app.get('/api/teacher/sessions', async (req, res) => {
 });
 
 app.delete('/api/teacher/sessions', async (req, res) => {
-  const authCheck = await verifyTeacherIdToken(req.headers.authorization);
+  const authCheck = await verifyTeacherAuth(req.headers.authorization);
   if (!authCheck.ok) {
     return res.status(authCheck.status).json({ ok: false, message: authCheck.message });
   }

@@ -3637,11 +3637,11 @@
             <div class="summary-list" id="summary-preview-list"></div>
 
             <div class="modal-actions">
-                <a class="action-btn submit" id="mailto-summary-link" href="#" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">📧 Skicka svar &amp; studietips via e-post</a>
+                <a class="action-btn submit" id="mailto-summary-link" href="#" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">📧 Skicka svar till läraren</a>
                 <button class="action-btn" id="confirm-send-summary-btn" style="display:none;">✉️ Skicka via server/Gmail</button>
                 <button class="action-btn submit" id="reauth-send-btn" style="display:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;">🔐 Förnya Gmail-behörighet &amp; skicka</button>
                 <button class="action-btn" id="copy-summary-btn">📋 Kopiera text</button>
-                <button class="action-btn" id="download-summary-btn">💾 Ladda ner (.txt)</button>
+                <button class="action-btn" id="download-summary-btn">💾 Ladda ner svarsfil (.txt)</button>
                 <button class="action-btn" id="summary-continue-btn">Fortsätt spela</button>
             </div>
         </div>
@@ -3659,11 +3659,17 @@
             </div>
 
             <div id="teacher-auth-gate" class="teacher-gate-box" style="display:none;">
-                <div style="font-weight:800;font-size:0.96rem;color:#fbbf24;margin-bottom:6px;">🔐 Verifiera med Google för att hämta alla elevsvar från molndatabasen</div>
-                <div style="font-size:0.84rem;margin-bottom:12px;">
-                    Du loggade in genom att skriva in din e-postadress manuellt. Klicka en gång på knappen nedan för att verifiera ditt lärarkonto (<strong>roger.ferbe@edu.kunskapscompaniet.se</strong> / <strong>roger.ferbe@kunskapscompaniet.se</strong>) via Google så öppnas alla elevers sparade svar och studietips direkt.
+                <div style="font-weight:800;font-size:0.96rem;color:#fbbf24;margin-bottom:6px;" id="teacher-gate-title">🔐 Logga in i Lärarvyn</div>
+                <div style="font-size:0.84rem;margin-bottom:12px;" id="teacher-gate-desc">
+                    Lås upp Lärarvyn med ditt lärarlösenord eller verifiera via Google för att se alla elevsvar.
                 </div>
-                <button type="button" class="action-btn submit" id="teacher-google-verify-btn">🔐 Verifiera med Google &amp; ladda Lärarvyn</button>
+                <form id="teacher-pin-form" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-bottom:10px;" novalidate>
+                    <input type="password" id="teacher-pin-input" class="auth-text-input" style="max-width:260px;" placeholder="Ange lärarlösenord (minst 8 tecken)" autocomplete="current-password" required>
+                    <button type="submit" class="action-btn submit" id="teacher-pin-submit-btn">🔓 Öppna Lärarvyn</button>
+                </form>
+                <div style="margin-top:8px;">
+                    <button type="button" class="action-btn" id="teacher-google-verify-btn">🔐 Eller verifiera med Google</button>
+                </div>
                 <div id="teacher-auth-error" style="margin-top:8px;font-size:0.8rem;color:#fecaca;"></div>
             </div>
 
@@ -3677,6 +3683,9 @@
                         <option value="expired">Avslutade (60 min klara)</option>
                         <option value="active">Pågående just nu</option>
                     </select>
+                    <input type="file" id="teacher-import-files-input" accept=".txt,.json,text/plain,application/json" multiple style="display:none;">
+                    <button type="button" class="action-btn" id="teacher-import-files-btn">📂 Läs in elevsvar (.txt)</button>
+                    <button type="button" class="action-btn" id="teacher-paste-report-btn">📋 Klistra in elevsvar</button>
                     <button type="button" class="action-btn" id="teacher-refresh-btn">🔄 Uppdatera</button>
                     <button type="button" class="action-btn submit" id="teacher-export-csv-btn">📊 Exportera klass (.csv)</button>
                 </div>
@@ -3686,7 +3695,7 @@
                 <div class="teacher-split">
                     <div class="teacher-student-list" id="teacher-student-list"></div>
                     <div class="teacher-detail-pane" id="teacher-detail-pane">
-                        <div style="color:#94a3b8;font-size:0.85rem;text-align:center;padding:30px 10px;">Välj en elev i listan till vänster för att se alla svar, facitjämförelse och personliga studietips.</div>
+                        <div style="color:#94a3b8;font-size:0.85rem;text-align:center;padding:30px 10px;">Välj en elev i listan till vänster, eller klicka på <strong>📂 Läs in elevsvar (.txt)</strong> / <strong>📋 Klistra in elevsvar</strong> ovan för att granska elevers svar och skicka tillbaka feedback.</div>
                     </div>
                 </div>
             </div>
@@ -24448,12 +24457,12 @@
 
             const mailtoEl = document.getElementById('mailto-summary-link');
             if (mailtoEl) {
-                const subject = `Revolutionsresan – Resultat & studietips (${entries.length} frågor) – ${currentUserEmail}`;
+                const subject = `Revolutionsresan – Elevsvar & studietips (${entries.length} frågor) – ${currentUserName ? `${currentUserName} (${currentUserEmail})` : currentUserEmail}`;
                 const fullText = buildPlainTextSummary();
                 const bodyForMailto = fullText.length > 1550
                     ? fullText.slice(0, 1500) + '\n\n[Sammanfattningen är lång – klicka på "Kopiera text" i spelet och klistra in hela texten här om något kapades.]'
                     : fullText;
-                mailtoEl.href = `mailto:${encodeURIComponent(currentUserEmail)}?cc=${encodeURIComponent(TEACHER_COPY_EMAIL)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyForMailto)}`;
+                mailtoEl.href = `mailto:${encodeURIComponent('roger.ferbe@edu.kunskapscompaniet.se')}?cc=${encodeURIComponent(currentUserEmail)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyForMailto)}`;
             }
 
             document.getElementById('summary-send-modal').classList.add('open');
@@ -24572,7 +24581,15 @@
             }
         });
         document.getElementById('download-summary-btn').addEventListener('click', () => {
-            const text = buildPlainTextSummary();
+            const payload = serializeSessionPayload();
+            const jsonStr = JSON.stringify(payload);
+            const bytes = new TextEncoder().encode(jsonStr);
+            let bin = '';
+            for (let i = 0; i < bytes.length; i += 0x8000) {
+                bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+            }
+            const encodedData = btoa(bin);
+            const text = `${buildPlainTextSummary()}\n\n---REVOLUTIONSRESAN_DATA_V1---\n${encodedData}\n`;
             const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -24582,7 +24599,7 @@
             a.click();
             a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
-            showToast('💾 Sammanfattningen laddades ner!');
+            showToast('💾 Svarsfilen (.txt) laddades ner!');
         });
 
         const ACTIVE_SESSION_KEY = 'revolutionsresan_v9_6_active_session';
@@ -24783,7 +24800,10 @@
         // LÄRARVY (FIRESTORE + SERVER-SESSIONER, STUDIETIPS & EXPORT)
         // =========================================================================
         let teacherSessionsCache = [];
+        let teacherImportedSessions = [];
         let selectedTeacherSessionKey = null;
+        let teacherServerToken = null; // Lagras enbart i RAM-minne
+        let teacherGateMode = 'login'; // 'claim' | 'login'
 
         function setTeacherStatus(type, htmlMsg) {
             const el = document.getElementById('teacher-status-banner');
@@ -24873,7 +24893,9 @@
                 const answered = Number(s.answeredCount) || (Array.isArray(s.entries) ? s.entries.length : 0);
                 const solved = Number(s.solvedCount) || 0;
                 const activeCls = s.sessionKey === selectedTeacherSessionKey ? 'active' : '';
-                const sourceLabel = s._source === 'firestore' ? '☁️ Firestore' : (s._source === 'both' ? '☁️+🖥️ Synkad' : '🖥️ Server');
+                const sourceLabel = s._source === 'firestore'
+                    ? '☁️ Firestore'
+                    : (s._source === 'both' ? '☁️+🖥️ Synkad' : (s._source === 'imported' ? '📥 Inläst' : '🖥️ Server'));
                 return `
                     <button type="button" class="teacher-student-item ${activeCls}" data-session-key="${escapeHtml(s.sessionKey)}">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -25080,76 +25102,293 @@
             });
         }
 
+        function decodeBase64Utf8(b64) {
+            const bin = atob(String(b64 || '').replace(/\s+/g, ''));
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return new TextDecoder().decode(bytes);
+        }
+
+        function parseImportedStudentReport(rawText, fallbackName = '') {
+            const text = String(rawText || '').trim();
+            if (!text) return null;
+
+            // 1. Försök läsa inbäddad strukturerad data från .txt-svarsfil
+            const marker = '---REVOLUTIONSRESAN_DATA_V1---';
+            const mIdx = text.indexOf(marker);
+            if (mIdx !== -1) {
+                const b64Part = text.slice(mIdx + marker.length).trim().split(/\s+/)[0];
+                try {
+                    const parsed = JSON.parse(decodeBase64Utf8(b64Part));
+                    if (parsed && parsed.email) {
+                        const entries = Array.isArray(parsed.entries) ? parsed.entries.map(enrichAnswerEntryWithCity) : [];
+                        return {
+                            ...parsed,
+                            sessionKey: `${String(parsed.email).toLowerCase()}::${Number(parsed.startedAt) || Date.now()}`,
+                            answeredCount: entries.length,
+                            solvedCount: Number(parsed.solvedCount) || entries.filter(e => e.solved).length,
+                            expired: true,
+                            _source: 'imported'
+                        };
+                    }
+                } catch (e) {}
+            }
+
+            // 2. Försök läsa ren JSON
+            if (text.startsWith('{')) {
+                try {
+                    const parsed = JSON.parse(text);
+                    if (parsed && parsed.email) {
+                        const entries = Array.isArray(parsed.entries) ? parsed.entries.map(enrichAnswerEntryWithCity) : [];
+                        return {
+                            ...parsed,
+                            sessionKey: `${String(parsed.email).toLowerCase()}::${Number(parsed.startedAt) || Date.now()}`,
+                            answeredCount: entries.length,
+                            solvedCount: Number(parsed.solvedCount) || entries.filter(e => e.solved).length,
+                            expired: true,
+                            _source: 'imported'
+                        };
+                    }
+                } catch (e) {}
+            }
+
+            // 3. Tolka vanlig text/mejlrapport från Revolutionsresan
+            const participantMatch = text.match(/Deltagare:\s*(.+)/i);
+            let email = '';
+            let name = '';
+            if (participantMatch) {
+                const rawP = participantMatch[1].trim();
+                const parenMatch = rawP.match(/^(.*?)\s*\(([^\s@]+@[^\s@]+\.[^\s@]{2,})\)/);
+                if (parenMatch) {
+                    name = parenMatch[1].trim();
+                    email = parenMatch[2].trim().toLowerCase();
+                } else {
+                    const mailOnly = rawP.match(/[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}/);
+                    if (mailOnly) email = mailOnly[0].toLowerCase();
+                }
+            }
+            if (!email) {
+                const fallbackMail = text.match(/[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}/);
+                email = fallbackMail ? fallbackMail[0].toLowerCase() : `import-${Date.now()}@okand.se`;
+            }
+            if (!name && fallbackName) name = fallbackName.replace(/\.txt$/i, '');
+
+            const timeMatch = text.match(/Tid i (?:sessionen|passet):\s*([0-9]{1,2}:[0-9]{2})/i);
+            const usedMin = timeMatch ? timeMatch[1] : '60:00';
+
+            const entries = [];
+            const blocks = text.split(/(?=^\d+\.\s*Fråga\s*#\d+)/m);
+            for (const blk of blocks) {
+                const head = blk.match(/^\d+\.\s*Fråga\s*#(\d+)[^\n]*/m);
+                if (!head) continue;
+                const cityId = Number(head[1]);
+                const ansMatch = blk.match(/DELTAGARENS SVAR:\s*\n([\s\S]*?)(?:\n\s*\nSAKNADE NYCKELBEGREPP|\n-{10,}|$)/i);
+                const userAnswer = ansMatch ? ansMatch[1].trim() : '';
+                const solved = /Status:\s*Avklarad/i.test(blk);
+                const countMatch = blk.match(/\((\d+)\/(\d+)\s*nyckelbegrepp\)/i);
+                const cityObj = CITIES.find(c => c.id === cityId);
+                entries.push(enrichAnswerEntryWithCity({
+                    id: cityId,
+                    userAnswer,
+                    solved,
+                    foundCount: countMatch ? Number(countMatch[1]) : 0,
+                    totalKeywords: countMatch ? Number(countMatch[2]) : (cityObj ? cityObj.keywords.length : 0)
+                }));
+            }
+
+            const tipsMatch = text.match(/TIPS PÅ VAD DU BÖR PLUGGA MER PÅ[\s\S]*?\n=+\n([\s\S]*?)(?:\n=+\nBESVARADE FRÅGOR|$)/i);
+            const overallSummary = tipsMatch ? tipsMatch[1].trim().slice(0, 1400) : 'Inläst från elevens textrapport.';
+
+            return {
+                sessionKey: `${email}::import::${entries.length}::${text.length}`,
+                email,
+                name,
+                startedAt: Date.now(),
+                expiresAt: Date.now(),
+                usedMin,
+                answeredCount: entries.length,
+                solvedCount: entries.filter(e => e.solved).length,
+                entries,
+                studyTips: {
+                    overallSummary,
+                    weakEras: [],
+                    checklistConcepts: [],
+                    questionTips: [],
+                    strengths: []
+                },
+                expired: true,
+                _source: 'imported'
+            };
+        }
+
+        function addImportedTeacherSessions(parsedList) {
+            let added = 0;
+            parsedList.forEach(s => {
+                if (!s) return;
+                const idx = teacherImportedSessions.findIndex(x => x.sessionKey === s.sessionKey);
+                if (idx >= 0) teacherImportedSessions[idx] = s;
+                else teacherImportedSessions.unshift(s);
+                added++;
+            });
+            return added;
+        }
+
+        function openTeacherPastePanel() {
+            const pane = document.getElementById('teacher-detail-pane');
+            if (!pane) return;
+            pane.innerHTML = `
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                    <div style="font-size:1rem;font-weight:800;color:#fbbf24;">📋 Klistra in elevens mejl eller svarsrapport</div>
+                    <div style="font-size:0.82rem;color:#cbd5e1;">
+                        Klistra in hela texten från ett mejl eller en nedladdad <code>.txt</code>-fil från en elev så läses svaren och studietipsen in i Lärarvyn.
+                    </div>
+                    <textarea id="teacher-paste-textarea" class="answer-textarea" style="min-height:220px;" placeholder="Klistra in elevens sammanfattning här..."></textarea>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="action-btn submit" id="teacher-paste-confirm-btn">➕ Lägg till i Lärarvyn</button>
+                        <button type="button" class="action-btn" id="teacher-paste-cancel-btn">Avbryt</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('teacher-paste-confirm-btn').addEventListener('click', () => {
+                const raw = document.getElementById('teacher-paste-textarea').value;
+                const parsed = parseImportedStudentReport(raw);
+                if (!parsed) {
+                    showToast('Klistra in texten från elevens rapport först.');
+                    return;
+                }
+                addImportedTeacherSessions([parsed]);
+                selectedTeacherSessionKey = parsed.sessionKey;
+                refreshTeacherDashboard();
+                showToast(`✅ Läste in svar för ${parsed.name || parsed.email}!`);
+            });
+            document.getElementById('teacher-paste-cancel-btn').addEventListener('click', () => {
+                if (teacherSessionsCache.length > 0) {
+                    selectTeacherStudent(teacherSessionsCache[0].sessionKey);
+                } else {
+                    pane.innerHTML = `<div style="color:#94a3b8;font-size:0.85rem;text-align:center;padding:30px 10px;">Välj en elev i listan till vänster eller läs in en svarsfil ovan.</div>`;
+                }
+            });
+        }
+
         async function refreshTeacherDashboard() {
-            if (!window.__revAuth || !window.__revAuth.hasVerifiedFirebaseUser()) {
-                document.getElementById('teacher-auth-gate').style.display = 'block';
-                document.getElementById('teacher-main-content').style.display = 'none';
+            const gateEl = document.getElementById('teacher-auth-gate');
+            const mainEl = document.getElementById('teacher-main-content');
+            const hasGoogleTeacher = Boolean(window.__revAuth && window.__revAuth.hasVerifiedFirebaseUser());
+
+            // Kontrollera om en riktig server (server.js) körs eller om det är statisk GitHub Pages
+            let authStatus = { serverBackendAvailable: false };
+            try {
+                const stResp = await fetch('/api/teacher/auth-status', { cache: 'no-store' });
+                if (stResp.ok) {
+                    const stJson = await stResp.json().catch(() => null);
+                    if (stJson && stJson.serverBackendAvailable === true) {
+                        authStatus = stJson;
+                    }
+                }
+            } catch (e) {}
+
+            if (authStatus.serverBackendAvailable && !hasGoogleTeacher && !teacherServerToken) {
+                gateEl.style.display = 'block';
+                mainEl.style.display = 'none';
+                teacherGateMode = authStatus.requiresSetup ? 'claim' : 'login';
+                const titleEl = document.getElementById('teacher-gate-title');
+                const descEl = document.getElementById('teacher-gate-desc');
+                const btnEl = document.getElementById('teacher-pin-submit-btn');
+                const inputEl = document.getElementById('teacher-pin-input');
+                if (teacherGateMode === 'claim') {
+                    if (titleEl) titleEl.textContent = '🔐 Skapa ditt lärarlösenord (första gången)';
+                    if (descEl) descEl.textContent = 'Välj ett eget lösenord (minst 8 tecken) för att skydda Lärarvyn på den här servern. Du behöver inte öppna Firebase-konsolen.';
+                    if (btnEl) btnEl.textContent = '🔐 Spara lösenord & öppna Lärarvyn';
+                    if (inputEl) inputEl.placeholder = 'Välj nytt lösenord (minst 8 tecken)';
+                } else {
+                    if (titleEl) titleEl.textContent = '🔐 Logga in i Lärarvyn';
+                    if (descEl) descEl.textContent = 'Ange ditt lärarlösenord för att hämta alla sparade elevsvar och studietips.';
+                    if (btnEl) btnEl.textContent = '🔓 Öppna Lärarvyn';
+                    if (inputEl) inputEl.placeholder = 'Ange lärarlösenord';
+                }
                 return;
             }
-            document.getElementById('teacher-auth-gate').style.display = 'none';
-            document.getElementById('teacher-main-content').style.display = 'flex';
-            setTeacherStatus('info', '⏳ Hämtar elevresultat från Firestore och servern...');
+
+            gateEl.style.display = 'none';
+            mainEl.style.display = 'flex';
+            setTeacherStatus('info', authStatus.serverBackendAvailable
+                ? '⏳ Hämtar elevresultat...'
+                : '🌐 GitHub/Lokal Lärarvy aktiv – läs in elevernas svarsfiler (.txt) eller klistra in elevmejl ovan.');
 
             try {
                 const mergedMap = new Map();
 
-                // 1. Hämta från Firestore (huvuddatabas)
-                try {
-                    const fsSessions = await window.__revAuth.loadTeacherSessions();
-                    fsSessions.forEach(s => {
-                        mergedMap.set(s.sessionKey, {
-                            ...s,
-                            _source: 'firestore',
-                            _firestoreId: s.id,
-                            entries: [],
-                            studyTips: {
-                                overallSummary: s.overallSummary || '',
-                                weakEras: s.weakErasSummary || [],
-                                checklistConcepts: s.checklistConcepts || [],
-                                questionTips: s.questionTipsSummary || [],
-                                strengths: s.strengths || []
-                            }
-                        });
-                    });
-                } catch (fsErr) {
-                    setTeacherStatus('error', `⚠️ Kunde inte läsa Firestore (${escapeHtml(fsErr && fsErr.message ? fsErr.message : 'fel')}). Kontrollera att du loggade in med ditt Google-lärarkonto.`);
-                }
-
-                // 2. Hämta även server-synkade sessioner (t.ex. elever som skrev in sin e-post manuellt)
-                try {
-                    const idToken = await window.__revAuth.getIdToken();
-                    if (idToken) {
-                        const srvResp = await fetch('/api/teacher/sessions', {
-                            headers: { 'Authorization': `Bearer ${idToken}` }
-                        });
-                        if (srvResp.ok) {
-                            const srvData = await srvResp.json();
-                            (srvData.sessions || []).forEach(s => {
-                                const existing = mergedMap.get(s.sessionKey);
-                                if (!existing) {
-                                    mergedMap.set(s.sessionKey, {
-                                        ...s,
-                                        answeredCount: Array.isArray(s.entries) ? s.entries.length : 0,
-                                        expired: Boolean(s.expiresAt && Date.now() >= s.expiresAt),
-                                        _source: 'server'
-                                    });
-                                } else {
-                                    const srvCount = Array.isArray(s.entries) ? s.entries.length : 0;
-                                    const fsCount = Number(existing.answeredCount) || 0;
-                                    mergedMap.set(s.sessionKey, {
-                                        ...existing,
-                                        entries: srvCount >= fsCount ? s.entries : existing.entries,
-                                        answeredCount: Math.max(srvCount, fsCount),
-                                        solvedCount: Math.max(Number(s.solvedCount) || 0, Number(existing.solvedCount) || 0),
-                                        usedMin: srvCount > fsCount ? s.usedMin : existing.usedMin,
-                                        studyTips: srvCount > fsCount && s.studyTips ? s.studyTips : existing.studyTips,
-                                        _source: 'both'
-                                    });
+                // 1. Hämta från Firestore om verifierad Google-lärare
+                if (hasGoogleTeacher) {
+                    try {
+                        const fsSessions = await window.__revAuth.loadTeacherSessions();
+                        fsSessions.forEach(s => {
+                            mergedMap.set(s.sessionKey, {
+                                ...s,
+                                _source: 'firestore',
+                                _firestoreId: s.id,
+                                entries: [],
+                                studyTips: {
+                                    overallSummary: s.overallSummary || '',
+                                    weakEras: s.weakErasSummary || [],
+                                    checklistConcepts: s.checklistConcepts || [],
+                                    questionTips: s.questionTipsSummary || [],
+                                    strengths: s.strengths || []
                                 }
                             });
+                        });
+                    } catch (fsErr) {}
+                }
+
+                // 2. Hämta från servern (server.js) med lärartoken eller Google ID-token
+                if (authStatus.serverBackendAvailable) {
+                    try {
+                        const bearerToken = teacherServerToken || (hasGoogleTeacher ? await window.__revAuth.getIdToken() : null);
+                        if (bearerToken) {
+                            const srvResp = await fetch('/api/teacher/sessions', {
+                                headers: { 'Authorization': `Bearer ${bearerToken}` }
+                            });
+                            if (srvResp.status === 401 && teacherServerToken) {
+                                teacherServerToken = null;
+                                refreshTeacherDashboard();
+                                return;
+                            }
+                            if (srvResp.ok) {
+                                const srvData = await srvResp.json();
+                                (srvData.sessions || []).forEach(s => {
+                                    const existing = mergedMap.get(s.sessionKey);
+                                    if (!existing) {
+                                        mergedMap.set(s.sessionKey, {
+                                            ...s,
+                                            answeredCount: Array.isArray(s.entries) ? s.entries.length : 0,
+                                            expired: Boolean(s.expiresAt && Date.now() >= s.expiresAt),
+                                            _source: 'server'
+                                        });
+                                    } else {
+                                        const srvCount = Array.isArray(s.entries) ? s.entries.length : 0;
+                                        const fsCount = Number(existing.answeredCount) || 0;
+                                        mergedMap.set(s.sessionKey, {
+                                            ...existing,
+                                            entries: srvCount >= fsCount ? s.entries : existing.entries,
+                                            answeredCount: Math.max(srvCount, fsCount),
+                                            solvedCount: Math.max(Number(s.solvedCount) || 0, Number(existing.solvedCount) || 0),
+                                            usedMin: srvCount > fsCount ? s.usedMin : existing.usedMin,
+                                            studyTips: srvCount > fsCount && s.studyTips ? s.studyTips : existing.studyTips,
+                                            _source: 'both'
+                                        });
+                                    }
+                                });
+                            }
                         }
+                    } catch (srvErr) {}
+                }
+
+                // 3. Lägg alltid till inlästa (.txt/.json/inklistrade) elevrapporter
+                teacherImportedSessions.forEach(s => {
+                    if (!mergedMap.has(s.sessionKey)) {
+                        mergedMap.set(s.sessionKey, s);
                     }
-                } catch (srvErr) {}
+                });
 
                 teacherSessionsCache = Array.from(mergedMap.values())
                     .sort((a, b) => (Number(b.startedAt) || 0) - (Number(a.startedAt) || 0));
@@ -25158,9 +25397,11 @@
                 renderTeacherStudentList();
 
                 if (teacherSessionsCache.length === 0) {
-                    setTeacherStatus('info', 'Inga elevsessioner har sparats i molndatabasen än. Så fort en elev loggar in och börjar skriva dyker resultaten upp här automatiskt.');
+                    setTeacherStatus('info', authStatus.serverBackendAvailable
+                        ? 'Inga elevsessioner har sparats än. Så fort en elev loggar in och börjar skriva dyker resultaten upp här, eller läs in en svarsfil via knappen ovan.'
+                        : '🌐 GitHub/Lokal Lärarvy redo! Klicka på <strong>📂 Läs in elevsvar (.txt)</strong> eller <strong>📋 Klistra in elevsvar</strong> ovan för att lägga in elevernas inlämningar.');
                 } else {
-                    setTeacherStatus('success', `✅ Visar ${teacherSessionsCache.length} elevsession(er) synkade i realtid.`);
+                    setTeacherStatus('success', `✅ Visar ${teacherSessionsCache.length} elevsession(er). Klicka på en elev för att se studietips och skicka tillbaka svar.`);
                     if (!selectedTeacherSessionKey || !teacherSessionsCache.some(s => s.sessionKey === selectedTeacherSessionKey)) {
                         selectTeacherStudent(teacherSessionsCache[0].sessionKey);
                     } else {
@@ -25220,6 +25461,60 @@
         document.getElementById('teacher-export-csv-btn').addEventListener('click', exportTeacherCsv);
         document.getElementById('teacher-search-input').addEventListener('input', renderTeacherStudentList);
         document.getElementById('teacher-filter-select').addEventListener('change', renderTeacherStudentList);
+        document.getElementById('teacher-import-files-btn').addEventListener('click', () => {
+            document.getElementById('teacher-import-files-input').click();
+        });
+        document.getElementById('teacher-import-files-input').addEventListener('change', async e => {
+            const files = Array.from(e.target.files || []);
+            if (files.length === 0) return;
+            const parsedList = [];
+            for (const f of files) {
+                try {
+                    const txt = await f.text();
+                    const p = parseImportedStudentReport(txt, f.name);
+                    if (p) parsedList.push(p);
+                } catch (err) {}
+            }
+            e.target.value = '';
+            const count = addImportedTeacherSessions(parsedList);
+            if (count > 0) {
+                selectedTeacherSessionKey = parsedList[0].sessionKey;
+                await refreshTeacherDashboard();
+                showToast(`📂 Läste in ${count} elevrapport(er)!`);
+            } else {
+                showToast('Kunde inte läsa några giltiga elevsvar i de valda filerna.');
+            }
+        });
+        document.getElementById('teacher-paste-report-btn').addEventListener('click', openTeacherPastePanel);
+        document.getElementById('teacher-pin-form').addEventListener('submit', async e => {
+            e.preventDefault();
+            const errBox = document.getElementById('teacher-auth-error');
+            const inputEl = document.getElementById('teacher-pin-input');
+            const password = (inputEl.value || '').trim();
+            errBox.textContent = '';
+            if (password.length < 8) {
+                errBox.textContent = 'Lösenordet måste vara minst 8 tecken.';
+                return;
+            }
+            const endpoint = teacherGateMode === 'claim' ? '/api/teacher/claim' : '/api/teacher/login';
+            try {
+                const resp = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password })
+                });
+                const data = await resp.json().catch(() => ({}));
+                if (!resp.ok || !data.ok || !data.token) {
+                    errBox.textContent = data.message || 'Inloggningen misslyckades.';
+                    return;
+                }
+                teacherServerToken = data.token;
+                inputEl.value = '';
+                refreshTeacherDashboard();
+            } catch (err) {
+                errBox.textContent = 'Kunde inte nå servern för verifiering.';
+            }
+        });
         document.getElementById('teacher-google-verify-btn').addEventListener('click', async () => {
             const errBox = document.getElementById('teacher-auth-error');
             if (!window.__revAuth) return;
