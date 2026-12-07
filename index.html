@@ -3612,16 +3612,16 @@
         <div class="modal-box summary-modal-box">
             <div class="modal-header">
                 <div>
-                    <div class="nearby-meta" id="summary-modal-meta">60 MINUTERS PASS • AUTOMATISKT UTSKICK</div>
+                    <div class="nearby-meta" id="summary-modal-meta">60 MINUTERS PASS • RESULTAT &amp; STUDIETIPS</div>
                     <h2 class="nearby-title" id="summary-modal-title" style="text-align:left;font-size:1.18rem;">📧 Sammanfattning &amp; studietips</h2>
                 </div>
                 <button class="close-modal" id="close-summary-btn" title="Stäng">✕</button>
             </div>
 
             <div class="summary-recipients-box" id="summary-recipients-box">
-                <div><strong>Till deltagare:</strong> <span id="summary-recipient-to">—</span></div>
-                <div><strong>Kopia (CC):</strong> roger.ferbe@kunskapscompaniet.se</div>
-                <div style="font-size:0.76rem;color:#94a3b8;margin-top:3px;">Utskicket sker <strong>helt automatiskt efter 60 minuter utan att bekräftas</strong> – även om skärmen fälls ned.</div>
+                <div><strong>Deltagare:</strong> <span id="summary-recipient-to">—</span></div>
+                <div><strong>Lärarkopia (CC):</strong> roger.ferbe@kunskapscompaniet.se</div>
+                <div style="font-size:0.76rem;color:#94a3b8;margin-top:3px;">Dina svar och personliga studietips sparas löpande till läraren. Tryck på knappen nedan för att skicka ut dem via e-post eller ladda ner en kopia.</div>
             </div>
 
             <div class="summary-meta-grid">
@@ -3637,9 +3637,9 @@
             <div class="summary-list" id="summary-preview-list"></div>
 
             <div class="modal-actions">
-                <button class="action-btn submit" id="confirm-send-summary-btn" style="display:none;">✉️ Skicka manuellt via Gmail</button>
+                <a class="action-btn submit" id="mailto-summary-link" href="#" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">📧 Skicka svar &amp; studietips via e-post</a>
+                <button class="action-btn" id="confirm-send-summary-btn" style="display:none;">✉️ Skicka via server/Gmail</button>
                 <button class="action-btn submit" id="reauth-send-btn" style="display:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;">🔐 Förnya Gmail-behörighet &amp; skicka</button>
-                <a class="action-btn" id="mailto-summary-link" href="#" style="text-decoration:none;display:none;align-items:center;justify-content:center;">📨 Öppna i e-postapp</a>
                 <button class="action-btn" id="copy-summary-btn">📋 Kopiera text</button>
                 <button class="action-btn" id="download-summary-btn">💾 Ladda ner (.txt)</button>
                 <button class="action-btn" id="summary-continue-btn">Fortsätt spela</button>
@@ -3702,24 +3702,10 @@
                 Alla som öppnar länken måste logga in med sin e-postadress innan resan på världskartan börjar.
             </p>
             <div class="auth-gate-steps">
-                <div>1. <strong>Logga in med Google</strong> (rekommenderas – sparar allt direkt i molndatabasen) eller <strong>skriv in din e-postadress</strong> nedan.</div>
+                <div>1. <strong>Logga in med Google</strong> (rekommenderas – då sparas alla svar direkt till lärarens Lärarvy).</div>
                 <div>2. <strong>Svara på frågor i 60 minuter</strong> — varje svar och utkast sparas löpande, även om du fäller ned skärmen.</div>
-                <div>3. <strong>Automatisk sammanställning &amp; studietips:</strong> När 60 minuter har gått sparas dina svar automatiskt till läraren samt sammanställs med <strong>personliga tips på vad du bör plugga mer på</strong> – utan att du behöver bekräfta eller trycka skicka.</div>
+                <div>3. <strong>Resultat &amp; studietips:</strong> När som helst eller efter 60 minuter kan du se <strong>personliga studietips</strong> och skicka ut svaren med e-postknappen.</div>
             </div>
-
-            <form id="email-login-form" class="auth-email-form" novalidate>
-                <div>
-                    <label class="auth-input-label" for="login-email-input">Din e-postadress (obligatorisk)</label>
-                    <input type="email" id="login-email-input" class="auth-text-input" placeholder="t.ex. fornamn.efternamn@edu.kunskapscompaniet.se" autocomplete="email" required>
-                </div>
-                <div>
-                    <label class="auth-input-label" for="login-name-input">Ditt namn (valfritt)</label>
-                    <input type="text" id="login-name-input" class="auth-text-input" placeholder="För- och efternamn" autocomplete="name">
-                </div>
-                <button type="submit" class="auth-submit-btn" id="email-signin-submit-btn">🚀 Logga in &amp; starta 60-minuterspasset</button>
-            </form>
-
-            <div class="auth-divider">eller</div>
 
             <div id="auth-signin-actions">
                 <button type="button" class="gsi-material-button" id="google-signin-btn">
@@ -3738,6 +3724,20 @@
                     </div>
                 </button>
             </div>
+
+            <div class="auth-divider">eller skriv in din e-postadress</div>
+
+            <form id="email-login-form" class="auth-email-form" novalidate>
+                <div>
+                    <label class="auth-input-label" for="login-email-input">Din e-postadress (obligatorisk)</label>
+                    <input type="email" id="login-email-input" class="auth-text-input" placeholder="t.ex. fornamn.efternamn@edu.kunskapscompaniet.se" autocomplete="email" required>
+                </div>
+                <div>
+                    <label class="auth-input-label" for="login-name-input">Ditt namn (valfritt)</label>
+                    <input type="text" id="login-name-input" class="auth-text-input" placeholder="För- och efternamn" autocomplete="name">
+                </div>
+                <button type="submit" class="auth-submit-btn" id="email-signin-submit-btn">🚀 Logga in &amp; starta 60-minuterspasset</button>
+            </form>
 
             <div id="auth-error-msg" class="auth-status-box"></div>
         </div>
@@ -24380,30 +24380,29 @@
             const reauthBtn = document.getElementById('reauth-send-btn');
             const confirmBtn = document.getElementById('confirm-send-summary-btn');
             const mailtoBtn = document.getElementById('mailto-summary-link');
-            const showFallbackManual = !serverMailStatus.autoMailerConfigured && !state.summarySentAt;
             if (reauthBtn) reauthBtn.style.display = 'none';
             if (confirmBtn) {
-                confirmBtn.style.display = showFallbackManual ? 'inline-flex' : 'none';
+                confirmBtn.style.display = (serverMailStatus.autoMailerConfigured && !state.summaryEmailSent) ? 'inline-flex' : 'none';
                 confirmBtn.disabled = false;
             }
             if (mailtoBtn) {
-                mailtoBtn.style.display = showFallbackManual ? 'inline-flex' : 'none';
+                mailtoBtn.style.display = 'inline-flex';
             }
 
             if (state.summarySentAt) {
                 if (state.summaryEmailSent) {
-                    setSummaryStatus('success', `✅ Skickat automatiskt ${escapeHtml(new Date(state.summarySentAt).toLocaleString('sv-SE'))} (${state.summarySentCount || 0} frågor) till <strong>${escapeHtml(currentUserEmail)}</strong> och <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong> utan att bekräftas.`);
+                    setSummaryStatus('success', `✅ Skickat ${escapeHtml(new Date(state.summarySentAt).toLocaleString('sv-SE'))} (${state.summarySentCount || 0} frågor) till <strong>${escapeHtml(currentUserEmail)}</strong> och <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>.`);
                 } else {
-                    setSummaryStatus('success', `✅ <strong>Passet är avslutat och sparat</strong> (${escapeHtml(new Date(state.summarySentAt).toLocaleString('sv-SE'))}, ${state.summarySentCount || 0} frågor). Dina svar och studietips finns i lärarens Lärarvy – ladda gärna ner en kopia nedan.`);
+                    setSummaryStatus('success', `✅ <strong>Passet är avslutat och sparat!</strong> (${escapeHtml(new Date(state.summarySentAt).toLocaleString('sv-SE'))}, ${state.summarySentCount || 0} frågor). Dina svar och studietips finns i lärarens Lärarvy – tryck på <strong>📧 Skicka svar &amp; studietips via e-post</strong> nedan om du vill skicka en kopia.`);
                 }
             } else if (expiredTrigger) {
-                setSummaryStatus('info', `⏰ <strong>De 60 minuterna är slut!</strong> Sammanfattningen och dina studietips skickas automatiskt till <strong>${escapeHtml(currentUserEmail)}</strong> och <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>.`);
+                setSummaryStatus('info', `⏰ <strong>De 60 minuterna är slut!</strong> Dina svar och studietips sparas nu till lärarens Lärarvy.`);
             } else if (serverMailStatus.autoMailerConfigured) {
-                setSummaryStatus('info', `🕒 <strong>Automatiskt utskick är aktivt:</strong> När 60 minuter har gått skickas dina svar och studietips automatiskt utan bekräftelse till <strong>${escapeHtml(currentUserEmail)}</strong> och <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong> — även om du fäller ned skärmen.`);
+                setSummaryStatus('info', `🕒 <strong>Automatiskt utskick är aktivt:</strong> När 60 minuter har gått skickas dina svar och studietips automatiskt till <strong>${escapeHtml(currentUserEmail)}</strong> och <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>.`);
             } else if (entries.length === 0) {
-                setSummaryStatus('info', 'Du har inte besvarat någon fråga än. Alla svar sparas löpande så fort du skriver och synkas inför det automatiska 60-minutersutskicket.');
+                setSummaryStatus('info', 'Du har inte besvarat någon fråga än. Alla svar sparas löpande till läraren så fort du börjar skriva.');
             } else {
-                setSummaryStatus('info', `🕒 Dina ${entries.length} svar och studietips synkas löpande. För att servern ska kunna skicka mailet helt automatiskt när skärmen fälls ned behöver läraren lägga in avsändaruppgifter i serverns miljövariabler.`);
+                setSummaryStatus('info', `🕒 Dina ${entries.length} svar och studietips sparas löpande till läraren. Tryck på <strong>📧 Skicka svar &amp; studietips via e-post</strong> nedan när du vill skicka ut dem, eller ladda ner en kopia.`);
             }
 
             renderStudyTipsBox(tips);
@@ -24554,6 +24553,15 @@
         });
         document.getElementById('reauth-send-btn').addEventListener('click', () => {
             executeSummaryEmailSend(true);
+        });
+        document.getElementById('mailto-summary-link').addEventListener('click', async () => {
+            const fullText = buildPlainTextSummary();
+            if (fullText.length > 1550) {
+                try {
+                    await navigator.clipboard.writeText(fullText);
+                    showToast('📋 Hela sammanfattningen kopierades – klistra in i mejlet om texten kortas av!');
+                } catch (e) {}
+            }
         });
         document.getElementById('copy-summary-btn').addEventListener('click', async () => {
             try {
@@ -24735,7 +24743,7 @@
 
         document.getElementById('google-signin-btn').addEventListener('click', async () => {
             if (!window.__revAuth) {
-                setAuthError('Google-inloggning är inte redo än. Skriv in din e-postadress i fältet ovan för att logga in direkt!');
+                setAuthError('Google-inloggning är inte redo än. Skriv in din e-postadress i fältet nedan för att logga in direkt!');
                 return;
             }
             const btn = document.getElementById('google-signin-btn');
@@ -24749,9 +24757,12 @@
                 }
             } catch (err) {
                 const code = err && err.code ? err.code : '';
-                const msg = code === 'auth/popup-closed-by-user'
-                    ? 'Google-fönstret stängdes innan inloggningen blev klar. Du kan även skriva in din e-postadress i fältet ovan.'
-                    : `Google-inloggning gick inte (${(err && err.message) ? err.message : 'okänt fel'}). Skriv in din e-postadress i fältet ovan istället så startar spelet direkt!`;
+                let msg = `Google-inloggning gick inte (${(err && err.message) ? err.message : 'okänt fel'}). Skriv in din e-postadress i fältet nedan istället så startar spelet direkt!`;
+                if (code === 'auth/popup-closed-by-user') {
+                    msg = 'Google-fönstret stängdes innan inloggningen blev klar. Du kan även skriva in din e-postadress i fältet nedan.';
+                } else if (code === 'auth/unauthorized-domain') {
+                    msg = `Domänen "${window.location.hostname}" behöver godkännas i Firebase (Authentication → Settings → Authorized domains) för Google-inloggning. Tills dess kan du skriva in din e-postadress i fältet nedan.`;
+                }
                 setAuthError(msg);
             } finally {
                 btn.disabled = false;
@@ -25013,8 +25024,9 @@
                         <div style="font-size:0.8rem;color:#94a3b8;">${escapeHtml(session.email)} • Tid: ${escapeHtml(session.usedMin || '00:00')} / 60:00 • ${entries.length} svar (${session.solvedCount || 0} avklarade)</div>
                     </div>
                     <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <a class="action-btn submit" id="teacher-email-student-btn" href="#" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">📧 Skicka svar till eleven</a>
                         <button type="button" class="action-btn" id="teacher-copy-student-btn">📋 Kopiera rapport</button>
-                        <button type="button" class="action-btn submit" id="teacher-dl-student-btn">💾 Ladda ner (.txt)</button>
+                        <button type="button" class="action-btn" id="teacher-dl-student-btn">💾 Ladda ner (.txt)</button>
                     </div>
                 </div>
                 <div class="summary-tips-card">
@@ -25029,6 +25041,24 @@
                     ${answersHtml}
                 </div>
             `;
+
+            const fullReportText = buildTeacherStudentReportText(session);
+            const emailBtn = document.getElementById('teacher-email-student-btn');
+            if (emailBtn && session.email) {
+                const subj = `Revolutionsresan – Dina svar & studietips (${session.name || session.email})`;
+                const mailBody = fullReportText.length > 1450
+                    ? fullReportText.slice(0, 1400) + '\n\n[Rapporten var lång – hela texten har kopierats till urklipp. Klistra in med Ctrl+V / Cmd+V om du vill skicka allt.]'
+                    : fullReportText;
+                emailBtn.href = `mailto:${encodeURIComponent(session.email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(mailBody)}`;
+                emailBtn.addEventListener('click', async () => {
+                    if (fullReportText.length > 1450) {
+                        try {
+                            await navigator.clipboard.writeText(fullReportText);
+                            showToast('📋 Hela elevrapporten kopierad! Klistra in i mejlet om något kortades av.');
+                        } catch (e) {}
+                    }
+                });
+            }
 
             document.getElementById('teacher-copy-student-btn').addEventListener('click', async () => {
                 try {
@@ -25615,7 +25645,7 @@
 
         async function initFirebaseAuth() {
             try {
-                const res = await fetch('/firebase-applet-config.json');
+                const res = await fetch('./firebase-applet-config.json');
                 if (!res.ok) throw new Error('Kunde inte ladda Firebase-konfigurationen.');
                 const firebaseConfig = await res.json();
                 const app = initializeApp(firebaseConfig);
