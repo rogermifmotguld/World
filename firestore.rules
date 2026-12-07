@@ -1,0 +1,209 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true && request.auth.token.email is string;
+    }
+
+    function isTeacher() {
+      return isVerifiedUser() && (
+        request.auth.token.email.lower() == 'roger.ferbe@edu.kunskapscompaniet.se' ||
+        request.auth.token.email.lower() == 'roger.ferbe@kunskapscompaniet.se' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidEmailStr(val) {
+      return val is string && val.size() >= 5 && val.size() <= 180 && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$');
+    }
+
+    function isValidStringList(listVal, maxItems, maxItemLen) {
+      return listVal is list && listVal.size() <= maxItems && (
+        listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= maxItemLen)
+      );
+    }
+
+    function isValidMapList(listVal, maxItems) {
+      return listVal is list && listVal.size() <= maxItems && (
+        listVal.size() == 0 || listVal[0] is map
+      );
+    }
+
+    // Entity Validation Helpers
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        isValidEmailStr(data.email) &&
+        data.role == 'teacher' &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSession(data) {
+      return data.keys().hasAll([
+          'sessionKey', 'ownerUid', 'email', 'name', 'startedAt', 'expiresAt',
+          'usedMin', 'expired', 'answeredCount', 'solvedCount', 'overallSummary',
+          'checklistConcepts', 'weakErasSummary', 'questionTipsSummary', 'strengths',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'sessionKey', 'ownerUid', 'email', 'name', 'startedAt', 'expiresAt',
+          'usedMin', 'expired', 'answeredCount', 'solvedCount', 'overallSummary',
+          'checklistConcepts', 'weakErasSummary', 'questionTipsSummary', 'strengths',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isBoundedString(data.sessionKey, 5, 220) &&
+        isValidId(data.ownerUid) &&
+        isValidEmailStr(data.email) &&
+        isBoundedString(data.name, 0, 120) &&
+        data.startedAt is number && data.startedAt >= 0 &&
+        data.expiresAt is number && data.expiresAt >= data.startedAt &&
+        isBoundedString(data.usedMin, 1, 20) &&
+        data.expired is bool &&
+        data.answeredCount is number && data.answeredCount >= 0 && data.answeredCount <= 300 &&
+        data.solvedCount is number && data.solvedCount >= 0 && data.solvedCount <= 300 &&
+        isBoundedString(data.overallSummary, 0, 1500) &&
+        isValidStringList(data.checklistConcepts, 20, 100) &&
+        isValidMapList(data.weakErasSummary, 12) &&
+        isValidMapList(data.questionTipsSummary, 30) &&
+        isValidStringList(data.strengths, 15, 250) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAnswer(data) {
+      return data.keys().hasAll([
+          'cityId', 'ownerUid', 'city', 'country', 'era', 'year', 'title',
+          'userAnswer', 'solved', 'foundCount', 'totalKeywords', 'missingKeywords',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'cityId', 'ownerUid', 'city', 'country', 'era', 'year', 'title',
+          'userAnswer', 'solved', 'foundCount', 'totalKeywords', 'missingKeywords',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.cityId is number && data.cityId >= 1 && data.cityId <= 300 &&
+        isValidId(data.ownerUid) &&
+        isBoundedString(data.city, 1, 120) &&
+        isBoundedString(data.country, 1, 120) &&
+        isBoundedString(data.era, 1, 120) &&
+        isBoundedString(data.year, 1, 80) &&
+        isBoundedString(data.title, 1, 200) &&
+        isBoundedString(data.userAnswer, 1, 4000) &&
+        data.solved is bool &&
+        data.foundCount is number && data.foundCount >= 0 && data.foundCount <= 50 &&
+        data.totalKeywords is number && data.totalKeywords >= 0 && data.totalKeywords <= 50 &&
+        isValidStringList(data.missingKeywords, 15, 100) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Collection: /admins/{adminId}
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isTeacher());
+      allow list, delete: if false;
+      allow create, update: if isTeacher() && isValidId(adminId) && isValidAdmin(incoming()) && incoming().createdAt == request.time;
+    }
+
+    // Collection: /sessions/{sessionId}
+    match /sessions/{sessionId} {
+      allow get: if isVerifiedUser() && isValidId(sessionId) && (existing().ownerUid == request.auth.uid || isTeacher());
+      allow list: if isVerifiedUser() && (resource.data.ownerUid == request.auth.uid || isTeacher());
+
+      allow create: if isVerifiedUser() &&
+        isValidId(sessionId) &&
+        isValidSession(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().email.lower() == request.auth.token.email.lower() &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(sessionId) &&
+        isValidSession(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().email == existing().email &&
+        incoming().sessionKey == existing().sessionKey &&
+        incoming().startedAt == existing().startedAt &&
+        incoming().expiresAt == existing().expiresAt && (
+          isTeacher() || (
+            existing().ownerUid == request.auth.uid &&
+            existing().expired == false &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'usedMin', 'expired', 'answeredCount', 'solvedCount',
+              'overallSummary', 'checklistConcepts', 'weakErasSummary',
+              'questionTipsSummary', 'strengths', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isTeacher() && isValidId(sessionId);
+
+      // Subcollection: /sessions/{sessionId}/answers/{answerId}
+      match /answers/{answerId} {
+        allow get: if isVerifiedUser() && isValidId(sessionId) && isValidId(answerId) && (existing().ownerUid == request.auth.uid || isTeacher());
+        allow list: if isVerifiedUser() && isValidId(sessionId) && (resource.data.ownerUid == request.auth.uid || isTeacher());
+
+        allow create: if isVerifiedUser() &&
+          isValidId(sessionId) &&
+          isValidId(answerId) &&
+          isValidAnswer(incoming()) &&
+          incoming().ownerUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/sessions/$(sessionId)) &&
+          get(/databases/$(database)/documents/sessions/$(sessionId)).data.ownerUid == request.auth.uid &&
+          get(/databases/$(database)/documents/sessions/$(sessionId)).data.expired == false;
+
+        allow update: if isVerifiedUser() &&
+          isValidId(sessionId) &&
+          isValidId(answerId) &&
+          isValidAnswer(incoming()) &&
+          incoming().updatedAt == request.time &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().cityId == existing().cityId && (
+            isTeacher() || (
+              existing().ownerUid == request.auth.uid &&
+              exists(/databases/$(database)/documents/sessions/$(sessionId)) &&
+              get(/databases/$(database)/documents/sessions/$(sessionId)).data.ownerUid == request.auth.uid &&
+              get(/databases/$(database)/documents/sessions/$(sessionId)).data.expired == false &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'city', 'country', 'era', 'year', 'title', 'userAnswer',
+                'solved', 'foundCount', 'totalKeywords', 'missingKeywords', 'updatedAt'
+              ])
+            )
+          );
+
+        allow delete: if isTeacher() && isValidId(sessionId) && isValidId(answerId);
+      }
+    }
+  }
+}

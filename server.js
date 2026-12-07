@@ -12,10 +12,22 @@ const PORT = Number(process.env.PORT) || 3000;
 const TEACHER_EMAIL = String(process.env.TEACHER_EMAIL || 'roger.ferbe@kunskapscompaniet.se')
   .replace(/[\r\n<>]/g, '')
   .trim();
+const TEACHER_EMAILS = new Set([
+  'roger.ferbe@kunskapscompaniet.se',
+  'roger.ferbe@edu.kunskapscompaniet.se',
+  TEACHER_EMAIL.toLowerCase()
+]);
 const SESSION_DURATION_MS = 60 * 60 * 1000;
 const SESSIONS_FILE = path.join('/tmp', 'revolutionsresan-sessions.json');
+let firebaseWebApiKey = '';
+try {
+  const fbCfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'firebase-applet-config.json'), 'utf8'));
+  firebaseWebApiKey = String(fbCfg.apiKey || '').trim();
+} catch (err) {
+  console.warn('Could not load firebase-applet-config.json:', err.message);
+}
 
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ type: ['application/json', 'text/plain'], limit: '1mb' }));
 
 // =========================================================================
 // SÄKRA HJÄLPFUNKTIONER & E-POSTKONFIGURATION
@@ -479,23 +491,38 @@ async function sendSessionEmails(session) {
   }
 }
 
-// Bakgrundskontroll var 20:e sekund: skickar automatiskt när 60 minuter har passerat
-// (även om eleven har stängt webbläsaren!)
-setInterval(async () => {
+let lastDispatchCheckAt = 0;
+
+async function dispatchExpiredSessions() {
+  lastDispatchCheckAt = Date.now();
   const cfg = getMailTransportConfig();
-  if (!cfg.configured) return;
+  if (!cfg.configured) {
+    return { autoMailerConfigured: false, checked: sessionsMap.size, sent: 0 };
+  }
   const now = Date.now();
+  let sent = 0;
   for (const session of sessionsMap.values()) {
     if (!session.emailedAt && !session.sending && now >= session.expiresAt) {
-      await sendSessionEmails(session);
+      const res = await sendSessionEmails(session);
+      if (res && res.ok && !res.alreadySent) sent += 1;
     }
   }
-}, 20000);
+  return { autoMailerConfigured: true, checked: sessionsMap.size, sent };
+}
+
+// Bakgrundskontroll var 15:e sekund: skickar automatiskt när 60 minuter har passerat
+// (även om eleven har fällt ned skärmen eller stängt webbläsaren)
+setInterval(() => {
+  dispatchExpiredSessions().catch(() => {});
+}, 15000);
 
 // =========================================================================
 // API-ENDPOINTS
 // =========================================================================
 app.get('/api/mail-status', (_req, res) => {
+  if (Date.now() - lastDispatchCheckAt > 10000) {
+    dispatchExpiredSessions().catch(() => {});
+  }
   const cfg = getMailTransportConfig();
   res.json({
     autoMailerConfigured: cfg.configured,
@@ -504,15 +531,25 @@ app.get('/api/mail-status', (_req, res) => {
   });
 });
 
-app.post('/api/session/sync', (req, res) => {
+app.get('/api/dispatch-expired', async (_req, res) => {
+  const result = await dispatchExpiredSessions();
+  res.json({ ok: true, ...result });
+});
+
+app.post('/api/session/sync', async (req, res) => {
   const session = sanitizeSessionPayload(req.body);
   if (!session) {
     return res.status(400).json({ ok: false, message: 'Ogiltig e-postadress eller sessionsdata.' });
   }
+  const cfg = getMailTransportConfig();
+  if (cfg.configured && !session.emailedAt && !session.sending && Date.now() >= session.expiresAt) {
+    await sendSessionEmails(session);
+  }
   res.json({
     ok: true,
     expiresAt: session.expiresAt,
-    emailedAt: session.emailedAt
+    emailedAt: session.emailedAt,
+    autoMailerConfigured: cfg.configured
   });
 });
 
@@ -524,6 +561,65 @@ app.post('/api/session/complete', async (req, res) => {
   const result = await sendSessionEmails(session);
   const statusCode = result.ok ? 200 : (result.configured ? 502 : 200);
   res.status(statusCode).json(result);
+});
+
+async function verifyTeacherIdToken(authHeader) {
+  if (!firebaseWebApiKey) {
+    return { ok: false, status: 500, message: 'Firebase-konfiguration saknas på servern.' };
+  }
+  if (typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {
+    return { ok: false, status: 401, message: 'Saknar autentiseringstoken.' };
+  }
+  const idToken = authHeader.slice(7).trim();
+  if (!idToken || idToken.length > 8192) {
+    return { ok: false, status: 401, message: 'Ogiltigt tokenformat.' };
+  }
+  try {
+    const resp = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(firebaseWebApiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken })
+    });
+    if (!resp.ok) {
+      return { ok: false, status: 401, message: 'Kunde inte verifiera Google-inloggningen.' };
+    }
+    const data = await resp.json();
+    const user = Array.isArray(data.users) ? data.users[0] : null;
+    if (!user || !user.email || !user.emailVerified) {
+      return { ok: false, status: 403, message: 'E-postadressen är inte verifierad.' };
+    }
+    if (!TEACHER_EMAILS.has(String(user.email).toLowerCase())) {
+      return { ok: false, status: 403, message: 'Åtkomst nekad: endast behörig lärare kan öppna lärarvyn.' };
+    }
+    return { ok: true, email: user.email, uid: user.localId };
+  } catch (err) {
+    return { ok: false, status: 502, message: 'Verifieringstjänsten kunde inte nås.' };
+  }
+}
+
+app.get('/api/teacher/sessions', async (req, res) => {
+  const authCheck = await verifyTeacherIdToken(req.headers.authorization);
+  if (!authCheck.ok) {
+    return res.status(authCheck.status).json({ ok: false, message: authCheck.message });
+  }
+  const list = Array.from(sessionsMap.values())
+    .map(({ sending: _ignored, ...rest }) => rest)
+    .sort((a, b) => (b.updatedAt || b.startedAt || 0) - (a.updatedAt || a.startedAt || 0));
+  res.json({ ok: true, sessions: list });
+});
+
+app.delete('/api/teacher/sessions', async (req, res) => {
+  const authCheck = await verifyTeacherIdToken(req.headers.authorization);
+  if (!authCheck.ok) {
+    return res.status(authCheck.status).json({ ok: false, message: authCheck.message });
+  }
+  const key = typeof req.query.sessionKey === 'string' ? req.query.sessionKey : '';
+  if (!key || !sessionsMap.has(key)) {
+    return res.status(404).json({ ok: false, message: 'Sessionen hittades inte.' });
+  }
+  sessionsMap.delete(key);
+  persistSessionsToDisk();
+  res.json({ ok: true });
 });
 
 // =========================================================================
@@ -543,4 +639,5 @@ app.use((_req, res) => {
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server running at http://0.0.0.0:${PORT}`);
+  dispatchExpiredSessions().catch(() => {});
 });

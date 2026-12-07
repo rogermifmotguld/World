@@ -3239,6 +3239,125 @@
             color: #bbf7d0;
             line-height: 1.45;
         }
+
+        #teacher-dashboard-modal {
+            z-index: 98;
+        }
+
+        .teacher-modal-box {
+            width: min(98vw, 1140px);
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .teacher-gate-box {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            border-left: 4px solid #38bdf8;
+            border-radius: 12px;
+            padding: 18px 20px;
+            color: #e2e8f0;
+            margin: 10px 0;
+            line-height: 1.55;
+        }
+
+        .teacher-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .teacher-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .teacher-search-input,
+        .teacher-filter-select {
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            border-radius: 9px;
+            color: #f8fafc;
+            padding: 8px 11px;
+            font-size: 0.84rem;
+            font-family: inherit;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .teacher-search-input {
+            flex: 1 1 220px;
+        }
+
+        .teacher-split {
+            display: grid;
+            grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+            gap: 12px;
+            min-height: 400px;
+            max-height: 60vh;
+            overflow: hidden;
+        }
+
+        @media (max-width: 820px) {
+            .teacher-split {
+                grid-template-columns: 1fr;
+                max-height: none;
+                overflow-y: auto;
+            }
+        }
+
+        .teacher-student-list {
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding-right: 4px;
+        }
+
+        .teacher-student-item {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 10px;
+            padding: 10px 12px;
+            cursor: pointer;
+            text-align: left;
+            color: #e2e8f0;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .teacher-student-item:hover,
+        .teacher-student-item.active {
+            border-color: #fbbf24;
+            background: rgba(30, 41, 59, 0.95);
+        }
+
+        .teacher-student-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 0.74rem;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        .teacher-detail-pane {
+            overflow-y: auto;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            border-radius: 12px;
+            padding: 14px;
+            color: #f1f5f9;
+            user-select: text;
+            -webkit-user-select: text;
+        }
     </style>
 </head>
 <body>
@@ -3257,7 +3376,8 @@
                 <div class="stat-pill">🏛️ Klarade: <strong id="solved-count">0</strong> / 300</div>
                 <div class="stat-pill">🪙 Mynt: <strong id="coin-count">100</strong></div>
                 <div class="stat-pill" id="transport-pill">🚶 Till fots</div>
-                <button class="hud-btn" id="open-summary-btn" title="Granska svar och skicka sammanfattning">📧 Sammanfattning (<span id="answered-count">0</span>)</button>
+                <button class="hud-btn" id="open-teacher-btn" style="display:none;background:linear-gradient(135deg,#0284c7,#2563eb);border-color:rgba(125,211,252,0.55);color:#ffffff;" title="Öppna lärarvy för alla elevers svar och studietips">👩‍🏫 Lärarvy</button>
+                <button class="hud-btn" id="open-summary-btn" title="Granska svar och studietips">📧 Sammanfattning (<span id="answered-count">0</span>)</button>
                 <button class="hud-btn" id="open-codex-btn">📚 Historiebok</button>
                 <button class="hud-btn primary" id="open-shop-btn">👑 Stilbutik</button>
                 <button class="hud-btn" id="toggle-routes-btn" title="Visa/dölj epoklinjer">〰️ Linjer: Epok</button>
@@ -3487,13 +3607,13 @@
         </div>
     </div>
 
-    <!-- Sammanfattning & Bekräftelsemodal för E-postutskick -->
+    <!-- Sammanfattning & Automatiskt E-postutskick (ingen bekräftelse krävs) -->
     <div class="modal-backdrop" id="summary-send-modal" role="dialog" aria-modal="true" aria-labelledby="summary-modal-title">
         <div class="modal-box summary-modal-box">
             <div class="modal-header">
                 <div>
-                    <div class="nearby-meta" id="summary-modal-meta">60 MINUTERS PASS • E-POSTSAMMANFATTNING</div>
-                    <h2 class="nearby-title" id="summary-modal-title" style="text-align:left;font-size:1.18rem;">📧 Sammanfattning av dina svar</h2>
+                    <div class="nearby-meta" id="summary-modal-meta">60 MINUTERS PASS • AUTOMATISKT UTSKICK</div>
+                    <h2 class="nearby-title" id="summary-modal-title" style="text-align:left;font-size:1.18rem;">📧 Sammanfattning &amp; studietips</h2>
                 </div>
                 <button class="close-modal" id="close-summary-btn" title="Stäng">✕</button>
             </div>
@@ -3501,7 +3621,7 @@
             <div class="summary-recipients-box" id="summary-recipients-box">
                 <div><strong>Till deltagare:</strong> <span id="summary-recipient-to">—</span></div>
                 <div><strong>Kopia (CC):</strong> roger.ferbe@kunskapscompaniet.se</div>
-                <div style="font-size:0.76rem;color:#94a3b8;margin-top:3px;">När 60-minutersklockan når 00:00 skickas sammanfattningen (bakgrund, fråga, facit, ditt svar + personliga studietips) <strong>automatiskt</strong> till båda adresserna utan att du behöver trycka skicka.</div>
+                <div style="font-size:0.76rem;color:#94a3b8;margin-top:3px;">Utskicket sker <strong>helt automatiskt efter 60 minuter utan att bekräftas</strong> – även om skärmen fälls ned.</div>
             </div>
 
             <div class="summary-meta-grid">
@@ -3517,12 +3637,58 @@
             <div class="summary-list" id="summary-preview-list"></div>
 
             <div class="modal-actions">
-                <button class="action-btn submit" id="confirm-send-summary-btn">✉️ Skicka direkt via Gmail</button>
+                <button class="action-btn submit" id="confirm-send-summary-btn" style="display:none;">✉️ Skicka manuellt via Gmail</button>
                 <button class="action-btn submit" id="reauth-send-btn" style="display:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;">🔐 Förnya Gmail-behörighet &amp; skicka</button>
-                <a class="action-btn" id="mailto-summary-link" href="#" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">📨 Öppna i e-postapp</a>
+                <a class="action-btn" id="mailto-summary-link" href="#" style="text-decoration:none;display:none;align-items:center;justify-content:center;">📨 Öppna i e-postapp</a>
                 <button class="action-btn" id="copy-summary-btn">📋 Kopiera text</button>
                 <button class="action-btn" id="download-summary-btn">💾 Ladda ner (.txt)</button>
                 <button class="action-btn" id="summary-continue-btn">Fortsätt spela</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lärarvy (endast behörig lärare) -->
+    <div class="modal-backdrop" id="teacher-dashboard-modal" role="dialog" aria-modal="true" aria-labelledby="teacher-modal-title">
+        <div class="modal-box teacher-modal-box">
+            <div class="modal-header">
+                <div>
+                    <div class="nearby-meta">FIRESTORE MOLNDATABAS &amp; REALTIME-ÖVERSIKT</div>
+                    <h2 class="nearby-title" id="teacher-modal-title" style="text-align:left;font-size:1.22rem;">👩‍🏫 Lärarvy – Elevers resultat &amp; studietips</h2>
+                </div>
+                <button class="close-modal" id="close-teacher-btn" title="Stäng">✕</button>
+            </div>
+
+            <div id="teacher-auth-gate" class="teacher-gate-box" style="display:none;">
+                <div style="font-weight:800;font-size:0.96rem;color:#fbbf24;margin-bottom:6px;">🔐 Verifiera med Google för att hämta alla elevsvar från molndatabasen</div>
+                <div style="font-size:0.84rem;margin-bottom:12px;">
+                    Du loggade in genom att skriva in din e-postadress manuellt. Klicka en gång på knappen nedan för att verifiera ditt lärarkonto (<strong>roger.ferbe@edu.kunskapscompaniet.se</strong> / <strong>roger.ferbe@kunskapscompaniet.se</strong>) via Google så öppnas alla elevers sparade svar och studietips direkt.
+                </div>
+                <button type="button" class="action-btn submit" id="teacher-google-verify-btn">🔐 Verifiera med Google &amp; ladda Lärarvyn</button>
+                <div id="teacher-auth-error" style="margin-top:8px;font-size:0.8rem;color:#fecaca;"></div>
+            </div>
+
+            <div id="teacher-main-content" style="display:none;flex-direction:column;min-height:0;flex:1;">
+                <div class="teacher-kpi-grid" id="teacher-kpi-grid"></div>
+
+                <div class="teacher-toolbar">
+                    <input type="text" id="teacher-search-input" class="teacher-search-input" placeholder="🔍 Sök elev på namn eller e-post...">
+                    <select id="teacher-filter-select" class="teacher-filter-select" aria-label="Filtrera status">
+                        <option value="all">Alla sessioner</option>
+                        <option value="expired">Avslutade (60 min klara)</option>
+                        <option value="active">Pågående just nu</option>
+                    </select>
+                    <button type="button" class="action-btn" id="teacher-refresh-btn">🔄 Uppdatera</button>
+                    <button type="button" class="action-btn submit" id="teacher-export-csv-btn">📊 Exportera klass (.csv)</button>
+                </div>
+
+                <div class="summary-status-banner" id="teacher-status-banner"></div>
+
+                <div class="teacher-split">
+                    <div class="teacher-student-list" id="teacher-student-list"></div>
+                    <div class="teacher-detail-pane" id="teacher-detail-pane">
+                        <div style="color:#94a3b8;font-size:0.85rem;text-align:center;padding:30px 10px;">Välj en elev i listan till vänster för att se alla svar, facitjämförelse och personliga studietips.</div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -3536,9 +3702,9 @@
                 Alla som öppnar länken måste logga in med sin e-postadress innan resan på världskartan börjar.
             </p>
             <div class="auth-gate-steps">
-                <div>1. <strong>Skriv in din e-postadress</strong> nedan (eller logga in med Google).</div>
-                <div>2. <strong>Svara på frågor i 60 minuter</strong> — timern startar automatiskt och sparar alla dina svar löpande.</div>
-                <div>3. <strong>Automatiskt utskick &amp; studietips:</strong> När klockan tickat ner till 00:00 skickas alla besvarade frågor (bakgrund, fråga, facit och ditt svar) + <strong>personliga tips på vad du bör plugga mer på</strong> <strong>automatiskt</strong> till din mailadress och <strong>roger.ferbe@kunskapscompaniet.se</strong> – du behöver inte trycka på skicka.</div>
+                <div>1. <strong>Logga in med Google</strong> (rekommenderas – sparar allt direkt i molndatabasen) eller <strong>skriv in din e-postadress</strong> nedan.</div>
+                <div>2. <strong>Svara på frågor i 60 minuter</strong> — varje svar och utkast sparas löpande, även om du fäller ned skärmen.</div>
+                <div>3. <strong>Automatisk sammanställning &amp; studietips:</strong> När 60 minuter har gått sparas dina svar automatiskt till läraren samt sammanställs med <strong>personliga tips på vad du bör plugga mer på</strong> – utan att du behöver bekräfta eller trycka skicka.</div>
             </div>
 
             <form id="email-login-form" class="auth-email-form" novalidate>
@@ -5655,6 +5821,7 @@
             summaryExpiredPrompted: false,
             autoEmailAttempted: false,
             summarySentAt: null,
+            summaryEmailSent: false,
             summarySentCount: 0,
             g27Done: false,
             g28Done: false,
@@ -23094,7 +23261,40 @@
             }
         });
 
+        let draftSaveTimer = null;
+        function saveDraftAnswerFromInput() {
+            if (!currentUserEmail || !currentModalCity) return false;
+            const modalOpen = document.getElementById('question-modal').classList.contains('open');
+            if (!modalOpen) return false;
+            const inputEl = document.getElementById('answer-input');
+            if (!inputEl) return false;
+            const rawAns = inputEl.value.trim();
+            if (!rawAns) return false;
+            if (!state.answers || typeof state.answers !== 'object') state.answers = {};
+            const prev = state.answers[currentModalCity.id];
+            if (prev && prev.answer === rawAns) return false;
+            state.answers[currentModalCity.id] = {
+                answer: rawAns,
+                updatedAt: new Date().toISOString()
+            };
+            dirtyFirestoreCityIds.add(currentModalCity.id);
+            saveState();
+            return true;
+        }
+
+        document.getElementById('answer-input').addEventListener('input', () => {
+            if (draftSaveTimer) clearTimeout(draftSaveTimer);
+            draftSaveTimer = setTimeout(() => {
+                if (saveDraftAnswerFromInput()) {
+                    syncSessionToServer(false);
+                }
+            }, 800);
+        });
+
         document.getElementById('close-question-modal').addEventListener('click', () => {
+            if (saveDraftAnswerFromInput()) {
+                syncSessionToServer(true);
+            }
             stopG27Timer();
             stopG28Timer();
             stopG31Timer();
@@ -23181,6 +23381,7 @@
                 answer: rawAns,
                 updatedAt: new Date().toISOString()
             };
+            dirtyFirestoreCityIds.add(currentModalCity.id);
 
             saveState();
             updateHudStats();
@@ -23554,7 +23755,7 @@
             pill.classList.remove('timer-warning', 'timer-expired');
             if (expired) {
                 pill.classList.add('timer-expired');
-                textEl.textContent = state.summarySentAt ? '00:00 • Skickad' : '00:00 • Tid ute';
+                textEl.textContent = state.summarySentAt ? (state.summaryEmailSent ? '00:00 • Skickad' : '00:00 • Sparad') : '00:00 • Tid ute';
             } else {
                 if (remaining <= 5 * 60 * 1000) {
                     pill.classList.add('timer-warning');
@@ -23755,29 +23956,96 @@
             };
         }
 
+        const TEACHER_EMAIL_ALLOWLIST = new Set([
+            'roger.ferbe@kunskapscompaniet.se',
+            'roger.ferbe@edu.kunskapscompaniet.se'
+        ]);
+        const dirtyFirestoreCityIds = new Set();
+        let initialFirestoreBackfillDone = false;
+
+        function isTeacherEmail(email) {
+            return TEACHER_EMAIL_ALLOWLIST.has(String(email || '').trim().toLowerCase());
+        }
+
+        function syncFirestoreSession(payload, includeAllOnFirst = false) {
+            if (!window.__revAuth || !window.__revAuth.canUseFirestore()) return Promise.resolve(false);
+            let cityIdsToSync = Array.from(dirtyFirestoreCityIds);
+            if (!initialFirestoreBackfillDone || includeAllOnFirst) {
+                cityIdsToSync = payload.entries.map(e => e.id);
+                initialFirestoreBackfillDone = true;
+            }
+            dirtyFirestoreCityIds.clear();
+            return window.__revAuth.saveSessionToFirestore(payload, cityIdsToSync).catch(() => false);
+        }
+
+        function flushSessionBeacon() {
+            if (!currentUserEmail) return;
+            saveDraftAnswerFromInput();
+            try {
+                const payload = serializeSessionPayload();
+                syncFirestoreSession(payload, false);
+                const bodyStr = JSON.stringify(payload);
+                if (navigator.sendBeacon) {
+                    const blob = new Blob([bodyStr], { type: 'application/json' });
+                    navigator.sendBeacon('/api/session/sync', blob);
+                    return;
+                }
+                fetch('/api/session/sync', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: bodyStr,
+                    keepalive: true
+                }).catch(() => {});
+            } catch (err) {}
+        }
+
         async function syncSessionToServer(force = false) {
             if (!currentUserEmail) return;
             const now = Date.now();
             if (!force && now - lastServerSyncAt < 30000) return;
             lastServerSyncAt = now;
+            const payload = serializeSessionPayload();
+            syncFirestoreSession(payload, force && !initialFirestoreBackfillDone);
             try {
-                await fetch('/api/session/sync', {
+                const resp = await fetch('/api/session/sync', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(serializeSessionPayload())
+                    body: JSON.stringify(payload)
                 });
+                if (resp.ok) {
+                    const data = await resp.json().catch(() => ({}));
+                    if (typeof data.autoMailerConfigured === 'boolean') {
+                        serverMailStatus.autoMailerConfigured = data.autoMailerConfigured;
+                    }
+                    if (data.emailedAt && !state.summarySentAt) {
+                        state.summarySentAt = data.emailedAt;
+                        state.summaryEmailSent = true;
+                        state.summarySentCount = payload.entries.length;
+                        saveState();
+                        updateTimerDisplay();
+                    }
+                }
             } catch (err) {}
         }
 
-        async function triggerAutomatic60MinEmail() {
+        let lastAutoEmailAttemptMs = 0;
+        async function triggerAutomatic60MinEmail(openModal = true) {
             if (!currentUserEmail || state.summarySentAt || autoEmailInFlight) return;
+            const now = Date.now();
+            if (now - lastAutoEmailAttemptMs < 10000) return;
+            lastAutoEmailAttemptMs = now;
             autoEmailInFlight = true;
             state.autoEmailAttempted = true;
+            saveDraftAnswerFromInput();
             saveState();
 
             const payload = serializeSessionPayload();
-            openSummaryModal(true);
-            setSummaryStatus('info', `⏰ <strong>De 60 minuterna har tickat ner till 00:00!</strong> Skickar automatiskt ditt resultat och dina studietips till <strong>${escapeHtml(currentUserEmail)}</strong> samt kopia till <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>...`);
+            if (openModal) {
+                openSummaryModal(true);
+            }
+            setSummaryStatus('info', `⏰ <strong>De 60 minuterna är slut!</strong> Sparar ditt resultat och dina studietips automatiskt...`);
+
+            const savedToCloud = await syncFirestoreSession(payload, true);
 
             try {
                 const resp = await fetch('/api/session/complete', {
@@ -23789,23 +24057,67 @@
 
                 if (resp.ok && data.ok) {
                     state.summarySentAt = data.emailedAt || new Date().toISOString();
+                    state.summaryEmailSent = true;
                     state.summarySentCount = payload.entries.length;
                     saveState();
                     updateTimerDisplay();
-                    setSummaryStatus('success', `✅ <strong>Automatiskt utskick klart!</strong> Resultat och studietips skickades kl. ${escapeHtml(new Date(state.summarySentAt).toLocaleTimeString('sv-SE'))} till <strong>${escapeHtml(currentUserEmail)}</strong> samt kopia till <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>. Ingen knapp behövde tryckas!`);
-                    showToast('📧 Resultat & studietips skickat automatiskt!');
+                    setSummaryStatus('success', `✅ <strong>Sparat &amp; skickat automatiskt!</strong> Resultat och studietips skickades kl. ${escapeHtml(new Date(state.summarySentAt).toLocaleTimeString('sv-SE'))} till <strong>${escapeHtml(currentUserEmail)}</strong> samt kopia till <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>.`);
+                    showToast('📧 Resultat & studietips sparat och skickat!');
                 } else if (data && data.configured === false) {
-                    setSummaryStatus('error', `⚠️ <strong>Automatiskt serverutskick är inte aktiverat i serverns miljövariabler ännu</strong> (<code>GMAIL_USER</code> + <code>GMAIL_APP_PASSWORD</code>, <code>RESEND_API_KEY</code> eller <code>SMTP_*</code> saknas på servern). Dina svar och studietips är sparade nedan — använd <strong>✉️ Skicka direkt via Gmail</strong> eller <strong>📨 Öppna i e-postapp</strong> nedan så länge.`);
+                    serverMailStatus.autoMailerConfigured = false;
+                    state.summarySentAt = new Date().toISOString();
+                    state.summaryEmailSent = false;
+                    state.summarySentCount = payload.entries.length;
+                    saveState();
+                    updateTimerDisplay();
+                    const cloudTxt = savedToCloud
+                        ? 'Dina svar och personliga studietips är nu sparade automatiskt i molndatabasen (Firestore) och syns direkt i lärarens Lärarvy.'
+                        : 'Dina svar och personliga studietips är synkade automatiskt till servern och lärarens Lärarvy.';
+                    setSummaryStatus('success', `✅ <strong>60-minuterspasset är avslutat och sparat!</strong> ${cloudTxt} Läs gärna dina studietips nedan eller ladda ner en kopia till dig själv.`);
+                    showToast('✅ Dina svar & studietips är sparade till läraren!');
                 } else {
                     const detail = (data && data.message) ? data.message : 'Kunde inte nå e-postservern.';
-                    setSummaryStatus('error', `⚠️ Automatiskt utskick misslyckades (${escapeHtml(detail)}). Du kan direkt skicka via <strong>✉️ Skicka direkt via Gmail</strong>, <strong>📨 Öppna i e-postapp</strong> eller <strong>💾 Ladda ner (.txt)</strong> nedan.`);
+                    setSummaryStatus('error', `⚠️ Tillfälligt fel (${escapeHtml(detail)}) – försöker automatiskt igen.`);
                 }
             } catch (err) {
-                setSummaryStatus('error', `⚠️ Nätverksfel vid automatiskt utskick. Använd <strong>✉️ Skicka direkt via Gmail</strong> eller <strong>📨 Öppna i e-postapp</strong> nedan.`);
+                if (savedToCloud) {
+                    state.summarySentAt = new Date().toISOString();
+                    state.summaryEmailSent = false;
+                    state.summarySentCount = payload.entries.length;
+                    saveState();
+                    setSummaryStatus('success', `✅ <strong>Sparat i molndatabasen!</strong> Alla dina svar och studietips är sparade till lärarens Lärarvy.`);
+                } else {
+                    setSummaryStatus('error', `⚠️ Ingen nätverksanslutning just nu (t.ex. efter viloläge). Försöker spara automatiskt igen så snart nätet kommer tillbaka...`);
+                }
             } finally {
                 autoEmailInFlight = false;
             }
         }
+
+        function handleLaptopWakeOrOnline() {
+            if (!currentUserEmail) return;
+            updateTimerDisplay();
+            const { expired } = getSessionTiming();
+            if (expired && !state.summarySentAt) {
+                syncSessionToServer(true).then(() => {
+                    if (!state.summarySentAt) {
+                        triggerAutomatic60MinEmail(false);
+                    }
+                });
+            } else {
+                syncSessionToServer(true);
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                flushSessionBeacon();
+            } else if (document.visibilityState === 'visible') {
+                handleLaptopWakeOrOnline();
+            }
+        });
+        window.addEventListener('pagehide', flushSessionBeacon);
+        window.addEventListener('online', handleLaptopWakeOrOnline);
 
         function startSessionCountdown() {
             stopSessionCountdown();
@@ -23818,10 +24130,16 @@
                 updateTimerDisplay();
                 syncSessionToServer(false);
                 const { expired } = getSessionTiming();
-                if (expired && !state.summaryExpiredPrompted) {
-                    state.summaryExpiredPrompted = true;
-                    saveState();
-                    triggerAutomatic60MinEmail();
+                if (expired && !state.summarySentAt) {
+                    const shouldOpen = !state.summaryExpiredPrompted;
+                    if (!state.summaryExpiredPrompted) {
+                        state.summaryExpiredPrompted = true;
+                        saveState();
+                    }
+                    // Försök automatiskt vid 00:00, samt automatiskt igen var 30:e sekund om det misslyckades p.g.a. viloläge/nätverk
+                    if (shouldOpen || Date.now() - lastAutoEmailAttemptMs >= 30000) {
+                        triggerAutomatic60MinEmail(shouldOpen);
+                    }
                 }
             }, 1000);
         }
@@ -24061,22 +24379,31 @@
 
             const reauthBtn = document.getElementById('reauth-send-btn');
             const confirmBtn = document.getElementById('confirm-send-summary-btn');
+            const mailtoBtn = document.getElementById('mailto-summary-link');
+            const showFallbackManual = !serverMailStatus.autoMailerConfigured && !state.summarySentAt;
             if (reauthBtn) reauthBtn.style.display = 'none';
             if (confirmBtn) {
-                confirmBtn.style.display = 'inline-flex';
+                confirmBtn.style.display = showFallbackManual ? 'inline-flex' : 'none';
                 confirmBtn.disabled = false;
+            }
+            if (mailtoBtn) {
+                mailtoBtn.style.display = showFallbackManual ? 'inline-flex' : 'none';
             }
 
             if (state.summarySentAt) {
-                setSummaryStatus('success', `✅ Skickat automatiskt ${escapeHtml(new Date(state.summarySentAt).toLocaleString('sv-SE'))} (${state.summarySentCount || 0} frågor) till <strong>${escapeHtml(currentUserEmail)}</strong> och <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>.`);
+                if (state.summaryEmailSent) {
+                    setSummaryStatus('success', `✅ Skickat automatiskt ${escapeHtml(new Date(state.summarySentAt).toLocaleString('sv-SE'))} (${state.summarySentCount || 0} frågor) till <strong>${escapeHtml(currentUserEmail)}</strong> och <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong> utan att bekräftas.`);
+                } else {
+                    setSummaryStatus('success', `✅ <strong>Passet är avslutat och sparat</strong> (${escapeHtml(new Date(state.summarySentAt).toLocaleString('sv-SE'))}, ${state.summarySentCount || 0} frågor). Dina svar och studietips finns i lärarens Lärarvy – ladda gärna ner en kopia nedan.`);
+                }
             } else if (expiredTrigger) {
-                setSummaryStatus('info', `⏰ <strong>De 60 minuterna är slut!</strong> Sammanfattningen och dina studietips förbereds för automatiskt utskick till <strong>${escapeHtml(currentUserEmail)}</strong> och <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>.`);
+                setSummaryStatus('info', `⏰ <strong>De 60 minuterna är slut!</strong> Sammanfattningen och dina studietips skickas automatiskt till <strong>${escapeHtml(currentUserEmail)}</strong> och <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>.`);
             } else if (serverMailStatus.autoMailerConfigured) {
-                setSummaryStatus('info', `🕒 <strong>Automatiskt utskick är aktivt:</strong> När 60-minutersklockan når 00:00 skickas alla besvarade frågor och dina studietips automatiskt till <strong>${escapeHtml(currentUserEmail)}</strong> och <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>.`);
+                setSummaryStatus('info', `🕒 <strong>Automatiskt utskick är aktivt:</strong> När 60 minuter har gått skickas dina svar och studietips automatiskt utan bekräftelse till <strong>${escapeHtml(currentUserEmail)}</strong> och <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong> — även om du fäller ned skärmen.`);
             } else if (entries.length === 0) {
-                setSummaryStatus('info', 'Du har inte besvarat någon fråga än. Skriv och rätta svar i städerna på kartan så samlas de automatiskt här med studietips!');
+                setSummaryStatus('info', 'Du har inte besvarat någon fråga än. Alla svar sparas löpande så fort du skriver och synkas inför det automatiska 60-minutersutskicket.');
             } else {
-                setSummaryStatus(null, '');
+                setSummaryStatus('info', `🕒 Dina ${entries.length} svar och studietips synkas löpande. För att servern ska kunna skicka mailet helt automatiskt när skärmen fälls ned behöver läraren lägga in avsändaruppgifter i serverns miljövariabler.`);
             }
 
             renderStudyTipsBox(tips);
@@ -24152,6 +24479,7 @@
                     const srvData = await srvResp.json().catch(() => ({}));
                     if (srvResp.ok && srvData.ok) {
                         state.summarySentAt = srvData.emailedAt || new Date().toISOString();
+                        state.summaryEmailSent = true;
                         state.summarySentCount = payload.entries.length;
                         saveState();
                         updateTimerDisplay();
@@ -24189,6 +24517,7 @@
                 });
 
                 state.summarySentAt = new Date().toISOString();
+                state.summaryEmailSent = true;
                 state.summarySentCount = entries.length;
                 saveState();
 
@@ -24312,6 +24641,12 @@
             document.getElementById('toggle-routes-btn').textContent = state.routeMode === 'era' ? '〰️ Linjer: Epok' : '〰️ Linjer: Av';
             document.getElementById('auth-gate-overlay').classList.remove('open');
 
+            const teacherBtn = document.getElementById('open-teacher-btn');
+            if (teacherBtn) {
+                teacherBtn.style.display = isTeacherEmail(currentUserEmail) ? 'inline-flex' : 'none';
+            }
+
+            initialFirestoreBackfillDone = false;
             syncSessionToServer(true);
             startSessionCountdown();
             const timing = getSessionTiming();
@@ -24334,7 +24669,11 @@
             stopSessionCountdown();
             currentUserEmail = null;
             currentUserName = '';
+            initialFirestoreBackfillDone = false;
+            dirtyFirestoreCityIds.clear();
             state = { ...defaultState };
+            const teacherBtn = document.getElementById('open-teacher-btn');
+            if (teacherBtn) teacherBtn.style.display = 'none';
             updateHudStats();
             updateTimerDisplay();
             document.querySelectorAll('.modal-backdrop.open').forEach(el => el.classList.remove('open'));
@@ -24429,6 +24768,444 @@
             deactivateUserSession();
         });
 
+        // =========================================================================
+        // LÄRARVY (FIRESTORE + SERVER-SESSIONER, STUDIETIPS & EXPORT)
+        // =========================================================================
+        let teacherSessionsCache = [];
+        let selectedTeacherSessionKey = null;
+
+        function setTeacherStatus(type, htmlMsg) {
+            const el = document.getElementById('teacher-status-banner');
+            if (!el) return;
+            if (!type || !htmlMsg) {
+                el.className = 'summary-status-banner';
+                el.innerHTML = '';
+                return;
+            }
+            el.className = `summary-status-banner ${type}`;
+            el.innerHTML = htmlMsg;
+        }
+
+        function enrichAnswerEntryWithCity(ans) {
+            const cityObj = CITIES.find(c => c.id === Number(ans.cityId || ans.id));
+            return {
+                id: Number(ans.cityId || ans.id) || 0,
+                city: ans.city || (cityObj ? cityObj.city : ''),
+                country: ans.country || (cityObj ? cityObj.country : ''),
+                era: ans.era || (cityObj ? cityObj.era : ''),
+                year: ans.year || (cityObj ? cityObj.year : ''),
+                title: ans.title || (cityObj ? cityObj.title : ''),
+                bg: ans.bg || (cityObj ? cityObj.bg : ''),
+                question: ans.question || (cityObj ? cityObj.question : ''),
+                facit: ans.facit || (cityObj ? cityObj.facit : ''),
+                userAnswer: ans.userAnswer || '',
+                solved: Boolean(ans.solved),
+                foundCount: Number(ans.foundCount) || 0,
+                totalKeywords: Number(ans.totalKeywords) || (cityObj ? cityObj.keywords.length : 0),
+                missingKeywords: Array.isArray(ans.missingKeywords) ? ans.missingKeywords : []
+            };
+        }
+
+        function getFilteredTeacherSessions() {
+            const q = (document.getElementById('teacher-search-input')?.value || '').trim().toLowerCase();
+            const filterVal = document.getElementById('teacher-filter-select')?.value || 'all';
+            const now = Date.now();
+            return teacherSessionsCache.filter(s => {
+                const isExpired = Boolean(s.expired) || (Number(s.expiresAt) > 0 && now >= Number(s.expiresAt));
+                if (filterVal === 'expired' && !isExpired) return false;
+                if (filterVal === 'active' && isExpired) return false;
+                if (q) {
+                    const hay = `${s.email || ''} ${s.name || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderTeacherKpis() {
+            const grid = document.getElementById('teacher-kpi-grid');
+            if (!grid) return;
+            const totalStudents = teacherSessionsCache.length;
+            const now = Date.now();
+            const expiredCount = teacherSessionsCache.filter(s => s.expired || (s.expiresAt && now >= s.expiresAt)).length;
+            const totalAnswered = teacherSessionsCache.reduce((sum, s) => sum + (Number(s.answeredCount) || (s.entries ? s.entries.length : 0)), 0);
+
+            const conceptFreq = new Map();
+            teacherSessionsCache.forEach(s => {
+                const list = (s.studyTips && s.studyTips.checklistConcepts) || s.checklistConcepts || [];
+                list.forEach(c => conceptFreq.set(c, (conceptFreq.get(c) || 0) + 1));
+            });
+            const topWeakConcepts = Array.from(conceptFreq.entries())
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3)
+                .map(([c]) => c);
+
+            grid.innerHTML = `
+                <div class="summary-stat-card">Elever i översikten<strong>${totalStudents} st</strong></div>
+                <div class="summary-stat-card">Avslutade (60 min)<strong>${expiredCount} / ${totalStudents}</strong></div>
+                <div class="summary-stat-card">Besvarade frågor totalt<strong>${totalAnswered} st</strong></div>
+                <div class="summary-stat-card">Vanligaste luckor<strong style="font-size:0.84rem;line-height:1.3;">${topWeakConcepts.length > 0 ? topWeakConcepts.map(escapeHtml).join(', ') : 'Inga än'}</strong></div>
+            `;
+        }
+
+        function renderTeacherStudentList() {
+            const listEl = document.getElementById('teacher-student-list');
+            if (!listEl) return;
+            const items = getFilteredTeacherSessions();
+            if (items.length === 0) {
+                listEl.innerHTML = `<div style="color:#94a3b8;font-size:0.83rem;padding:16px;text-align:center;">Inga elevsessioner hittades ännu.</div>`;
+                return;
+            }
+            const now = Date.now();
+            listEl.innerHTML = items.map(s => {
+                const isExpired = Boolean(s.expired) || (s.expiresAt && now >= s.expiresAt);
+                const answered = Number(s.answeredCount) || (Array.isArray(s.entries) ? s.entries.length : 0);
+                const solved = Number(s.solvedCount) || 0;
+                const activeCls = s.sessionKey === selectedTeacherSessionKey ? 'active' : '';
+                const sourceLabel = s._source === 'firestore' ? '☁️ Firestore' : (s._source === 'both' ? '☁️+🖥️ Synkad' : '🖥️ Server');
+                return `
+                    <button type="button" class="teacher-student-item ${activeCls}" data-session-key="${escapeHtml(s.sessionKey)}">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                            <strong style="color:#fbbf24;font-size:0.86rem;word-break:break-word;">${escapeHtml(s.name || s.email)}</strong>
+                            <span class="summary-item-badge ${isExpired ? '' : 'partial'}">${isExpired ? '⏱️ 60 min klar' : '🟢 Pågår'}</span>
+                        </div>
+                        ${s.name ? `<div style="font-size:0.74rem;color:#cbd5e1;">${escapeHtml(s.email)}</div>` : ''}
+                        <div class="teacher-student-meta">
+                            <span>${answered} svar (${solved} avklarade)</span>
+                            <span>${escapeHtml(s.usedMin || '00:00')} • ${sourceLabel}</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            listEl.querySelectorAll('.teacher-student-item').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = btn.getAttribute('data-session-key');
+                    selectTeacherStudent(key);
+                });
+            });
+        }
+
+        function buildTeacherStudentReportText(session) {
+            const entries = (session.entries || []).map(enrichAnswerEntryWithCity);
+            const tips = session.studyTips || {
+                overallSummary: session.overallSummary || '',
+                weakEras: session.weakErasSummary || [],
+                checklistConcepts: session.checklistConcepts || [],
+                questionTips: session.questionTipsSummary || [],
+                strengths: session.strengths || []
+            };
+            const lines = [
+                'REVOLUTIONSRESAN – ELEVRAPPORT & STUDIETIPS',
+                '======================================================',
+                `Elev: ${session.name ? `${session.name} (${session.email})` : session.email}`,
+                `Tid i sessionen: ${session.usedMin || '00:00'} / 60:00`,
+                `Besvarade frågor: ${entries.length} st | Avklarade städer: ${session.solvedCount || 0} st`,
+                '',
+                'TIPS PÅ VAD ELEVEN BÖR PLUGGA MER PÅ:',
+                tips.overallSummary || '—',
+                ''
+            ];
+            if (Array.isArray(tips.checklistConcepts) && tips.checklistConcepts.length > 0) {
+                lines.push('Saknade begrepp att repetera: ' + tips.checklistConcepts.join(', '), '');
+            }
+            if (Array.isArray(tips.weakEras) && tips.weakEras.length > 0) {
+                lines.push('Epoker att läsa på extra om:');
+                tips.weakEras.forEach(w => lines.push(`- ${w.eraLabel} (${w.avgPct}%): ${w.advice || ''}`));
+                lines.push('');
+            }
+            if (Array.isArray(tips.questionTips) && tips.questionTips.length > 0) {
+                lines.push('Konkreta råd per fråga:');
+                tips.questionTips.forEach(q => lines.push(`- #${q.id} ${q.city}: ${q.tip}`));
+                lines.push('');
+            }
+            lines.push('======================================================', 'SVAR & FACIT:', '');
+            entries.forEach((item, idx) => {
+                lines.push(`${idx + 1}. #${item.id} ${item.city} (${item.country}) – ${item.title}`);
+                lines.push(`Status: ${item.solved ? 'Avklarad' : 'Påbörjad'} (${item.foundCount}/${item.totalKeywords} begrepp)`);
+                lines.push(`Bakgrund: ${item.bg}`);
+                lines.push(`Fråga: ${item.question}`);
+                lines.push(`Facit: ${item.facit}`);
+                lines.push(`Elevens svar: ${item.userAnswer}`);
+                if (item.missingKeywords && item.missingKeywords.length > 0) {
+                    lines.push(`Saknade begrepp: ${item.missingKeywords.join(', ')}`);
+                }
+                lines.push('------------------------------------------------------');
+            });
+            return lines.join('\n');
+        }
+
+        async function selectTeacherStudent(sessionKey) {
+            selectedTeacherSessionKey = sessionKey;
+            renderTeacherStudentList();
+            const pane = document.getElementById('teacher-detail-pane');
+            const session = teacherSessionsCache.find(s => s.sessionKey === sessionKey);
+            if (!pane || !session) return;
+
+            if (session._firestoreId && (!Array.isArray(session.entries) || session.entries.length === 0) && Number(session.answeredCount) > 0 && window.__revAuth) {
+                pane.innerHTML = `<div style="color:#bae6fd;padding:24px;text-align:center;">⏳ Laddar elevens svar från Firestore...</div>`;
+                try {
+                    const loadedAnswers = await window.__revAuth.loadTeacherSessionAnswers(session._firestoreId);
+                    session.entries = loadedAnswers.sort((a, b) => (a.cityId || 0) - (b.cityId || 0));
+                } catch (err) {
+                    setTeacherStatus('error', `Kunde inte hämta elevens svar från Firestore: ${escapeHtml(err && err.message ? err.message : 'Okänt fel')}`);
+                }
+            }
+
+            const entries = (session.entries || []).map(enrichAnswerEntryWithCity);
+            const tips = session.studyTips || {
+                overallSummary: session.overallSummary || '',
+                weakEras: session.weakErasSummary || [],
+                checklistConcepts: session.checklistConcepts || [],
+                questionTips: session.questionTipsSummary || [],
+                strengths: session.strengths || []
+            };
+
+            const chipsHtml = (tips.checklistConcepts && tips.checklistConcepts.length > 0)
+                ? `<div style="font-size:0.74rem;font-weight:700;color:#fca5a5;margin-bottom:4px;">Begrepp att plugga mer på:</div>
+                   <div class="summary-tips-chips">${tips.checklistConcepts.map(c => `<span class="summary-tip-chip">${escapeHtml(c)}</span>`).join('')}</div>`
+                : '';
+            const weakErasHtml = (tips.weakEras || []).map(w => `
+                <div class="summary-era-tip">
+                    <div style="font-weight:700;color:#fcd34d;">📖 ${escapeHtml(w.eraLabel || '')} ${w.span ? `(${escapeHtml(w.span)})` : ''} • ${Number(w.avgPct) || 0}% begreppsmatch</div>
+                    ${w.advice ? `<div style="color:#e2e8f0;margin-top:2px;">${escapeHtml(w.advice)}</div>` : ''}
+                </div>
+            `).join('');
+            const qTipsHtml = (tips.questionTips && tips.questionTips.length > 0)
+                ? `<ul class="summary-question-tips">${tips.questionTips.map(q => `<li><strong>#${q.id} ${escapeHtml(q.city)}:</strong> ${escapeHtml(q.tip)}</li>`).join('')}</ul>`
+                : '';
+            const strengthsHtml = (tips.strengths && tips.strengths.length > 0)
+                ? `<div class="summary-strengths-box"><strong>✨ Styrkor:</strong> ${tips.strengths.map(escapeHtml).join(' • ')}</div>`
+                : '';
+
+            const answersHtml = entries.length === 0
+                ? `<div class="summary-item-card" style="color:#94a3b8;text-align:center;">Eleven har inte skickat in några skriftliga svar ännu.</div>`
+                : entries.map((item, idx) => `
+                    <div class="summary-item-card">
+                        <div class="summary-item-head">
+                            <span class="summary-item-title">${idx + 1}. #${item.id} ${escapeHtml(item.city)} (${escapeHtml(item.country)}) – ${escapeHtml(item.title)}</span>
+                            <span class="summary-item-badge ${item.solved ? '' : 'partial'}">${item.solved ? '✅ Avklarad' : '📝 Påbörjad'} (${item.foundCount}/${item.totalKeywords})</span>
+                        </div>
+                        <div class="summary-field">
+                            <div class="summary-field-label">❓ Fråga</div>
+                            <div style="color:#ffffff;font-weight:600;">${escapeHtml(item.question)}</div>
+                        </div>
+                        <div class="summary-field">
+                            <div class="summary-field-label">📖 Facit</div>
+                            <div style="color:#bbf7d0;">${escapeHtml(item.facit)}</div>
+                        </div>
+                        <div class="summary-field">
+                            <div class="summary-field-label">✍️ Elevens svar</div>
+                            <div class="summary-answer-highlight">${escapeHtml(item.userAnswer)}</div>
+                        </div>
+                        ${item.missingKeywords.length > 0 ? `
+                            <div style="margin-top:6px;font-size:0.75rem;color:#fdba74;">
+                                <strong>💡 Saknade begrepp:</strong> ${item.missingKeywords.map(escapeHtml).join(', ')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('');
+
+            pane.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(148,163,184,0.2);">
+                    <div>
+                        <div style="font-size:1.05rem;font-weight:800;color:#fbbf24;">${escapeHtml(session.name || session.email)}</div>
+                        <div style="font-size:0.8rem;color:#94a3b8;">${escapeHtml(session.email)} • Tid: ${escapeHtml(session.usedMin || '00:00')} / 60:00 • ${entries.length} svar (${session.solvedCount || 0} avklarade)</div>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button type="button" class="action-btn" id="teacher-copy-student-btn">📋 Kopiera rapport</button>
+                        <button type="button" class="action-btn submit" id="teacher-dl-student-btn">💾 Ladda ner (.txt)</button>
+                    </div>
+                </div>
+                <div class="summary-tips-card">
+                    <div class="summary-tips-title">📚 Tips på vad eleven bör plugga mer på</div>
+                    <div class="summary-tips-summary">${escapeHtml(tips.overallSummary || 'Ingen analys ännu.')}</div>
+                    ${chipsHtml}
+                    ${weakErasHtml}
+                    ${qTipsHtml}
+                    ${strengthsHtml}
+                </div>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                    ${answersHtml}
+                </div>
+            `;
+
+            document.getElementById('teacher-copy-student-btn').addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(buildTeacherStudentReportText(session));
+                    showToast('📋 Elevrapport kopierad!');
+                } catch (e) {}
+            });
+            document.getElementById('teacher-dl-student-btn').addEventListener('click', () => {
+                const text = buildTeacherStudentReportText(session);
+                const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `elevrapport-${String(session.email || 'elev').replace(/[^a-z0-9]/gi, '_')}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            });
+        }
+
+        async function refreshTeacherDashboard() {
+            if (!window.__revAuth || !window.__revAuth.hasVerifiedFirebaseUser()) {
+                document.getElementById('teacher-auth-gate').style.display = 'block';
+                document.getElementById('teacher-main-content').style.display = 'none';
+                return;
+            }
+            document.getElementById('teacher-auth-gate').style.display = 'none';
+            document.getElementById('teacher-main-content').style.display = 'flex';
+            setTeacherStatus('info', '⏳ Hämtar elevresultat från Firestore och servern...');
+
+            try {
+                const mergedMap = new Map();
+
+                // 1. Hämta från Firestore (huvuddatabas)
+                try {
+                    const fsSessions = await window.__revAuth.loadTeacherSessions();
+                    fsSessions.forEach(s => {
+                        mergedMap.set(s.sessionKey, {
+                            ...s,
+                            _source: 'firestore',
+                            _firestoreId: s.id,
+                            entries: [],
+                            studyTips: {
+                                overallSummary: s.overallSummary || '',
+                                weakEras: s.weakErasSummary || [],
+                                checklistConcepts: s.checklistConcepts || [],
+                                questionTips: s.questionTipsSummary || [],
+                                strengths: s.strengths || []
+                            }
+                        });
+                    });
+                } catch (fsErr) {
+                    setTeacherStatus('error', `⚠️ Kunde inte läsa Firestore (${escapeHtml(fsErr && fsErr.message ? fsErr.message : 'fel')}). Kontrollera att du loggade in med ditt Google-lärarkonto.`);
+                }
+
+                // 2. Hämta även server-synkade sessioner (t.ex. elever som skrev in sin e-post manuellt)
+                try {
+                    const idToken = await window.__revAuth.getIdToken();
+                    if (idToken) {
+                        const srvResp = await fetch('/api/teacher/sessions', {
+                            headers: { 'Authorization': `Bearer ${idToken}` }
+                        });
+                        if (srvResp.ok) {
+                            const srvData = await srvResp.json();
+                            (srvData.sessions || []).forEach(s => {
+                                const existing = mergedMap.get(s.sessionKey);
+                                if (!existing) {
+                                    mergedMap.set(s.sessionKey, {
+                                        ...s,
+                                        answeredCount: Array.isArray(s.entries) ? s.entries.length : 0,
+                                        expired: Boolean(s.expiresAt && Date.now() >= s.expiresAt),
+                                        _source: 'server'
+                                    });
+                                } else {
+                                    const srvCount = Array.isArray(s.entries) ? s.entries.length : 0;
+                                    const fsCount = Number(existing.answeredCount) || 0;
+                                    mergedMap.set(s.sessionKey, {
+                                        ...existing,
+                                        entries: srvCount >= fsCount ? s.entries : existing.entries,
+                                        answeredCount: Math.max(srvCount, fsCount),
+                                        solvedCount: Math.max(Number(s.solvedCount) || 0, Number(existing.solvedCount) || 0),
+                                        usedMin: srvCount > fsCount ? s.usedMin : existing.usedMin,
+                                        studyTips: srvCount > fsCount && s.studyTips ? s.studyTips : existing.studyTips,
+                                        _source: 'both'
+                                    });
+                                }
+                            });
+                        }
+                    }
+                } catch (srvErr) {}
+
+                teacherSessionsCache = Array.from(mergedMap.values())
+                    .sort((a, b) => (Number(b.startedAt) || 0) - (Number(a.startedAt) || 0));
+
+                renderTeacherKpis();
+                renderTeacherStudentList();
+
+                if (teacherSessionsCache.length === 0) {
+                    setTeacherStatus('info', 'Inga elevsessioner har sparats i molndatabasen än. Så fort en elev loggar in och börjar skriva dyker resultaten upp här automatiskt.');
+                } else {
+                    setTeacherStatus('success', `✅ Visar ${teacherSessionsCache.length} elevsession(er) synkade i realtid.`);
+                    if (!selectedTeacherSessionKey || !teacherSessionsCache.some(s => s.sessionKey === selectedTeacherSessionKey)) {
+                        selectTeacherStudent(teacherSessionsCache[0].sessionKey);
+                    } else {
+                        selectTeacherStudent(selectedTeacherSessionKey);
+                    }
+                }
+            } catch (err) {
+                setTeacherStatus('error', `⚠️ Fel vid inläsning av Lärarvyn: ${escapeHtml(err && err.message ? err.message : 'Okänt fel')}`);
+            }
+        }
+
+        function exportTeacherCsv() {
+            if (teacherSessionsCache.length === 0) {
+                showToast('Inga elevresultat att exportera än.');
+                return;
+            }
+            const escCsv = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
+            const header = ['E-post', 'Namn', 'Status', 'Tid', 'Besvarade', 'Avklarade', 'Saknade nyckelbegrepp', 'Sammanfattande studietips'];
+            const now = Date.now();
+            const rows = teacherSessionsCache.map(s => {
+                const isExp = Boolean(s.expired) || (s.expiresAt && now >= s.expiresAt);
+                const tips = s.studyTips || {};
+                const concepts = (tips.checklistConcepts || s.checklistConcepts || []).join('; ');
+                return [
+                    escCsv(s.email),
+                    escCsv(s.name || ''),
+                    escCsv(isExp ? 'Avslutad (60 min)' : 'Pågående'),
+                    escCsv(s.usedMin || '00:00'),
+                    escCsv(s.answeredCount || (s.entries ? s.entries.length : 0)),
+                    escCsv(s.solvedCount || 0),
+                    escCsv(concepts),
+                    escCsv(tips.overallSummary || s.overallSummary || '')
+                ].join(',');
+            });
+            const csv = '\uFEFF' + [header.map(escCsv).join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `revolutionsresan-klassoversikt-${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('📊 Klassöversikt exporterad (.csv)!');
+        }
+
+        document.getElementById('open-teacher-btn').addEventListener('click', () => {
+            if (!isTeacherEmail(currentUserEmail)) return;
+            document.getElementById('teacher-dashboard-modal').classList.add('open');
+            refreshTeacherDashboard();
+        });
+        document.getElementById('close-teacher-btn').addEventListener('click', () => {
+            document.getElementById('teacher-dashboard-modal').classList.remove('open');
+        });
+        document.getElementById('teacher-refresh-btn').addEventListener('click', refreshTeacherDashboard);
+        document.getElementById('teacher-export-csv-btn').addEventListener('click', exportTeacherCsv);
+        document.getElementById('teacher-search-input').addEventListener('input', renderTeacherStudentList);
+        document.getElementById('teacher-filter-select').addEventListener('change', renderTeacherStudentList);
+        document.getElementById('teacher-google-verify-btn').addEventListener('click', async () => {
+            const errBox = document.getElementById('teacher-auth-error');
+            if (!window.__revAuth) return;
+            errBox.textContent = '';
+            try {
+                const user = await window.__revAuth.signIn();
+                if (user && user.email) {
+                    saveStoredEmailSession(user.email, user.displayName || '', 'google');
+                    activateUserSession(user);
+                    refreshTeacherDashboard();
+                }
+            } catch (err) {
+                errBox.textContent = `Verifiering misslyckades: ${err && err.message ? err.message : 'Okänt fel'}`;
+            }
+        });
+
         // Starta UI och huvudloop (aktivera ev. tidigare inloggad e-post direkt)
         const initialStoredSession = getStoredEmailSession();
         if (initialStoredSession) {
@@ -24465,11 +25242,71 @@
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
         import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            getDocFromServer,
+            getDocs,
+            setDoc,
+            updateDoc,
+            deleteDoc,
+            collection,
+            query,
+            limit,
+            orderBy,
+            serverTimestamp
+        } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
         let auth = null;
+        let db = null;
         let currentUser = null;
         let cachedAccessToken = null; // Lagras enbart i RAM-minne, aldrig i localStorage/sessionStorage
         let cachedHasGmailSend = false;
+        const createdSessionDocsInRam = new Set();
+        const createdAnswerDocsInRam = new Set();
+        const expiredSessionDocsInRam = new Set();
+
+        const OperationType = Object.freeze({
+            CREATE: 'create',
+            UPDATE: 'update',
+            DELETE: 'delete',
+            LIST: 'list',
+            GET: 'get',
+            WRITE: 'write'
+        });
+
+        function handleFirestoreError(error, operationType, path) {
+            const u = auth ? auth.currentUser : null;
+            const errInfo = {
+                error: error instanceof Error ? error.message : String(error),
+                authInfo: {
+                    userId: u ? u.uid : null,
+                    email: u ? u.email : null,
+                    emailVerified: u ? u.emailVerified : null,
+                    isAnonymous: u ? u.isAnonymous : null,
+                    tenantId: u ? u.tenantId : null,
+                    providerInfo: u && Array.isArray(u.providerData)
+                        ? u.providerData.map(p => ({ providerId: p.providerId, email: p.email }))
+                        : []
+                },
+                operationType,
+                path
+            };
+            console.error('Firestore Error: ', JSON.stringify(errInfo));
+            throw new Error(JSON.stringify(errInfo));
+        }
+
+        function boundStr(val, maxLen) {
+            const s = String(val ?? '').trim();
+            return s.length > maxLen ? s.slice(0, maxLen) : s;
+        }
+
+        function buildValidSessionId(uid, startedAt) {
+            const safeUid = String(uid || '').replace(/[^a-zA-Z0-9_\-]/g, '_').slice(0, 80);
+            const safeStart = Math.max(0, Math.floor(Number(startedAt) || Date.now()));
+            return `${safeUid}_${safeStart}`;
+        }
 
         function createGoogleProvider(loginHintEmail = '', includeGmailSend = false) {
             const provider = new GoogleAuthProvider();
@@ -24539,6 +25376,12 @@
         window.__revAuth = {
             getCurrentUser: () => currentUser,
             hasToken: () => Boolean(cachedAccessToken && cachedHasGmailSend),
+            hasVerifiedFirebaseUser: () => Boolean(auth && auth.currentUser && auth.currentUser.emailVerified),
+            canUseFirestore: () => Boolean(db && auth && auth.currentUser && auth.currentUser.emailVerified),
+            getIdToken: async () => {
+                if (!auth || !auth.currentUser) return null;
+                return await auth.currentUser.getIdToken();
+            },
             signIn: async () => {
                 if (!auth) throw new Error('Autentisering är inte initierad.');
                 const result = await signInWithPopup(auth, createGoogleProvider('', false));
@@ -24560,6 +25403,168 @@
                 cachedHasGmailSend = false;
                 if (auth) {
                     await signOut(auth);
+                }
+            },
+            saveSessionToFirestore: async (payload, cityIdsToSync = []) => {
+                if (!db || !auth || !auth.currentUser || !auth.currentUser.emailVerified) return false;
+                const u = auth.currentUser;
+                const startedAt = Math.max(0, Math.floor(Number(payload.startedAt) || Date.now()));
+                const expiresAt = startedAt + 60 * 60 * 1000;
+                const sessionId = buildValidSessionId(u.uid, startedAt);
+                if (expiredSessionDocsInRam.has(sessionId)) return true;
+
+                const sessionPath = `sessions/${sessionId}`;
+                const sessionRef = doc(db, 'sessions', sessionId);
+                const emailNorm = boundStr((u.email || payload.email || '').toLowerCase(), 180);
+                const sessionKey = boundStr(`${emailNorm}::${startedAt}`, 220);
+                const tips = payload.studyTips || {};
+                const entries = Array.isArray(payload.entries) ? payload.entries : [];
+                const isExpiredNow = Date.now() >= expiresAt;
+
+                const mutableSessionFields = {
+                    name: boundStr(payload.name || u.displayName || '', 120),
+                    usedMin: boundStr(payload.usedMin || '00:00', 20) || '00:00',
+                    expired: Boolean(isExpiredNow),
+                    answeredCount: Math.min(300, Math.max(0, entries.length)),
+                    solvedCount: Math.min(300, Math.max(0, Number(payload.solvedCount) || 0)),
+                    overallSummary: boundStr(tips.overallSummary || '', 1500),
+                    checklistConcepts: (Array.isArray(tips.checklistConcepts) ? tips.checklistConcepts : [])
+                        .slice(0, 20)
+                        .map(c => boundStr(c, 100)),
+                    weakErasSummary: (Array.isArray(tips.weakEras) ? tips.weakEras : []).slice(0, 12).map(w => ({
+                        eraLabel: boundStr(w?.eraLabel || '', 120),
+                        span: boundStr(w?.span || '', 80),
+                        avgPct: Math.min(100, Math.max(0, Number(w?.avgPct) || 0)),
+                        advice: boundStr(w?.advice || '', 500)
+                    })),
+                    questionTipsSummary: (Array.isArray(tips.questionTips) ? tips.questionTips : []).slice(0, 30).map(q => ({
+                        id: Number(q?.id) || 0,
+                        city: boundStr(q?.city || '', 120),
+                        tip: boundStr(q?.tip || '', 400)
+                    })),
+                    strengths: (Array.isArray(tips.strengths) ? tips.strengths : [])
+                        .slice(0, 15)
+                        .map(s => boundStr(s, 250)),
+                    updatedAt: serverTimestamp()
+                };
+
+                try {
+                    let existsAlready = createdSessionDocsInRam.has(sessionId);
+                    if (!existsAlready) {
+                        const snap = await getDoc(sessionRef);
+                        existsAlready = snap.exists();
+                        if (existsAlready) {
+                            createdSessionDocsInRam.add(sessionId);
+                            if (snap.data()?.expired === true) {
+                                expiredSessionDocsInRam.add(sessionId);
+                                return true;
+                            }
+                        }
+                    }
+
+                    if (existsAlready) {
+                        await updateDoc(sessionRef, mutableSessionFields);
+                    } else {
+                        await setDoc(sessionRef, {
+                            sessionKey,
+                            ownerUid: u.uid,
+                            email: emailNorm,
+                            startedAt,
+                            expiresAt,
+                            ...mutableSessionFields,
+                            createdAt: serverTimestamp()
+                        });
+                        createdSessionDocsInRam.add(sessionId);
+                    }
+
+                    // Spara enbart ändrade/nya svar till subcollection (optimerad kvot)
+                    const idSet = new Set((cityIdsToSync || []).map(Number));
+                    for (const entry of entries) {
+                        if (!idSet.has(Number(entry.id))) continue;
+                        const cityId = Number(entry.id);
+                        if (cityId < 1 || cityId > 300) continue;
+                        const userAnsStr = boundStr(entry.userAnswer || '', 4000);
+                        if (!userAnsStr) continue;
+
+                        const ansId = String(cityId);
+                        const ansKey = `${sessionId}/${ansId}`;
+                        const ansRef = doc(db, 'sessions', sessionId, 'answers', ansId);
+                        const mutableAns = {
+                            city: boundStr(entry.city || 'Okänd stad', 120) || 'Stad',
+                            country: boundStr(entry.country || 'Okänt land', 120) || 'Land',
+                            era: boundStr(entry.era || 'Historia', 120) || 'Historia',
+                            year: boundStr(entry.year || 'Okänt år', 80) || 'Årtal',
+                            title: boundStr(entry.title || 'Uppgift', 200) || 'Uppgift',
+                            userAnswer: userAnsStr,
+                            solved: Boolean(entry.solved),
+                            foundCount: Math.min(50, Math.max(0, Number(entry.foundCount) || 0)),
+                            totalKeywords: Math.min(50, Math.max(0, Number(entry.totalKeywords) || 0)),
+                            missingKeywords: (Array.isArray(entry.missingKeywords) ? entry.missingKeywords : [])
+                                .slice(0, 15)
+                                .map(k => boundStr(k, 100)),
+                            updatedAt: serverTimestamp()
+                        };
+
+                        let ansExists = createdAnswerDocsInRam.has(ansKey);
+                        if (!ansExists) {
+                            const ansSnap = await getDoc(ansRef);
+                            ansExists = ansSnap.exists();
+                            if (ansExists) createdAnswerDocsInRam.add(ansKey);
+                        }
+                        if (ansExists) {
+                            await updateDoc(ansRef, mutableAns);
+                        } else {
+                            await setDoc(ansRef, {
+                                cityId,
+                                ownerUid: u.uid,
+                                ...mutableAns,
+                                createdAt: serverTimestamp()
+                            });
+                            createdAnswerDocsInRam.add(ansKey);
+                        }
+                    }
+
+                    if (isExpiredNow) {
+                        expiredSessionDocsInRam.add(sessionId);
+                    }
+                    return true;
+                } catch (error) {
+                    handleFirestoreError(error, OperationType.WRITE, sessionPath);
+                }
+            },
+            loadTeacherSessions: async () => {
+                if (!db || !auth || !auth.currentUser) return [];
+                const path = 'sessions';
+                try {
+                    const q = query(collection(db, path), orderBy('startedAt', 'desc'), limit(200));
+                    const snap = await getDocs(q);
+                    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                } catch (error) {
+                    handleFirestoreError(error, OperationType.LIST, path);
+                }
+            },
+            loadTeacherSessionAnswers: async (sessionId) => {
+                if (!db || !auth || !auth.currentUser || !sessionId) return [];
+                const path = `sessions/${sessionId}/answers`;
+                try {
+                    const q = query(collection(db, 'sessions', sessionId, 'answers'), limit(300));
+                    const snap = await getDocs(q);
+                    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                } catch (error) {
+                    handleFirestoreError(error, OperationType.LIST, path);
+                }
+            },
+            deleteTeacherSession: async (sessionId) => {
+                if (!db || !auth || !auth.currentUser || !sessionId) return;
+                const path = `sessions/${sessionId}`;
+                try {
+                    const ansSnap = await getDocs(query(collection(db, 'sessions', sessionId, 'answers'), limit(300)));
+                    for (const d of ansSnap.docs) {
+                        await deleteDoc(d.ref);
+                    }
+                    await deleteDoc(doc(db, 'sessions', sessionId));
+                } catch (error) {
+                    handleFirestoreError(error, OperationType.DELETE, path);
                 }
             },
             sendEmail: async ({ to, cc, subject, htmlBody, textBody }) => {
@@ -24597,6 +25602,17 @@
             }
         };
 
+        async function testFirestoreConnection() {
+            if (!db) return;
+            try {
+                await getDocFromServer(doc(db, 'test', 'connection'));
+            } catch (error) {
+                if (error instanceof Error && error.message.includes('the client is offline')) {
+                    console.error('Please check your Firebase configuration.');
+                }
+            }
+        }
+
         async function initFirebaseAuth() {
             try {
                 const res = await fetch('/firebase-applet-config.json');
@@ -24604,6 +25620,10 @@
                 const firebaseConfig = await res.json();
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
+                if (firebaseConfig.firestoreDatabaseId) {
+                    db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+                    testFirestoreConnection();
+                }
 
                 onAuthStateChanged(auth, user => {
                     if (user && user.email) {

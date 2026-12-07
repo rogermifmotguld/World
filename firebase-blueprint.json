@@ -1,0 +1,217 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Verified teacher/administrator record authorized to read student summaries.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 180,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["teacher"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "StudentSession": {
+      "title": "StudentSession",
+      "description": "60-minute historical quiz session snapshot including personalized study tips.",
+      "type": "object",
+      "properties": {
+        "sessionKey": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 220
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 180,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "startedAt": {
+          "type": "number"
+        },
+        "expiresAt": {
+          "type": "number"
+        },
+        "usedMin": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "expired": {
+          "type": "boolean"
+        },
+        "answeredCount": {
+          "type": "integer"
+        },
+        "solvedCount": {
+          "type": "integer"
+        },
+        "overallSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1500
+        },
+        "checklistConcepts": {
+          "type": "array"
+        },
+        "weakErasSummary": {
+          "type": "array"
+        },
+        "questionTipsSummary": {
+          "type": "array"
+        },
+        "strengths": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "sessionKey",
+        "ownerUid",
+        "email",
+        "name",
+        "startedAt",
+        "expiresAt",
+        "usedMin",
+        "expired",
+        "answeredCount",
+        "solvedCount",
+        "overallSummary",
+        "checklistConcepts",
+        "weakErasSummary",
+        "questionTipsSummary",
+        "strengths",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudentAnswer": {
+      "title": "StudentAnswer",
+      "description": "Individual city question response and matched/missing keyword metadata inside a student session.",
+      "type": "object",
+      "properties": {
+        "cityId": {
+          "type": "integer"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "country": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "era": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "year": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "userAnswer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "solved": {
+          "type": "boolean"
+        },
+        "foundCount": {
+          "type": "integer"
+        },
+        "totalKeywords": {
+          "type": "integer"
+        },
+        "missingKeywords": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "cityId",
+        "ownerUid",
+        "city",
+        "country",
+        "era",
+        "year",
+        "title",
+        "userAnswer",
+        "solved",
+        "foundCount",
+        "totalKeywords",
+        "missingKeywords",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Teacher/admin authorization records."
+    },
+    "/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/StudentSession" },
+      "description": "60-minute student quiz sessions with summary stats and study tips."
+    },
+    "/sessions/{sessionId}/answers/{answerId}": {
+      "schema": { "$ref": "#/entities/StudentAnswer" },
+      "description": "Individual student answers under a session."
+    }
+  }
+}
