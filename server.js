@@ -74,7 +74,7 @@ function getMailTransportConfig() {
     return {
       configured: true,
       provider: 'resend',
-      from: mailFrom || 'Revolutionsresan <onboarding@resend.dev>',
+      from: mailFrom || 'Historiespelet <onboarding@resend.dev>',
       resendKey
     };
   }
@@ -82,7 +82,7 @@ function getMailTransportConfig() {
     return {
       configured: true,
       provider: 'gmail-smtp',
-      from: mailFrom || `Revolutionsresan <${gmailUser}>`,
+      from: mailFrom || `Historiespelet <${gmailUser}>`,
       gmailUser,
       gmailPass
     };
@@ -256,7 +256,7 @@ function sanitizeSessionPayload(body) {
     name,
     startedAt: stableStartedAt,
     expiresAt: stableExpiresAt,
-    usedMin: truncateStr(body.usedMin || '60:00', 20),
+    usedMin: truncateStr(body.usedMin || '00:00', 20),
     solvedCount: Math.max(0, Number(body.solvedCount) || 0),
     entries,
     studyTips,
@@ -287,53 +287,200 @@ function normalizeForMatchServer(str) {
     .replace(/[éè]/g, 'e');
 }
 
-function getKeywordVisualMetaServer(kw, factText = '', era = '', title = '') {
+const RESERVED_UI_ICONS_SERVER = new Set(['✅', '🎯', '📖', '✨', '🧭', '❓', '✍️', '📝']);
+const FALLBACK_FACT_POOL_SERVER = [
+  '🏺', '🗝️', '🔔', '📯', '🕯️', '⌛', '🕰️', '🪶', '🗞️', '🪧',
+  '🧱', '🚧', '⚓', '🛤️', '🛫', '📦', '🔨', '🔧', '⚒️', '🔩',
+  '🧲', '🛢️', '🔋', '🏯', '🕌', '⛩️', '🕍', '🪙', '🏦', '📉',
+  '🗳️', '🤝', '🚩', '🎗️', '🧳', '🏮', '🏗️', '🪵', '🪜', '🗽'
+];
+
+function getKeywordVisualMetaServer(kw, factText = '', era = '', title = '', usedIcons = null) {
   const rules = [
-    { keys: ['jarnvag', 'tag', 'lokomotiv', 'lok', 'rals'], icon: '🚂' },
-    { keys: ['elektricitet', 'glodlampa', 'kraftverk', 'glodtrad'], icon: '💡' },
-    { keys: ['anga', 'angmaskin', 'fabrik', 'maskin', 'industri', 'spinna', 'kolgruv', 'gruva', 'jarnverk', 'massproduktion', 'lopande band', 'kol'], icon: '⚙️' },
-    { keys: ['angbat', 'skepp', 'karavell', 'kompass', 'handel', 'sidenvag', 'kanal', 'sjofart', 'sjovag', 'expedition', 'upptacktsres'], icon: '⛵' },
-    { keys: ['flod', 'nilen', 'eufrat', 'tigris', 'jordbruk', 'skord', 'konstbevattning', 'bevattning', 'plog', 'bonder', 'spannmal', 'svalt', 'feodal', 'skiftes', 'gods', 'odling'], icon: '🌾' },
-    { keys: ['skrift', 'kilskrift', 'hieroglyf', 'boktryck', 'gutenberg', 'alfabet', 'papper', 'bibliotek', 'tidning', 'encyklopedi', 'skola', 'utbildning', 'pamflett', 'bocker', 'tryckpress'], icon: '📜' },
-    { keys: ['demokrati', 'rostratt', 'parlament', 'riksdag', 'folkstyre', 'athen', 'senat', 'republik', 'konstitution', 'grundlag', 'folkforsamling', 'val'], icon: '🏛️' },
-    { keys: ['lag', 'hammurabi', 'rattsakerhet', 'domstol', 'rattvisa', 'skatt', 'tredje standet', 'stander', 'privileg', 'likhet', 'magna carta', 'maktdelning', 'straff'], icon: '⚖️' },
-    { keys: ['rattighet', 'frihet', 'yttrandefrihet', 'religionsfrihet', 'slaveri', 'abolition', 'kvinno', 'jamstalldhet', 'fackforening', 'strejk', 'medborgar'], icon: '🗽' },
-    { keys: ['revolution', 'bastilj', 'giljotin', 'skrackvald', 'uppror', 'barrikad', 'bolsjevik', 'omvalvning', 'robespierre'], icon: '🔥' },
-    { keys: ['kung', 'monark', 'kejsare', 'tsar', 'farao', 'envalde', 'absolut', 'krona', 'adel', 'dynasti', 'shogun', 'hov'], icon: '👑' },
-    { keys: ['krig', 'slag', 'arme', 'vapen', 'invasion', 'skyttegrav', 'stridsvagn', 'atombomb', 'napoleon', 'forintelsen', 'front', 'd-dagen', 'militar'], icon: '🛡️' },
-    { keys: ['fred', 'avtal', 'versailles', 'nationernas forbund', 'wienkongress', 'diplomati', 'nedrustning', 'samarbete', 'fn', 'eu'], icon: '🕊️' },
-    { keys: ['vaccin', 'penicillin', 'medicin', 'pest', 'sjukdom', 'hygien', 'lakare', 'smitta', 'digerdoden'], icon: '🩺' },
-    { keys: ['vetenskap', 'upplysning', 'astronomi', 'teleskop', 'newton', 'galilei', 'darwin', 'evolution', 'forskning', 'fornuft', 'upptackt'], icon: '🔭' },
-    { keys: ['religion', 'kyrka', 'pave', 'reformation', 'luther', 'korstag', 'kloster', 'islam', 'kristendom', 'buddhism', 'tempel', 'gud'], icon: '⛪' },
-    { keys: ['koloni', 'imperialism', 'imperium', 'slavhandel', 'triangelhandel', 'avkolonisering', 'mandela', 'gandhi', 'apartheid', 'rasism', 'sjalvstandig'], icon: '🌍' },
-    { keys: ['kalla kriget', 'jarnrid', 'nato', 'warszawa', 'berlinmuren', 'rymd', 'satellit', 'manlandning', 'kuba', 'kommunism', 'kapitalism', 'marshall', 'karvapen'], icon: '🚀' },
-    { keys: ['ekonomi', 'pengar', 'mynt', 'bank', 'bors', 'depression', 'inflation', 'valuta', 'globalisering', 'kapital', 'marknad', 'tull', 'merkantilism', 'arbetsloshet'], icon: '💰' },
-    { keys: ['stad', 'urbanisering', 'slum', 'befolkning', 'migration', 'utvandring', 'akvedukt', 'pyramid', 'arkitektur', 'bostad'], icon: '🏙️' },
-    { keys: ['klimat', 'miljo', 'utslapp', 'fornybar', 'hallbar', 'dator', 'internet', 'digital', 'ai'], icon: '🌱' }
+    { keys: ['fossil', 'formannisk', 'homo sapiens', 'ursprung', 'ostafrika', 'afrika'], icons: ['🦴', '🧬'] },
+    { keys: ['grottmaln', 'istid', 'bison', 'jaktmagi', 'jagare och samlare', 'jakt', 'bytesdjur'], icons: ['🦣', '🏹'] },
+    { keys: ['stenverktyg', 'stenpelare', 'stenblock', 'megalit', 'stonehenge', 'flinta'], icons: ['🪨', '🗿'] },
+    { keys: ['tempel', 'zikkurat', 'salomos tempel', 'kloster', 'helgedom'], icons: ['⛩️', '🛕'] },
+    { keys: ['kilskrift', 'lertavl', 'sumer'], icons: ['🪧', '🏺'] },
+    { keys: ['hieroglyf', 'papyrus', 'skrivtecken', 'orakelben'], icons: ['🪶', '🖋️'] },
+    { keys: ['alfabet', 'bokstaver', 'linear b'], icons: ['🔡', '🔤'] },
+    { keys: ['boktryck', 'gutenberg', 'tryckpress'], icons: ['🖨️', '📚'] },
+    { keys: ['tidning', 'pamflett', 'glasnost', 'pressfrihet', 'propaganda', 'censur'], icons: ['🗞️', '📢'] },
+    { keys: ['bibliotek', 'encyklopedi', 'skola', 'utbildning', 'universitet', 'akademi', 'bocker'], icons: ['🎓', '📓'] },
+    { keys: ['konst', 'hallristning', 'skulptur', 'malning', 'vaggmalning', 'kolossalhuvud', 'renassans', 'mona lisa'], icons: ['🎨', '🖼️'] },
+    { keys: ['teater', 'drama', 'musik', 'opera', 'bollspel', 'olympisk'], icons: ['🎭', '🏆'] },
+    { keys: ['konstitution', 'grundlag', 'forfattning', 'magna carta', 'deklaration', 'dokument', 'tio guds bud'], icons: ['📜', '📋'] },
+    { keys: ['nilen', 'eufrat', 'tigris', 'flod', 'oversvamning', 'gula floden', 'indus', 'bevattning', 'konstbevattning', 'akvedukt'], icons: ['🌊', '💧'] },
+    { keys: ['jordbruk', 'skord', 'spannmal', 'plog', 'odling', 'bonder', 'slam', 'skiftes', 'feodal', 'gods'], icons: ['🌾', '🚜'] },
+    { keys: ['svalt', 'hungersnod', 'torka', 'matbrist', 'potatis', 'ranson'], icons: ['🥣', '🍞'] },
+    { keys: ['boskap', 'hast', 'oxe', 'jordbruksdjur'], icons: ['🐂', '🐎'] },
+    { keys: ['fiskebat', 'fiskare', 'fisk', 'bomull och fisk'], icons: ['🐟', '🐡'] },
+    { keys: ['kalender', 'tidrakning', 'tidsrakning', 'arstid', 'solstand', 'solkult'], icons: ['⏳', '☀️'] },
+    { keys: ['pyramid', 'cheops', 'sfinx', 'giza'], icons: ['🏜️', '🐪'] },
+    { keys: ['stadsplanering', 'stadsstat', 'bofast', 'tegel', 'byar'], icons: ['🏘️', '🧱'] },
+    { keys: ['urbanisering', 'storstad', 'slum', 'bostad', 'skyskrap'], icons: ['🏙️', '🏗️'] },
+    { keys: ['avlopp', 'vattenledning', 'hygien', 'sanitet', 'badhus'], icons: ['🚰', '🧼'] },
+    { keys: ['stenmur', 'berlinmur', 'jarnrid', 'blockad', 'grans', 'kinesiska muren'], icons: ['🧱', '🚧'] },
+    { keys: ['palats', 'knossos', 'versailles', 'hov', 'borgar', 'fastning'], icons: ['🏰', '🏯'] },
+    { keys: ['jarnvag', 'tag', 'lokomotiv', 'lok', 'permittenttrafik', 'rals'], icons: ['🚂', '🛤️'] },
+    { keys: ['luftbron', 'flygplan', 'luftwaffe', 'flyg', 'terrorbombning'], icons: ['✈️', '🛫'] },
+    { keys: ['fornodenheter', 'ransoner', 'leverans', 'marshall', 'bistand'], icons: ['📦', '🚚'] },
+    { keys: ['skepp', 'flotta', 'handelsflotta', 'krigsfartyg', 'ubat', 'trirem'], icons: ['🚢', '⚓'] },
+    { keys: ['karavell', 'sjofolk', 'upptacktsres', 'expedition', 'sjovag', 'columbus', 'vasco da gama'], icons: ['⛵', '🌊'] },
+    { keys: ['rodd', 'oresund', 'raddningsaktion', 'bat'], icons: ['🚣', '🛟'] },
+    { keys: ['kompass', 'navigering', 'karta', 'geografi'], icons: ['🗺️', '🌐'] },
+    { keys: ['sidenvag', 'fjarrhandel', 'barnsten', 'purpur', 'kryddor', 'byteshandel', 'karavan'], icons: ['🐪', '🧂'] },
+    { keys: ['handel', 'kanal', 'suez', 'panama', 'narvik', 'hamn', 'sjofart', 'export'], icons: ['⚓', '🚢'] },
+    { keys: ['brons', 'bronsalder', 'bronsgjutning'], icons: ['🏺', '🥉'] },
+    { keys: ['koks', 'stenkol', 'trakol', 'kolgruv', 'gruva', 'mineral'], icons: ['⛏️', '🛢️', '🪨'] },
+    { keys: ['jarnmalm', 'jarnframstallning', 'jarn', 'masugn', 'smide', 'stal'], icons: ['🔩', '⚒️', '🧲'] },
+    { keys: ['angmaskin', 'anga', 'james watt', 'maskin', 'kraft'], icons: ['⚙️', '🔧'] },
+    { keys: ['fabrik', 'industri', 'massproduktion', 'lopande band', 'spinna', 'textil', 'vavstol'], icons: ['🏭', '🏗️', '🧵'] },
+    { keys: ['elektricitet', 'glodlampa', 'kraftverk', 'edison', 'glodtrad'], icons: ['💡', '⚡'] },
+    { keys: ['telegraf', 'telefon', 'radio', 'kommunikation', 'television', 'media'], icons: ['📡', '📻'] },
+    { keys: ['dator', 'internet', 'digital', 'mikrochip', 'ai', 'teknik'], icons: ['💻', '🔋'] },
+    { keys: ['rymd', 'satellit', 'manlandning', 'apollo', 'sputnik', 'raket'], icons: ['🚀', '🛰️'] },
+    { keys: ['hammurabi', 'raslagar', 'nurnberg', 'lag', 'rattsakerhet', 'domstol', 'rattvisa', 'brott mot manskligheten', 'krigsforbryt', 'lyda order', 'folkratt'], icons: ['⚖️', '🔨'] },
+    { keys: ['demokrati', 'athen', 'folkstyre', 'senat', 'republik', 'parlament', 'riksdag', 'samlingsregering', 'stadsstat'], icons: ['🏛️', '🗣️'] },
+    { keys: ['rostratt', 'val', 'omrostning', 'folkomrostning'], icons: ['🗳️', '🪧'] },
+    { keys: ['fred', 'avtal', 'versailles', 'nationernas forbund', 'fn', 'diplomati', 'nedrustning', 'fredsbevarande', 'fredsorganisation', 'veto', 'sakerhetsradet'], icons: ['🕊️', '🏳️'] },
+    { keys: ['samarbete', 'organisering', 'allians', 'nato', 'warszawapakten', 'eu', 'neutralitet'], icons: ['🤝', '🖇️'] },
+    { keys: ['skatt', 'handel och skatter', 'tull', 'mynt', 'skatteborda', 'merkantilism', 'tredje standet', 'privileg'], icons: ['🪙', '🧾'] },
+    { keys: ['ekonomi', 'bank', 'pengar', 'kapital', 'kapitalism', 'globalisering', 'marknad', 'perestrojka'], icons: ['💰', '🏦'] },
+    { keys: ['bors', 'depression', 'krasch', 'kollaps', 'inflation', 'arbetsloshet'], icons: ['📉', '💸'] },
+    { keys: ['farao', 'kung', 'kejsare', 'tsar', 'monark', 'envalde', 'dynasti', 'krona', 'adel', 'shogun', 'shangdynastin'], icons: ['👑', '⚜️'] },
+    { keys: ['diktator', 'hitler', 'stalin', 'mussolini', 'franco', 'nazist', 'fascism', 'fullmaktslagen', 'sa-man'], icons: ['🪖', '🚫'] },
+    { keys: ['revolution', 'bastilj', 'giljotin', 'skrackvald', 'uppror', 'riksdagshusbrand', 'bolsjevik', 'robespierre', 'pogrom'], icons: ['🔥', '💥'] },
+    { keys: ['solidaritet', 'fackforening', 'strejk', 'barrikad', 'arbetare', 'arbete'], icons: ['✊', '🛠️'] },
+    { keys: ['frihet', 'manskliga rattigheter', 'yttrandefrihet', 'medborgarratt', 'rosa parks', 'martin luther king', 'lika varde', 'medborgarskap', 'oppenhet'], icons: ['🗽', '🗝️'] },
+    { keys: ['kvinno', 'jamstalldhet', 'eleanor roosevelt', 'suffragett', 'aktenskap'], icons: ['♀️', '🎗️'] },
+    { keys: ['slaveri', 'slavhandel', 'triangelhandel', 'tvangsarbete', 'koncentrationslager', 'forintelselager', 'utrotning', 'forfoljelse', 'forintelsen'], icons: ['⛓️', '🚨'] },
+    { keys: ['avkolonisering', 'sjalvstandig', 'imperium', 'koloni', 'imperialism', 'mandela', 'apartheid', 'nkrumah', 'forsta landet'], icons: ['🌍', '🌐'] },
+    { keys: ['icke-vald', 'gandhi', 'fredlig protest', 'bojkott'], icons: ['🕯️', '🪷'] },
+    { keys: ['nationalism', 'delning', 'splittring', 'nya stater', 'etnisk rensning', 'annektering', 'anschluss', 'stortyskland', 'eftergifter'], icons: ['🧩', '📌'] },
+    { keys: ['blixtkrig', 'invasion', 'anfall', 'skyttegrav', 'stridsvagn', 'arme', 'slag', 'krigisk', 'front', 'sjalvstandighetskrig', 'vinterkriget', 'sisu'], icons: ['⚔️', '🪖'] },
+    { keys: ['vapen', 'forsvar', 'flotta', 'militar', 'krigsbyte', 'egen arme'], icons: ['🛡️', '🏹'] },
+    { keys: ['atombomb', 'karnvapen', 'hiroshima', 'nagasaki'], icons: ['☢️', '💥'] },
+    { keys: ['pest', 'digerdod', 'sjukdom', 'smitta', 'epidemi'], icons: ['🦠', '🩺'] },
+    { keys: ['vaccin', 'penicillin', 'medicin', 'lakare'], icons: ['💉', '🩺'] },
+    { keys: ['vetenskap', 'astronomi', 'teleskop', 'newton', 'galilei', 'upplysning'], icons: ['🔭', '🌌'] },
+    { keys: ['forskning', 'darwin', 'evolution', 'kemi', 'fysik', 'experiment', 'fornuft'], icons: ['🔬', '🧪'] },
+    { keys: ['matematik', 'geometri', 'rakne'], icons: ['📐', '🧮'] },
+    { keys: ['judar', 'judendom', 'synagog', 'danska judar'], icons: ['✡️', '🕯️'] },
+    { keys: ['monoteism', 'en enda gud', 'religion', 'kyrka', 'pave', 'reformation', 'luther', 'korstag'], icons: ['⛪', '🕊️'] },
+    { keys: ['islam', 'muslim', 'moske'], icons: ['☪️', '🕌'] },
+    { keys: ['gudar', 'spadom', 'mytologi'], icons: ['🔮', '⚡'] },
+    { keys: ['klimat', 'utslapp', 'uppvarmning', 'vader'], icons: ['🌡️', '☁️'] },
+    { keys: ['miljo', 'fornybar', 'hallbar', 'natur', 'skog'], icons: ['🌱', '🌿'] },
+    { keys: ['befolkning', 'migration', 'flykt', 'flykting', 'utvandring'], icons: ['🧳', '👣'] },
+    { keys: ['frankrike', 'paris'], icons: ['🇫🇷', '🗼'] },
+    { keys: ['storbritannien', 'england', 'london'], icons: ['🇬🇧', '🎡'] },
+    { keys: ['tyskland', 'vastberlin', 'osttyskland', 'ddr'], icons: ['🇩🇪', '🦅'] },
+    { keys: ['usa', 'amerika', 'usa gick inte med'], icons: ['🇺🇸', '🗽'] },
+    { keys: ['sovjetunionen', 'sovjet', 'ryssland', 'moskva'], icons: ['🇷🇺', '⭐'] },
+    { keys: ['polen', 'warszawa'], icons: ['🇵🇱', '🦅'] },
+    { keys: ['sverige', 'stockholm'], icons: ['🇸🇪', '👑'] },
+    { keys: ['finland', 'karelen'], icons: ['🇫🇮', '❄️'] },
+    { keys: ['norge', 'narvik', 'atlantkusten'], icons: ['🇳🇴', '⛰️'] },
+    { keys: ['danmark', 'kopenhamn'], icons: ['🇩🇰', '⛵'] },
+    { keys: ['indien', 'delhi'], icons: ['🇮🇳', '🪷'] },
+    { keys: ['pakistan', 'lahore'], icons: ['🇵🇰', '🌙'] },
+    { keys: ['kina', 'peking'], icons: ['🇨🇳', '🐉'] },
+    { keys: ['japan', 'tokyo'], icons: ['🇯🇵', '🗻'] },
+    { keys: ['italien', 'rom'], icons: ['🇮🇹', '🏟️'] },
+    { keys: ['grekland', 'grekerna', 'kreta'], icons: ['🇬🇷', '🏺'] },
+    { keys: ['spanien', 'guernica'], icons: ['🇪🇸', '🏛️'] },
+    { keys: ['osterrike', 'wien'], icons: ['🇦🇹', '🎼'] },
+    { keys: ['egypten', 'kairo'], icons: ['🇪🇬', '🏜️'] },
+    { keys: ['peru', 'caral', 'inka'], icons: ['🇵🇪', '🦙'] },
+    { keys: ['ghana'], icons: ['🇬🇭', '🌍'] },
+    { keys: ['europa', 'eu'], icons: ['🇪🇺', '🗺️'] },
+    { keys: ['kommunism', 'socialism'], icons: ['🚩', '⚒️'] }
   ];
+
   const candidates = [
     normalizeForMatchServer(kw || ''),
     normalizeForMatchServer(factText || ''),
-    normalizeForMatchServer(title || '')
+    normalizeForMatchServer(title || ''),
+    normalizeForMatchServer(era || '')
   ];
+
+  const ruleMatchesText = (text, k) => {
+    if (k.includes(' ')) return text.includes(k);
+    if (k.length <= 5) {
+      const rx = new RegExp(`(?:^|[^a-z0-9])${k}(?:en|et|ar|er|or|na|ns|s)?(?:$|[^a-z0-9])`);
+      return rx.test(text);
+    }
+    return text.includes(k);
+  };
+
+  const orderedMatches = [];
+  const seenMatched = new Set();
   for (const text of candidates) {
     if (!text) continue;
     for (const r of rules) {
-      if (r.keys.some(k => text.includes(k))) return { icon: r.icon };
+      if (r.keys.some(k => ruleMatchesText(text, k))) {
+        for (const ic of r.icons) {
+          if (!RESERVED_UI_ICONS_SERVER.has(ic) && !seenMatched.has(ic)) {
+            seenMatched.add(ic);
+            orderedMatches.push({ icon: ic });
+          }
+        }
+      }
     }
   }
+
+  const addEraMatch = (icon) => {
+    if (!RESERVED_UI_ICONS_SERVER.has(icon) && !seenMatched.has(icon)) {
+      seenMatched.add(icon);
+      orderedMatches.push({ icon });
+    }
+  };
   const eraNorm = normalizeForMatchServer(era);
-  if (eraNorm.includes('flod')) return { icon: '🌾' };
-  if (eraNorm.includes('antik')) return { icon: '🏛️' };
-  if (eraNorm.includes('medeltid')) return { icon: '🏰' };
-  if (eraNorm.includes('renassans')) return { icon: '🔭' };
-  if (eraNorm.includes('revolution')) return { icon: '🔥' };
-  if (eraNorm.includes('industr')) return { icon: '⚙️' };
-  if (eraNorm.includes('imperial')) return { icon: '🌍' };
-  if (eraNorm.includes('varldskrig')) return { icon: '🛡️' };
-  if (eraNorm.includes('kalla')) return { icon: '🚀' };
-  if (eraNorm.includes('nutid')) return { icon: '🌱' };
-  return { icon: '🧭' };
+  if (eraNorm.includes('flod') || eraNorm.includes('neolit')) {
+    addEraMatch('🌊'); addEraMatch('🌾'); addEraMatch('🏘️'); addEraMatch('🪨');
+  } else if (eraNorm.includes('antik') || eraNorm.includes('brons')) {
+    addEraMatch('🏛️'); addEraMatch('🏺'); addEraMatch('📜'); addEraMatch('🏯');
+  } else if (eraNorm.includes('medeltid')) {
+    addEraMatch('🏰'); addEraMatch('⚔️'); addEraMatch('⛪'); addEraMatch('🐎');
+  } else if (eraNorm.includes('renassans')) {
+    addEraMatch('🎨'); addEraMatch('🔭'); addEraMatch('⛵'); addEraMatch('🖨️');
+  } else if (eraNorm.includes('revolution')) {
+    addEraMatch('🔥'); addEraMatch('📜'); addEraMatch('🗽'); addEraMatch('⚖️');
+  } else if (eraNorm.includes('industr')) {
+    addEraMatch('⚙️'); addEraMatch('🏭'); addEraMatch('🔩'); addEraMatch('🛢️'); addEraMatch('🚂'); addEraMatch('💡');
+  } else if (eraNorm.includes('imperial')) {
+    addEraMatch('🌍'); addEraMatch('⛵'); addEraMatch('⚓'); addEraMatch('⛓️');
+  } else if (eraNorm.includes('varldskrig')) {
+    addEraMatch('🛡️'); addEraMatch('⚔️'); addEraMatch('✈️'); addEraMatch('🕊️');
+  } else if (eraNorm.includes('kalla')) {
+    addEraMatch('🚀'); addEraMatch('🧱'); addEraMatch('☢️'); addEraMatch('🤝');
+  } else if (eraNorm.includes('nutid')) {
+    addEraMatch('💻'); addEraMatch('🌱'); addEraMatch('🌡️'); addEraMatch('🌐');
+  }
+
+  if (usedIcons instanceof Set) {
+    let chosen = orderedMatches.find(m => !usedIcons.has(m.icon)) || null;
+    if (!chosen) {
+      const seedStr = `${normalizeForMatchServer(kw)}|${normalizeForMatchServer(factText).slice(0, 40)}`;
+      let hash = 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        hash = ((hash * 31) + seedStr.charCodeAt(i)) >>> 0;
+      }
+      for (let off = 0; off < FALLBACK_FACT_POOL_SERVER.length; off++) {
+        const cand = FALLBACK_FACT_POOL_SERVER[(hash + off) % FALLBACK_FACT_POOL_SERVER.length];
+        if (!RESERVED_UI_ICONS_SERVER.has(cand) && !usedIcons.has(cand)) {
+          chosen = { icon: cand };
+          break;
+        }
+      }
+    }
+    if (!chosen) chosen = orderedMatches[0] || { icon: '🏺' };
+    usedIcons.add(chosen.icon);
+    return chosen;
+  }
+
+  return orderedMatches[0] || { icon: '🏺' };
 }
 
 function extractServerKeywordExplanation(item, kw) {
@@ -351,11 +498,21 @@ function extractServerKeywordExplanation(item, kw) {
   return item?.facit || item?.bg || '';
 }
 
-function buildServerKeywordNotes(item, list) {
+function buildServerKeywordNotes(item, list, usedIcons = null, assignedByKey = null) {
   if (!item || !Array.isArray(list) || list.length === 0) return [];
+  const localUsed = usedIcons instanceof Set ? usedIcons : new Set(RESERVED_UI_ICONS_SERVER);
   return list.map(kw => {
     const explanation = extractServerKeywordExplanation(item, kw);
-    const vis = getKeywordVisualMetaServer(kw, explanation, item.era || '', item.title || '');
+    const normKw = normalizeForMatchServer(kw);
+    const key = `${Number(item.id) || 0}::${normKw}`;
+    const preAssigned = assignedByKey && (assignedByKey.get(key) || assignedByKey.get(`kw::${normKw}`));
+    let vis;
+    if (preAssigned && !localUsed.has(preAssigned.icon)) {
+      vis = preAssigned;
+      localUsed.add(vis.icon);
+    } else {
+      vis = getKeywordVisualMetaServer(kw, explanation, item.era || '', item.title || '', localUsed);
+    }
     return {
       keyword: kw,
       label: formatKeywordLabelServer(kw),
@@ -367,6 +524,26 @@ function buildServerKeywordNotes(item, list) {
       explanation
     };
   });
+}
+
+function assignUniqueServerSymbols(knownList = [], missingList = []) {
+  const globalUsed = new Set(RESERVED_UI_ICONS_SERVER);
+  const assignedByKey = new Map();
+  const assignItem = (k) => {
+    if (!k) return;
+    const vis = getKeywordVisualMetaServer(k.keyword || k.label, k.explanation || '', k.era || '', k.title || '', globalUsed);
+    k.icon = vis.icon;
+    const normKw = normalizeForMatchServer(k.keyword || k.label);
+    const key = `${Number(k.cityId) || 0}::${normKw}`;
+    assignedByKey.set(key, vis);
+    if (normKw && !assignedByKey.has(`kw::${normKw}`)) {
+      assignedByKey.set(`kw::${normKw}`, vis);
+    }
+  };
+  (knownList || []).slice(0, 12).forEach(assignItem);
+  (missingList || []).forEach(assignItem);
+  (knownList || []).slice(12).forEach(assignItem);
+  return { globalUsed, assignedByKey };
 }
 
 function buildServerEmailContent(session) {
@@ -405,12 +582,14 @@ function buildServerEmailContent(session) {
     }
   }
 
+  const { assignedByKey } = assignUniqueServerSymbols(knownDetails, keywordDetails);
+
   const textLines = [
-    'Revolutionsresan – Resultat, symboler, nyckelord och studietips',
+    'Historiespelet – Resultat, symboler, nyckelord och studietips',
     '',
     `Elevkod: ${participantLabel}`,
     `Kopia till lärare: ${TEACHER_EMAIL}`,
-    `Tid i passet: ${session.usedMin || '60:00'} / 60:00`,
+    `Tid i passet: ${session.usedMin || '00:00'}`,
     `Resultat: ${entries.length} besvarade frågor (${session.solvedCount} helt avklarade)`,
     `Skickad: ${dateStr}`,
     '',
@@ -425,16 +604,14 @@ function buildServerEmailContent(session) {
   if (knownDetails.length > 0) {
     textLines.push('✅ Detta kan du redan:', '');
     for (const k of knownDetails.slice(0, 12)) {
-      const vis = getKeywordVisualMetaServer(k.keyword || k.label, k.explanation || '', k.era || '', k.title || '');
-      textLines.push(`${vis.icon} ${k.label || formatKeywordLabelServer(k.keyword)}`);
+      textLines.push(`${k.icon} ${k.label || formatKeywordLabelServer(k.keyword)}`);
     }
     textLines.push('');
   }
   if (keywordDetails.length > 0) {
     textLines.push('🎯 Detta behöver du befästa:', '');
     for (const k of keywordDetails) {
-      const vis = getKeywordVisualMetaServer(k.keyword || k.label, k.explanation || '', k.era || '', k.title || '');
-      textLines.push(`${vis.icon} ${k.label || formatKeywordLabelServer(k.keyword)} (Fråga #${k.cityId}, ${k.city}):`);
+      textLines.push(`${k.icon} ${k.label || formatKeywordLabelServer(k.keyword)} (Fråga #${k.cityId}, ${k.city}):`);
       textLines.push(`  ${k.explanation}`);
       textLines.push('');
     }
@@ -464,11 +641,12 @@ function buildServerEmailContent(session) {
   textLines.push('', '2. Dina besvarade frågor, facit och nyckelord', '');
 
   if (entries.length === 0) {
-    textLines.push('Inga svar hann skickas in under de 60 minuterna.');
+    textLines.push('Inga svar har skickats in ännu.');
   } else {
     entries.forEach((item, idx) => {
-      const knownNotes = buildServerKeywordNotes(item, item.foundKeywords || []);
-      const kwNotes = buildServerKeywordNotes(item, item.missingKeywords || []);
+      const cardUsed = new Set(RESERVED_UI_ICONS_SERVER);
+      const knownNotes = buildServerKeywordNotes(item, item.foundKeywords || [], cardUsed, assignedByKey);
+      const kwNotes = buildServerKeywordNotes(item, item.missingKeywords || [], cardUsed, assignedByKey);
       textLines.push(`${idx + 1}. Fråga #${item.id}: ${item.city} (${item.country}) – ${item.title}`);
       textLines.push(`Epok: ${item.era} (${item.year})`);
       textLines.push(`Status: ${item.solved ? 'Avklarad' : 'Behöver kompletteras'} (${item.foundCount}/${item.totalKeywords} nyckelbegrepp)`);
@@ -503,8 +681,7 @@ function buildServerEmailContent(session) {
          <div style="font-size:16px;font-weight:700;color:#166534;margin-bottom:10px;">✅ Detta kan du redan</div>
          <div style="display:flex;flex-wrap:wrap;gap:8px;">
            ${knownDetails.slice(0, 12).map(k => {
-             const vis = getKeywordVisualMetaServer(k.keyword || k.label, k.explanation || '', k.era || '', k.title || '');
-             return `<span style="display:inline-block;padding:7px 12px;background:#fdfbf7;border:1px solid #86efac;border-radius:10px;font-size:15px;font-weight:700;color:#166534;">${vis.icon} ${escapeHtml(k.label || formatKeywordLabelServer(k.keyword))}</span>`;
+             return `<span style="display:inline-block;padding:7px 12px;background:#fdfbf7;border:1px solid #86efac;border-radius:10px;font-size:15px;font-weight:700;color:#166534;">${k.icon} ${escapeHtml(k.label || formatKeywordLabelServer(k.keyword))}</span>`;
            }).join('')}
          </div>
        </div>`
@@ -514,10 +691,9 @@ function buildServerEmailContent(session) {
     ? `<div style="margin:16px 0;padding:16px 18px;background:#fff7ed;border:2px solid #fdba74;border-radius:12px;">
          <div style="font-size:16px;font-weight:700;color:#9a3412;margin-bottom:10px;">🎯 Detta behöver du befästa</div>
          ${keywordDetails.map(k => {
-           const vis = getKeywordVisualMetaServer(k.keyword || k.label, k.explanation || '', k.era || '', k.title || '');
            return `
              <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;padding:12px 14px;background:#fdfbf7;border-left:5px solid #ea580c;border-radius:8px;">
-               <div style="width:42px;height:42px;flex-shrink:0;border-radius:10px;background:#ffedd5;border:2px solid #ea580c;text-align:center;line-height:38px;font-size:22px;">${vis.icon}</div>
+               <div style="width:42px;height:42px;flex-shrink:0;border-radius:10px;background:#ffedd5;border:2px solid #ea580c;text-align:center;line-height:38px;font-size:22px;">${k.icon}</div>
                <div style="flex:1;">
                  <div style="font-size:16px;font-weight:700;color:#7c2d12;margin-bottom:4px;">${escapeHtml(k.label || formatKeywordLabelServer(k.keyword))} <span style="font-size:14px;font-weight:400;color:#64748b;">(Fråga #${k.cityId} ${escapeHtml(k.city)})</span></div>
                  <div style="font-size:15px;line-height:1.75;color:#1e293b;">${escapeHtml(k.explanation)}</div>
@@ -545,10 +721,11 @@ function buildServerEmailContent(session) {
     : '';
 
   const cardsHtml = entries.length === 0
-    ? `<div style="padding:18px;border:1px solid #cbd5e1;border-radius:12px;background:#fdfbf7;color:#1e293b;font-size:16px;line-height:1.75;">Inga svar hann skickas in under de 60 minuterna.</div>`
+    ? `<div style="padding:18px;border:1px solid #cbd5e1;border-radius:12px;background:#fdfbf7;color:#1e293b;font-size:16px;line-height:1.75;">Inga svar har skickats in ännu.</div>`
     : entries.map((item, idx) => {
-        const knownNotes = buildServerKeywordNotes(item, item.foundKeywords || []);
-        const kwNotes = buildServerKeywordNotes(item, item.missingKeywords || []);
+        const cardUsed = new Set(RESERVED_UI_ICONS_SERVER);
+        const knownNotes = buildServerKeywordNotes(item, item.foundKeywords || [], cardUsed, assignedByKey);
+        const kwNotes = buildServerKeywordNotes(item, item.missingKeywords || [], cardUsed, assignedByKey);
         return `
       <div style="margin-bottom:24px;padding:20px;border:1px solid #d6d3d1;border-radius:14px;background:#fdfbf7;">
         <div style="font-weight:700;font-size:18px;line-height:1.5;color:#0f172a;margin-bottom:6px;">
@@ -602,11 +779,11 @@ function buildServerEmailContent(session) {
   const html = `
     <div style="font-family:${fontStack};max-width:760px;margin:0 auto;padding:20px;background:#f5f2eb;color:#1e293b;letter-spacing:0.02em;word-spacing:0.06em;">
       <div style="background:#1e293b;color:#fdfbf7;padding:20px 22px;border-radius:14px;margin-bottom:18px;border-bottom:4px solid #f59e0b;">
-        <h2 style="margin:0 0 8px 0;color:#fde68a;font-size:21px;line-height:1.4;">🧭 Revolutionsresan – Dina svar, symboler &amp; studietips</h2>
+        <h2 style="margin:0 0 8px 0;color:#fde68a;font-size:21px;line-height:1.4;">🧭 Historiespelet – Dina svar, symboler &amp; studietips</h2>
         <div style="font-size:15px;color:#e2e8f0;line-height:1.75;">
           <strong>Elevkod:</strong> ${escapeHtml(participantLabel)}<br>
           <strong>Kopia till lärare:</strong> ${escapeHtml(TEACHER_EMAIL)}<br>
-          <strong>Tid i passet:</strong> ${escapeHtml(session.usedMin || '60:00')} / 60:00<br>
+          <strong>Tid i passet:</strong> ${escapeHtml(session.usedMin || '00:00')}<br>
           <strong>Resultat:</strong> ${entries.length} besvarade frågor • ${session.solvedCount} helt avklarade<br>
           <strong>Skickad:</strong> ${escapeHtml(dateStr)}
         </div>
@@ -626,7 +803,7 @@ function buildServerEmailContent(session) {
     </div>
   `;
 
-  const subject = `Revolutionsresan – Resultat & studietips (${entries.length} frågor) – ${session.email}`;
+  const subject = `Historiespelet – Resultat & studietips (${entries.length} frågor) – ${session.email}`;
   return { subject, text: textLines.join('\n'), html };
 }
 

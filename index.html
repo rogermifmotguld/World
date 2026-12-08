@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="referrer" content="no-referrer-when-downgrade">
-    <title>Revolutionsresan – Historisk Världskarta (300 städer)</title>
+    <title>Historiespelet</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -75,16 +75,6 @@
             color: #fbbf24;
             letter-spacing: 0.03em;
             white-space: nowrap;
-        }
-
-        .version-badge {
-            font-size: 0.7rem;
-            font-weight: 700;
-            padding: 2px 7px;
-            border-radius: 999px;
-            background: rgba(251, 191, 36, 0.16);
-            border: 1px solid rgba(251, 191, 36, 0.4);
-            color: #fde68a;
         }
 
         .stats-group {
@@ -470,10 +460,6 @@
 
             .brand-title {
                 font-size: 0.84rem;
-            }
-
-            .version-badge {
-                display: none;
             }
 
             .stats-group {
@@ -2952,24 +2938,6 @@
             opacity: 8%;
         }
 
-        #session-timer-pill.timer-warning {
-            border-color: rgba(245, 158, 11, 0.75);
-            background: rgba(120, 53, 15, 0.55);
-        }
-
-        #session-timer-pill.timer-warning strong {
-            color: #fde047;
-        }
-
-        #session-timer-pill.timer-expired {
-            border-color: rgba(248, 113, 113, 0.85);
-            background: rgba(127, 29, 29, 0.68);
-        }
-
-        #session-timer-pill.timer-expired strong {
-            color: #fecaca;
-        }
-
         #summary-send-modal {
             z-index: 95;
         }
@@ -3328,12 +3296,10 @@
     <header id="top-hud">
         <div class="hud-row-main">
             <div class="brand-group">
-                <span class="brand-title">🧭 REVOLUTIONS- & HISTORIESPELET</span>
-                <span class="version-badge">v9.6 • 300 städer + GitHub Pages</span>
+                <span class="brand-title">🧭 HISTORIESPELET</span>
             </div>
             <div class="stats-group">
                 <button type="button" class="hud-btn" id="user-email-pill" title="Klicka för att välja eller byta anonym elevkod (t.ex. 8A-14)">🏷️ Elevkod: <strong id="user-email-text">Elev</strong></button>
-                <div class="stat-pill" id="session-timer-pill" title="Återstående tid av 60-minutersrundan">⏱️ <strong id="session-timer-text">60:00</strong></div>
                 <div class="stat-pill">🏛️ Klarade: <strong id="solved-count">0</strong> / 300</div>
                 <div class="stat-pill">🪙 Mynt: <strong id="coin-count">100</strong></div>
                 <div class="stat-pill" id="transport-pill">🚶 Till fots</div>
@@ -3574,7 +3540,7 @@
             <div class="summary-meta-grid">
                 <div class="summary-stat-card">Besvarade frågor<strong id="summary-stat-answered">0 st</strong></div>
                 <div class="summary-stat-card">Helt avklarade städer<strong id="summary-stat-solved">0 st</strong></div>
-                <div class="summary-stat-card">Tid i sessionen<strong id="summary-stat-time">00:00 / 60:00</strong></div>
+                <div class="summary-stat-card">Tid i sessionen<strong id="summary-stat-time">00:00</strong></div>
             </div>
 
             <div class="summary-status-banner" id="summary-send-status"></div>
@@ -23662,27 +23628,7 @@
         }
 
         function updateTimerDisplay() {
-            const pill = document.getElementById('session-timer-pill');
-            const textEl = document.getElementById('session-timer-text');
-            if (!pill || !textEl) return;
-
-            if (!currentUserEmail) {
-                pill.classList.remove('timer-warning', 'timer-expired');
-                textEl.textContent = '60:00';
-                return;
-            }
-
-            const { remaining, expired } = getSessionTiming();
-            pill.classList.remove('timer-warning', 'timer-expired');
-            if (expired) {
-                pill.classList.add('timer-expired');
-                textEl.textContent = state.summarySentAt ? (state.summaryEmailSent ? '00:00 • Skickad' : '00:00 • Sparad') : '00:00 • Tid ute';
-            } else {
-                if (remaining <= 5 * 60 * 1000) {
-                    pill.classList.add('timer-warning');
-                }
-                textEl.textContent = formatMinSec(remaining);
-            }
+            // Klockan borttagen från HUD
         }
 
         function stopSessionCountdown() {
@@ -23740,55 +23686,273 @@
             return s.charAt(0).toUpperCase() + s.slice(1);
         }
 
-        function getKeywordVisualMeta(kw, factText = '', era = '', title = '') {
+        const RESERVED_UI_ICONS = new Set(['✅', '🎯', '📖', '✨', '🧭', '❓', '✍️', '📝']);
+        const FALLBACK_FACT_POOL = [
+            '🏺', '🗝️', '🔔', '📯', '🕯️', '⌛', '🕰️', '🪶', '🗞️', '🪧',
+            '🧱', '🚧', '⚓', '🛤️', '🛫', '📦', '🔨', '🔧', '⚒️', '🔩',
+            '🧲', '🛢️', '🔋', '🏯', '🕌', '⛩️', '🕍', '🪙', '🏦', '📉',
+            '🗳️', '🤝', '🚩', '🎗️', '🧳', '🏮', '🏗️', '🪵', '🪜', '🗽'
+        ];
+
+        function getKeywordVisualMeta(kw, factText = '', era = '', title = '', usedIcons = null) {
             const rules = [
-                { keys: ['jarnvag', 'tag', 'lokomotiv', 'lok', 'rals'], theme: 'rail', icon: '🚂' },
-                { keys: ['elektricitet', 'glodlampa', 'kraftverk', 'glodtrad'], theme: 'electric', icon: '💡' },
-                { keys: ['anga', 'angmaskin', 'fabrik', 'maskin', 'industri', 'spinna', 'kolgruv', 'gruva', 'jarnverk', 'massproduktion', 'lopande band', 'kol'], theme: 'steam', icon: '⚙️' },
-                { keys: ['angbat', 'skepp', 'karavell', 'kompass', 'handel', 'sidenvag', 'kanal', 'sjofart', 'sjovag', 'expedition', 'upptacktsres'], theme: 'trade', icon: '⛵' },
-                { keys: ['flod', 'nilen', 'eufrat', 'tigris', 'jordbruk', 'skord', 'konstbevattning', 'bevattning', 'plog', 'bonder', 'spannmal', 'svalt', 'feodal', 'skiftes', 'gods', 'odling'], theme: 'agriculture', icon: '🌾' },
-                { keys: ['skrift', 'kilskrift', 'hieroglyf', 'boktryck', 'gutenberg', 'alfabet', 'papper', 'bibliotek', 'tidning', 'encyklopedi', 'skola', 'utbildning', 'pamflett', 'bocker', 'tryckpress'], theme: 'writing', icon: '📜' },
-                { keys: ['demokrati', 'rostratt', 'parlament', 'riksdag', 'folkstyre', 'athen', 'senat', 'republik', 'konstitution', 'grundlag', 'folkforsamling', 'val'], theme: 'democracy', icon: '🏛️' },
-                { keys: ['lag', 'hammurabi', 'rattsakerhet', 'domstol', 'rattvisa', 'skatt', 'tredje standet', 'stander', 'privileg', 'likhet', 'magna carta', 'maktdelning', 'straff'], theme: 'law', icon: '⚖️' },
-                { keys: ['rattighet', 'frihet', 'yttrandefrihet', 'religionsfrihet', 'slaveri', 'abolition', 'kvinno', 'jamstalldhet', 'fackforening', 'strejk', 'medborgar'], theme: 'rights', icon: '🗽' },
-                { keys: ['revolution', 'bastilj', 'giljotin', 'skrackvald', 'uppror', 'barrikad', 'bolsjevik', 'omvalvning', 'robespierre'], theme: 'revolution', icon: '🔥' },
-                { keys: ['kung', 'monark', 'kejsare', 'tsar', 'farao', 'envalde', 'absolut', 'krona', 'adel', 'dynasti', 'shogun', 'hov'], theme: 'monarchy', icon: '👑' },
-                { keys: ['krig', 'slag', 'arme', 'vapen', 'invasion', 'skyttegrav', 'stridsvagn', 'atombomb', 'napoleon', 'forintelsen', 'front', 'd-dagen', 'militar'], theme: 'war', icon: '🛡️' },
-                { keys: ['fred', 'avtal', 'versailles', 'nationernas forbund', 'wienkongress', 'diplomati', 'nedrustning', 'samarbete', 'fn', 'eu'], theme: 'peace', icon: '🕊️' },
-                { keys: ['vaccin', 'penicillin', 'medicin', 'pest', 'sjukdom', 'hygien', 'lakare', 'smitta', 'digerdoden'], theme: 'health', icon: '🩺' },
-                { keys: ['vetenskap', 'upplysning', 'astronomi', 'teleskop', 'newton', 'galilei', 'darwin', 'evolution', 'forskning', 'fornuft', 'upptackt'], theme: 'science', icon: '🔭' },
-                { keys: ['religion', 'kyrka', 'pave', 'reformation', 'luther', 'korstag', 'kloster', 'islam', 'kristendom', 'buddhism', 'tempel', 'gud'], theme: 'religion', icon: '⛪' },
-                { keys: ['koloni', 'imperialism', 'imperium', 'slavhandel', 'triangelhandel', 'avkolonisering', 'mandela', 'gandhi', 'apartheid', 'rasism', 'sjalvstandig'], theme: 'empire', icon: '🌍' },
-                { keys: ['kalla kriget', 'jarnrid', 'nato', 'warszawa', 'berlinmuren', 'rymd', 'satellit', 'manlandning', 'kuba', 'kommunism', 'kapitalism', 'marshall', 'karvapen'], theme: 'coldwar', icon: '🚀' },
-                { keys: ['ekonomi', 'pengar', 'mynt', 'bank', 'bors', 'depression', 'inflation', 'valuta', 'globalisering', 'kapital', 'marknad', 'tull', 'merkantilism', 'arbetsloshet'], theme: 'economy', icon: '💰' },
-                { keys: ['stad', 'urbanisering', 'slum', 'befolkning', 'migration', 'utvandring', 'akvedukt', 'pyramid', 'arkitektur', 'bostad'], theme: 'urban', icon: '🏙️' },
-                { keys: ['klimat', 'miljo', 'utslapp', 'fornybar', 'hallbar', 'dator', 'internet', 'digital', 'ai'], theme: 'climate', icon: '🌱' }
+                // Förhistoria & arkeologi
+                { keys: ['fossil', 'formannisk', 'homo sapiens', 'ursprung', 'ostafrika', 'afrika'], icons: ['🦴', '🧬'], theme: 'origin' },
+                { keys: ['grottmaln', 'istid', 'bison', 'jaktmagi', 'jagare och samlare', 'jakt', 'bytesdjur'], icons: ['🦣', '🏹'], theme: 'hunt' },
+                { keys: ['stenverktyg', 'stenpelare', 'stenblock', 'megalit', 'stonehenge', 'flinta'], icons: ['🪨', '🗿'], theme: 'stone' },
+                { keys: ['tempel', 'zikkurat', 'salomos tempel', 'kloster', 'helgedom'], icons: ['⛩️', '🛕'], theme: 'temple' },
+
+                // Skrift, böcker, medier, utbildning & konst
+                { keys: ['kilskrift', 'lertavl', 'sumer'], icons: ['🪧', '🏺'], theme: 'cuneiform' },
+                { keys: ['hieroglyf', 'papyrus', 'skrivtecken', 'orakelben'], icons: ['🪶', '🖋️'], theme: 'script' },
+                { keys: ['alfabet', 'bokstaver', 'linear b'], icons: ['🔡', '🔤'], theme: 'alphabet' },
+                { keys: ['boktryck', 'gutenberg', 'tryckpress'], icons: ['🖨️', '📚'], theme: 'print' },
+                { keys: ['tidning', 'pamflett', 'glasnost', 'pressfrihet', 'propaganda', 'censur'], icons: ['🗞️', '📢'], theme: 'press' },
+                { keys: ['bibliotek', 'encyklopedi', 'skola', 'utbildning', 'universitet', 'akademi', 'bocker'], icons: ['🎓', '📓'], theme: 'education' },
+                { keys: ['konst', 'hallristning', 'skulptur', 'malning', 'vaggmalning', 'kolossalhuvud', 'renassans', 'mona lisa'], icons: ['🎨', '🖼️'], theme: 'art' },
+                { keys: ['teater', 'drama', 'musik', 'opera', 'bollspel', 'olympisk'], icons: ['🎭', '🏆'], theme: 'culture' },
+                { keys: ['konstitution', 'grundlag', 'forfattning', 'magna carta', 'deklaration', 'dokument', 'tio guds bud'], icons: ['📜', '📋'], theme: 'charter' },
+
+                // Floder, jordbruk & tid
+                { keys: ['nilen', 'eufrat', 'tigris', 'flod', 'oversvamning', 'gula floden', 'indus', 'bevattning', 'konstbevattning', 'akvedukt'], icons: ['🌊', '💧'], theme: 'river' },
+                { keys: ['jordbruk', 'skord', 'spannmal', 'plog', 'odling', 'bonder', 'slam', 'skiftes', 'feodal', 'gods'], icons: ['🌾', '🚜'], theme: 'agriculture' },
+                { keys: ['svalt', 'hungersnod', 'torka', 'matbrist', 'potatis', 'ranson'], icons: ['🥣', '🍞'], theme: 'famine' },
+                { keys: ['boskap', 'hast', 'oxe', 'jordbruksdjur'], icons: ['🐂', '🐎'], theme: 'livestock' },
+                { keys: ['fiskebat', 'fiskare', 'fisk', 'bomull och fisk'], icons: ['🐟', '🐡'], theme: 'fish' },
+                { keys: ['kalender', 'tidrakning', 'tidsrakning', 'arstid', 'solstand', 'solkult'], icons: ['⏳', '☀️'], theme: 'calendar' },
+
+                // Städer, byggnader & gränser
+                { keys: ['pyramid', 'cheops', 'sfinx', 'giza'], icons: ['🏜️', '🐪'], theme: 'pyramid' },
+                { keys: ['stadsplanering', 'stadsstat', 'bofast', 'tegel', 'byar'], icons: ['🏘️', '🧱'], theme: 'settlement' },
+                { keys: ['urbanisering', 'storstad', 'slum', 'bostad', 'skyskrap'], icons: ['🏙️', '🏗️'], theme: 'urban' },
+                { keys: ['avlopp', 'vattenledning', 'hygien', 'sanitet', 'badhus'], icons: ['🚰', '🧼'], theme: 'hygiene' },
+                { keys: ['stenmur', 'berlinmur', 'jarnrid', 'blockad', 'grans', 'kinesiska muren'], icons: ['🧱', '🚧'], theme: 'wall' },
+                { keys: ['palats', 'knossos', 'versailles', 'hov', 'borgar', 'fastning'], icons: ['🏰', '🏯'], theme: 'palace' },
+
+                // Transport, handel & sjöfart
+                { keys: ['jarnvag', 'tag', 'lokomotiv', 'lok', 'permittenttrafik', 'rals'], icons: ['🚂', '🛤️'], theme: 'rail' },
+                { keys: ['luftbron', 'flygplan', 'luftwaffe', 'flyg', 'terrorbombning'], icons: ['✈️', '🛫'], theme: 'aviation' },
+                { keys: ['fornodenheter', 'ransoner', 'leverans', 'marshall', 'bistand'], icons: ['📦', '🚚'], theme: 'supply' },
+                { keys: ['skepp', 'flotta', 'handelsflotta', 'krigsfartyg', 'ubat', 'trirem'], icons: ['🚢', '⚓'], theme: 'ship' },
+                { keys: ['karavell', 'sjofolk', 'upptacktsres', 'expedition', 'sjovag', 'columbus', 'vasco da gama'], icons: ['⛵', '🌊'], theme: 'voyage' },
+                { keys: ['rodd', 'oresund', 'raddningsaktion', 'bat'], icons: ['🚣', '🛟'], theme: 'rescueboat' },
+                { keys: ['kompass', 'navigering', 'karta', 'geografi'], icons: ['🗺️', '🌐'], theme: 'map' },
+                { keys: ['sidenvag', 'fjarrhandel', 'barnsten', 'purpur', 'kryddor', 'byteshandel', 'karavan'], icons: ['🐪', '🧂'], theme: 'silkroad' },
+                { keys: ['handel', 'kanal', 'suez', 'panama', 'narvik', 'hamn', 'sjofart', 'export'], icons: ['⚓', '🚢'], theme: 'port' },
+
+                // Teknik, metaller, energi & rymden
+                { keys: ['brons', 'bronsalder', 'bronsgjutning'], icons: ['🏺', '🥉'], theme: 'bronze' },
+                { keys: ['koks', 'stenkol', 'trakol', 'kolgruv', 'gruva', 'mineral'], icons: ['⛏️', '🛢️', '🪨'], theme: 'coal' },
+                { keys: ['jarnmalm', 'jarnframstallning', 'jarn', 'masugn', 'smide', 'stal'], icons: ['🔩', '⚒️', '🧲'], theme: 'iron' },
+                { keys: ['angmaskin', 'anga', 'james watt', 'maskin', 'kraft'], icons: ['⚙️', '🔧'], theme: 'steam' },
+                { keys: ['fabrik', 'industri', 'massproduktion', 'lopande band', 'spinna', 'textil', 'vavstol'], icons: ['🏭', '🏗️', '🧵'], theme: 'factory' },
+                { keys: ['elektricitet', 'glodlampa', 'kraftverk', 'edison', 'glodtrad'], icons: ['💡', '⚡'], theme: 'electric' },
+                { keys: ['telegraf', 'telefon', 'radio', 'kommunikation', 'television', 'media'], icons: ['📡', '📻'], theme: 'telecom' },
+                { keys: ['dator', 'internet', 'digital', 'mikrochip', 'ai', 'teknik'], icons: ['💻', '🔋'], theme: 'digital' },
+                { keys: ['rymd', 'satellit', 'manlandning', 'apollo', 'sputnik', 'raket'], icons: ['🚀', '🛰️'], theme: 'space' },
+
+                // Juridik, demokrati, fred, ekonomi & rättigheter
+                { keys: ['hammurabi', 'raslagar', 'nurnberg', 'lag', 'rattsakerhet', 'domstol', 'rattvisa', 'brott mot manskligheten', 'krigsforbryt', 'lyda order', 'folkratt'], icons: ['⚖️', '🔨'], theme: 'law' },
+                { keys: ['demokrati', 'athen', 'folkstyre', 'senat', 'republik', 'parlament', 'riksdag', 'samlingsregering', 'stadsstat'], icons: ['🏛️', '🗣️'], theme: 'democracy' },
+                { keys: ['rostratt', 'val', 'omrostning', 'folkomrostning'], icons: ['🗳️', '🪧'], theme: 'vote' },
+                { keys: ['fred', 'avtal', 'versailles', 'nationernas forbund', 'fn', 'diplomati', 'nedrustning', 'fredsbevarande', 'fredsorganisation', 'veto', 'sakerhetsradet'], icons: ['🕊️', '🏳️'], theme: 'peace' },
+                { keys: ['samarbete', 'organisering', 'allians', 'nato', 'warszawapakten', 'eu', 'neutralitet'], icons: ['🤝', '🖇️'], theme: 'alliance' },
+                { keys: ['skatt', 'handel och skatter', 'tull', 'mynt', 'skatteborda', 'merkantilism', 'tredje standet', 'privileg'], icons: ['🪙', '🧾'], theme: 'tax' },
+                { keys: ['ekonomi', 'bank', 'pengar', 'kapital', 'kapitalism', 'globalisering', 'marknad', 'perestrojka'], icons: ['💰', '🏦'], theme: 'economy' },
+                { keys: ['bors', 'depression', 'krasch', 'kollaps', 'inflation', 'arbetsloshet'], icons: ['📉', '💸'], theme: 'crisis' },
+                { keys: ['farao', 'kung', 'kejsare', 'tsar', 'monark', 'envalde', 'dynasti', 'krona', 'adel', 'shogun', 'shangdynastin'], icons: ['👑', '⚜️'], theme: 'monarchy' },
+                { keys: ['diktator', 'hitler', 'stalin', 'mussolini', 'franco', 'nazist', 'fascism', 'fullmaktslagen', 'sa-man'], icons: ['🪖', '🚫'], theme: 'dictator' },
+                { keys: ['revolution', 'bastilj', 'giljotin', 'skrackvald', 'uppror', 'riksdagshusbrand', 'bolsjevik', 'robespierre', 'pogrom'], icons: ['🔥', '💥'], theme: 'revolution' },
+                { keys: ['solidaritet', 'fackforening', 'strejk', 'barrikad', 'arbetare', 'arbete'], icons: ['✊', '🛠️'], theme: 'labor' },
+                { keys: ['frihet', 'manskliga rattigheter', 'yttrandefrihet', 'medborgarratt', 'rosa parks', 'martin luther king', 'lika varde', 'medborgarskap', 'oppenhet'], icons: ['🗽', '🗝️'], theme: 'rights' },
+                { keys: ['kvinno', 'jamstalldhet', 'eleanor roosevelt', 'suffragett', 'aktenskap'], icons: ['♀️', '🎗️'], theme: 'equality' },
+                { keys: ['slaveri', 'slavhandel', 'triangelhandel', 'tvangsarbete', 'koncentrationslager', 'forintelselager', 'utrotning', 'forföljelse', 'forfoljelse', 'forintelsen'], icons: ['⛓️', '🚨'], theme: 'oppression' },
+                { keys: ['avkolonisering', 'sjalvstandig', 'imperium', 'koloni', 'imperialism', 'mandela', 'apartheid', 'nkrumah', 'forsta landet'], icons: ['🌍', '🌐'], theme: 'decolonize' },
+                { keys: ['icke-vald', 'gandhi', 'fredlig protest', 'bojkott'], icons: ['🕯️', '🪷'], theme: 'nonviolence' },
+                { keys: ['nationalism', 'delning', 'splittring', 'nya stater', 'etnisk rensning', 'annektering', 'anschluss', 'stortyskland', 'eftergifter'], icons: ['🧩', '📌'], theme: 'borders' },
+
+                // Krig, hälsa, vetenskap, religion & miljö
+                { keys: ['blixtkrig', 'invasion', 'anfall', 'skyttegrav', 'stridsvagn', 'arme', 'slag', 'krigisk', 'front', 'sjalvstandighetskrig', 'vinterkriget', 'sisu'], icons: ['⚔️', '🪖'], theme: 'warfare' },
+                { keys: ['vapen', 'forsvar', 'flotta', 'militar', 'krigsbyte', 'egen arme'], icons: ['🛡️', '🏹'], theme: 'defense' },
+                { keys: ['atombomb', 'karnvapen', 'hiroshima', 'nagasaki'], icons: ['☢️', '💥'], theme: 'nuclear' },
+                { keys: ['pest', 'digerdod', 'sjukdom', 'smitta', 'epidemi'], icons: ['🦠', '🩺'], theme: 'disease' },
+                { keys: ['vaccin', 'penicillin', 'medicin', 'lakare'], icons: ['💉', '🩺'], theme: 'medicine' },
+                { keys: ['vetenskap', 'astronomi', 'teleskop', 'newton', 'galilei', 'upplysning'], icons: ['🔭', '🌌'], theme: 'astronomy' },
+                { keys: ['forskning', 'darwin', 'evolution', 'kemi', 'fysik', 'experiment', 'fornuft'], icons: ['🔬', '🧪'], theme: 'science' },
+                { keys: ['matematik', 'geometri', 'rakne'], icons: ['📐', '🧮'], theme: 'math' },
+                { keys: ['judar', 'judendom', 'synagog', 'danska judar'], icons: ['✡️', '🕯️'], theme: 'judaism' },
+                { keys: ['monoteism', 'en enda gud', 'religion', 'kyrka', 'pave', 'reformation', 'luther', 'korstag'], icons: ['⛪', '🕊️'], theme: 'religion' },
+                { keys: ['islam', 'muslim', 'moske'], icons: ['☪️', '🕌'], theme: 'islam' },
+                { keys: ['gudar', 'spadom', 'mytologi'], icons: ['🔮', '⚡'], theme: 'myth' },
+                { keys: ['klimat', 'utslapp', 'uppvarmning', 'vader'], icons: ['🌡️', '☁️'], theme: 'climate' },
+                { keys: ['miljo', 'fornybar', 'hallbar', 'natur', 'skog'], icons: ['🌱', '🌿'], theme: 'nature' },
+                { keys: ['befolkning', 'migration', 'flykt', 'flykting', 'utvandring'], icons: ['🧳', '👣'], theme: 'migration' },
+
+                // Specifika länder & regioner (när nyckelordet avser landet/platsen)
+                { keys: ['frankrike', 'paris'], icons: ['🇫🇷', '🗼'], theme: 'france' },
+                { keys: ['storbritannien', 'england', 'london'], icons: ['🇬🇧', '🎡'], theme: 'uk' },
+                { keys: ['tyskland', 'vastberlin', 'osttyskland', 'ddr'], icons: ['🇩🇪', '🦅'], theme: 'germany' },
+                { keys: ['usa', 'amerika', 'usa gick inte med'], icons: ['🇺🇸', '🗽'], theme: 'usa' },
+                { keys: ['sovjetunionen', 'sovjet', 'ryssland', 'moskva'], icons: ['🇷🇺', '⭐'], theme: 'russia' },
+                { keys: ['polen', 'warszawa'], icons: ['🇵🇱', '🦅'], theme: 'poland' },
+                { keys: ['sverige', 'stockholm'], icons: ['🇸🇪', '👑'], theme: 'sweden' },
+                { keys: ['finland', 'karelen'], icons: ['🇫🇮', '❄️'], theme: 'finland' },
+                { keys: ['norge', 'narvik', 'atlantkusten'], icons: ['🇳🇴', '⛰️'], theme: 'norway' },
+                { keys: ['danmark', 'kopenhamn'], icons: ['🇩🇰', '⛵'], theme: 'denmark' },
+                { keys: ['indien', 'delhi'], icons: ['🇮🇳', '🪷'], theme: 'india' },
+                { keys: ['pakistan', 'lahore'], icons: ['🇵🇰', '🌙'], theme: 'pakistan' },
+                { keys: ['kina', 'peking'], icons: ['🇨🇳', '🐉'], theme: 'china' },
+                { keys: ['japan', 'tokyo'], icons: ['🇯🇵', '🗻'], theme: 'japan' },
+                { keys: ['italien', 'rom'], icons: ['🇮🇹', '🏟️'], theme: 'italy' },
+                { keys: ['grekland', 'grekerna', 'kreta'], icons: ['🇬🇷', '🏺'], theme: 'greece' },
+                { keys: ['spanien', 'guernica'], icons: ['🇪🇸', '🏛️'], theme: 'spain' },
+                { keys: ['osterrike', 'wien'], icons: ['🇦🇹', '🎼'], theme: 'austria' },
+                { keys: ['egypten', 'kairo'], icons: ['🇪🇬', '🏜️'], theme: 'egypt' },
+                { keys: ['peru', 'caral', 'inka'], icons: ['🇵🇪', '🦙'], theme: 'peru' },
+                { keys: ['ghana'], icons: ['🇬🇭', '🌍'], theme: 'ghana' },
+                { keys: ['europa', 'eu'], icons: ['🇪🇺', '🗺️'], theme: 'europe' },
+                { keys: ['kommunism', 'socialism'], icons: ['🚩', '⚒️'], theme: 'communism' }
             ];
+
             const candidates = [
-                normalizeText(kw || ''),
-                normalizeText(factText || ''),
-                normalizeText(title || '')
+                { text: normalizeText(kw || ''), tier: 0 },
+                { text: normalizeText(factText || ''), tier: 1 },
+                { text: normalizeText(title || ''), tier: 2 },
+                { text: normalizeText(era || ''), tier: 3 }
             ];
-            for (const text of candidates) {
-                if (!text) continue;
+
+            const ruleMatchesText = (text, k) => {
+                if (k.includes(' ')) return text.includes(k);
+                if (k.length <= 5) {
+                    const rx = new RegExp(`(?:^|[^a-z0-9])${k}(?:en|et|ar|er|or|na|ns|s)?(?:$|[^a-z0-9])`);
+                    return rx.test(text);
+                }
+                return text.includes(k);
+            };
+
+            const orderedMatches = [];
+            const seenMatched = new Set();
+            for (const c of candidates) {
+                if (!c.text) continue;
                 for (const r of rules) {
-                    if (r.keys.some(k => text.includes(k))) {
-                        return { theme: r.theme, icon: r.icon };
+                    if (r.keys.some(k => ruleMatchesText(c.text, k))) {
+                        for (const ic of r.icons) {
+                            if (!RESERVED_UI_ICONS.has(ic) && !seenMatched.has(ic)) {
+                                seenMatched.add(ic);
+                                orderedMatches.push({ theme: r.theme, icon: ic });
+                            }
+                        }
                     }
                 }
             }
+
+            const addEraMatch = (theme, icon) => {
+                if (!RESERVED_UI_ICONS.has(icon) && !seenMatched.has(icon)) {
+                    seenMatched.add(icon);
+                    orderedMatches.push({ theme, icon });
+                }
+            };
             const eraNorm = normalizeText(era || '');
-            if (eraNorm.includes('flod')) return { theme: 'agriculture', icon: '🌾' };
-            if (eraNorm.includes('antik')) return { theme: 'democracy', icon: '🏛️' };
-            if (eraNorm.includes('medeltid')) return { theme: 'monarchy', icon: '🏰' };
-            if (eraNorm.includes('renassans')) return { theme: 'science', icon: '🔭' };
-            if (eraNorm.includes('revolution')) return { theme: 'revolution', icon: '🔥' };
-            if (eraNorm.includes('industr')) return { theme: 'steam', icon: '⚙️' };
-            if (eraNorm.includes('imperial')) return { theme: 'empire', icon: '🌍' };
-            if (eraNorm.includes('varldskrig')) return { theme: 'war', icon: '🛡️' };
-            if (eraNorm.includes('kalla')) return { theme: 'coldwar', icon: '🚀' };
-            if (eraNorm.includes('nutid')) return { theme: 'climate', icon: '🌱' };
-            return { theme: 'history', icon: '🧭' };
+            if (eraNorm.includes('flod') || eraNorm.includes('neolit')) {
+                addEraMatch('river', '🌊'); addEraMatch('agriculture', '🌾'); addEraMatch('settlement', '🏘️'); addEraMatch('stone', '🪨');
+            } else if (eraNorm.includes('antik') || eraNorm.includes('brons')) {
+                addEraMatch('democracy', '🏛️'); addEraMatch('bronze', '🏺'); addEraMatch('charter', '📜'); addEraMatch('palace', '🏯');
+            } else if (eraNorm.includes('medeltid')) {
+                addEraMatch('palace', '🏰'); addEraMatch('warfare', '⚔️'); addEraMatch('religion', '⛪'); addEraMatch('horse', '🐎');
+            } else if (eraNorm.includes('renassans')) {
+                addEraMatch('art', '🎨'); addEraMatch('astronomy', '🔭'); addEraMatch('voyage', '⛵'); addEraMatch('print', '🖨️');
+            } else if (eraNorm.includes('revolution')) {
+                addEraMatch('revolution', '🔥'); addEraMatch('charter', '📜'); addEraMatch('rights', '🗽'); addEraMatch('law', '⚖️');
+            } else if (eraNorm.includes('industr')) {
+                addEraMatch('steam', '⚙️'); addEraMatch('factory', '🏭'); addEraMatch('iron', '🔩'); addEraMatch('coal', '🛢️'); addEraMatch('rail', '🚂'); addEraMatch('electric', '💡');
+            } else if (eraNorm.includes('imperial')) {
+                addEraMatch('decolonize', '🌍'); addEraMatch('voyage', '⛵'); addEraMatch('port', '⚓'); addEraMatch('oppression', '⛓️');
+            } else if (eraNorm.includes('varldskrig')) {
+                addEraMatch('defense', '🛡️'); addEraMatch('warfare', '⚔️'); addEraMatch('aviation', '✈️'); addEraMatch('peace', '🕊️');
+            } else if (eraNorm.includes('kalla')) {
+                addEraMatch('space', '🚀'); addEraMatch('wall', '🧱'); addEraMatch('nuclear', '☢️'); addEraMatch('alliance', '🤝');
+            } else if (eraNorm.includes('nutid')) {
+                addEraMatch('digital', '💻'); addEraMatch('nature', '🌱'); addEraMatch('climate', '🌡️'); addEraMatch('economy', '🌐');
+            }
+
+            let chosen = null;
+            if (usedIcons instanceof Set) {
+                chosen = orderedMatches.find(m => !usedIcons.has(m.icon)) || null;
+                if (!chosen) {
+                    const seedStr = `${normalizeText(kw)}|${normalizeText(factText).slice(0, 40)}`;
+                    let hash = 0;
+                    for (let i = 0; i < seedStr.length; i++) {
+                        hash = ((hash * 31) + seedStr.charCodeAt(i)) >>> 0;
+                    }
+                    for (let off = 0; off < FALLBACK_FACT_POOL.length; off++) {
+                        const cand = FALLBACK_FACT_POOL[(hash + off) % FALLBACK_FACT_POOL.length];
+                        if (!RESERVED_UI_ICONS.has(cand) && !usedIcons.has(cand)) {
+                            chosen = { theme: 'history', icon: cand };
+                            break;
+                        }
+                    }
+                }
+                if (!chosen) {
+                    chosen = orderedMatches[0] || { theme: 'history', icon: '🏺' };
+                }
+                usedIcons.add(chosen.icon);
+                return chosen;
+            }
+
+            return orderedMatches[0] || { theme: 'history', icon: '🏺' };
+        }
+
+        function assignUniqueSymbolsForReport(knownList = [], missingList = [], entries = []) {
+            const globalUsed = new Set(RESERVED_UI_ICONS);
+            const assignedByKey = new Map();
+
+            const assignItem = (item) => {
+                if (!item) return null;
+                const key = `${Number(item.cityId) || 0}::${normalizeText(item.keyword || item.label)}`;
+                const meta = getKeywordVisualMeta(
+                    item.keyword || item.label,
+                    item.explanation || '',
+                    item.era || '',
+                    item.title || '',
+                    globalUsed
+                );
+                item.icon = meta.icon;
+                item.theme = meta.theme;
+                assignedByKey.set(key, meta);
+                const normKwOnly = normalizeText(item.keyword || item.label);
+                if (normKwOnly && !assignedByKey.has(`kw::${normKwOnly}`)) {
+                    assignedByKey.set(`kw::${normKwOnly}`, meta);
+                }
+                return meta;
+            };
+
+            (knownList || []).slice(0, 14).forEach(assignItem);
+            (missingList || []).forEach(assignItem);
+
+            return { globalUsed, assignedByKey };
+        }
+
+        function resolveReportNoteIcon(note, cityId, usedInCard, assignedByKey, globalUsed) {
+            if (!note) return note;
+            const normKw = normalizeText(note.keyword || note.label);
+            const key = `${Number(cityId || note.cityId) || 0}::${normKw}`;
+            const preferred = assignedByKey && (assignedByKey.get(key) || assignedByKey.get(`kw::${normKw}`));
+            if (preferred && !usedInCard.has(preferred.icon)) {
+                usedInCard.add(preferred.icon);
+                globalUsed.add(preferred.icon);
+                return { ...note, icon: preferred.icon, theme: preferred.theme };
+            }
+            const pickPool = new Set([...globalUsed, ...usedInCard]);
+            const fresh = getKeywordVisualMeta(
+                note.keyword || note.label,
+                note.explanation || '',
+                note.era || '',
+                note.title || '',
+                pickPool
+            );
+            usedInCard.add(fresh.icon);
+            globalUsed.add(fresh.icon);
+            return { ...note, icon: fresh.icon, theme: fresh.theme };
         }
 
         function renderVisualTileIconHtml(visualMeta, variant = 'warn') {
@@ -23800,8 +23964,9 @@
 
         function renderVisualKnowledgeOverviewHtml(entries, tips, opts = {}) {
             const dark = Boolean(opts.dark);
-            const knownList = Array.isArray(tips.knownDetails) ? tips.knownDetails : [];
+            const knownList = Array.isArray(tips.knownDetails) ? tips.knownDetails.slice(0, 14) : [];
             const missingList = Array.isArray(tips.keywordDetails) ? tips.keywordDetails : [];
+            const overviewUsed = new Set(RESERVED_UI_ICONS);
 
             let totalKw = 0;
             let foundKw = 0;
@@ -23838,10 +24003,8 @@
                 ? `<div style="margin:14px 0;padding:14px 16px;background:${cardBgOk};border:2px solid ${cardBorderOk};border-radius:12px;">
                      <div style="font-size:1em;font-weight:700;color:${titleOk};margin-bottom:10px;">✅ Detta kan du redan</div>
                      <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                       ${knownList.slice(0, 14).map(k => {
-                           const meta = k.explanation
-                               ? getKeywordVisualMeta(k.keyword || k.label, k.explanation, k.era || '', k.title || '')
-                               : (k.icon ? { icon: k.icon } : getKeywordVisualMeta(k.keyword || k.label, '', k.era || '', k.title || ''));
+                       ${knownList.map(k => {
+                           const meta = getKeywordVisualMeta(k.keyword || k.label, k.explanation || '', k.era || '', k.title || '', overviewUsed);
                            return `<span style="display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:10px;background:${innerCardBg};border:1px solid ${cardBorderOk};font-weight:700;color:${titleOk};">${meta.icon} ${escapeHtml(k.label)}</span>`;
                        }).join('')}
                      </div>
@@ -23853,9 +24016,7 @@
                      <div style="font-size:1em;font-weight:700;color:${titleWarn};margin-bottom:10px;">🎯 Detta behöver du befästa</div>
                      <div style="display:flex;flex-direction:column;gap:10px;">
                        ${missingList.map(k => {
-                           const meta = k.explanation
-                               ? getKeywordVisualMeta(k.keyword || k.label, k.explanation, k.era || '', k.title || '')
-                               : (k.icon ? { icon: k.icon } : getKeywordVisualMeta(k.keyword || k.label, '', k.era || '', k.title || ''));
+                           const meta = getKeywordVisualMeta(k.keyword || k.label, k.explanation || '', k.era || '', k.title || '', overviewUsed);
                            return `
                              <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:${innerCardBg};border-left:5px solid #ea580c;border-radius:10px;">
                                ${renderVisualTileIconHtml(meta, 'warn')}
@@ -23898,11 +24059,20 @@
             return eraMeta && eraMeta.summary ? eraMeta.summary : '';
         }
 
-        function buildKeywordStudyNotes(cityObj, keywordList = []) {
+        function buildKeywordStudyNotes(cityObj, keywordList = [], usedIcons = null, assignedByKey = null) {
             if (!cityObj || !Array.isArray(keywordList) || keywordList.length === 0) return [];
+            const localUsed = usedIcons instanceof Set ? usedIcons : new Set(RESERVED_UI_ICONS);
             return keywordList.map(kw => {
                 const explanation = extractKeywordExplanation(cityObj, kw);
-                const visual = getKeywordVisualMeta(kw, explanation, cityObj.era || '', cityObj.title || '');
+                const key = `${Number(cityObj.id) || 0}::${normalizeText(kw)}`;
+                const preAssigned = assignedByKey && (assignedByKey.get(key) || assignedByKey.get(`kw::${normalizeText(kw)}`));
+                let visual;
+                if (preAssigned && !localUsed.has(preAssigned.icon)) {
+                    visual = preAssigned;
+                    localUsed.add(visual.icon);
+                } else {
+                    visual = getKeywordVisualMeta(kw, explanation, cityObj.era || '', cityObj.title || '', localUsed);
+                }
                 return {
                     keyword: kw,
                     label: formatKeywordLabel(kw),
@@ -23969,6 +24139,7 @@
             const seenKnownKeys = new Set();
             const keywordDetails = [];
             const seenKeywordKeys = new Set();
+            const studyTipsUsedIcons = new Set(RESERVED_UI_ICONS);
             const questionTips = [];
             const strengths = [];
 
@@ -24000,7 +24171,7 @@
                     ? item.foundKeywords
                     : ((c.keywords || []).filter(kw => !(item.missingKeywords || []).includes(kw)));
                 if (foundList.length > 0) {
-                    buildKeywordStudyNotes(c, foundList).forEach(note => {
+                    buildKeywordStudyNotes(c, foundList, studyTipsUsedIcons).forEach(note => {
                         const dedupKey = normalizeText(note.keyword);
                         if (!seenKnownKeys.has(dedupKey) && knownDetails.length < 18) {
                             seenKnownKeys.add(dedupKey);
@@ -24011,7 +24182,7 @@
 
                 if (item.missingKeywords.length > 0 && (!item.solved || item.foundCount < item.totalKeywords)) {
                     item.missingKeywords.slice(0, 4).forEach(k => checklistSet.add(k));
-                    const notes = buildKeywordStudyNotes(c, item.missingKeywords);
+                    const notes = buildKeywordStudyNotes(c, item.missingKeywords, studyTipsUsedIcons);
                     notes.forEach(note => {
                         const dedupKey = normalizeText(note.keyword);
                         if (!seenKeywordKeys.has(dedupKey) && keywordDetails.length < 18) {
@@ -24218,12 +24389,12 @@
                 state.summarySentCount = payload.entries.length;
                 saveState();
                 updateTimerDisplay();
-                setSummaryStatus('success', `✅ <strong>60-minuterspasset är klart!</strong> Dina svar, studietips och facit finns redo nedan. Klicka på <strong>💾 Ladda ner rapport (.html)</strong> eller <strong>📄 Ladda ner (.txt)</strong> för att spara din fil och lämna in till läraren.`);
+                setSummaryStatus('success', `✅ <strong>Passet är sparat!</strong> Dina svar, studietips och facit finns redo nedan. Klicka på <strong>💾 Ladda ner rapport (.html)</strong> eller <strong>📄 Ladda ner (.txt)</strong> för att spara din fil och lämna in till läraren.`);
                 autoEmailInFlight = false;
                 return;
             }
 
-            setSummaryStatus('info', `⏰ <strong>De 60 minuterna är slut!</strong> Sparar ditt resultat och dina studietips...`);
+            setSummaryStatus('info', `📤 <strong>Skickar resultat...</strong> Sparar ditt resultat och dina studietips...`);
             const savedToCloud = await syncFirestoreSession(payload, true);
 
             try {
@@ -24240,7 +24411,7 @@
                     state.summarySentCount = payload.entries.length;
                     saveState();
                     updateTimerDisplay();
-                    setSummaryStatus('success', `✅ <strong>60-minuterspasset är klart!</strong> Klicka på <strong>💾 Ladda ner rapport (.html)</strong> eller <strong>📄 Ladda ner (.txt)</strong> nedan för att spara filen och lämna in till läraren.`);
+                    setSummaryStatus('success', `✅ <strong>Passet är klart!</strong> Klicka på <strong>💾 Ladda ner rapport (.html)</strong> eller <strong>📄 Ladda ner (.txt)</strong> nedan för att spara filen och lämna in till läraren.`);
                     return;
                 }
                 const data = await resp.json().catch(() => ({}));
@@ -24263,7 +24434,7 @@
                     const cloudTxt = savedToCloud
                         ? 'Dina svar och personliga studietips är nu sparade automatiskt i molndatabasen (Firestore) och syns direkt i lärarens Lärarvy.'
                         : 'Dina svar och personliga studietips är synkade till lärarens Lärarvy.';
-                    setSummaryStatus('success', `✅ <strong>60-minuterspasset är avslutat!</strong> ${cloudTxt} Ladda gärna ner din kompletta rapport (.html/.txt) nedan.`);
+                    setSummaryStatus('success', `✅ <strong>Passet är avslutat!</strong> ${cloudTxt} Ladda gärna ner din kompletta rapport (.html/.txt) nedan.`);
                     showToast('✅ Passet avslutat – ladda ner din rapport nedan!');
                 } else {
                     const detail = (data && data.message) ? data.message : 'Kunde inte nå servern.';
@@ -24275,7 +24446,7 @@
                 state.summarySentCount = payload.entries.length;
                 saveState();
                 updateTimerDisplay();
-                setSummaryStatus('success', `✅ <strong>60-minuterspasset är klart!</strong> Klicka på <strong>💾 Ladda ner rapport (.html)</strong> eller <strong>📄 Ladda ner (.txt)</strong> nedan för att spara din fil och lämna in till läraren.`);
+                setSummaryStatus('success', `✅ <strong>Passet är klart!</strong> Klicka på <strong>💾 Ladda ner rapport (.html)</strong> eller <strong>📄 Ladda ner (.txt)</strong> nedan för att spara din fil och lämna in till läraren.`);
             } finally {
                 autoEmailInFlight = false;
             }
@@ -24283,17 +24454,7 @@
 
         function handleLaptopWakeOrOnline() {
             if (!currentUserEmail) return;
-            updateTimerDisplay();
-            const { expired } = getSessionTiming();
-            if (expired && !state.summarySentAt) {
-                syncSessionToServer(true).then(() => {
-                    if (!state.summarySentAt) {
-                        triggerAutomatic60MinEmail(false);
-                    }
-                });
-            } else {
-                syncSessionToServer(true);
-            }
+            syncSessionToServer(true);
         }
 
         document.addEventListener('visibilitychange', () => {
@@ -24308,27 +24469,13 @@
 
         function startSessionCountdown() {
             stopSessionCountdown();
-            updateTimerDisplay();
             sessionCountdownTimer = setInterval(() => {
                 if (!currentUserEmail) {
                     stopSessionCountdown();
                     return;
                 }
-                updateTimerDisplay();
                 syncSessionToServer(false);
-                const { expired } = getSessionTiming();
-                if (expired && !state.summarySentAt) {
-                    const shouldOpen = !state.summaryExpiredPrompted;
-                    if (!state.summaryExpiredPrompted) {
-                        state.summaryExpiredPrompted = true;
-                        saveState();
-                    }
-                    // Försök automatiskt vid 00:00, samt automatiskt igen var 30:e sekund om det misslyckades p.g.a. viloläge/nätverk
-                    if (shouldOpen || Date.now() - lastAutoEmailAttemptMs >= 30000) {
-                        triggerAutomatic60MinEmail(shouldOpen);
-                    }
-                }
-            }, 1000);
+            }, 10000);
         }
 
         function setSummaryStatus(type, messageHtml) {
@@ -24346,13 +24493,14 @@
         function buildPlainTextSummary() {
             const entries = buildSummaryEntries();
             const tips = buildStudyTips(entries);
+            const { globalUsed, assignedByKey } = assignUniqueSymbolsForReport(tips.knownDetails, tips.keywordDetails, entries);
             const timing = getSessionTiming();
             const usedMin = formatMinSec(Math.min(timing.elapsed, timing.duration));
             const lines = [
-                'Revolutionsresan – Dina svar, begrepp & studietips',
+                'Historiespelet – Dina svar, begrepp & studietips',
                 '',
                 `Elevkod: ${currentUserName ? `${currentUserName} (${currentUserEmail})` : currentUserEmail}`,
-                `Tid i passet: ${usedMin} / 60:00`,
+                `Tid i passet: ${usedMin}`,
                 `Resultat: ${entries.length} besvarade frågor (${state.solvedIds.length} avklarade)`,
                 `Datum: ${new Date().toLocaleString('sv-SE')}`,
                 '',
@@ -24366,8 +24514,7 @@
             if (Array.isArray(tips.knownDetails) && tips.knownDetails.length > 0) {
                 lines.push('✅ Detta kan du redan:', '');
                 tips.knownDetails.slice(0, 12).forEach(k => {
-                    const vis = k.icon ? k : getKeywordVisualMeta(k.keyword || k.label, k.explanation || '', k.era || '', k.title || '');
-                    lines.push(`${vis.icon} ${k.label}`);
+                    lines.push(`${k.icon} ${k.label}`);
                 });
                 lines.push('');
             }
@@ -24375,8 +24522,7 @@
             if (Array.isArray(tips.keywordDetails) && tips.keywordDetails.length > 0) {
                 lines.push('🎯 Detta behöver du befästa:', '');
                 tips.keywordDetails.forEach(k => {
-                    const vis = getKeywordVisualMeta(k.keyword || k.label, k.explanation || '', k.era || '', k.title || '');
-                    lines.push(`${vis.icon} ${k.label} (Fråga #${k.cityId}, ${k.city}):`);
+                    lines.push(`${k.icon} ${k.label} (Fråga #${k.cityId}, ${k.city}):`);
                     lines.push(`  ${k.explanation}`);
                     lines.push('');
                 });
@@ -24408,8 +24554,9 @@
             } else {
                 entries.forEach((item, idx) => {
                     const c = item.city;
-                    const knownNotes = buildKeywordStudyNotes(c, item.foundKeywords || []);
-                    const kwNotes = buildKeywordStudyNotes(c, item.missingKeywords);
+                    const cardUsed = new Set(RESERVED_UI_ICONS);
+                    const knownNotes = buildKeywordStudyNotes(c, item.foundKeywords || [], cardUsed, assignedByKey);
+                    const kwNotes = buildKeywordStudyNotes(c, item.missingKeywords, cardUsed, assignedByKey);
                     lines.push(`${idx + 1}. Fråga #${c.id}: ${c.city} (${c.country}) – ${c.title}`);
                     lines.push(`Epok: ${c.era} (${c.year})`);
                     lines.push(`Status: ${item.solved ? 'Avklarad' : 'Behöver kompletteras'} (${item.foundCount}/${item.totalKeywords} nyckelbegrepp)`);
@@ -24445,16 +24592,17 @@
         function buildMailtoSummaryBody() {
             const entries = buildSummaryEntries();
             const tips = buildStudyTips(entries);
+            const { assignedByKey } = assignUniqueSymbolsForReport(tips.knownDetails, tips.keywordDetails, entries);
             const timing = getSessionTiming();
             const usedMin = formatMinSec(Math.min(timing.elapsed, timing.duration));
 
             const headerLines = [
                 'Hej!',
                 '',
-                'Här är dina svar, nyckelord och studietips från Revolutionsresan.',
+                'Här är dina svar, nyckelord och studietips från Historiespelet.',
                 '',
                 `Elevkod: ${currentUserName ? `${currentUserName} (${currentUserEmail})` : currentUserEmail}`,
-                `Tid: ${usedMin} / 60:00`,
+                `Tid: ${usedMin}`,
                 `Resultat: ${entries.length} besvarade frågor (${state.solvedIds.length} avklarade)`,
                 '',
                 'Studietips:',
@@ -24469,8 +24617,7 @@
             if (Array.isArray(tips.keywordDetails) && tips.keywordDetails.length > 0) {
                 headerLines.push('🎯 Nyckelord att befästa:', '');
                 tips.keywordDetails.slice(0, 7).forEach(k => {
-                    const vis = getKeywordVisualMeta(k.keyword || k.label, k.explanation || '', k.era || '', k.title || '');
-                    headerLines.push(`${vis.icon} ${k.label} (#${k.cityId} ${k.city}):`);
+                    headerLines.push(`${k.icon} ${k.label} (#${k.cityId} ${k.city}):`);
                     headerLines.push(`  ${k.explanation}`);
                     headerLines.push('');
                 });
@@ -24487,8 +24634,9 @@
                     for (let idx = 0; idx < entries.length; idx++) {
                         const item = entries[idx];
                         const c = item.city;
-                        const knownNotes = buildKeywordStudyNotes(c, item.foundKeywords || []);
-                        const kwNotes = buildKeywordStudyNotes(c, item.missingKeywords);
+                        const cardUsed = new Set(RESERVED_UI_ICONS);
+                        const knownNotes = buildKeywordStudyNotes(c, item.foundKeywords || [], cardUsed, assignedByKey);
+                        const kwNotes = buildKeywordStudyNotes(c, item.missingKeywords, cardUsed, assignedByKey);
                         const block = [
                             `${idx + 1}. #${c.id} ${c.city} – ${c.title} (${item.foundCount}/${item.totalKeywords} begrepp)`,
                             `Fråga: ${c.question}`,
@@ -24521,6 +24669,7 @@
         function buildHtmlSummaryEmail() {
             const entries = buildSummaryEntries();
             const tips = buildStudyTips(entries);
+            const { assignedByKey } = assignUniqueSymbolsForReport(tips.knownDetails, tips.keywordDetails, entries);
             const timing = getSessionTiming();
             const usedMin = formatMinSec(Math.min(timing.elapsed, timing.duration));
             const participantDisplay = currentUserName
@@ -24548,8 +24697,9 @@
                 ? `<div style="padding:18px;border:1px solid #cbd5e1;border-radius:12px;background:#fdfbf7;color:#1e293b;font-size:16px;line-height:1.75;">Inga frågor hade besvarats när sammanfattningen skapades.</div>`
                 : entries.map((item, idx) => {
                     const c = item.city;
-                    const knownNotes = buildKeywordStudyNotes(c, item.foundKeywords || []);
-                    const kwNotes = buildKeywordStudyNotes(c, item.missingKeywords);
+                    const cardUsed = new Set(RESERVED_UI_ICONS);
+                    const knownNotes = buildKeywordStudyNotes(c, item.foundKeywords || [], cardUsed, assignedByKey);
+                    const kwNotes = buildKeywordStudyNotes(c, item.missingKeywords, cardUsed, assignedByKey);
                     return `
                         <div style="margin-bottom:22px;padding:20px;border:1px solid #cbd5e1;border-radius:14px;background:#fdfbf7;">
                             <div style="font-weight:700;font-size:18px;color:#0f172a;margin-bottom:6px;line-height:1.5;">
@@ -24603,10 +24753,10 @@
             return `
                 <div style="font-family:${fontStack};max-width:720px;margin:0 auto;padding:22px;background:#f5f2eb;color:#1e293b;letter-spacing:0.02em;word-spacing:0.06em;">
                     <div style="background:#1e293b;color:#f8fafc;padding:20px 22px;border-radius:14px;margin-bottom:18px;border-bottom:4px solid #f59e0b;">
-                        <h2 style="margin:0 0 8px 0;color:#fbbf24;font-size:21px;line-height:1.4;">🧭 Revolutionsresan – Resultat, symboler &amp; studietips</h2>
+                        <h2 style="margin:0 0 8px 0;color:#fbbf24;font-size:21px;line-height:1.4;">🧭 Historiespelet – Resultat, symboler &amp; studietips</h2>
                         <div style="font-size:15px;color:#e2e8f0;line-height:1.7;">
                             <strong>Elevkod:</strong> ${participantDisplay}<br>
-                            <strong>Tid i passet:</strong> ${escapeHtml(usedMin)} / 60:00<br>
+                            <strong>Tid i passet:</strong> ${escapeHtml(usedMin)}<br>
                             <strong>Resultat:</strong> ${entries.length} besvarade frågor • ${state.solvedIds.length} avklarade städer
                         </div>
                     </div>
@@ -24654,6 +24804,7 @@
                     : (computedTips.keywordDetails || [])
             };
 
+            const { globalUsed, assignedByKey } = assignUniqueSymbolsForReport(tips.knownDetails, tips.keywordDetails, entries);
             const visualOverviewHtml = renderVisualKnowledgeOverviewHtml(entries, tips, { dark: false });
 
             const weakErasHtml = Array.isArray(tips.weakEras) ? tips.weakEras.map(w => `
@@ -24674,12 +24825,15 @@
                 ? `<p style="padding:14px;background:#fdfbf7;border-radius:10px;border:1px solid #cbd5e1;">Inga skriftliga svar sparades i detta pass.</p>`
                 : entries.map((item, idx) => {
                     const cityObj = CITIES.find(c => c.id === item.id) || item;
-                    const knownNotes = Array.isArray(item.knownNotes) && item.knownNotes.length > 0
+                    const cardUsed = new Set(RESERVED_UI_ICONS);
+                    const rawKnownNotes = Array.isArray(item.knownNotes) && item.knownNotes.length > 0
                         ? item.knownNotes
-                        : buildKeywordStudyNotes(cityObj, item.foundKeywords || []);
-                    const kwNotes = Array.isArray(item.keywordNotes) && item.keywordNotes.length > 0
+                        : buildKeywordStudyNotes(cityObj, item.foundKeywords || [], cardUsed, assignedByKey);
+                    const rawKwNotes = Array.isArray(item.keywordNotes) && item.keywordNotes.length > 0
                         ? item.keywordNotes
-                        : buildKeywordStudyNotes(cityObj, item.missingKeywords || []);
+                        : buildKeywordStudyNotes(cityObj, item.missingKeywords || [], cardUsed, assignedByKey);
+                    const knownNotes = rawKnownNotes.map(n => resolveReportNoteIcon(n, item.id, cardUsed, assignedByKey, globalUsed));
+                    const kwNotes = rawKwNotes.map(n => resolveReportNoteIcon(n, item.id, cardUsed, assignedByKey, globalUsed));
                     return `
                         <div class="report-card" style="margin-bottom:18px;padding:18px 20px;border:1px solid #cbd5e1;border-radius:12px;background:#fdfbf7;page-break-inside:avoid;">
                             <div style="font-weight:700;font-size:1.08em;color:#0f172a;margin-bottom:4px;">
@@ -24735,10 +24889,10 @@
             return `
                 <section class="report-student-section" style="max-width:740px;margin:0 auto 36px auto;">
                     <div style="background:#1e293b;color:#f8fafc;padding:20px 22px;border-radius:14px;margin-bottom:18px;border-bottom:4px solid #f59e0b;">
-                        <h2 style="margin:0 0 8px 0;color:#fbbf24;font-size:1.25em;">🧭 Revolutionsresan – Resultat, symboler &amp; studietips</h2>
+                        <h2 style="margin:0 0 8px 0;color:#fbbf24;font-size:1.25em;">🧭 Historiespelet – Resultat, symboler &amp; studietips</h2>
                         <div style="color:#e2e8f0;">
                             <strong>Elevkod / Deltagare:</strong> ${escapeHtml(label)}<br>
-                            <strong>Tid i passet:</strong> ${escapeHtml(usedMin)} / 60:00 • <strong>Besvarade frågor:</strong> ${entries.length} st • <strong>Avklarade städer:</strong> ${solvedCount} st<br>
+                            <strong>Tid i passet:</strong> ${escapeHtml(usedMin)} • <strong>Besvarade frågor:</strong> ${entries.length} st • <strong>Avklarade städer:</strong> ${solvedCount} st<br>
                             <strong>Skapad:</strong> ${escapeHtml(new Date().toLocaleString('sv-SE'))}
                         </div>
                     </div>
@@ -24858,13 +25012,14 @@ ${safeEmbedded}
             if (!currentUserEmail) return;
             const entries = buildSummaryEntries();
             const tips = buildStudyTips(entries);
+            const { assignedByKey } = assignUniqueSymbolsForReport(tips.knownDetails, tips.keywordDetails, entries);
             const timing = getSessionTiming();
             const usedMin = formatMinSec(Math.min(timing.elapsed, timing.duration));
 
             document.getElementById('summary-recipient-to').textContent = currentUserEmail;
             document.getElementById('summary-stat-answered').textContent = `${entries.length} st`;
             document.getElementById('summary-stat-solved').textContent = `${state.solvedIds.length} st`;
-            document.getElementById('summary-stat-time').textContent = `${usedMin} / 60:00`;
+            document.getElementById('summary-stat-time').textContent = `${usedMin}`;
 
             const reauthBtn = document.getElementById('reauth-send-btn');
             const confirmBtn = document.getElementById('confirm-send-summary-btn');
@@ -24883,12 +25038,12 @@ ${safeEmbedded}
                 if (state.summaryEmailSent) {
                     setSummaryStatus('success', `✅ Skickat ${escapeHtml(new Date(state.summarySentAt).toLocaleString('sv-SE'))} (${state.summarySentCount || 0} frågor) till <strong>${escapeHtml(currentUserEmail)}</strong> och <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>.`);
                 } else {
-                    setSummaryStatus('success', `✅ <strong>60-minuterspasset är avslutat!</strong> (${state.summarySentCount || entries.length} besvarade frågor). Klicka på <strong>💾 Ladda ner rapport (.html)</strong> eller <strong>📄 Ladda ner (.txt)</strong> nedan för att spara dina resultat, tips och facit.`);
+                    setSummaryStatus('success', `✅ <strong>Passet är inlämnat!</strong> (${state.summarySentCount || entries.length} besvarade frågor). Klicka på <strong>💾 Ladda ner rapport (.html)</strong> eller <strong>📄 Ladda ner (.txt)</strong> nedan för att spara dina resultat, tips och facit.`);
                 }
             } else if (expiredTrigger) {
-                setSummaryStatus('info', `⏰ <strong>De 60 minuterna är slut!</strong> Ladda ner din kompletta rapport (.html eller .txt) nedan för att spara resultat, tips och facit och lämna in till läraren.`);
+                setSummaryStatus('info', `✅ <strong>Dina svar är redo!</strong> Ladda ner din kompletta rapport (.html eller .txt) nedan för att spara resultat, tips och facit och lämna in till läraren.`);
             } else if (serverMailStatus.autoMailerConfigured) {
-                setSummaryStatus('info', `🕒 <strong>Automatiskt utskick är aktivt:</strong> När 60 minuter har gått skickas dina svar och studietips automatiskt till <strong>${escapeHtml(currentUserEmail)}</strong> och <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>.`);
+                setSummaryStatus('info', `📤 <strong>Inlämning redo:</strong> Klicka på knappen nedan för att skicka dina svar och studietips till <strong>${escapeHtml(currentUserEmail)}</strong> och <strong>${escapeHtml(TEACHER_COPY_EMAIL)}</strong>.`);
             } else if (entries.length === 0) {
                 setSummaryStatus('info', 'Du har inte besvarat någon fråga än. Svara på en stad på kartan – sedan kan du ladda ner din kompletta rapport med resultat, tips och facit här.');
             } else if (isStaticOnly) {
@@ -24905,8 +25060,9 @@ ${safeEmbedded}
             } else {
                 listEl.innerHTML = entries.map((item, idx) => {
                     const c = item.city;
-                    const knownNotes = buildKeywordStudyNotes(c, item.foundKeywords || []);
-                    const kwNotes = buildKeywordStudyNotes(c, item.missingKeywords);
+                    const cardUsed = new Set(RESERVED_UI_ICONS);
+                    const knownNotes = buildKeywordStudyNotes(c, item.foundKeywords || [], cardUsed, assignedByKey);
+                    const kwNotes = buildKeywordStudyNotes(c, item.missingKeywords, cardUsed, assignedByKey);
                     return `
                         <div class="summary-item-card">
                             <div class="summary-item-head">
@@ -24961,7 +25117,7 @@ ${safeEmbedded}
 
             const mailtoEl = document.getElementById('mailto-summary-link');
             if (mailtoEl) {
-                const subject = `Revolutionsresan – Elevsvar & nyckelord (${entries.length} frågor) – ${currentUserName ? `${currentUserName} (${currentUserEmail})` : currentUserEmail}`;
+                const subject = `Historiespelet – Elevsvar & nyckelord (${entries.length} frågor) – ${currentUserName ? `${currentUserName} (${currentUserEmail})` : currentUserEmail}`;
                 const { body: bodyForMailto } = buildMailtoSummaryBody();
                 const ccParam = String(currentUserEmail || '').includes('@') ? `&cc=${encodeURIComponent(currentUserEmail)}` : '';
                 mailtoEl.href = `mailto:${encodeURIComponent('roger.ferbe@edu.kunskapscompaniet.se')}?subject=${encodeURIComponent(subject)}${ccParam}&body=${encodeURIComponent(bodyForMailto)}`;
@@ -24990,7 +25146,7 @@ ${safeEmbedded}
             if (selfErr) selfErr.textContent = '';
 
             const entries = buildSummaryEntries();
-            const subject = `Revolutionsresan – Mina svar, nyckelord & studietips (${entries.length} frågor)`;
+            const subject = `Historiespelet – Mina svar, nyckelord & studietips (${entries.length} frågor)`;
             const { body: bodyForMailto } = buildMailtoSummaryBody();
             const ccParam = ccTeacher && ccTeacher.checked
                 ? `&cc=${encodeURIComponent('roger.ferbe@edu.kunskapscompaniet.se')}`
@@ -25045,7 +25201,7 @@ ${safeEmbedded}
 
                 setSummaryStatus('info', `📤 Skickar sammanfattningen & studietips till ${escapeHtml(currentUserEmail)} och kopia till ${escapeHtml(TEACHER_COPY_EMAIL)}...`);
                 const entries = buildSummaryEntries();
-                const subject = `Revolutionsresan – Resultat & studietips (${entries.length} frågor) – ${currentUserEmail}`;
+                const subject = `Historiespelet – Resultat & studietips (${entries.length} frågor) – ${currentUserEmail}`;
                 await window.__revAuth.sendEmail({
                     to: currentUserEmail,
                     cc: TEACHER_COPY_EMAIL,
@@ -25135,7 +25291,7 @@ ${safeEmbedded}
             const payload = serializeSessionPayload();
             const htmlBody = buildStandaloneHtmlReportSection(payload);
             const fullHtml = wrapStandaloneHtmlDocument(
-                `Revolutionsresan – Rapport (${currentUserEmail || 'elev'})`,
+                `Historiespelet – Rapport (${currentUserEmail || 'elev'})`,
                 htmlBody,
                 payload
             );
@@ -25143,7 +25299,7 @@ ${safeEmbedded}
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `revolutionsresan-rapport-${(currentUserEmail || 'elev').replace(/[^a-z0-9]/gi, '_')}.html`;
+            a.download = `historiespelet-rapport-${(currentUserEmail || 'elev').replace(/[^a-z0-9]/gi, '_')}.html`;
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -25436,6 +25592,7 @@ ${safeEmbedded}
                 foundKeywords = foundKeywords || [];
             }
 
+            const cardUsed = new Set(RESERVED_UI_ICONS);
             return {
                 id: Number(ans.cityId || ans.id) || 0,
                 city: ans.city || (cityObj ? cityObj.city : ''),
@@ -25452,8 +25609,8 @@ ${safeEmbedded}
                 totalKeywords: Number(ans.totalKeywords) || allKeywords.length,
                 foundKeywords,
                 missingKeywords,
-                knownNotes: buildKeywordStudyNotes(baseCity, foundKeywords),
-                keywordNotes: buildKeywordStudyNotes(baseCity, missingKeywords)
+                knownNotes: buildKeywordStudyNotes(baseCity, foundKeywords, cardUsed),
+                keywordNotes: buildKeywordStudyNotes(baseCity, missingKeywords, cardUsed)
             };
         }
 
@@ -25569,12 +25726,13 @@ ${safeEmbedded}
             const keywordDetails = (Array.isArray(rawTips.keywordDetails) && rawTips.keywordDetails.length > 0)
                 ? rawTips.keywordDetails
                 : entries.flatMap(e => (e.keywordNotes || []).map(n => ({ ...n, cityId: e.id, city: e.city }))).slice(0, 18);
+            const { globalUsed: teacherTxtUsed, assignedByKey: teacherTxtMap } = assignUniqueSymbolsForReport(knownDetails, keywordDetails, entries);
 
             const lines = [
-                'Revolutionsresan – Elevrapport, nyckelord & studietips',
+                'Historiespelet – Elevrapport, nyckelord & studietips',
                 '',
                 `Elevkod: ${session.name ? `${session.name} (${session.email})` : session.email}`,
-                `Tid i sessionen: ${session.usedMin || '00:00'} / 60:00`,
+                `Tid i sessionen: ${session.usedMin || '00:00'}`,
                 `Resultat: ${entries.length} besvarade frågor (${session.solvedCount || 0} avklarade)`,
                 '',
                 'Tips på vad eleven bör plugga mer på:',
@@ -25584,16 +25742,14 @@ ${safeEmbedded}
             if (knownDetails.length > 0) {
                 lines.push('✅ Detta kan eleven redan:', '');
                 knownDetails.slice(0, 12).forEach(k => {
-                    const vis = getKeywordVisualMeta(k.keyword || k.label, k.explanation || '', k.era || '', k.title || '');
-                    lines.push(`${vis.icon} ${k.label || formatKeywordLabel(k.keyword)}`);
+                    lines.push(`${k.icon} ${k.label || formatKeywordLabel(k.keyword)}`);
                 });
                 lines.push('');
             }
             if (keywordDetails.length > 0) {
                 lines.push('🎯 Nyckelord att träna extra på:', '');
                 keywordDetails.forEach(k => {
-                    const vis = getKeywordVisualMeta(k.keyword || k.label, k.explanation || '', k.era || '', k.title || '');
-                    lines.push(`${vis.icon} ${k.label || formatKeywordLabel(k.keyword)} (Fråga #${k.cityId} ${k.city}):`);
+                    lines.push(`${k.icon} ${k.label || formatKeywordLabel(k.keyword)} (Fråga #${k.cityId} ${k.city}):`);
                     lines.push(`  ${k.explanation}`);
                     lines.push('');
                 });
@@ -25606,12 +25762,15 @@ ${safeEmbedded}
                 lines.push('');
             }
             if (Array.isArray(rawTips.strengths) && rawTips.strengths.length > 0) {
-                lines.push('✨ Styrkor:', '');
+                lines.push('✨ Starka:', '');
                 rawTips.strengths.forEach(s => lines.push(`• ${s}`));
                 lines.push('');
             }
             lines.push('', 'Besvarade frågor, facit och elevens svar:', '');
             entries.forEach((item, idx) => {
+                const cardUsed = new Set(RESERVED_UI_ICONS);
+                const knownNotes = (item.knownNotes || []).map(n => resolveReportNoteIcon(n, item.id, cardUsed, teacherTxtMap, teacherTxtUsed));
+                const kwNotes = (item.keywordNotes || []).map(n => resolveReportNoteIcon(n, item.id, cardUsed, teacherTxtMap, teacherTxtUsed));
                 lines.push(`${idx + 1}. Fråga #${item.id}: ${item.city} (${item.country}) – ${item.title}`);
                 lines.push(`Status: ${item.solved ? 'Avklarad' : 'Behöver kompletteras'} (${item.foundCount}/${item.totalKeywords} nyckelbegrepp)`);
                 lines.push('');
@@ -25621,13 +25780,13 @@ ${safeEmbedded}
                 lines.push('');
                 lines.push(`Kort facit:\n${item.facit}`);
                 lines.push('');
-                if (item.knownNotes && item.knownNotes.length > 0) {
-                    lines.push(`Begrepp eleven kan: ${item.knownNotes.map(k => `${k.icon} ${k.label}`).join(', ')}`);
+                if (knownNotes.length > 0) {
+                    lines.push(`Begrepp eleven kan: ${knownNotes.map(k => `${k.icon} ${k.label}`).join(', ')}`);
                     lines.push('');
                 }
-                if (item.keywordNotes && item.keywordNotes.length > 0) {
+                if (kwNotes.length > 0) {
                     lines.push('Nyckelord att träna vidare på:');
-                    item.keywordNotes.forEach(k => lines.push(`${k.icon} ${k.label}: ${k.explanation}`));
+                    kwNotes.forEach(k => lines.push(`${k.icon} ${k.label}: ${k.explanation}`));
                     lines.push('');
                 }
                 lines.push(`Bakgrundstext:\n${item.bg}`);
@@ -25667,6 +25826,7 @@ ${safeEmbedded}
             const keywordDetails = (Array.isArray(rawTips.keywordDetails) && rawTips.keywordDetails.length > 0)
                 ? rawTips.keywordDetails
                 : entries.flatMap(e => (e.keywordNotes || []).map(n => ({ ...n, cityId: e.id, city: e.city }))).slice(0, 14);
+            const { globalUsed: teacherGlobalUsed, assignedByKey: teacherAssignedMap } = assignUniqueSymbolsForReport(knownDetails, keywordDetails, entries);
             const tips = { ...rawTips, knownDetails, keywordDetails };
 
             const visualOverviewHtml = renderVisualKnowledgeOverviewHtml(entries, tips, { dark: true });
@@ -25682,7 +25842,11 @@ ${safeEmbedded}
 
             const answersHtml = entries.length === 0
                 ? `<div class="summary-item-card" style="color:#94a3b8;text-align:center;">Eleven har inte skickat in några skriftliga svar ännu.</div>`
-                : entries.map((item, idx) => `
+                : entries.map((item, idx) => {
+                    const cardUsed = new Set(RESERVED_UI_ICONS);
+                    const resolvedKnown = (item.knownNotes || []).map(n => resolveReportNoteIcon(n, item.id, cardUsed, teacherAssignedMap, teacherGlobalUsed));
+                    const resolvedMissing = (item.keywordNotes || []).map(n => resolveReportNoteIcon(n, item.id, cardUsed, teacherAssignedMap, teacherGlobalUsed));
+                    return `
                     <div class="summary-item-card">
                         <div class="summary-item-head">
                             <span class="summary-item-title">${idx + 1}. #${item.id} ${escapeHtml(item.city)} (${escapeHtml(item.country)}) – ${escapeHtml(item.title)}</span>
@@ -25700,19 +25864,19 @@ ${safeEmbedded}
                             <div class="summary-field-label">✍️ Elevens svar</div>
                             <div class="summary-answer-highlight">${escapeHtml(item.userAnswer)}</div>
                         </div>
-                        ${item.knownNotes && item.knownNotes.length > 0 ? `
+                        ${resolvedKnown.length > 0 ? `
                             <div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(22,163,74,0.14);border:1px solid rgba(74,222,128,0.35);">
                                 <div style="font-size:0.74rem;font-weight:700;color:#86efac;margin-bottom:5px;">✅ Begrepp eleven redan kan</div>
                                 <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                                    ${item.knownNotes.map(k => `<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:7px;background:rgba(15,23,42,0.7);border:1px solid rgba(74,222,128,0.45);color:#bbf7d0;font-size:0.74rem;font-weight:700;">${k.icon} ${escapeHtml(k.label)}</span>`).join('')}
+                                    ${resolvedKnown.map(k => `<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:7px;background:rgba(15,23,42,0.7);border:1px solid rgba(74,222,128,0.45);color:#bbf7d0;font-size:0.74rem;font-weight:700;">${k.icon} ${escapeHtml(k.label)}</span>`).join('')}
                                 </div>
                             </div>
                         ` : ''}
-                        ${item.keywordNotes && item.keywordNotes.length > 0 ? `
+                        ${resolvedMissing.length > 0 ? `
                             <div style="margin-top:8px;padding:10px;border-radius:8px;background:rgba(251,146,60,0.1);border-left:3px solid #f97316;font-size:0.78rem;line-height:1.55;color:#f1f5f9;">
                                 <strong style="color:#fdba74;">🎯 Nyckelord att träna extra på</strong>
                                 <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
-                                  ${item.keywordNotes.map(k => `
+                                  ${resolvedMissing.map(k => `
                                     <div style="display:flex;align-items:flex-start;gap:10px;background:rgba(15,23,42,0.55);padding:8px;border-radius:8px;">
                                       ${renderVisualTileIconHtml(k, 'warn')}
                                       <div>
@@ -25725,13 +25889,14 @@ ${safeEmbedded}
                             </div>
                         ` : ''}
                     </div>
-                `).join('');
+                `;
+                }).join('');
 
             pane.innerHTML = `
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(148,163,184,0.2);">
                     <div>
                         <div style="font-size:1.05rem;font-weight:800;color:#fbbf24;">${escapeHtml(session.name || session.email)}</div>
-                        <div style="font-size:0.8rem;color:#94a3b8;">${escapeHtml(session.email)} • Tid: ${escapeHtml(session.usedMin || '00:00')} / 60:00 • ${entries.length} svar (${session.solvedCount || 0} avklarade)</div>
+                        <div style="font-size:0.8rem;color:#94a3b8;">${escapeHtml(session.email)} • Tid: ${escapeHtml(session.usedMin || '00:00')} • ${entries.length} svar (${session.solvedCount || 0} avklarade)</div>
                     </div>
                     <div style="display:flex;gap:6px;flex-wrap:wrap;">
                         ${session.email && String(session.email).includes('@') ? `<a class="action-btn submit" id="teacher-email-student-btn" href="#" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">📧 Skicka svar till eleven</a>` : ''}
@@ -25755,7 +25920,7 @@ ${safeEmbedded}
             const fullReportText = buildTeacherStudentReportText(session);
             const emailBtn = document.getElementById('teacher-email-student-btn');
             if (emailBtn && session.email) {
-                const subj = `Revolutionsresan – Dina svar & studietips (${session.name || session.email})`;
+                const subj = `Historiespelet – Dina svar & studietips (${session.name || session.email})`;
                 const mailBody = fullReportText.length > 1450
                     ? fullReportText.slice(0, 1400) + '\n\n[Rapporten var lång – hela texten har kopierats till urklipp. Klistra in med Ctrl+V / Cmd+V om du vill skicka allt.]'
                     : fullReportText;
@@ -25773,7 +25938,7 @@ ${safeEmbedded}
             document.getElementById('teacher-dl-html-student-btn').addEventListener('click', () => {
                 const htmlBody = buildStandaloneHtmlReportSection({ ...session, entries, studyTips: tips });
                 const fullHtml = wrapStandaloneHtmlDocument(
-                    `Revolutionsresan – Elevrapport (${session.name || session.email})`,
+                    `Historiespelet – Elevrapport (${session.name || session.email})`,
                     htmlBody,
                     { ...session, entries, studyTips: tips }
                 );
@@ -25904,7 +26069,7 @@ ${safeEmbedded}
             if (!name && fallbackName) name = fallbackName.replace(/\.(txt|html?|json)$/i, '');
 
             const timeMatch = text.match(/Tid(?: i (?:sessionen|passet))?:\s*([0-9]{1,2}:[0-9]{2})/i);
-            const usedMin = timeMatch ? timeMatch[1] : '60:00';
+            const usedMin = timeMatch ? timeMatch[1] : '00:00';
 
             const entries = [];
             const blocks = text.split(/(?=^\d+\.\s*(?:Fråga\s*)?#\d+)/m);
@@ -26184,7 +26349,7 @@ ${safeEmbedded}
                 return [
                     escCsv(s.email),
                     escCsv(s.name || ''),
-                    escCsv(isExp ? 'Avslutad (60 min)' : 'Pågående'),
+                    escCsv(isExp ? 'Inlämnad' : 'Pågående'),
                     escCsv(s.usedMin || '00:00'),
                     escCsv(s.answeredCount || (s.entries ? s.entries.length : 0)),
                     escCsv(s.solvedCount || 0),
@@ -26197,7 +26362,7 @@ ${safeEmbedded}
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `revolutionsresan-klassoversikt-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.download = `historiespelet-klassoversikt-${new Date().toISOString().slice(0, 10)}.csv`;
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -26222,14 +26387,14 @@ ${safeEmbedded}
                 sections.push(buildStandaloneHtmlReportSection(session));
             }
             const fullHtml = wrapStandaloneHtmlDocument(
-                `Revolutionsresan – Alla elevrapporter (${new Date().toISOString().slice(0, 10)})`,
+                `Historiespelet – Alla elevrapporter (${new Date().toISOString().slice(0, 10)})`,
                 sections.join('\n')
             );
             const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `revolutionsresan-alla-elever-${new Date().toISOString().slice(0, 10)}.html`;
+            a.download = `historiespelet-alla-elever-${new Date().toISOString().slice(0, 10)}.html`;
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -26497,7 +26662,7 @@ ${safeEmbedded}
         function buildRawMimeMessage({ to, cc, subject, htmlBody, textBody }) {
             const safeTo = sanitizeHeaderAddress(to);
             const safeCc = sanitizeHeaderAddress(cc);
-            const encodedSubject = `=?UTF-8?B?${utf8ToBase64(String(subject || 'Revolutionsresan – Sammanfattning').replace(/[\r\n]/g, ' '))}?=`;
+            const encodedSubject = `=?UTF-8?B?${utf8ToBase64(String(subject || 'Historiespelet – Sammanfattning').replace(/[\r\n]/g, ' '))}?=`;
             const boundary = `rev_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 
             const parts = [
