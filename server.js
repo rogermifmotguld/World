@@ -183,6 +183,9 @@ function sanitizeSessionPayload(body) {
       solved: Boolean(item.solved),
       foundCount: Math.max(0, Number(item.foundCount) || 0),
       totalKeywords: Math.max(0, Number(item.totalKeywords) || 0),
+      foundKeywords: Array.isArray(item.foundKeywords)
+        ? item.foundKeywords.slice(0, 12).map(k => truncateStr(k, 80))
+        : [],
       missingKeywords: Array.isArray(item.missingKeywords)
         ? item.missingKeywords.slice(0, 12).map(k => truncateStr(k, 80))
         : []
@@ -205,6 +208,17 @@ function sanitizeSessionPayload(body) {
     checklistConcepts: Array.isArray(rawTips.checklistConcepts)
       ? rawTips.checklistConcepts.slice(0, 20).map(c => truncateStr(c, 80))
       : [],
+    knownDetails: Array.isArray(rawTips.knownDetails)
+      ? rawTips.knownDetails.slice(0, 20).map(k => ({
+          keyword: truncateStr(k?.keyword, 80),
+          label: truncateStr(k?.label || k?.keyword, 80),
+          cityId: Number(k?.cityId) || 0,
+          city: truncateStr(k?.city, 120),
+          era: truncateStr(k?.era, 120),
+          icon: truncateStr(k?.icon, 16),
+          hint: truncateStr(k?.hint, 120)
+        }))
+      : [],
     keywordDetails: Array.isArray(rawTips.keywordDetails)
       ? rawTips.keywordDetails.slice(0, 20).map(k => ({
           keyword: truncateStr(k?.keyword, 80),
@@ -212,6 +226,8 @@ function sanitizeSessionPayload(body) {
           cityId: Number(k?.cityId) || 0,
           city: truncateStr(k?.city, 120),
           era: truncateStr(k?.era, 120),
+          icon: truncateStr(k?.icon, 16),
+          hint: truncateStr(k?.hint, 120),
           explanation: truncateStr(k?.explanation, 500)
         }))
       : [],
@@ -255,7 +271,7 @@ function sanitizeSessionPayload(body) {
 }
 
 // =========================================================================
-// BYGG DYSLEXIVÄNLIGT SAMMANFATTNINGSMEJL (INKL. NYCKELORDSFÖRKLARINGAR)
+// BYGG DYSLEXIVÄNLIGT SAMMANFATTNINGSMEJL (INKL. BILDER, SYMBOLER & FÖRKLARING)
 // =========================================================================
 function formatKeywordLabelServer(kw) {
   const s = String(kw || '').trim();
@@ -268,6 +284,39 @@ function normalizeForMatchServer(str) {
     .replace(/[åä]/g, 'a')
     .replace(/ö/g, 'o')
     .replace(/[éè]/g, 'e');
+}
+
+function getKeywordVisualMetaServer(kw, era = '', title = '') {
+  const norm = normalizeForMatchServer(`${kw || ''} ${title || ''}`);
+  const rules = [
+    { keys: ['anga', 'angmaskin', 'fabrik', 'maskin', 'industri', 'spinna', 'karkraft', 'elektricitet', 'telegraf', 'kol'], icon: '⚙️', hint: 'Maskiner, fabriker & ny kraft' },
+    { keys: ['jarnvag', 'tag', 'lok', 'angbat', 'skepp', 'karavell', 'kompass', 'handel', 'sidenvag', 'kanal'], icon: '⛵', hint: 'Resor, skepp & handelsvägar' },
+    { keys: ['flod', 'nilen', 'eufrat', 'tigris', 'jordbruk', 'skord', 'konstbevattning', 'plog', 'bonder', 'svalt'], icon: '🌾', hint: 'Floder, odling & försörjning' },
+    { keys: ['skrift', 'kilskrift', 'hieroglyf', 'boktryck', 'gutenberg', 'alfabet', 'papper', 'bibliotek', 'tidning'], icon: '📜', hint: 'Skrift, böcker & kunskap' },
+    { keys: ['demokrati', 'rostratt', 'parlament', 'riksdag', 'folkstyre', 'athen', 'senat', 'republik', 'konstitution'], icon: '🏛️', hint: 'Folkstyre & rösträtt' },
+    { keys: ['lag', 'hammurabi', 'rattsakerhet', 'domstol', 'rattvisa', 'skatt', 'tredje standet', 'privileg', 'maktdelning'], icon: '⚖️', hint: 'Lagar, rättvisa & maktfördelning' },
+    { keys: ['rattighet', 'frihet', 'yttrandefrihet', 'slaveri', 'abolition', 'kvinno', 'jamstalldhet', 'fackforening'], icon: '🗽', hint: 'Frihet & mänskliga rättigheter' },
+    { keys: ['revolution', 'bastilj', 'giljotin', 'skrackvald', 'uppror', 'barrikad', 'bolsjevik'], icon: '🔥', hint: 'Uppror & snabb förändring' },
+    { keys: ['kung', 'monark', 'kejsare', 'tsar', 'farao', 'envalde', 'krona', 'adel'], icon: '👑', hint: 'Kungamakt, kejsare & styre' },
+    { keys: ['krig', 'slag', 'arme', 'vapen', 'invasion', 'skyttegrav', 'stridsvagn', 'atombomb', 'napoleon'], icon: '🛡️', hint: 'Krig, slag & försvar' },
+    { keys: ['fred', 'avtal', 'versailles', 'nationernas forbund', 'diplomati', 'fn', 'eu'], icon: '🕊️', hint: 'Fredsavtal & samarbete' },
+    { keys: ['vetenskap', 'upplysning', 'astronomi', 'teleskop', 'newton', 'darwin', 'vaccin', 'penicillin'], icon: '🔭', hint: 'Vetenskap & upptäckter' },
+    { keys: ['religion', 'kyrka', 'pave', 'reformation', 'luther', 'korstag', 'tempel'], icon: '⛪', hint: 'Tro & kyrka' },
+    { keys: ['koloni', 'imperialism', 'imperium', 'slavhandel', 'avkolonisering', 'mandela', 'gandhi'], icon: '🌍', hint: 'Imperier & självständighet' },
+    { keys: ['kalla kriget', 'jarnrid', 'nato', 'warszawa', 'berlinmuren', 'rymd', 'manlandning', 'kommunism'], icon: '🚀', hint: 'Stormakter & rymdkapp' },
+    { keys: ['ekonomi', 'pengar', 'mynt', 'bank', 'bors', 'depression', 'globalisering', 'kapital'], icon: '💰', hint: 'Ekonomi & handel' },
+    { keys: ['stad', 'urbanisering', 'slum', 'befolkning', 'migration', 'pyramid'], icon: '🏙️', hint: 'Städer & samhällsbygge' },
+    { keys: ['klimat', 'miljo', 'utslapp', 'fornybar', 'dator', 'internet'], icon: '🌱', hint: 'Miljö & modern teknik' }
+  ];
+  for (const r of rules) {
+    if (r.keys.some(k => norm.includes(k))) return { icon: r.icon, hint: r.hint };
+  }
+  const eraNorm = normalizeForMatchServer(era);
+  if (eraNorm.includes('flod')) return { icon: '🌾', hint: 'Flodkulturer & jordbruk' };
+  if (eraNorm.includes('antik')) return { icon: '🏛️', hint: 'Antiken & idéer' };
+  if (eraNorm.includes('industr')) return { icon: '⚙️', hint: 'Maskiner & fabriker' };
+  if (eraNorm.includes('revolution')) return { icon: '🔥', hint: 'Revolution & rättigheter' };
+  return { icon: '🧭', hint: 'Viktigt historiskt begrepp' };
 }
 
 function extractServerKeywordExplanation(item, kw) {
@@ -285,15 +334,20 @@ function extractServerKeywordExplanation(item, kw) {
   return item?.facit || item?.bg || '';
 }
 
-function buildServerKeywordNotes(item) {
-  if (!item || !Array.isArray(item.missingKeywords) || item.missingKeywords.length === 0) return [];
-  return item.missingKeywords.map(kw => ({
-    keyword: kw,
-    label: formatKeywordLabelServer(kw),
-    cityId: item.id,
-    city: item.city || '',
-    explanation: extractServerKeywordExplanation(item, kw)
-  }));
+function buildServerKeywordNotes(item, list) {
+  if (!item || !Array.isArray(list) || list.length === 0) return [];
+  return list.map(kw => {
+    const vis = getKeywordVisualMetaServer(kw, item.era || '', item.title || '');
+    return {
+      keyword: kw,
+      label: formatKeywordLabelServer(kw),
+      cityId: item.id,
+      city: item.city || '',
+      icon: vis.icon,
+      hint: vis.hint,
+      explanation: extractServerKeywordExplanation(item, kw)
+    };
+  });
 }
 
 function buildServerEmailContent(session) {
@@ -302,13 +356,27 @@ function buildServerEmailContent(session) {
   const tips = session.studyTips || {};
   const entries = Array.isArray(session.entries) ? session.entries : [];
 
+  let knownDetails = Array.isArray(tips.knownDetails) && tips.knownDetails.length > 0 ? tips.knownDetails : [];
+  if (knownDetails.length === 0) {
+    const seenKnown = new Set();
+    for (const item of entries) {
+      for (const note of buildServerKeywordNotes(item, item.foundKeywords || [])) {
+        const key = normalizeForMatchServer(note.keyword);
+        if (!seenKnown.has(key) && knownDetails.length < 18) {
+          seenKnown.add(key);
+          knownDetails.push(note);
+        }
+      }
+    }
+  }
+
   let keywordDetails = Array.isArray(tips.keywordDetails) && tips.keywordDetails.length > 0
     ? tips.keywordDetails
     : [];
   if (keywordDetails.length === 0) {
     const seen = new Set();
     for (const item of entries) {
-      for (const note of buildServerKeywordNotes(item)) {
+      for (const note of buildServerKeywordNotes(item, item.missingKeywords || [])) {
         const key = normalizeForMatchServer(note.keyword);
         if (!seen.has(key) && keywordDetails.length < 18) {
           seen.add(key);
@@ -319,7 +387,7 @@ function buildServerEmailContent(session) {
   }
 
   const textLines = [
-    'Revolutionsresan – Resultat, nyckelord och studietips',
+    'Revolutionsresan – Resultat, symboler, nyckelord och studietips',
     '',
     `Elevkod: ${participantLabel}`,
     `Kopia till lärare: ${TEACHER_EMAIL}`,
@@ -335,11 +403,20 @@ function buildServerEmailContent(session) {
   if (tips.overallSummary) {
     textLines.push(tips.overallSummary, '');
   }
+  if (knownDetails.length > 0) {
+    textLines.push('Detta kan du redan (symbol & nyckelord):', '');
+    for (const k of knownDetails.slice(0, 12)) {
+      const vis = k.icon ? k : getKeywordVisualMetaServer(k.keyword || k.label, k.era || '');
+      textLines.push(`✅ ${vis.icon} ${k.label || formatKeywordLabelServer(k.keyword)} – ${k.hint || vis.hint}`);
+    }
+    textLines.push('');
+  }
   if (keywordDetails.length > 0) {
-    textLines.push('Nyckelord du behöver jobba extra med (med förklaring):', '');
+    textLines.push('Detta behöver du befästa (symbol, nyckelord & förklaring):', '');
     for (const k of keywordDetails) {
-      textLines.push(`• ${k.label || formatKeywordLabelServer(k.keyword)} (Fråga #${k.cityId}, ${k.city}):`);
-      textLines.push(`  ${k.explanation}`);
+      const vis = k.icon ? k : getKeywordVisualMetaServer(k.keyword || k.label, k.era || '');
+      textLines.push(`🎯 ${vis.icon} ${k.label || formatKeywordLabelServer(k.keyword)} (Fråga #${k.cityId}, ${k.city}) – Minnesbild: ${k.hint || vis.hint}`);
+      textLines.push(`   ${k.explanation}`);
       textLines.push('');
     }
   } else if (Array.isArray(tips.checklistConcepts) && tips.checklistConcepts.length > 0) {
@@ -358,7 +435,7 @@ function buildServerEmailContent(session) {
     }
   }
   if (Array.isArray(tips.strengths) && tips.strengths.length > 0) {
-    textLines.push('Detta satte du riktigt bra:', '');
+    textLines.push('Starka hela svar:', '');
     for (const s of tips.strengths) {
       textLines.push(`✓ ${s}`);
     }
@@ -371,7 +448,8 @@ function buildServerEmailContent(session) {
     textLines.push('Inga svar hann skickas in under de 60 minuterna.');
   } else {
     entries.forEach((item, idx) => {
-      const kwNotes = buildServerKeywordNotes(item);
+      const knownNotes = buildServerKeywordNotes(item, item.foundKeywords || []);
+      const kwNotes = buildServerKeywordNotes(item, item.missingKeywords || []);
       textLines.push(`${idx + 1}. Fråga #${item.id}: ${item.city} (${item.country}) – ${item.title}`);
       textLines.push(`Epok: ${item.era} (${item.year})`);
       textLines.push(`Status: ${item.solved ? 'Avklarad' : 'Behöver kompletteras'} (${item.foundCount}/${item.totalKeywords} nyckelbegrepp)`);
@@ -385,9 +463,13 @@ function buildServerEmailContent(session) {
       textLines.push('Kort facit:');
       textLines.push(item.facit);
       textLines.push('');
+      if (knownNotes.length > 0) {
+        textLines.push(`Begrepp du redan kan: ${knownNotes.map(k => `✅ ${k.icon} ${k.label}`).join('  ')}`);
+        textLines.push('');
+      }
       if (kwNotes.length > 0) {
         textLines.push('Nyckelord att jobba vidare med i den här frågan:');
-        kwNotes.forEach(k => textLines.push(`• ${k.label}: ${k.explanation}`));
+        kwNotes.forEach(k => textLines.push(`🎯 ${k.icon} ${k.label}: ${k.explanation}`));
         textLines.push('');
       }
       textLines.push('Bakgrundstext:');
@@ -397,15 +479,42 @@ function buildServerEmailContent(session) {
   }
 
   const fontStack = "Verdana, Tahoma, Arial, sans-serif";
+  const knownCardsHtml = knownDetails.length > 0
+    ? `<div style="margin:16px 0;padding:16px 18px;background:#f0fdf4;border:2px solid #86efac;border-radius:12px;">
+         <div style="font-size:16px;font-weight:700;color:#166534;margin-bottom:10px;">✅ Symboler på det du redan kan</div>
+         <div style="display:flex;flex-wrap:wrap;gap:10px;">
+           ${knownDetails.slice(0, 12).map(k => {
+             const vis = k.icon ? k : getKeywordVisualMetaServer(k.keyword || k.label, k.era || '');
+             return `
+               <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fdfbf7;border:1px solid #86efac;border-radius:10px;min-width:200px;">
+                 <div style="width:42px;height:42px;border-radius:8px;background:#dcfce7;border:2px solid #16a34a;text-align:center;line-height:38px;font-size:22px;">${vis.icon}</div>
+                 <div>
+                   <div style="font-size:15px;font-weight:700;color:#166534;">${escapeHtml(k.label || formatKeywordLabelServer(k.keyword))}</div>
+                   <div style="font-size:13px;color:#475569;">${escapeHtml(k.hint || vis.hint)}</div>
+                 </div>
+               </div>
+             `;
+           }).join('')}
+         </div>
+       </div>`
+    : '';
+
   const keywordCardsHtml = keywordDetails.length > 0
     ? `<div style="margin:16px 0;padding:16px 18px;background:#fff7ed;border:2px solid #fdba74;border-radius:12px;">
-         <div style="font-size:16px;font-weight:700;color:#9a3412;margin-bottom:10px;">💡 Nyckelord att träna extra på (med förklaring)</div>
-         ${keywordDetails.map(k => `
-           <div style="margin-bottom:12px;padding:12px 14px;background:#fdfbf7;border-left:4px solid #ea580c;border-radius:8px;">
-             <div style="font-size:16px;font-weight:700;color:#7c2d12;margin-bottom:4px;">• ${escapeHtml(k.label || formatKeywordLabelServer(k.keyword))} <span style="font-size:14px;font-weight:400;color:#64748b;">(Fråga #${k.cityId} ${escapeHtml(k.city)})</span></div>
-             <div style="font-size:15px;line-height:1.75;color:#1e293b;">${escapeHtml(k.explanation)}</div>
-           </div>
-         `).join('')}
+         <div style="font-size:16px;font-weight:700;color:#9a3412;margin-bottom:10px;">🎯 Symboler &amp; förklaringar på det du behöver befästa</div>
+         ${keywordDetails.map(k => {
+           const vis = k.icon ? k : getKeywordVisualMetaServer(k.keyword || k.label, k.era || '');
+           return `
+             <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;padding:12px 14px;background:#fdfbf7;border-left:5px solid #ea580c;border-radius:8px;">
+               <div style="width:46px;height:46px;flex-shrink:0;border-radius:10px;background:#ffedd5;border:2px solid #ea580c;text-align:center;line-height:42px;font-size:24px;">${vis.icon}</div>
+               <div style="flex:1;">
+                 <div style="font-size:16px;font-weight:700;color:#7c2d12;margin-bottom:2px;">${vis.icon} ${escapeHtml(k.label || formatKeywordLabelServer(k.keyword))} <span style="font-size:14px;font-weight:400;color:#64748b;">(Fråga #${k.cityId} ${escapeHtml(k.city)})</span></div>
+                 <div style="font-size:13px;font-weight:700;color:#b45309;margin-bottom:4px;">Minnesbild: ${escapeHtml(k.hint || vis.hint)}</div>
+                 <div style="font-size:15px;line-height:1.75;color:#1e293b;">${escapeHtml(k.explanation)}</div>
+               </div>
+             </div>
+           `;
+         }).join('')}
        </div>`
     : '';
 
@@ -418,7 +527,7 @@ function buildServerEmailContent(session) {
 
   const strengthsHtml = (tips.strengths && tips.strengths.length > 0)
     ? `<div style="margin-top:14px;padding:14px 16px;background:#f0fdf4;border-left:5px solid #16a34a;border-radius:8px;">
-         <div style="font-size:16px;font-weight:700;color:#166534;margin-bottom:6px;">✨ Detta satte du riktigt bra</div>
+         <div style="font-size:16px;font-weight:700;color:#166534;margin-bottom:6px;">✨ Starka hela svar</div>
          <ul style="margin:0;padding-left:20px;font-size:15px;line-height:1.75;color:#14532d;">
            ${tips.strengths.map(s => `<li style="margin-bottom:6px;">${escapeHtml(s)}</li>`).join('')}
          </ul>
@@ -428,7 +537,8 @@ function buildServerEmailContent(session) {
   const cardsHtml = entries.length === 0
     ? `<div style="padding:18px;border:1px solid #cbd5e1;border-radius:12px;background:#fdfbf7;color:#1e293b;font-size:16px;line-height:1.75;">Inga svar hann skickas in under de 60 minuterna.</div>`
     : entries.map((item, idx) => {
-        const kwNotes = buildServerKeywordNotes(item);
+        const knownNotes = buildServerKeywordNotes(item, item.foundKeywords || []);
+        const kwNotes = buildServerKeywordNotes(item, item.missingKeywords || []);
         return `
       <div style="margin-bottom:24px;padding:20px;border:1px solid #d6d3d1;border-radius:14px;background:#fdfbf7;">
         <div style="font-weight:700;font-size:18px;line-height:1.5;color:#0f172a;margin-bottom:6px;">
@@ -449,12 +559,24 @@ function buildServerEmailContent(session) {
           <div style="font-size:14px;font-weight:700;color:#15803d;margin-bottom:6px;">✅ Kort facit</div>
           <div style="font-size:16px;line-height:1.75;color:#14532d;">${escapeHtml(item.facit)}</div>
         </div>
+        ${knownNotes.length > 0 ? `
+          <div style="margin-bottom:14px;padding:12px 14px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;">
+            <div style="font-size:14px;font-weight:700;color:#166534;margin-bottom:8px;">✅ Begrepp du fick med i svaret:</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              ${knownNotes.map(k => `<span style="display:inline-block;padding:6px 10px;border-radius:8px;background:#dcfce7;border:1px solid #16a34a;color:#14532d;font-size:14px;font-weight:700;">${k.icon} ${escapeHtml(k.label)}</span>`).join('')}
+            </div>
+          </div>
+        ` : ''}
         ${kwNotes.length > 0 ? `
           <div style="margin-bottom:14px;padding:14px 16px;background:#fff7ed;border-left:5px solid #ea580c;border-radius:8px;">
-            <div style="font-size:15px;font-weight:700;color:#9a3412;margin-bottom:8px;">💡 Nyckelord att jobba vidare med här</div>
+            <div style="font-size:15px;font-weight:700;color:#9a3412;margin-bottom:8px;">🎯 Nyckelord att befästa här</div>
             ${kwNotes.map(k => `
-              <div style="margin-bottom:8px;font-size:15px;line-height:1.75;color:#7c2d12;">
-                <strong>• ${escapeHtml(k.label)}:</strong> ${escapeHtml(k.explanation)}
+              <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;font-size:15px;line-height:1.75;color:#1e293b;">
+                <div style="width:40px;height:40px;flex-shrink:0;border-radius:8px;background:#ffedd5;border:2px solid #ea580c;text-align:center;line-height:36px;font-size:20px;">${k.icon}</div>
+                <div>
+                  <strong style="color:#9a3412;">${k.icon} ${escapeHtml(k.label)}</strong> <span style="font-size:13px;color:#b45309;">(${escapeHtml(k.hint)})</span><br>
+                  ${escapeHtml(k.explanation)}
+                </div>
               </div>
             `).join('')}
           </div>
@@ -470,7 +592,7 @@ function buildServerEmailContent(session) {
   const html = `
     <div style="font-family:${fontStack};max-width:760px;margin:0 auto;padding:20px;background:#f5f2eb;color:#1e293b;letter-spacing:0.02em;word-spacing:0.06em;">
       <div style="background:#1e293b;color:#fdfbf7;padding:20px 22px;border-radius:14px;margin-bottom:18px;border-bottom:4px solid #f59e0b;">
-        <h2 style="margin:0 0 8px 0;color:#fde68a;font-size:21px;line-height:1.4;">🧭 Revolutionsresan – Dina svar, nyckelord &amp; studietips</h2>
+        <h2 style="margin:0 0 8px 0;color:#fde68a;font-size:21px;line-height:1.4;">🧭 Revolutionsresan – Dina svar, symboler &amp; studietips</h2>
         <div style="font-size:15px;color:#e2e8f0;line-height:1.75;">
           <strong>Elevkod:</strong> ${escapeHtml(participantLabel)}<br>
           <strong>Kopia till lärare:</strong> ${escapeHtml(TEACHER_EMAIL)}<br>
@@ -481,8 +603,9 @@ function buildServerEmailContent(session) {
       </div>
 
       <div style="margin-bottom:22px;padding:18px 20px;background:#fdfbf7;border:1px solid #d6d3d1;border-left:6px solid #d97706;border-radius:14px;">
-        <h3 style="margin:0 0 10px 0;color:#0f172a;font-size:18px;line-height:1.5;">📚 Sammanfattning och studietips</h3>
+        <h3 style="margin:0 0 10px 0;color:#0f172a;font-size:18px;line-height:1.5;">📚 Sammanfattning – det här kan du &amp; det här saknas</h3>
         ${tips.overallSummary ? `<p style="margin:0 0 12px 0;font-size:16px;line-height:1.75;color:#1e293b;">${escapeHtml(tips.overallSummary)}</p>` : ''}
+        ${knownCardsHtml}
         ${keywordCardsHtml}
         ${weakErasHtml}
         ${strengthsHtml}
