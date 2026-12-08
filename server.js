@@ -215,8 +215,9 @@ function sanitizeSessionPayload(body) {
           cityId: Number(k?.cityId) || 0,
           city: truncateStr(k?.city, 120),
           era: truncateStr(k?.era, 120),
+          title: truncateStr(k?.title, 180),
           icon: truncateStr(k?.icon, 16),
-          hint: truncateStr(k?.hint, 120)
+          explanation: truncateStr(k?.explanation, 500)
         }))
       : [],
     keywordDetails: Array.isArray(rawTips.keywordDetails)
@@ -226,8 +227,8 @@ function sanitizeSessionPayload(body) {
           cityId: Number(k?.cityId) || 0,
           city: truncateStr(k?.city, 120),
           era: truncateStr(k?.era, 120),
+          title: truncateStr(k?.title, 180),
           icon: truncateStr(k?.icon, 16),
-          hint: truncateStr(k?.hint, 120),
           explanation: truncateStr(k?.explanation, 500)
         }))
       : [],
@@ -286,37 +287,53 @@ function normalizeForMatchServer(str) {
     .replace(/[éè]/g, 'e');
 }
 
-function getKeywordVisualMetaServer(kw, era = '', title = '') {
-  const norm = normalizeForMatchServer(`${kw || ''} ${title || ''}`);
+function getKeywordVisualMetaServer(kw, factText = '', era = '', title = '') {
   const rules = [
-    { keys: ['anga', 'angmaskin', 'fabrik', 'maskin', 'industri', 'spinna', 'karkraft', 'elektricitet', 'telegraf', 'kol'], icon: '⚙️', hint: 'Maskiner, fabriker & ny kraft' },
-    { keys: ['jarnvag', 'tag', 'lok', 'angbat', 'skepp', 'karavell', 'kompass', 'handel', 'sidenvag', 'kanal'], icon: '⛵', hint: 'Resor, skepp & handelsvägar' },
-    { keys: ['flod', 'nilen', 'eufrat', 'tigris', 'jordbruk', 'skord', 'konstbevattning', 'plog', 'bonder', 'svalt'], icon: '🌾', hint: 'Floder, odling & försörjning' },
-    { keys: ['skrift', 'kilskrift', 'hieroglyf', 'boktryck', 'gutenberg', 'alfabet', 'papper', 'bibliotek', 'tidning'], icon: '📜', hint: 'Skrift, böcker & kunskap' },
-    { keys: ['demokrati', 'rostratt', 'parlament', 'riksdag', 'folkstyre', 'athen', 'senat', 'republik', 'konstitution'], icon: '🏛️', hint: 'Folkstyre & rösträtt' },
-    { keys: ['lag', 'hammurabi', 'rattsakerhet', 'domstol', 'rattvisa', 'skatt', 'tredje standet', 'privileg', 'maktdelning'], icon: '⚖️', hint: 'Lagar, rättvisa & maktfördelning' },
-    { keys: ['rattighet', 'frihet', 'yttrandefrihet', 'slaveri', 'abolition', 'kvinno', 'jamstalldhet', 'fackforening'], icon: '🗽', hint: 'Frihet & mänskliga rättigheter' },
-    { keys: ['revolution', 'bastilj', 'giljotin', 'skrackvald', 'uppror', 'barrikad', 'bolsjevik'], icon: '🔥', hint: 'Uppror & snabb förändring' },
-    { keys: ['kung', 'monark', 'kejsare', 'tsar', 'farao', 'envalde', 'krona', 'adel'], icon: '👑', hint: 'Kungamakt, kejsare & styre' },
-    { keys: ['krig', 'slag', 'arme', 'vapen', 'invasion', 'skyttegrav', 'stridsvagn', 'atombomb', 'napoleon'], icon: '🛡️', hint: 'Krig, slag & försvar' },
-    { keys: ['fred', 'avtal', 'versailles', 'nationernas forbund', 'diplomati', 'fn', 'eu'], icon: '🕊️', hint: 'Fredsavtal & samarbete' },
-    { keys: ['vetenskap', 'upplysning', 'astronomi', 'teleskop', 'newton', 'darwin', 'vaccin', 'penicillin'], icon: '🔭', hint: 'Vetenskap & upptäckter' },
-    { keys: ['religion', 'kyrka', 'pave', 'reformation', 'luther', 'korstag', 'tempel'], icon: '⛪', hint: 'Tro & kyrka' },
-    { keys: ['koloni', 'imperialism', 'imperium', 'slavhandel', 'avkolonisering', 'mandela', 'gandhi'], icon: '🌍', hint: 'Imperier & självständighet' },
-    { keys: ['kalla kriget', 'jarnrid', 'nato', 'warszawa', 'berlinmuren', 'rymd', 'manlandning', 'kommunism'], icon: '🚀', hint: 'Stormakter & rymdkapp' },
-    { keys: ['ekonomi', 'pengar', 'mynt', 'bank', 'bors', 'depression', 'globalisering', 'kapital'], icon: '💰', hint: 'Ekonomi & handel' },
-    { keys: ['stad', 'urbanisering', 'slum', 'befolkning', 'migration', 'pyramid'], icon: '🏙️', hint: 'Städer & samhällsbygge' },
-    { keys: ['klimat', 'miljo', 'utslapp', 'fornybar', 'dator', 'internet'], icon: '🌱', hint: 'Miljö & modern teknik' }
+    { keys: ['jarnvag', 'tag', 'lokomotiv', 'lok', 'rals'], icon: '🚂' },
+    { keys: ['elektricitet', 'glodlampa', 'kraftverk', 'glodtrad'], icon: '💡' },
+    { keys: ['anga', 'angmaskin', 'fabrik', 'maskin', 'industri', 'spinna', 'kolgruv', 'gruva', 'jarnverk', 'massproduktion', 'lopande band', 'kol'], icon: '⚙️' },
+    { keys: ['angbat', 'skepp', 'karavell', 'kompass', 'handel', 'sidenvag', 'kanal', 'sjofart', 'sjovag', 'expedition', 'upptacktsres'], icon: '⛵' },
+    { keys: ['flod', 'nilen', 'eufrat', 'tigris', 'jordbruk', 'skord', 'konstbevattning', 'bevattning', 'plog', 'bonder', 'spannmal', 'svalt', 'feodal', 'skiftes', 'gods', 'odling'], icon: '🌾' },
+    { keys: ['skrift', 'kilskrift', 'hieroglyf', 'boktryck', 'gutenberg', 'alfabet', 'papper', 'bibliotek', 'tidning', 'encyklopedi', 'skola', 'utbildning', 'pamflett', 'bocker', 'tryckpress'], icon: '📜' },
+    { keys: ['demokrati', 'rostratt', 'parlament', 'riksdag', 'folkstyre', 'athen', 'senat', 'republik', 'konstitution', 'grundlag', 'folkforsamling', 'val'], icon: '🏛️' },
+    { keys: ['lag', 'hammurabi', 'rattsakerhet', 'domstol', 'rattvisa', 'skatt', 'tredje standet', 'stander', 'privileg', 'likhet', 'magna carta', 'maktdelning', 'straff'], icon: '⚖️' },
+    { keys: ['rattighet', 'frihet', 'yttrandefrihet', 'religionsfrihet', 'slaveri', 'abolition', 'kvinno', 'jamstalldhet', 'fackforening', 'strejk', 'medborgar'], icon: '🗽' },
+    { keys: ['revolution', 'bastilj', 'giljotin', 'skrackvald', 'uppror', 'barrikad', 'bolsjevik', 'omvalvning', 'robespierre'], icon: '🔥' },
+    { keys: ['kung', 'monark', 'kejsare', 'tsar', 'farao', 'envalde', 'absolut', 'krona', 'adel', 'dynasti', 'shogun', 'hov'], icon: '👑' },
+    { keys: ['krig', 'slag', 'arme', 'vapen', 'invasion', 'skyttegrav', 'stridsvagn', 'atombomb', 'napoleon', 'forintelsen', 'front', 'd-dagen', 'militar'], icon: '🛡️' },
+    { keys: ['fred', 'avtal', 'versailles', 'nationernas forbund', 'wienkongress', 'diplomati', 'nedrustning', 'samarbete', 'fn', 'eu'], icon: '🕊️' },
+    { keys: ['vaccin', 'penicillin', 'medicin', 'pest', 'sjukdom', 'hygien', 'lakare', 'smitta', 'digerdoden'], icon: '🩺' },
+    { keys: ['vetenskap', 'upplysning', 'astronomi', 'teleskop', 'newton', 'galilei', 'darwin', 'evolution', 'forskning', 'fornuft', 'upptackt'], icon: '🔭' },
+    { keys: ['religion', 'kyrka', 'pave', 'reformation', 'luther', 'korstag', 'kloster', 'islam', 'kristendom', 'buddhism', 'tempel', 'gud'], icon: '⛪' },
+    { keys: ['koloni', 'imperialism', 'imperium', 'slavhandel', 'triangelhandel', 'avkolonisering', 'mandela', 'gandhi', 'apartheid', 'rasism', 'sjalvstandig'], icon: '🌍' },
+    { keys: ['kalla kriget', 'jarnrid', 'nato', 'warszawa', 'berlinmuren', 'rymd', 'satellit', 'manlandning', 'kuba', 'kommunism', 'kapitalism', 'marshall', 'karvapen'], icon: '🚀' },
+    { keys: ['ekonomi', 'pengar', 'mynt', 'bank', 'bors', 'depression', 'inflation', 'valuta', 'globalisering', 'kapital', 'marknad', 'tull', 'merkantilism', 'arbetsloshet'], icon: '💰' },
+    { keys: ['stad', 'urbanisering', 'slum', 'befolkning', 'migration', 'utvandring', 'akvedukt', 'pyramid', 'arkitektur', 'bostad'], icon: '🏙️' },
+    { keys: ['klimat', 'miljo', 'utslapp', 'fornybar', 'hallbar', 'dator', 'internet', 'digital', 'ai'], icon: '🌱' }
   ];
-  for (const r of rules) {
-    if (r.keys.some(k => norm.includes(k))) return { icon: r.icon, hint: r.hint };
+  const candidates = [
+    normalizeForMatchServer(kw || ''),
+    normalizeForMatchServer(factText || ''),
+    normalizeForMatchServer(title || '')
+  ];
+  for (const text of candidates) {
+    if (!text) continue;
+    for (const r of rules) {
+      if (r.keys.some(k => text.includes(k))) return { icon: r.icon };
+    }
   }
   const eraNorm = normalizeForMatchServer(era);
-  if (eraNorm.includes('flod')) return { icon: '🌾', hint: 'Flodkulturer & jordbruk' };
-  if (eraNorm.includes('antik')) return { icon: '🏛️', hint: 'Antiken & idéer' };
-  if (eraNorm.includes('industr')) return { icon: '⚙️', hint: 'Maskiner & fabriker' };
-  if (eraNorm.includes('revolution')) return { icon: '🔥', hint: 'Revolution & rättigheter' };
-  return { icon: '🧭', hint: 'Viktigt historiskt begrepp' };
+  if (eraNorm.includes('flod')) return { icon: '🌾' };
+  if (eraNorm.includes('antik')) return { icon: '🏛️' };
+  if (eraNorm.includes('medeltid')) return { icon: '🏰' };
+  if (eraNorm.includes('renassans')) return { icon: '🔭' };
+  if (eraNorm.includes('revolution')) return { icon: '🔥' };
+  if (eraNorm.includes('industr')) return { icon: '⚙️' };
+  if (eraNorm.includes('imperial')) return { icon: '🌍' };
+  if (eraNorm.includes('varldskrig')) return { icon: '🛡️' };
+  if (eraNorm.includes('kalla')) return { icon: '🚀' };
+  if (eraNorm.includes('nutid')) return { icon: '🌱' };
+  return { icon: '🧭' };
 }
 
 function extractServerKeywordExplanation(item, kw) {
@@ -337,15 +354,17 @@ function extractServerKeywordExplanation(item, kw) {
 function buildServerKeywordNotes(item, list) {
   if (!item || !Array.isArray(list) || list.length === 0) return [];
   return list.map(kw => {
-    const vis = getKeywordVisualMetaServer(kw, item.era || '', item.title || '');
+    const explanation = extractServerKeywordExplanation(item, kw);
+    const vis = getKeywordVisualMetaServer(kw, explanation, item.era || '', item.title || '');
     return {
       keyword: kw,
       label: formatKeywordLabelServer(kw),
       cityId: item.id,
       city: item.city || '',
+      era: item.era || '',
+      title: item.title || '',
       icon: vis.icon,
-      hint: vis.hint,
-      explanation: extractServerKeywordExplanation(item, kw)
+      explanation
     };
   });
 }
@@ -404,19 +423,19 @@ function buildServerEmailContent(session) {
     textLines.push(tips.overallSummary, '');
   }
   if (knownDetails.length > 0) {
-    textLines.push('Detta kan du redan (symbol & nyckelord):', '');
+    textLines.push('✅ Detta kan du redan:', '');
     for (const k of knownDetails.slice(0, 12)) {
-      const vis = k.icon ? k : getKeywordVisualMetaServer(k.keyword || k.label, k.era || '');
-      textLines.push(`✅ ${vis.icon} ${k.label || formatKeywordLabelServer(k.keyword)} – ${k.hint || vis.hint}`);
+      const vis = getKeywordVisualMetaServer(k.keyword || k.label, k.explanation || '', k.era || '', k.title || '');
+      textLines.push(`${vis.icon} ${k.label || formatKeywordLabelServer(k.keyword)}`);
     }
     textLines.push('');
   }
   if (keywordDetails.length > 0) {
-    textLines.push('Detta behöver du befästa (symbol, nyckelord & förklaring):', '');
+    textLines.push('🎯 Detta behöver du befästa:', '');
     for (const k of keywordDetails) {
-      const vis = k.icon ? k : getKeywordVisualMetaServer(k.keyword || k.label, k.era || '');
-      textLines.push(`🎯 ${vis.icon} ${k.label || formatKeywordLabelServer(k.keyword)} (Fråga #${k.cityId}, ${k.city}) – Minnesbild: ${k.hint || vis.hint}`);
-      textLines.push(`   ${k.explanation}`);
+      const vis = getKeywordVisualMetaServer(k.keyword || k.label, k.explanation || '', k.era || '', k.title || '');
+      textLines.push(`${vis.icon} ${k.label || formatKeywordLabelServer(k.keyword)} (Fråga #${k.cityId}, ${k.city}):`);
+      textLines.push(`  ${k.explanation}`);
       textLines.push('');
     }
   } else if (Array.isArray(tips.checklistConcepts) && tips.checklistConcepts.length > 0) {
@@ -427,7 +446,7 @@ function buildServerEmailContent(session) {
     textLines.push('');
   }
   if (Array.isArray(tips.weakEras) && tips.weakEras.length > 0) {
-    textLines.push('Epoker att läsa på extra om:', '');
+    textLines.push('📖 Epoker att läsa på extra om:', '');
     for (const w of tips.weakEras) {
       textLines.push(`• ${w.eraLabel} (${w.span}) – ${w.avgPct}% begreppsmatch`);
       if (w.advice) textLines.push(`  ${w.advice}`);
@@ -435,9 +454,9 @@ function buildServerEmailContent(session) {
     }
   }
   if (Array.isArray(tips.strengths) && tips.strengths.length > 0) {
-    textLines.push('Starka hela svar:', '');
+    textLines.push('✨ Starka hela svar:', '');
     for (const s of tips.strengths) {
-      textLines.push(`✓ ${s}`);
+      textLines.push(`• ${s}`);
     }
     textLines.push('');
   }
@@ -464,12 +483,12 @@ function buildServerEmailContent(session) {
       textLines.push(item.facit);
       textLines.push('');
       if (knownNotes.length > 0) {
-        textLines.push(`Begrepp du redan kan: ${knownNotes.map(k => `✅ ${k.icon} ${k.label}`).join('  ')}`);
+        textLines.push(`Begrepp du redan kan: ${knownNotes.map(k => `${k.icon} ${k.label}`).join(', ')}`);
         textLines.push('');
       }
       if (kwNotes.length > 0) {
         textLines.push('Nyckelord att jobba vidare med i den här frågan:');
-        kwNotes.forEach(k => textLines.push(`🎯 ${k.icon} ${k.label}: ${k.explanation}`));
+        kwNotes.forEach(k => textLines.push(`${k.icon} ${k.label}: ${k.explanation}`));
         textLines.push('');
       }
       textLines.push('Bakgrundstext:');
@@ -481,19 +500,11 @@ function buildServerEmailContent(session) {
   const fontStack = "Verdana, Tahoma, Arial, sans-serif";
   const knownCardsHtml = knownDetails.length > 0
     ? `<div style="margin:16px 0;padding:16px 18px;background:#f0fdf4;border:2px solid #86efac;border-radius:12px;">
-         <div style="font-size:16px;font-weight:700;color:#166534;margin-bottom:10px;">✅ Symboler på det du redan kan</div>
-         <div style="display:flex;flex-wrap:wrap;gap:10px;">
+         <div style="font-size:16px;font-weight:700;color:#166534;margin-bottom:10px;">✅ Detta kan du redan</div>
+         <div style="display:flex;flex-wrap:wrap;gap:8px;">
            ${knownDetails.slice(0, 12).map(k => {
-             const vis = k.icon ? k : getKeywordVisualMetaServer(k.keyword || k.label, k.era || '');
-             return `
-               <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fdfbf7;border:1px solid #86efac;border-radius:10px;min-width:200px;">
-                 <div style="width:42px;height:42px;border-radius:8px;background:#dcfce7;border:2px solid #16a34a;text-align:center;line-height:38px;font-size:22px;">${vis.icon}</div>
-                 <div>
-                   <div style="font-size:15px;font-weight:700;color:#166534;">${escapeHtml(k.label || formatKeywordLabelServer(k.keyword))}</div>
-                   <div style="font-size:13px;color:#475569;">${escapeHtml(k.hint || vis.hint)}</div>
-                 </div>
-               </div>
-             `;
+             const vis = getKeywordVisualMetaServer(k.keyword || k.label, k.explanation || '', k.era || '', k.title || '');
+             return `<span style="display:inline-block;padding:7px 12px;background:#fdfbf7;border:1px solid #86efac;border-radius:10px;font-size:15px;font-weight:700;color:#166534;">${vis.icon} ${escapeHtml(k.label || formatKeywordLabelServer(k.keyword))}</span>`;
            }).join('')}
          </div>
        </div>`
@@ -501,15 +512,14 @@ function buildServerEmailContent(session) {
 
   const keywordCardsHtml = keywordDetails.length > 0
     ? `<div style="margin:16px 0;padding:16px 18px;background:#fff7ed;border:2px solid #fdba74;border-radius:12px;">
-         <div style="font-size:16px;font-weight:700;color:#9a3412;margin-bottom:10px;">🎯 Symboler &amp; förklaringar på det du behöver befästa</div>
+         <div style="font-size:16px;font-weight:700;color:#9a3412;margin-bottom:10px;">🎯 Detta behöver du befästa</div>
          ${keywordDetails.map(k => {
-           const vis = k.icon ? k : getKeywordVisualMetaServer(k.keyword || k.label, k.era || '');
+           const vis = getKeywordVisualMetaServer(k.keyword || k.label, k.explanation || '', k.era || '', k.title || '');
            return `
              <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;padding:12px 14px;background:#fdfbf7;border-left:5px solid #ea580c;border-radius:8px;">
-               <div style="width:46px;height:46px;flex-shrink:0;border-radius:10px;background:#ffedd5;border:2px solid #ea580c;text-align:center;line-height:42px;font-size:24px;">${vis.icon}</div>
+               <div style="width:42px;height:42px;flex-shrink:0;border-radius:10px;background:#ffedd5;border:2px solid #ea580c;text-align:center;line-height:38px;font-size:22px;">${vis.icon}</div>
                <div style="flex:1;">
-                 <div style="font-size:16px;font-weight:700;color:#7c2d12;margin-bottom:2px;">${vis.icon} ${escapeHtml(k.label || formatKeywordLabelServer(k.keyword))} <span style="font-size:14px;font-weight:400;color:#64748b;">(Fråga #${k.cityId} ${escapeHtml(k.city)})</span></div>
-                 <div style="font-size:13px;font-weight:700;color:#b45309;margin-bottom:4px;">Minnesbild: ${escapeHtml(k.hint || vis.hint)}</div>
+                 <div style="font-size:16px;font-weight:700;color:#7c2d12;margin-bottom:4px;">${escapeHtml(k.label || formatKeywordLabelServer(k.keyword))} <span style="font-size:14px;font-weight:400;color:#64748b;">(Fråga #${k.cityId} ${escapeHtml(k.city)})</span></div>
                  <div style="font-size:15px;line-height:1.75;color:#1e293b;">${escapeHtml(k.explanation)}</div>
                </div>
              </div>
@@ -574,7 +584,7 @@ function buildServerEmailContent(session) {
               <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;font-size:15px;line-height:1.75;color:#1e293b;">
                 <div style="width:40px;height:40px;flex-shrink:0;border-radius:8px;background:#ffedd5;border:2px solid #ea580c;text-align:center;line-height:36px;font-size:20px;">${k.icon}</div>
                 <div>
-                  <strong style="color:#9a3412;">${k.icon} ${escapeHtml(k.label)}</strong> <span style="font-size:13px;color:#b45309;">(${escapeHtml(k.hint)})</span><br>
+                  <strong style="color:#9a3412;">${escapeHtml(k.label)}</strong><br>
                   ${escapeHtml(k.explanation)}
                 </div>
               </div>
