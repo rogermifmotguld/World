@@ -23808,25 +23808,88 @@
         }
 
         function getEraMetaForCity(cityId) {
-            return ERAS.find(e => e.id !== 'all' && cityId >= e.min && cityId <= e.max) || null;
+            return ERAS.find(e => e.id !== 'all' && idInRange(cityId, e)) || null;
+        }
+
+        function idInRange(cityId, eraObj) {
+            return eraObj && cityId >= eraObj.min && cityId <= eraObj.max;
+        }
+
+        function formatKeywordLabel(kw) {
+            const s = String(kw || '').trim();
+            if (!s) return '';
+            return s.charAt(0).toUpperCase() + s.slice(1);
+        }
+
+        function extractKeywordExplanation(cityObj, kw) {
+            if (!cityObj) return '';
+            const normKw = normalizeText(kw);
+            const sources = [cityObj.facit || '', cityObj.bg || ''];
+            for (const src of sources) {
+                if (!src) continue;
+                const sentences = String(src)
+                    .split(/(?<=[.!?])\s+/)
+                    .map(s => s.trim())
+                    .filter(Boolean);
+                for (const sentence of sentences) {
+                    const normSent = normalizeText(sentence);
+                    if (keywordMatches(normSent, kw) || (normKw && normSent.includes(normKw))) {
+                        return sentence;
+                    }
+                }
+            }
+            if (cityObj.facit) return cityObj.facit;
+            const eraMeta = getEraMetaForCity(cityObj.id);
+            return eraMeta && eraMeta.summary ? eraMeta.summary : '';
+        }
+
+        function buildKeywordStudyNotes(cityObj, missingKeywords = []) {
+            if (!cityObj || !Array.isArray(missingKeywords) || missingKeywords.length === 0) return [];
+            return missingKeywords.map(kw => ({
+                keyword: kw,
+                label: formatKeywordLabel(kw),
+                cityId: cityObj.id,
+                city: cityObj.city || '',
+                era: cityObj.era || '',
+                title: cityObj.title || '',
+                explanation: extractKeywordExplanation(cityObj, kw)
+            }));
         }
 
         function buildStudyTips(entries) {
             if (!entries || entries.length === 0) {
                 return {
-                    overallSummary: 'Du hann inte skicka in några skriftliga svar under detta pass. Nästa gång: börja i en av de tidiga epokerna (t.ex. 1–26 Revolutionerna eller 27–51 Industrialiseringen), läs bakgrunden noga och väv in de historiska nyckelbegreppen direkt i ditt svar.',
+                    overallSummary: 'Du hann inte skicka in några skriftliga svar ännu. Nästa gång: börja gärna med en stad i Revolutionerna (101–126) eller Industrialiseringen (127–151), läs den korta bakgrunden och försök få med minst två till tre nyckelbegrepp i ditt svar.',
                     weakEras: [
                         {
-                            eraLabel: '1–26 Revolutionerna',
+                            eraLabel: '101–126 Revolutionerna',
                             span: '1773 – 1825',
                             answeredInEra: 0,
                             solvedInEra: 0,
                             avgPct: 0,
                             concepts: 'Generalständerna • Bastiljen • Mänskliga rättigheter • Skräckväldet • Napoleon',
-                            advice: 'Börja gärna med att repetera varför tredje ståndet bröt sig ur generalständerna 1789 och vilka idéer som drev upplysningen.'
+                            advice: 'Börja gärna med att träna på varför tredje ståndet bröt sig ur generalständerna 1789 och vilka idéer som drev upplysningen.'
                         }
                     ],
                     checklistConcepts: ['Tredje ståndet', 'Mänskliga rättigheter', 'Ångmaskinen', 'Urbanisering'],
+                    keywordDetails: [
+                        {
+                            keyword: 'tredje ståndet',
+                            label: 'Tredje ståndet',
+                            cityId: 101,
+                            city: 'Paris (1789)',
+                            era: 'Revolutionerna',
+                            explanation: 'Den breda majoriteten av folket (bönder, arbetare och borgare) som bar skattebördan i Frankrike före revolutionen 1789.'
+                        },
+                        {
+                            keyword: 'ångmaskinen',
+                            label: 'Ångmaskinen',
+                            cityId: 127,
+                            city: 'Coalbrookdale / Birmingham',
+                            era: 'Industrialisering',
+                            explanation: 'Uppfinningen som gjorde det möjligt att driva fabriker, gruvpumpar och tåg med kol och ånga i stället för vattenkraft.'
+                        }
+                    ],
                     questionTips: [],
                     strengths: []
                 };
@@ -23836,6 +23899,8 @@
             let totalKwAll = 0;
             let foundKwAll = 0;
             const checklistSet = new Set();
+            const keywordDetails = [];
+            const seenKeywordKeys = new Set();
             const questionTips = [];
             const strengths = [];
 
@@ -23864,13 +23929,22 @@
                 st.kwTotal += item.totalKeywords;
 
                 if (item.missingKeywords.length > 0 && (!item.solved || item.foundCount < item.totalKeywords)) {
-                    item.missingKeywords.slice(0, 3).forEach(k => checklistSet.add(k));
+                    item.missingKeywords.slice(0, 4).forEach(k => checklistSet.add(k));
+                    const notes = buildKeywordStudyNotes(c, item.missingKeywords);
+                    notes.forEach(note => {
+                        const dedupKey = normalizeText(note.keyword);
+                        if (!seenKeywordKeys.has(dedupKey) && keywordDetails.length < 18) {
+                            seenKeywordKeys.add(dedupKey);
+                            keywordDetails.push(note);
+                        }
+                    });
                 }
 
                 const pct = item.totalKeywords > 0 ? Math.round((item.foundCount / item.totalKeywords) * 100) : (item.solved ? 100 : 50);
                 if (!item.solved || pct < 75) {
-                    const missingTxt = item.missingKeywords.length > 0
-                        ? `Utveckla med begreppen: ${item.missingKeywords.join(', ')}.`
+                    const kwNotes = buildKeywordStudyNotes(c, item.missingKeywords);
+                    const missingTxt = kwNotes.length > 0
+                        ? `Träna särskilt på: ${kwNotes.map(n => `${n.label} (${n.explanation})`).join(' ')}`
                         : 'Fördjupa orsak och konsekvens utifrån facit.';
                     questionTips.push({
                         id: c.id,
@@ -23879,10 +23953,11 @@
                         foundCount: item.foundCount,
                         totalKeywords: item.totalKeywords,
                         missingKeywords: item.missingKeywords,
+                        keywordNotes: kwNotes,
                         tip: `Du fick med ${item.foundCount} av ${item.totalKeywords} nyckelbegrepp. ${missingTxt}`
                     });
                 } else {
-                    strengths.push(`Fråga #${c.id} (${c.city} – ${c.title}): starkt svar med ${item.foundCount}/${item.totalKeywords} nyckelbegrepp.`);
+                    strengths.push(`Fråga #${c.id} (${c.city} – ${c.title}): starkt svar med ${item.foundCount} av ${item.totalKeywords} nyckelbegrepp.`);
                 }
             }
 
@@ -23899,8 +23974,8 @@
                         avgPct,
                         concepts: st.concepts,
                         advice: avgPct < 50
-                            ? `Här finns mest att hämta! Repetera orsak–verkan i "${st.eraLabel}" och öva på att förklara sambanden med egna ord utifrån epokens nyckelbegrepp.`
-                            : `Bra grund i "${st.eraLabel}", men för att nå full pott behöver du knyta ihop svaren tydligare med de saknade fackbegreppen.`
+                            ? `Här finns mest att hämta. Repetera steg för steg hur orsak leder till följd i "${st.eraLabel}", och öva på begreppen nedan.`
+                            : `Bra grund i "${st.eraLabel}". Knyt ihop svaren med några fler av nyckelbegreppen nedan så sitter hela helheten.`
                     });
                 } else {
                     strongEraNames.push(st.eraLabel);
@@ -23910,20 +23985,21 @@
 
             const overallKwPct = totalKwAll > 0 ? Math.round((foundKwAll / totalKwAll) * 100) : 0;
             const solvedCount = entries.filter(e => e.solved).length;
-            let overallSummary = `Du besvarade ${entries.length} frågor (${solvedCount} helt avklarade) med en genomsnittlig begreppsmatchning på ${overallKwPct}%. `;
+            let overallSummary = `Du svarade på ${entries.length} frågor och klarade ${solvedCount} av dem (${overallKwPct}% av nyckelbegreppen). `;
             if (weakEras.length > 0) {
-                overallSummary += `Utifrån dina svar bör du framför allt plugga mer på "${weakEras[0].eraLabel}" (${weakEras[0].avgPct}% begreppsmatch). `;
+                overallSummary += `Mest nytta får du av att repetera "${weakEras[0].eraLabel}" (${weakEras[0].avgPct}% begreppsmatch) och nyckelbegreppen i listan nedan. `;
             } else {
-                overallSummary += 'Mycket stark insats över samtliga epoker du hann med! ';
+                overallSummary += 'Mycket bra jobbat i alla epoker du hann med. ';
             }
             if (strongEraNames.length > 0) {
-                overallSummary += `Starkast var du inom: ${strongEraNames.slice(0, 2).join(', ')}.`;
+                overallSummary += `Extra stark var du i: ${strongEraNames.slice(0, 2).join(', ')}.`;
             }
 
             return {
                 overallSummary,
                 weakEras: weakEras.slice(0, 6),
                 checklistConcepts: Array.from(checklistSet).slice(0, 14),
+                keywordDetails,
                 questionTips: questionTips.slice(0, 25),
                 strengths: strengths.slice(0, 8)
             };
@@ -24190,75 +24266,151 @@
             const timing = getSessionTiming();
             const usedMin = formatMinSec(Math.min(timing.elapsed, timing.duration));
             const lines = [
-                'REVOLUTIONSRESAN – SAMMANFATTNING & STUDIETIPS',
-                '======================================================',
-                `Deltagare: ${currentUserName ? `${currentUserName} (${currentUserEmail})` : currentUserEmail}`,
-                `Kopia till lärare: ${TEACHER_COPY_EMAIL}`,
-                `Tid i sessionen: ${usedMin} / 60:00`,
-                `Besvarade frågor: ${entries.length} st (Helt avklarade städer: ${state.solvedIds.length} st)`,
+                'Revolutionsresan – Dina svar, begrepp & studietips',
+                '',
+                `Elevkod: ${currentUserName ? `${currentUserName} (${currentUserEmail})` : currentUserEmail}`,
+                `Tid i passet: ${usedMin} / 60:00`,
+                `Resultat: ${entries.length} besvarade frågor (${state.solvedIds.length} avklarade)`,
                 `Datum: ${new Date().toLocaleString('sv-SE')}`,
                 '',
-                '======================================================',
-                'TIPS PÅ VAD DU BÖR PLUGGA MER PÅ UTIFRÅN DINA SVAR',
-                '======================================================',
+                '',
+                '1. Sammanfattning och studietips',
+                '',
                 tips.overallSummary,
                 ''
             ];
 
-            if (tips.checklistConcepts.length > 0) {
-                lines.push('Centrala begrepp att repetera särskilt:');
-                lines.push('• ' + tips.checklistConcepts.join(', '), '');
+            if (Array.isArray(tips.keywordDetails) && tips.keywordDetails.length > 0) {
+                lines.push('Nyckelord du behöver jobba extra med (med förklaring):', '');
+                tips.keywordDetails.forEach(k => {
+                    lines.push(`• ${k.label} (Fråga #${k.cityId}, ${k.city}):`);
+                    lines.push(`  ${k.explanation}`);
+                    lines.push('');
+                });
+            } else if (tips.checklistConcepts.length > 0) {
+                lines.push('Nyckelord att repetera särskilt:', '');
+                tips.checklistConcepts.forEach(c => lines.push(`• ${formatKeywordLabel(c)}`));
+                lines.push('');
             }
+
             if (tips.weakEras.length > 0) {
-                lines.push('Epoker att läsa på extra om:');
+                lines.push('Epoker att läsa på extra om:', '');
                 tips.weakEras.forEach(w => {
-                    lines.push(`- ${w.eraLabel} (${w.span}) – ${w.avgPct}% begreppsmatch`);
-                    lines.push(`  Tips: ${w.advice}`);
-                    if (w.concepts) lines.push(`  Nyckelbegrepp i epoken: ${w.concepts}`);
+                    lines.push(`• ${w.eraLabel} (${w.span}) – ${w.avgPct}% begreppsmatch`);
+                    lines.push(`  ${w.advice}`);
+                    lines.push('');
                 });
-                lines.push('');
             }
-            if (tips.questionTips.length > 0) {
-                lines.push('Konkreta råd per fråga:');
-                tips.questionTips.forEach(q => {
-                    lines.push(`- Fråga #${q.id} (${q.city} – ${q.title}): ${q.tip}`);
-                });
-                lines.push('');
-            }
+
             if (tips.strengths.length > 0) {
-                lines.push('Detta satte du riktigt bra:');
+                lines.push('Detta satte du riktigt bra:', '');
                 tips.strengths.forEach(s => lines.push(`✓ ${s}`));
                 lines.push('');
             }
 
-            lines.push('======================================================');
-            lines.push('BESVARADE FRÅGOR (BAKGRUND, FRÅGA, FACIT & DITT SVAR)');
-            lines.push('======================================================', '');
+            lines.push('', '2. Dina besvarade frågor, facit och nyckelord', '');
 
             if (entries.length === 0) {
-                lines.push('Inga frågor hade besvarats när sammanfattningen skapades.');
+                lines.push('Inga frågor hade besvarats ännu.');
             } else {
                 entries.forEach((item, idx) => {
                     const c = item.city;
-                    lines.push('------------------------------------------------------');
+                    const kwNotes = buildKeywordStudyNotes(c, item.missingKeywords);
                     lines.push(`${idx + 1}. Fråga #${c.id}: ${c.city} (${c.country}) – ${c.title}`);
-                    lines.push(`Epok & Årtal: ${c.era} • ${c.year} • Status: ${item.solved ? 'Avklarad' : 'Behöver kompletteras'} (${item.foundCount}/${item.totalKeywords} nyckelbegrepp)`);
+                    lines.push(`Epok: ${c.era} (${c.year})`);
+                    lines.push(`Status: ${item.solved ? 'Avklarad' : 'Behöver kompletteras'} (${item.foundCount}/${item.totalKeywords} nyckelbegrepp)`);
                     lines.push('');
-                    lines.push(`BAKGRUND:\n${c.bg}`);
+                    lines.push('Fråga:');
+                    lines.push(c.question);
                     lines.push('');
-                    lines.push(`FRÅGA:\n${c.question}`);
+                    lines.push('Ditt svar:');
+                    lines.push(item.userAnswer);
                     lines.push('');
-                    lines.push(`FACIT:\n${c.facit}`);
+                    lines.push('Kort facit:');
+                    lines.push(c.facit);
                     lines.push('');
-                    lines.push(`DELTAGARENS SVAR:\n${item.userAnswer}`);
-                    if (item.missingKeywords.length > 0) {
+                    if (kwNotes.length > 0) {
+                        lines.push('Nyckelord att jobba vidare med i den här frågan:');
+                        kwNotes.forEach(k => {
+                            lines.push(`• ${k.label}: ${k.explanation}`);
+                        });
                         lines.push('');
-                        lines.push(`SAKNADE NYCKELBEGREPP ATT PLUGGA PÅ:\n${item.missingKeywords.join(', ')}`);
                     }
-                    lines.push('');
+                    lines.push('Bakgrundstext:');
+                    lines.push(c.bg);
+                    lines.push('', '');
                 });
             }
             return lines.join('\n');
+        }
+
+        function buildMailtoSummaryBody() {
+            const entries = buildSummaryEntries();
+            const tips = buildStudyTips(entries);
+            const timing = getSessionTiming();
+            const usedMin = formatMinSec(Math.min(timing.elapsed, timing.duration));
+
+            const headerLines = [
+                'Hej!',
+                '',
+                'Här är dina svar, nyckelord och studietips från Revolutionsresan.',
+                '',
+                `Elevkod: ${currentUserName ? `${currentUserName} (${currentUserEmail})` : currentUserEmail}`,
+                `Tid: ${usedMin} / 60:00`,
+                `Resultat: ${entries.length} besvarade frågor (${state.solvedIds.length} avklarade)`,
+                '',
+                'Studietips:',
+                tips.overallSummary,
+                ''
+            ];
+
+            if (Array.isArray(tips.keywordDetails) && tips.keywordDetails.length > 0) {
+                headerLines.push('Nyckelord du behöver jobba extra med:', '');
+                tips.keywordDetails.slice(0, 8).forEach(k => {
+                    headerLines.push(`• ${k.label} (#${k.cityId} ${k.city}):`);
+                    headerLines.push(`  ${k.explanation}`);
+                    headerLines.push('');
+                });
+            }
+
+            let out = headerLines.join('\n');
+            const limit = 1650;
+            let truncated = false;
+
+            if (entries.length > 0) {
+                const sectionTitle = '\nDina frågor och svar:\n\n';
+                if (out.length + sectionTitle.length < limit) {
+                    out += sectionTitle;
+                    for (let idx = 0; idx < entries.length; idx++) {
+                        const item = entries[idx];
+                        const c = item.city;
+                        const kwNotes = buildKeywordStudyNotes(c, item.missingKeywords);
+                        const block = [
+                            `${idx + 1}. #${c.id} ${c.city} – ${c.title} (${item.foundCount}/${item.totalKeywords} begrepp)`,
+                            `Fråga: ${c.question}`,
+                            `Ditt svar: ${item.userAnswer}`,
+                            `Facit: ${c.facit}`,
+                            kwNotes.length > 0
+                                ? `Träna på: ${kwNotes.map(k => `${k.label} (${k.explanation})`).join(' | ')}`
+                                : 'Alla nyckelbegrepp hittade.',
+                            ''
+                        ].join('\n') + '\n';
+
+                        if (out.length + block.length > limit) {
+                            truncated = true;
+                            break;
+                        }
+                        out += block;
+                    }
+                } else {
+                    truncated = true;
+                }
+            }
+
+            if (truncated) {
+                out += '\n[Tips: Hela den fullständiga texten med alla frågor och bakgrundstexter har kopierats automatiskt. Tryck Ctrl+V här i mejlet eller bifoga din nedladdade .html-fil.]';
+            }
+            return { body: out, wasTruncated: truncated };
         }
 
         function buildHtmlSummaryEmail() {
@@ -24270,86 +24422,91 @@
                 ? `${escapeHtml(currentUserName)} (${escapeHtml(currentUserEmail)})`
                 : escapeHtml(currentUserEmail);
 
-            const checklistHtml = tips.checklistConcepts.length > 0
-                ? `<div style="margin:10px 0;padding:10px 12px;background:#fef2f2;border-left:4px solid #dc2626;border-radius:6px;">
-                     <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#991b1b;margin-bottom:4px;">Begrepp att plugga mer på</div>
-                     <div style="font-size:13px;color:#7f1d1d;font-weight:600;">${tips.checklistConcepts.map(escapeHtml).join(' • ')}</div>
+            const fontStack = "Verdana, Tahoma, Arial, sans-serif";
+            const keywordCardsHtml = Array.isArray(tips.keywordDetails) && tips.keywordDetails.length > 0
+                ? `<div style="margin:16px 0;padding:16px 18px;background:#fff7ed;border:2px solid #fdba74;border-radius:12px;">
+                     <div style="font-size:16px;font-weight:700;color:#9a3412;margin-bottom:10px;">💡 Nyckelord att träna extra på (med förklaring)</div>
+                     ${tips.keywordDetails.map(k => `
+                       <div style="margin-bottom:12px;padding:12px 14px;background:#fdfbf7;border-left:4px solid #ea580c;border-radius:8px;">
+                         <div style="font-size:16px;font-weight:700;color:#7c2d12;margin-bottom:4px;">• ${escapeHtml(k.label)} <span style="font-size:14px;font-weight:400;color:#64748b;">(Fråga #${k.cityId} ${escapeHtml(k.city)})</span></div>
+                         <div style="font-size:15px;line-height:1.75;color:#1e293b;">${escapeHtml(k.explanation)}</div>
+                       </div>
+                     `).join('')}
                    </div>`
                 : '';
 
             const weakErasHtml = tips.weakEras.map(w => `
-                <div style="margin-bottom:8px;padding:10px 12px;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;">
-                    <div style="font-weight:700;color:#92400e;font-size:13px;">${escapeHtml(w.eraLabel)} (${escapeHtml(w.span)}) • ${w.avgPct}% begreppsmatch</div>
-                    <div style="font-size:13px;color:#78350f;margin-top:3px;">${escapeHtml(w.advice)}</div>
-                    ${w.concepts ? `<div style="font-size:12px;color:#b45309;margin-top:4px;"><strong>Nyckelbegrepp:</strong> ${escapeHtml(w.concepts)}</div>` : ''}
+                <div style="margin-bottom:12px;padding:14px 16px;background:#fefce8;border:1px solid #fde047;border-radius:10px;">
+                    <div style="font-weight:700;color:#854d0e;font-size:16px;margin-bottom:4px;">📖 ${escapeHtml(w.eraLabel)} (${escapeHtml(w.span)}) – ${w.avgPct}% begreppsmatch</div>
+                    <div style="font-size:15px;line-height:1.75;color:#1e293b;">${escapeHtml(w.advice)}</div>
                 </div>
             `).join('');
 
-            const qTipsHtml = tips.questionTips.length > 0
-                ? `<div style="margin-top:10px;"><div style="font-size:12px;font-weight:700;color:#0f172a;margin-bottom:4px;">Råd per fråga:</div><ul style="margin:0;padding-left:18px;font-size:13px;color:#1e293b;">${tips.questionTips.map(q => `<li style="margin-bottom:4px;"><strong>Fråga #${q.id} (${escapeHtml(q.city)}):</strong> ${escapeHtml(q.tip)}</li>`).join('')}</ul></div>`
-                : '';
-
             const strengthsHtml = tips.strengths.length > 0
-                ? `<div style="margin-top:10px;padding:10px 12px;background:#f0fdf4;border-left:4px solid #16a34a;border-radius:6px;">
-                     <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#166534;margin-bottom:4px;">Detta satte du riktigt bra</div>
-                     <ul style="margin:0;padding-left:18px;font-size:13px;color:#14532d;">${tips.strengths.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul>
+                ? `<div style="margin-top:14px;padding:14px 16px;background:#f0fdf4;border-left:5px solid #16a34a;border-radius:8px;">
+                     <div style="font-size:16px;font-weight:700;color:#166534;margin-bottom:6px;">✨ Detta satte du riktigt bra</div>
+                     <ul style="margin:0;padding-left:20px;font-size:15px;line-height:1.75;color:#14532d;">${tips.strengths.map(s => `<li style="margin-bottom:6px;">${escapeHtml(s)}</li>`).join('')}</ul>
                    </div>`
                 : '';
 
             const cardsHtml = entries.length === 0
-                ? `<div style="padding:16px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#334155;">Inga frågor hade besvarats när sammanfattningen skapades.</div>`
+                ? `<div style="padding:18px;border:1px solid #cbd5e1;border-radius:12px;background:#fdfbf7;color:#1e293b;font-size:16px;line-height:1.75;">Inga frågor hade besvarats när sammanfattningen skapades.</div>`
                 : entries.map((item, idx) => {
                     const c = item.city;
+                    const kwNotes = buildKeywordStudyNotes(c, item.missingKeywords);
                     return `
-                        <div style="margin-bottom:16px;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;">
-                            <div style="font-weight:700;font-size:15px;color:#0f172a;margin-bottom:4px;">
+                        <div style="margin-bottom:22px;padding:20px;border:1px solid #cbd5e1;border-radius:14px;background:#fdfbf7;">
+                            <div style="font-weight:700;font-size:18px;color:#0f172a;margin-bottom:6px;line-height:1.5;">
                                 ${idx + 1}. Fråga #${c.id}: ${escapeHtml(c.city)} (${escapeHtml(c.country)}) – ${escapeHtml(c.title)}
                             </div>
-                            <div style="font-size:12px;color:#64748b;margin-bottom:10px;">
-                                ${escapeHtml(c.era)} • ${escapeHtml(c.year)} • ${item.solved ? '✅ Avklarad' : '📝 Behöver kompletteras'} (${item.foundCount}/${item.totalKeywords} nyckelbegrepp)
+                            <div style="font-size:14px;color:#475569;margin-bottom:14px;">
+                                ${escapeHtml(c.era)} • ${escapeHtml(c.year)} • ${item.solved ? '✅ Avklarad' : '📝 Behöver kompletteras'} (${item.foundCount} av ${item.totalKeywords} nyckelbegrepp)
                             </div>
-                            <div style="margin-bottom:8px;padding-top:8px;border-top:1px solid #e2e8f0;">
-                                <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#b45309;margin-bottom:2px;">Bakgrund</div>
-                                <div style="font-size:13px;line-height:1.55;color:#1e293b;">${escapeHtml(c.bg)}</div>
+                            <div style="margin-bottom:14px;padding-top:10px;border-top:1px solid #e2e8f0;">
+                                <div style="font-size:14px;font-weight:700;color:#0369a1;margin-bottom:4px;">❓ Fråga</div>
+                                <div style="font-size:16px;line-height:1.75;color:#0f172a;font-weight:600;">${escapeHtml(c.question)}</div>
                             </div>
-                            <div style="margin-bottom:8px;padding-top:8px;border-top:1px solid #e2e8f0;">
-                                <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#0369a1;margin-bottom:2px;">Fråga</div>
-                                <div style="font-size:13px;line-height:1.55;color:#0f172a;font-weight:600;">${escapeHtml(c.question)}</div>
+                            <div style="margin-bottom:14px;padding:12px 14px;border-left:5px solid #0284c7;background:#eff6ff;border-radius:8px;">
+                                <div style="font-size:14px;font-weight:700;color:#0369a1;margin-bottom:4px;">✍️ Ditt svar</div>
+                                <div style="font-size:16px;line-height:1.75;color:#0c4a6e;white-space:pre-wrap;">${escapeHtml(item.userAnswer)}</div>
                             </div>
-                            <div style="margin-bottom:8px;padding-top:8px;border-top:1px solid #e2e8f0;">
-                                <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#15803d;margin-bottom:2px;">Facit</div>
-                                <div style="font-size:13px;line-height:1.55;color:#14532d;">${escapeHtml(c.facit)}</div>
+                            <div style="margin-bottom:14px;padding:12px 14px;background:#f0fdf4;border-left:5px solid #16a34a;border-radius:8px;">
+                                <div style="font-size:14px;font-weight:700;color:#15803d;margin-bottom:4px;">📖 Kort facit</div>
+                                <div style="font-size:16px;line-height:1.75;color:#14532d;">${escapeHtml(c.facit)}</div>
                             </div>
-                            <div style="padding:10px 12px;border-left:4px solid #0284c7;background:#f0f9ff;border-radius:6px;">
-                                <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#0369a1;margin-bottom:2px;">Deltagarens svar</div>
-                                <div style="font-size:13px;line-height:1.55;color:#0c4a6e;white-space:pre-wrap;">${escapeHtml(item.userAnswer)}</div>
-                            </div>
-                            ${item.missingKeywords.length > 0 ? `
-                                <div style="margin-top:8px;padding:8px 10px;background:#fff7ed;border-left:3px solid #f97316;border-radius:6px;font-size:12px;color:#9a3412;">
-                                    <strong>Saknade nyckelbegrepp att plugga på:</strong> ${item.missingKeywords.map(escapeHtml).join(', ')}
+                            ${kwNotes.length > 0 ? `
+                                <div style="margin-bottom:14px;padding:12px 14px;background:#fff7ed;border-left:5px solid #ea580c;border-radius:8px;">
+                                    <div style="font-size:14px;font-weight:700;color:#9a3412;margin-bottom:8px;">💡 Nyckelord att träna extra på i den här frågan:</div>
+                                    ${kwNotes.map(k => `
+                                      <div style="margin-bottom:8px;font-size:15px;line-height:1.7;color:#1e293b;">
+                                        <strong>• ${escapeHtml(k.label)}:</strong> ${escapeHtml(k.explanation)}
+                                      </div>
+                                    `).join('')}
                                 </div>
                             ` : ''}
+                            <div style="padding-top:10px;border-top:1px solid #e2e8f0;">
+                                <div style="font-size:14px;font-weight:700;color:#92400e;margin-bottom:4px;">📜 Bakgrund</div>
+                                <div style="font-size:15px;line-height:1.75;color:#334155;">${escapeHtml(c.bg)}</div>
+                            </div>
                         </div>
                     `;
                 }).join('');
 
             return `
-                <div style="font-family:Arial,Helvetica,sans-serif;max-width:740px;margin:0 auto;padding:20px;background:#f1f5f9;color:#0f172a;">
-                    <div style="background:#0f172a;color:#f8fafc;padding:18px 20px;border-radius:12px;margin-bottom:16px;border-bottom:4px solid #f59e0b;">
-                        <h2 style="margin:0 0 6px 0;color:#fbbf24;font-size:20px;">🧭 Revolutionsresan – Sammanfattning &amp; studietips</h2>
-                        <div style="font-size:13px;color:#cbd5e1;line-height:1.5;">
-                            <strong>Deltagare:</strong> ${participantDisplay}<br>
-                            <strong>Kopia (CC):</strong> ${escapeHtml(TEACHER_COPY_EMAIL)}<br>
-                            <strong>Tid i sessionen:</strong> ${escapeHtml(usedMin)} / 60:00 • <strong>Besvarade frågor:</strong> ${entries.length} st • <strong>Avklarade städer:</strong> ${state.solvedIds.length} st<br>
-                            <strong>Skapad:</strong> ${escapeHtml(new Date().toLocaleString('sv-SE'))}
+                <div style="font-family:${fontStack};max-width:720px;margin:0 auto;padding:22px;background:#f5f2eb;color:#1e293b;letter-spacing:0.02em;word-spacing:0.06em;">
+                    <div style="background:#1e293b;color:#f8fafc;padding:20px 22px;border-radius:14px;margin-bottom:18px;border-bottom:4px solid #f59e0b;">
+                        <h2 style="margin:0 0 8px 0;color:#fbbf24;font-size:21px;line-height:1.4;">🧭 Revolutionsresan – Resultat, nyckelord &amp; studietips</h2>
+                        <div style="font-size:15px;color:#e2e8f0;line-height:1.7;">
+                            <strong>Elevkod:</strong> ${participantDisplay}<br>
+                            <strong>Tid i passet:</strong> ${escapeHtml(usedMin)} / 60:00<br>
+                            <strong>Resultat:</strong> ${entries.length} besvarade frågor • ${state.solvedIds.length} avklarade städer
                         </div>
                     </div>
-                    <div style="margin-bottom:18px;padding:16px;background:#ffffff;border:1px solid #cbd5e1;border-left:5px solid #f59e0b;border-radius:12px;">
-                        <h3 style="margin:0 0 8px 0;color:#0f172a;font-size:16px;">📚 Tips på vad du bör plugga mer på utifrån dina svar</h3>
-                        <p style="margin:0 0 10px 0;font-size:13px;line-height:1.55;color:#1e293b;">${escapeHtml(tips.overallSummary)}</p>
-                        ${checklistHtml}
+                    <div style="margin-bottom:20px;padding:18px 20px;background:#fdfbf7;border:1px solid #cbd5e1;border-left:5px solid #f59e0b;border-radius:14px;">
+                        <h3 style="margin:0 0 10px 0;color:#0f172a;font-size:18px;">📚 Tips på vad du bör plugga mer på</h3>
+                        <p style="margin:0 0 12px 0;font-size:16px;line-height:1.75;color:#1e293b;">${escapeHtml(tips.overallSummary)}</p>
+                        ${keywordCardsHtml}
                         ${weakErasHtml}
-                        ${qTipsHtml}
                         ${strengthsHtml}
                     </div>
                     ${cardsHtml}
@@ -24362,94 +24519,120 @@
             const usedMin = reportData.usedMin || '00:00';
             const entries = (reportData.entries || []).map(enrichAnswerEntryWithCity);
             const solvedCount = Number(reportData.solvedCount) || entries.filter(e => e.solved).length;
-            const tips = reportData.studyTips || {
+            const rawTips = reportData.studyTips || {
                 overallSummary: reportData.overallSummary || '',
                 weakEras: reportData.weakErasSummary || [],
                 checklistConcepts: reportData.checklistConcepts || [],
                 questionTips: reportData.questionTipsSummary || [],
                 strengths: reportData.strengths || []
             };
+            const computedTips = entries.length > 0
+                ? buildStudyTips(entries.map(item => ({
+                    city: CITIES.find(c => c.id === item.id) || item,
+                    userAnswer: item.userAnswer,
+                    solved: item.solved,
+                    foundCount: item.foundCount,
+                    totalKeywords: item.totalKeywords,
+                    missingKeywords: item.missingKeywords || []
+                })))
+                : rawTips;
+            const tips = {
+                ...rawTips,
+                keywordDetails: (Array.isArray(rawTips.keywordDetails) && rawTips.keywordDetails.length > 0)
+                    ? rawTips.keywordDetails
+                    : (computedTips.keywordDetails || [])
+            };
 
-            const checklistHtml = Array.isArray(tips.checklistConcepts) && tips.checklistConcepts.length > 0
-                ? `<div style="margin:10px 0;padding:10px 12px;background:#fef2f2;border-left:4px solid #dc2626;border-radius:6px;">
-                     <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#991b1b;margin-bottom:4px;">Begrepp att plugga mer på</div>
-                     <div style="font-size:13px;color:#7f1d1d;font-weight:600;">${tips.checklistConcepts.map(escapeHtml).join(' • ')}</div>
+            const keywordCardsHtml = Array.isArray(tips.keywordDetails) && tips.keywordDetails.length > 0
+                ? `<div class="dys-card-warn" style="margin:14px 0;padding:14px 16px;background:#fff7ed;border:2px solid #fdba74;border-radius:10px;">
+                     <div style="font-size:1em;font-weight:700;color:#9a3412;margin-bottom:10px;">💡 Nyckelord du behöver jobba extra med (med förklaring)</div>
+                     ${tips.keywordDetails.map(k => `
+                       <div style="margin-bottom:10px;padding:10px 12px;background:#fdfbf7;border-left:4px solid #ea580c;border-radius:8px;">
+                         <div style="font-weight:700;color:#7c2d12;margin-bottom:4px;">• ${escapeHtml(k.label || formatKeywordLabel(k.keyword))} <span style="font-weight:400;opacity:0.8;">(Fråga #${Number(k.cityId) || 0} ${escapeHtml(k.city || '')})</span></div>
+                         <div>${escapeHtml(k.explanation || '')}</div>
+                       </div>
+                     `).join('')}
                    </div>`
-                : '';
+                : (Array.isArray(tips.checklistConcepts) && tips.checklistConcepts.length > 0
+                    ? `<div style="margin:12px 0;padding:12px 14px;background:#fff7ed;border-left:4px solid #ea580c;border-radius:8px;">
+                         <div style="font-weight:700;color:#9a3412;margin-bottom:6px;">💡 Begrepp att plugga mer på</div>
+                         <div>${tips.checklistConcepts.map(c => `• ${escapeHtml(formatKeywordLabel(c))}`).join('<br>')}</div>
+                       </div>`
+                    : '');
 
             const weakErasHtml = Array.isArray(tips.weakEras) ? tips.weakEras.map(w => `
-                <div style="margin-bottom:8px;padding:10px 12px;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;">
-                    <div style="font-weight:700;color:#92400e;font-size:13px;">${escapeHtml(w.eraLabel || '')} ${w.span ? `(${escapeHtml(w.span)})` : ''} • ${Number(w.avgPct) || 0}% begreppsmatch</div>
-                    ${w.advice ? `<div style="font-size:13px;color:#78350f;margin-top:3px;">${escapeHtml(w.advice)}</div>` : ''}
-                    ${w.concepts ? `<div style="font-size:12px;color:#b45309;margin-top:4px;"><strong>Nyckelbegrepp:</strong> ${escapeHtml(w.concepts)}</div>` : ''}
+                <div style="margin-bottom:10px;padding:12px 14px;background:#fefce8;border:1px solid #fde047;border-radius:10px;">
+                    <div style="font-weight:700;color:#854d0e;margin-bottom:4px;">📖 ${escapeHtml(w.eraLabel || '')} ${w.span ? `(${escapeHtml(w.span)})` : ''} – ${Number(w.avgPct) || 0}% begreppsmatch</div>
+                    ${w.advice ? `<div>${escapeHtml(w.advice)}</div>` : ''}
                 </div>
             `).join('') : '';
 
-            const qTipsHtml = Array.isArray(tips.questionTips) && tips.questionTips.length > 0
-                ? `<div style="margin-top:10px;">
-                     <div style="font-size:12px;font-weight:700;color:#0f172a;margin-bottom:4px;">Konkreta råd per fråga:</div>
-                     <ul style="margin:0;padding-left:18px;font-size:13px;color:#334155;line-height:1.5;">
-                       ${tips.questionTips.map(q => `<li style="margin-bottom:4px;"><strong>#${Number(q.id) || 0} ${escapeHtml(q.city || '')}:</strong> ${escapeHtml(q.tip || '')}</li>`).join('')}
-                     </ul>
-                   </div>`
-                : '';
-
             const strengthsHtml = Array.isArray(tips.strengths) && tips.strengths.length > 0
-                ? `<div style="margin-top:10px;padding:10px 12px;background:#f0fdf4;border-left:4px solid #16a34a;border-radius:6px;font-size:13px;color:#14532d;">
-                     <strong>✨ Styrkor:</strong> ${tips.strengths.map(escapeHtml).join(' • ')}
+                ? `<div style="margin-top:12px;padding:12px 14px;background:#f0fdf4;border-left:5px solid #16a34a;border-radius:8px;color:#14532d;">
+                     <strong>✨ Detta satte du extra bra:</strong>
+                     <ul style="margin:6px 0 0 0;padding-left:20px;">${tips.strengths.map(s => `<li style="margin-bottom:4px;">${escapeHtml(s)}</li>`).join('')}</ul>
                    </div>`
                 : '';
 
             const cardsHtml = entries.length === 0
-                ? `<p style="color:#475569;padding:12px;background:#ffffff;border-radius:8px;border:1px solid #cbd5e1;">Inga skriftliga svar sparades i detta pass.</p>`
-                : entries.map((item, idx) => `
-                    <div style="margin-bottom:14px;padding:14px 16px;border:1px solid #cbd5e1;border-radius:10px;background:#ffffff;page-break-inside:avoid;">
-                        <div style="font-weight:700;font-size:15px;color:#0f172a;margin-bottom:4px;">
-                            ${idx + 1}. Fråga #${item.id}: ${escapeHtml(item.city)} (${escapeHtml(item.country)}) – ${escapeHtml(item.title)}
-                        </div>
-                        <div style="font-size:12px;color:#64748b;margin-bottom:10px;">
-                            ${escapeHtml(item.era)} • ${escapeHtml(item.year)} • ${item.solved ? '✅ Avklarad' : '📝 Påbörjad / Behöver kompletteras'} (${item.foundCount}/${item.totalKeywords} nyckelbegrepp)
-                        </div>
-                        <div style="margin-bottom:8px;padding-top:8px;border-top:1px solid #e2e8f0;">
-                            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#b45309;margin-bottom:2px;">Bakgrund</div>
-                            <div style="font-size:13px;line-height:1.55;color:#1e293b;">${escapeHtml(item.bg)}</div>
-                        </div>
-                        <div style="margin-bottom:8px;padding-top:8px;border-top:1px solid #e2e8f0;">
-                            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#0369a1;margin-bottom:2px;">Fråga</div>
-                            <div style="font-size:13px;line-height:1.55;color:#0f172a;font-weight:600;">${escapeHtml(item.question)}</div>
-                        </div>
-                        <div style="margin-bottom:8px;padding-top:8px;border-top:1px solid #e2e8f0;">
-                            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#15803d;margin-bottom:2px;">Facit</div>
-                            <div style="font-size:13px;line-height:1.55;color:#14532d;">${escapeHtml(item.facit)}</div>
-                        </div>
-                        <div style="padding:10px 12px;border-left:4px solid #0284c7;background:#f0f9ff;border-radius:6px;">
-                            <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#0369a1;margin-bottom:2px;">Elevens svar</div>
-                            <div style="font-size:13px;line-height:1.55;color:#0c4a6e;white-space:pre-wrap;">${escapeHtml(item.userAnswer)}</div>
-                        </div>
-                        ${item.missingKeywords && item.missingKeywords.length > 0 ? `
-                            <div style="margin-top:8px;padding:8px 10px;background:#fff7ed;border-left:3px solid #f97316;border-radius:6px;font-size:12px;color:#9a3412;">
-                                <strong>Saknade nyckelbegrepp att plugga på:</strong> ${item.missingKeywords.map(escapeHtml).join(', ')}
+                ? `<p style="padding:14px;background:#fdfbf7;border-radius:10px;border:1px solid #cbd5e1;">Inga skriftliga svar sparades i detta pass.</p>`
+                : entries.map((item, idx) => {
+                    const kwNotes = Array.isArray(item.keywordNotes) && item.keywordNotes.length > 0
+                        ? item.keywordNotes
+                        : buildKeywordStudyNotes(CITIES.find(c => c.id === item.id) || item, item.missingKeywords || []);
+                    return `
+                        <div class="report-card" style="margin-bottom:18px;padding:18px 20px;border:1px solid #cbd5e1;border-radius:12px;background:#fdfbf7;page-break-inside:avoid;">
+                            <div style="font-weight:700;font-size:1.08em;color:#0f172a;margin-bottom:4px;">
+                                ${idx + 1}. Fråga #${item.id}: ${escapeHtml(item.city)} (${escapeHtml(item.country)}) – ${escapeHtml(item.title)}
                             </div>
-                        ` : ''}
-                    </div>
-                `).join('');
+                            <div style="font-size:0.9em;color:#475569;margin-bottom:14px;">
+                                ${escapeHtml(item.era)} • ${escapeHtml(item.year)} • ${item.solved ? '✅ Avklarad' : '📝 Behöver kompletteras'} (${item.foundCount} av ${item.totalKeywords} nyckelbegrepp)
+                            </div>
+                            <div style="margin-bottom:14px;padding-top:10px;border-top:1px solid #e2e8f0;">
+                                <div style="font-weight:700;color:#0369a1;margin-bottom:4px;">❓ Fråga</div>
+                                <div style="font-weight:600;">${escapeHtml(item.question)}</div>
+                            </div>
+                            <div style="margin-bottom:14px;padding:12px 14px;border-left:5px solid #0284c7;background:#eff6ff;border-radius:8px;">
+                                <div style="font-weight:700;color:#0369a1;margin-bottom:4px;">✍️ Ditt / Elevens svar</div>
+                                <div style="white-space:pre-wrap;">${escapeHtml(item.userAnswer)}</div>
+                            </div>
+                            <div style="margin-bottom:14px;padding:12px 14px;background:#f0fdf4;border-left:5px solid #16a34a;border-radius:8px;">
+                                <div style="font-weight:700;color:#15803d;margin-bottom:4px;">📖 Kort facit</div>
+                                <div>${escapeHtml(item.facit)}</div>
+                            </div>
+                            ${kwNotes.length > 0 ? `
+                                <div style="margin-bottom:14px;padding:12px 14px;background:#fff7ed;border-left:5px solid #ea580c;border-radius:8px;">
+                                    <div style="font-weight:700;color:#9a3412;margin-bottom:8px;">💡 Nyckelord att träna extra på i denna fråga:</div>
+                                    ${kwNotes.map(k => `
+                                      <div style="margin-bottom:8px;">
+                                        <strong>• ${escapeHtml(k.label)}:</strong> ${escapeHtml(k.explanation)}
+                                      </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                            <div style="padding-top:10px;border-top:1px solid #e2e8f0;">
+                                <div style="font-weight:700;color:#92400e;margin-bottom:4px;">📜 Bakgrundstext</div>
+                                <div>${escapeHtml(item.bg)}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
 
             return `
-                <section class="report-student-section" style="max-width:780px;margin:0 auto 32px auto;">
-                    <div style="background:#0f172a;color:#f8fafc;padding:18px 20px;border-radius:12px;margin-bottom:16px;border-bottom:4px solid #f59e0b;">
-                        <h2 style="margin:0 0 6px 0;color:#fbbf24;font-size:20px;">🧭 Revolutionsresan – Resultat, studietips &amp; facit</h2>
-                        <div style="font-size:13px;color:#cbd5e1;line-height:1.6;">
-                            <strong>Deltagare / Elevkod:</strong> ${escapeHtml(label)}<br>
+                <section class="report-student-section" style="max-width:740px;margin:0 auto 36px auto;">
+                    <div style="background:#1e293b;color:#f8fafc;padding:20px 22px;border-radius:14px;margin-bottom:18px;border-bottom:4px solid #f59e0b;">
+                        <h2 style="margin:0 0 8px 0;color:#fbbf24;font-size:1.25em;">🧭 Revolutionsresan – Resultat, nyckelord &amp; studietips</h2>
+                        <div style="color:#e2e8f0;">
+                            <strong>Elevkod / Deltagare:</strong> ${escapeHtml(label)}<br>
                             <strong>Tid i passet:</strong> ${escapeHtml(usedMin)} / 60:00 • <strong>Besvarade frågor:</strong> ${entries.length} st • <strong>Avklarade städer:</strong> ${solvedCount} st<br>
                             <strong>Skapad:</strong> ${escapeHtml(new Date().toLocaleString('sv-SE'))}
                         </div>
                     </div>
-                    <div style="margin-bottom:18px;padding:16px;background:#ffffff;border:1px solid #cbd5e1;border-left:5px solid #f59e0b;border-radius:12px;page-break-inside:avoid;">
-                        <h3 style="margin:0 0 8px 0;color:#0f172a;font-size:16px;">📚 Tips på vad du bör plugga mer på utifrån svaren</h3>
-                        <p style="margin:0 0 10px 0;font-size:13px;line-height:1.55;color:#1e293b;">${escapeHtml(tips.overallSummary || '—')}</p>
-                        ${checklistHtml}
+                    <div class="report-card speakable-summary" style="margin-bottom:20px;padding:18px 20px;background:#fdfbf7;border:1px solid #cbd5e1;border-left:5px solid #f59e0b;border-radius:14px;page-break-inside:avoid;">
+                        <h3 style="margin:0 0 10px 0;color:#0f172a;font-size:1.12em;">📚 Tips på vad du behöver plugga mer på</h3>
+                        <p style="margin:0 0 12px 0;">${escapeHtml(tips.overallSummary || '—')}</p>
+                        ${keywordCardsHtml}
                         ${weakErasHtml}
-                        ${qTipsHtml}
                         ${strengthsHtml}
                     </div>
                     ${cardsHtml}
@@ -24468,11 +24651,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${escapeHtml(title)}</title>
 <style>
-  body { font-family: Arial, Helvetica, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 24px 16px; }
-  .print-bar { max-width: 780px; margin: 0 auto 16px auto; display: flex; justify-content: flex-end; gap: 8px; }
-  .print-btn { background: #0f172a; color: #fbbf24; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+  :root { --bg: #f5f2eb; --fg: #1e293b; --fs: 17px; }
+  body { font-family: Verdana, Tahoma, Arial, sans-serif; background: var(--bg); color: var(--fg); font-size: var(--fs); line-height: 1.78; letter-spacing: 0.02em; word-spacing: 0.07em; margin: 0; padding: 20px 16px; }
+  body.theme-blue { --bg: #eaf3ff; --fg: #132238; }
+  body.theme-dark { --bg: #0f172a; --fg: #f1f5f9; }
+  body.theme-dark .report-card { background: #1e293b !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+  body.theme-dark .report-card * { color: inherit; }
+  .print-bar { max-width: 740px; margin: 0 auto 18px auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; background: #1e293b; padding: 10px 14px; border-radius: 12px; color: #f8fafc; }
+  .tool-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .print-btn { background: #334155; color: #f8fafc; border: 1px solid #64748b; padding: 8px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px; font-family: inherit; }
+  .print-btn.accent { background: #f59e0b; color: #0f172a; border-color: #fde68a; }
   @media print {
-    body { background: #ffffff; padding: 0; }
+    body { background: #ffffff; color: #0f172a; padding: 0; font-size: 14px; }
     .print-bar { display: none; }
     .report-student-section { page-break-after: always; }
     .report-student-section:last-of-type { page-break-after: auto; }
@@ -24480,9 +24670,46 @@
 </style>
 </head>
 <body>
-<div class="print-bar"><button class="print-btn" onclick="window.print()">🖨️ Skriv ut / Spara som PDF</button></div>
+<div class="print-bar">
+  <div class="tool-group">
+    <span style="font-size:13px;color:#cbd5e1;font-weight:700;">Lässtöd:</span>
+    <button type="button" class="print-btn" onclick="changeFont(-2)">Aa-</button>
+    <button type="button" class="print-btn" onclick="changeFont(2)">Aa+</button>
+    <button type="button" class="print-btn" onclick="setTheme('')">Krämvit</button>
+    <button type="button" class="print-btn" onclick="setTheme('theme-blue')">Ljusblå</button>
+    <button type="button" class="print-btn" onclick="setTheme('theme-dark')">Mörk</button>
+    <button type="button" class="print-btn" id="speak-btn" onclick="toggleSpeak()">🔊 Läs upp tips</button>
+  </div>
+  <button type="button" class="print-btn accent" onclick="window.print()">🖨️ Skriv ut / Spara PDF</button>
+</div>
 ${bodyHtml}
 ${safeEmbedded}
+<script>
+  let curFs = 17;
+  function changeFont(delta) {
+    curFs = Math.max(14, Math.min(24, curFs + delta));
+    document.documentElement.style.setProperty('--fs', curFs + 'px');
+  }
+  function setTheme(cls) {
+    document.body.className = cls;
+  }
+  function toggleSpeak() {
+    if (!('speechSynthesis' in window)) return;
+    if (window.speechSynthesis.speaking) {
+      window.speechSynthesis.cancel();
+      document.getElementById('speak-btn').textContent = '🔊 Läs upp tips';
+      return;
+    }
+    const el = document.querySelector('.speakable-summary');
+    if (!el) return;
+    const u = new SpeechSynthesisUtterance(el.innerText);
+    u.lang = 'sv-SE';
+    u.rate = 0.92;
+    u.onend = () => { document.getElementById('speak-btn').textContent = '🔊 Läs upp tips'; };
+    document.getElementById('speak-btn').textContent = '⏹️ Sluta läsa upp';
+    window.speechSynthesis.speak(u);
+  }
+<\/script>
 </body>
 </html>`;
         }
@@ -24490,34 +24717,39 @@ ${safeEmbedded}
         function renderStudyTipsBox(tips) {
             const box = document.getElementById('summary-tips-box');
             if (!box) return;
-            const chipsHtml = tips.checklistConcepts.length > 0
-                ? `<div style="font-size:0.74rem;font-weight:700;color:#fca5a5;margin-bottom:4px;">Begrepp att repetera särskilt:</div>
-                   <div class="summary-tips-chips">${tips.checklistConcepts.map(c => `<span class="summary-tip-chip">${escapeHtml(c)}</span>`).join('')}</div>`
-                : '';
+            const kwListHtml = Array.isArray(tips.keywordDetails) && tips.keywordDetails.length > 0
+                ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(251,146,60,0.12);border:1px solid rgba(251,146,60,0.35);">
+                     <div style="font-size:0.8rem;font-weight:700;color:#fdba74;margin-bottom:8px;">💡 Nyckelord att jobba extra med (med förklaring):</div>
+                     <div style="display:flex;flex-direction:column;gap:8px;">
+                       ${tips.keywordDetails.slice(0, 8).map(k => `
+                         <div style="font-size:0.8rem;line-height:1.6;color:#f1f5f9;background:rgba(15,23,42,0.55);padding:8px 10px;border-radius:8px;border-left:3px solid #f97316;">
+                           <strong style="color:#fed7aa;">• ${escapeHtml(k.label)}</strong> <span style="color:#94a3b8;font-size:0.74rem;">(#${k.cityId} ${escapeHtml(k.city)})</span><br>
+                           <span>${escapeHtml(k.explanation)}</span>
+                         </div>
+                       `).join('')}
+                     </div>
+                   </div>`
+                : (tips.checklistConcepts.length > 0
+                    ? `<div style="font-size:0.78rem;font-weight:700;color:#fca5a5;margin-bottom:4px;">Begrepp att repetera särskilt:</div>
+                       <div class="summary-tips-chips">${tips.checklistConcepts.map(c => `<span class="summary-tip-chip">${escapeHtml(formatKeywordLabel(c))}</span>`).join('')}</div>`
+                    : '');
 
             const erasHtml = tips.weakEras.map(w => `
-                <div class="summary-era-tip">
+                <div class="summary-era-tip" style="line-height:1.6;">
                     <div style="font-weight:700;color:#fcd34d;">📖 ${escapeHtml(w.eraLabel)} (${escapeHtml(w.span)}) • ${w.avgPct}% begreppsmatch</div>
-                    <div style="color:#e2e8f0;margin-top:2px;">${escapeHtml(w.advice)}</div>
-                    ${w.concepts ? `<div style="color:#94a3b8;font-size:0.73rem;margin-top:3px;"><strong>Nyckelbegrepp:</strong> ${escapeHtml(w.concepts)}</div>` : ''}
+                    <div style="color:#e2e8f0;margin-top:3px;">${escapeHtml(w.advice)}</div>
                 </div>
             `).join('');
 
-            const qTipsHtml = tips.questionTips.length > 0
-                ? `<div style="font-size:0.75rem;font-weight:700;color:#bae6fd;margin-top:6px;">Konkreta tips per fråga:</div>
-                   <ul class="summary-question-tips">${tips.questionTips.map(q => `<li><strong>#${q.id} ${escapeHtml(q.city)}:</strong> ${escapeHtml(q.tip)}</li>`).join('')}</ul>`
-                : '';
-
             const strengthsHtml = tips.strengths.length > 0
-                ? `<div class="summary-strengths-box"><strong>✨ Detta kunde du extra bra:</strong> ${tips.strengths.map(escapeHtml).join(' • ')}</div>`
+                ? `<div class="summary-strengths-box" style="line-height:1.6;"><strong>✨ Detta kunde du extra bra:</strong> ${tips.strengths.map(escapeHtml).join(' • ')}</div>`
                 : '';
 
             box.innerHTML = `
                 <div class="summary-tips-title">📚 Tips på vad du bör plugga mer på utifrån dina svar</div>
-                <div class="summary-tips-summary">${escapeHtml(tips.overallSummary)}</div>
-                ${chipsHtml}
+                <div class="summary-tips-summary" style="line-height:1.65;">${escapeHtml(tips.overallSummary)}</div>
+                ${kwListHtml}
                 ${erasHtml}
-                ${qTipsHtml}
                 ${strengthsHtml}
             `;
             box.style.display = 'block';
@@ -24598,8 +24830,11 @@ ${safeEmbedded}
                                 <div class="summary-answer-highlight">${escapeHtml(item.userAnswer)}</div>
                             </div>
                             ${item.missingKeywords.length > 0 ? `
-                                <div style="margin-top:6px;font-size:0.75rem;color:#fdba74;">
-                                    <strong>💡 Saknade nyckelbegrepp att plugga på:</strong> ${item.missingKeywords.map(escapeHtml).join(', ')}
+                                <div style="margin-top:8px;padding:10px 12px;border-radius:8px;background:rgba(251,146,60,0.12);border-left:3px solid #f97316;font-size:0.8rem;line-height:1.6;color:#fed7aa;">
+                                    <div style="font-weight:700;margin-bottom:4px;">💡 Nyckelord att träna extra på:</div>
+                                    ${buildKeywordStudyNotes(c, item.missingKeywords).map(k => `
+                                      <div style="margin-bottom:4px;color:#f1f5f9;"><strong>• ${escapeHtml(k.label)}:</strong> ${escapeHtml(k.explanation)}</div>
+                                    `).join('')}
                                 </div>
                             ` : ''}
                         </div>
@@ -24609,11 +24844,8 @@ ${safeEmbedded}
 
             const mailtoEl = document.getElementById('mailto-summary-link');
             if (mailtoEl) {
-                const subject = `Revolutionsresan – Elevsvar & studietips (${entries.length} frågor) – ${currentUserName ? `${currentUserName} (${currentUserEmail})` : currentUserEmail}`;
-                const fullText = buildPlainTextSummary();
-                const bodyForMailto = fullText.length > 1550
-                    ? fullText.slice(0, 1500) + '\n\n[Sammanfattningen är lång – klicka på "Kopiera text" i spelet och klistra in hela texten här om något kapades.]'
-                    : fullText;
+                const subject = `Revolutionsresan – Elevsvar & nyckelord (${entries.length} frågor) – ${currentUserName ? `${currentUserName} (${currentUserEmail})` : currentUserEmail}`;
+                const { body: bodyForMailto } = buildMailtoSummaryBody();
                 const ccParam = String(currentUserEmail || '').includes('@') ? `&cc=${encodeURIComponent(currentUserEmail)}` : '';
                 mailtoEl.href = `mailto:${encodeURIComponent('roger.ferbe@edu.kunskapscompaniet.se')}?subject=${encodeURIComponent(subject)}${ccParam}&body=${encodeURIComponent(bodyForMailto)}`;
             }
@@ -24641,11 +24873,8 @@ ${safeEmbedded}
             if (selfErr) selfErr.textContent = '';
 
             const entries = buildSummaryEntries();
-            const subject = `Revolutionsresan – Mina svar, studietips & facit (${entries.length} frågor)`;
-            const fullText = buildPlainTextSummary();
-            const bodyForMailto = fullText.length > 1550
-                ? fullText.slice(0, 1500) + '\n\n[Rapporten var lång – hela texten har kopierats till urklipp. Klistra in med Ctrl+V / Cmd+V eller bifoga din nedladdade rapportfil.]'
-                : fullText;
+            const subject = `Revolutionsresan – Mina svar, nyckelord & studietips (${entries.length} frågor)`;
+            const { body: bodyForMailto } = buildMailtoSummaryBody();
             const ccParam = ccTeacher && ccTeacher.checked
                 ? `&cc=${encodeURIComponent('roger.ferbe@edu.kunskapscompaniet.se')}`
                 : '';
@@ -24748,11 +24977,11 @@ ${safeEmbedded}
             executeSummaryEmailSend(true);
         });
         document.getElementById('mailto-summary-link').addEventListener('click', async () => {
-            const fullText = buildPlainTextSummary();
-            if (fullText.length > 1550) {
+            const { wasTruncated } = buildMailtoSummaryBody();
+            if (wasTruncated) {
                 try {
-                    await navigator.clipboard.writeText(fullText);
-                    showToast('📋 Hela sammanfattningen kopierades – klistra in i mejlet om texten kortas av!');
+                    await navigator.clipboard.writeText(buildPlainTextSummary());
+                    showToast('📋 Hela sammanfattningen kopierades – tryck Ctrl+V i mejlet om du vill ha med alla bakgrundstexter!');
                 } catch (e) {}
             }
         });
@@ -24769,11 +24998,11 @@ ${safeEmbedded}
                 return;
             }
             updateSelfMailtoLink();
-            const fullText = buildPlainTextSummary();
-            if (fullText.length > 1550) {
+            const { wasTruncated } = buildMailtoSummaryBody();
+            if (wasTruncated) {
                 try {
-                    await navigator.clipboard.writeText(fullText);
-                    showToast('📋 Hela texten kopierades – klistra in med Ctrl+V i mejlet om något kapades!');
+                    await navigator.clipboard.writeText(buildPlainTextSummary());
+                    showToast('📋 Hela texten kopierades – tryck Ctrl+V i mejlet om du vill ha med allt!');
                 } catch (err) {}
             }
         });
@@ -25062,6 +25291,15 @@ ${safeEmbedded}
 
         function enrichAnswerEntryWithCity(ans) {
             const cityObj = CITIES.find(c => c.id === Number(ans.cityId || ans.id));
+            const missingKeywords = Array.isArray(ans.missingKeywords) ? ans.missingKeywords : [];
+            const baseCity = cityObj || {
+                id: Number(ans.cityId || ans.id) || 0,
+                city: ans.city || '',
+                era: ans.era || '',
+                title: ans.title || '',
+                bg: ans.bg || '',
+                facit: ans.facit || ''
+            };
             return {
                 id: Number(ans.cityId || ans.id) || 0,
                 city: ans.city || (cityObj ? cityObj.city : ''),
@@ -25076,7 +25314,8 @@ ${safeEmbedded}
                 solved: Boolean(ans.solved),
                 foundCount: Number(ans.foundCount) || 0,
                 totalKeywords: Number(ans.totalKeywords) || (cityObj ? cityObj.keywords.length : 0),
-                missingKeywords: Array.isArray(ans.missingKeywords) ? ans.missingKeywords : []
+                missingKeywords,
+                keywordNotes: buildKeywordStudyNotes(baseCity, missingKeywords)
             };
         }
 
@@ -25179,54 +25418,66 @@ ${safeEmbedded}
 
         function buildTeacherStudentReportText(session) {
             const entries = (session.entries || []).map(enrichAnswerEntryWithCity);
-            const tips = session.studyTips || {
+            const rawTips = session.studyTips || {
                 overallSummary: session.overallSummary || '',
                 weakEras: session.weakErasSummary || [],
                 checklistConcepts: session.checklistConcepts || [],
                 questionTips: session.questionTipsSummary || [],
                 strengths: session.strengths || []
             };
+            const keywordDetails = (Array.isArray(rawTips.keywordDetails) && rawTips.keywordDetails.length > 0)
+                ? rawTips.keywordDetails
+                : entries.flatMap(e => (e.keywordNotes || []).map(n => ({ ...n, cityId: e.id, city: e.city }))).slice(0, 18);
+
             const lines = [
-                'REVOLUTIONSRESAN – ELEVRAPPORT & STUDIETIPS',
-                '======================================================',
-                `Elev: ${session.name ? `${session.name} (${session.email})` : session.email}`,
-                `Tid i sessionen: ${session.usedMin || '00:00'} / 60:00`,
-                `Besvarade frågor: ${entries.length} st | Avklarade städer: ${session.solvedCount || 0} st`,
+                'Revolutionsresan – Elevrapport, nyckelord & studietips',
                 '',
-                'TIPS PÅ VAD ELEVEN BÖR PLUGGA MER PÅ:',
-                tips.overallSummary || '—',
+                `Elevkod: ${session.name ? `${session.name} (${session.email})` : session.email}`,
+                `Tid i sessionen: ${session.usedMin || '00:00'} / 60:00`,
+                `Resultat: ${entries.length} besvarade frågor (${session.solvedCount || 0} avklarade)`,
+                '',
+                'Tips på vad eleven bör plugga mer på:',
+                rawTips.overallSummary || '—',
                 ''
             ];
-            if (Array.isArray(tips.checklistConcepts) && tips.checklistConcepts.length > 0) {
-                lines.push('Saknade begrepp att repetera: ' + tips.checklistConcepts.join(', '), '');
+            if (keywordDetails.length > 0) {
+                lines.push('Nyckelord att träna extra på (med förklaring):', '');
+                keywordDetails.forEach(k => {
+                    lines.push(`• ${k.label || formatKeywordLabel(k.keyword)} (Fråga #${k.cityId} ${k.city}):`);
+                    lines.push(`  ${k.explanation}`);
+                    lines.push('');
+                });
+            } else if (Array.isArray(rawTips.checklistConcepts) && rawTips.checklistConcepts.length > 0) {
+                lines.push('Nyckelord att repetera: ' + rawTips.checklistConcepts.map(formatKeywordLabel).join(', '), '');
             }
-            if (Array.isArray(tips.weakEras) && tips.weakEras.length > 0) {
-                lines.push('Epoker att läsa på extra om:');
-                tips.weakEras.forEach(w => lines.push(`- ${w.eraLabel} (${w.avgPct}%): ${w.advice || ''}`));
+            if (Array.isArray(rawTips.weakEras) && rawTips.weakEras.length > 0) {
+                lines.push('Epoker att läsa på extra om:', '');
+                rawTips.weakEras.forEach(w => lines.push(`• ${w.eraLabel} (${w.avgPct}%): ${w.advice || ''}`));
                 lines.push('');
             }
-            if (Array.isArray(tips.questionTips) && tips.questionTips.length > 0) {
-                lines.push('Konkreta råd per fråga:');
-                tips.questionTips.forEach(q => lines.push(`- #${q.id} ${q.city}: ${q.tip}`));
+            if (Array.isArray(rawTips.strengths) && rawTips.strengths.length > 0) {
+                lines.push('Styrkor:', '');
+                rawTips.strengths.forEach(s => lines.push(`✓ ${s}`));
                 lines.push('');
             }
-            if (Array.isArray(tips.strengths) && tips.strengths.length > 0) {
-                lines.push('Styrkor:');
-                tips.strengths.forEach(s => lines.push(`✓ ${s}`));
-                lines.push('');
-            }
-            lines.push('======================================================', 'SVAR & FACIT:', '');
+            lines.push('', 'Besvarade frågor, facit och elevens svar:', '');
             entries.forEach((item, idx) => {
-                lines.push(`${idx + 1}. #${item.id} ${item.city} (${item.country}) – ${item.title}`);
-                lines.push(`Status: ${item.solved ? 'Avklarad' : 'Påbörjad'} (${item.foundCount}/${item.totalKeywords} begrepp)`);
-                lines.push(`Bakgrund: ${item.bg}`);
-                lines.push(`Fråga: ${item.question}`);
-                lines.push(`Facit: ${item.facit}`);
-                lines.push(`Elevens svar: ${item.userAnswer}`);
-                if (item.missingKeywords && item.missingKeywords.length > 0) {
-                    lines.push(`Saknade begrepp: ${item.missingKeywords.join(', ')}`);
+                lines.push(`${idx + 1}. Fråga #${item.id}: ${item.city} (${item.country}) – ${item.title}`);
+                lines.push(`Status: ${item.solved ? 'Avklarad' : 'Behöver kompletteras'} (${item.foundCount}/${item.totalKeywords} nyckelbegrepp)`);
+                lines.push('');
+                lines.push(`Fråga:\n${item.question}`);
+                lines.push('');
+                lines.push(`Elevens svar:\n${item.userAnswer}`);
+                lines.push('');
+                lines.push(`Kort facit:\n${item.facit}`);
+                lines.push('');
+                if (item.keywordNotes && item.keywordNotes.length > 0) {
+                    lines.push('Nyckelord att träna vidare på:');
+                    item.keywordNotes.forEach(k => lines.push(`• ${k.label}: ${k.explanation}`));
+                    lines.push('');
                 }
-                lines.push('------------------------------------------------------');
+                lines.push(`Bakgrundstext:\n${item.bg}`);
+                lines.push('', '');
             });
             return lines.join('\n');
         }
@@ -25249,27 +25500,39 @@ ${safeEmbedded}
             }
 
             const entries = (session.entries || []).map(enrichAnswerEntryWithCity);
-            const tips = session.studyTips || {
+            const rawTips = session.studyTips || {
                 overallSummary: session.overallSummary || '',
                 weakEras: session.weakErasSummary || [],
                 checklistConcepts: session.checklistConcepts || [],
                 questionTips: session.questionTipsSummary || [],
                 strengths: session.strengths || []
             };
+            const keywordDetails = (Array.isArray(rawTips.keywordDetails) && rawTips.keywordDetails.length > 0)
+                ? rawTips.keywordDetails
+                : entries.flatMap(e => (e.keywordNotes || []).map(n => ({ ...n, cityId: e.id, city: e.city }))).slice(0, 14);
+            const tips = { ...rawTips, keywordDetails };
 
-            const chipsHtml = (tips.checklistConcepts && tips.checklistConcepts.length > 0)
-                ? `<div style="font-size:0.74rem;font-weight:700;color:#fca5a5;margin-bottom:4px;">Begrepp att plugga mer på:</div>
-                   <div class="summary-tips-chips">${tips.checklistConcepts.map(c => `<span class="summary-tip-chip">${escapeHtml(c)}</span>`).join('')}</div>`
-                : '';
+            const chipsHtml = keywordDetails.length > 0
+                ? `<div style="margin-top:8px;padding:10px;border-radius:8px;background:rgba(251,146,60,0.12);border:1px solid rgba(251,146,60,0.3);">
+                     <div style="font-size:0.78rem;font-weight:700;color:#fdba74;margin-bottom:6px;">💡 Nyckelord att träna extra på (med förklaring):</div>
+                     <div style="display:flex;flex-direction:column;gap:6px;">
+                       ${keywordDetails.slice(0, 8).map(k => `
+                         <div style="font-size:0.79rem;line-height:1.55;color:#f1f5f9;">
+                           <strong style="color:#fed7aa;">• ${escapeHtml(k.label || formatKeywordLabel(k.keyword))}</strong> <span style="color:#94a3b8;">(#${k.cityId} ${escapeHtml(k.city)})</span>: ${escapeHtml(k.explanation)}
+                         </div>
+                       `).join('')}
+                     </div>
+                   </div>`
+                : ((tips.checklistConcepts && tips.checklistConcepts.length > 0)
+                    ? `<div style="font-size:0.74rem;font-weight:700;color:#fca5a5;margin-bottom:4px;">Begrepp att plugga mer på:</div>
+                       <div class="summary-tips-chips">${tips.checklistConcepts.map(c => `<span class="summary-tip-chip">${escapeHtml(c)}</span>`).join('')}</div>`
+                    : '');
             const weakErasHtml = (tips.weakEras || []).map(w => `
                 <div class="summary-era-tip">
                     <div style="font-weight:700;color:#fcd34d;">📖 ${escapeHtml(w.eraLabel || '')} ${w.span ? `(${escapeHtml(w.span)})` : ''} • ${Number(w.avgPct) || 0}% begreppsmatch</div>
                     ${w.advice ? `<div style="color:#e2e8f0;margin-top:2px;">${escapeHtml(w.advice)}</div>` : ''}
                 </div>
             `).join('');
-            const qTipsHtml = (tips.questionTips && tips.questionTips.length > 0)
-                ? `<ul class="summary-question-tips">${tips.questionTips.map(q => `<li><strong>#${q.id} ${escapeHtml(q.city)}:</strong> ${escapeHtml(q.tip)}</li>`).join('')}</ul>`
-                : '';
             const strengthsHtml = (tips.strengths && tips.strengths.length > 0)
                 ? `<div class="summary-strengths-box"><strong>✨ Styrkor:</strong> ${tips.strengths.map(escapeHtml).join(' • ')}</div>`
                 : '';
@@ -25294,9 +25557,10 @@ ${safeEmbedded}
                             <div class="summary-field-label">✍️ Elevens svar</div>
                             <div class="summary-answer-highlight">${escapeHtml(item.userAnswer)}</div>
                         </div>
-                        ${item.missingKeywords.length > 0 ? `
-                            <div style="margin-top:6px;font-size:0.75rem;color:#fdba74;">
-                                <strong>💡 Saknade begrepp:</strong> ${item.missingKeywords.map(escapeHtml).join(', ')}
+                        ${item.keywordNotes && item.keywordNotes.length > 0 ? `
+                            <div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(251,146,60,0.1);border-left:3px solid #f97316;font-size:0.78rem;line-height:1.55;color:#f1f5f9;">
+                                <strong style="color:#fdba74;">💡 Nyckelord att träna extra på:</strong>
+                                ${item.keywordNotes.map(k => `<div style="margin-top:3px;"><strong>• ${escapeHtml(k.label)}:</strong> ${escapeHtml(k.explanation)}</div>`).join('')}
                             </div>
                         ` : ''}
                     </div>
@@ -25320,7 +25584,6 @@ ${safeEmbedded}
                     <div class="summary-tips-summary">${escapeHtml(tips.overallSummary || 'Ingen analys ännu.')}</div>
                     ${chipsHtml}
                     ${weakErasHtml}
-                    ${qTipsHtml}
                     ${strengthsHtml}
                 </div>
                 <div style="display:flex;flex-direction:column;gap:10px;">
@@ -25454,8 +25717,8 @@ ${safeEmbedded}
                 } catch (e) {}
             }
 
-            // 3. Tolka vanlig text/mejlrapport från Revolutionsresan
-            const participantMatch = text.match(/^(?:Deltagare|Elev):\s*(.+)$/im);
+            // 3. Tolka vanlig text/mejlrapport från Revolutionsresan (äldre och nytt dyslexivänligt format)
+            const participantMatch = text.match(/^(?:Deltagare|Elev|Elevkod):\s*(.+)$/im);
             let email = '';
             let name = '';
             if (participantMatch) {
@@ -25479,7 +25742,7 @@ ${safeEmbedded}
             }
             if (!name && fallbackName) name = fallbackName.replace(/\.(txt|html?|json)$/i, '');
 
-            const timeMatch = text.match(/Tid i (?:sessionen|passet):\s*([0-9]{1,2}:[0-9]{2})/i);
+            const timeMatch = text.match(/Tid(?: i (?:sessionen|passet))?:\s*([0-9]{1,2}:[0-9]{2})/i);
             const usedMin = timeMatch ? timeMatch[1] : '60:00';
 
             const entries = [];
@@ -25488,7 +25751,7 @@ ${safeEmbedded}
                 const head = blk.match(/^\d+\.\s*(?:Fråga\s*)?#(\d+)[^\n]*/m);
                 if (!head) continue;
                 const cityId = Number(head[1]);
-                const ansMatch = blk.match(/(?:DELTAGARENS SVAR:\s*\n|Elevens svar:\s*)([\s\S]*?)(?:\n\s*\nSAKNADE NYCKELBEGREPP|\nSaknade begrepp:|\n-{10,}|$)/i);
+                const ansMatch = blk.match(/(?:DELTAGARENS SVAR:\s*\n|Ditt svar:\s*\n|Elevens svar:\s*\n?)([\s\S]*?)(?:\n\s*\n(?:Kort facit:|Facit:|SAKNADE NYCKELBEGREPP|Nyckelord att|Saknade begrepp:)|\n-{10,}|$)/i);
                 const userAnswer = ansMatch ? ansMatch[1].trim() : '';
                 const solved = /Status:\s*Avklarad/i.test(blk);
                 const countMatch = blk.match(/\((\d+)\/(\d+)\s*(?:nyckelbegrepp|begrepp)\)/i);
@@ -25502,7 +25765,7 @@ ${safeEmbedded}
                 }));
             }
 
-            const tipsMatch = text.match(/(?:TIPS PÅ VAD DU BÖR PLUGGA MER PÅ[\s\S]*?\n=+[\s\S]*?\n|TIPS PÅ VAD ELEVEN BÖR PLUGGA MER PÅ:\s*\n)([\s\S]*?)(?:\n=+\n|\nSaknade begrepp att repetera:|$)/i);
+            const tipsMatch = text.match(/(?:1\.\s*Sammanfattning och studietips\s*\n+|TIPS PÅ VAD DU BÖR PLUGGA MER PÅ[\s\S]*?\n=+[\s\S]*?\n|Tips på vad eleven bör plugga mer på:\s*\n)([\s\S]*?)(?:\n(?:Nyckelord|Centrala begrepp|Epoker att|2\.|Besvarade frågor)|$)/i);
             const overallSummary = tipsMatch ? tipsMatch[1].trim().slice(0, 1400) : 'Inläst från elevens textrapport.';
 
             return {
@@ -25515,13 +25778,14 @@ ${safeEmbedded}
                 answeredCount: entries.length,
                 solvedCount: entries.filter(e => e.solved).length,
                 entries,
-                studyTips: {
-                    overallSummary,
-                    weakEras: [],
-                    checklistConcepts: [],
-                    questionTips: [],
-                    strengths: []
-                },
+                studyTips: buildStudyTips(entries.map(item => ({
+                    city: CITIES.find(c => c.id === item.id) || item,
+                    userAnswer: item.userAnswer,
+                    solved: item.solved,
+                    foundCount: item.foundCount,
+                    totalKeywords: item.totalKeywords,
+                    missingKeywords: item.missingKeywords || []
+                }))),
                 expired: true,
                 _source: 'imported'
             };
