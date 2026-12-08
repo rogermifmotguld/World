@@ -85,8 +85,8 @@ service cloud.firestore {
         data.expiresAt is number && data.expiresAt >= data.startedAt &&
         isBoundedString(data.usedMin, 1, 20) &&
         data.expired is bool &&
-        data.answeredCount is number && data.answeredCount >= 0 && data.answeredCount <= 300 &&
-        data.solvedCount is number && data.solvedCount >= 0 && data.solvedCount <= 300 &&
+        data.answeredCount is number && data.answeredCount >= 0 && data.answeredCount <= 325 &&
+        data.solvedCount is number && data.solvedCount >= 0 && data.solvedCount <= 325 &&
         isBoundedString(data.overallSummary, 0, 1500) &&
         isValidStringList(data.checklistConcepts, 20, 100) &&
         isValidMapList(data.weakErasSummary, 12) &&
@@ -107,7 +107,7 @@ service cloud.firestore {
           'userAnswer', 'solved', 'foundCount', 'totalKeywords', 'missingKeywords',
           'createdAt', 'updatedAt'
         ]) &&
-        data.cityId is number && data.cityId >= 1 && data.cityId <= 300 &&
+        data.cityId is number && data.cityId >= 1 && data.cityId <= 325 &&
         isValidId(data.ownerUid) &&
         isBoundedString(data.city, 1, 120) &&
         isBoundedString(data.country, 1, 120) &&
