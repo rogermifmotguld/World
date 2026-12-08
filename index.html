@@ -845,6 +845,46 @@
             font-variant-numeric: tabular-nums;
         }
 
+        .bg-film-question-link {
+            margin-top: 7px;
+            padding: 6px 9px;
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(251, 191, 36, 0.32);
+            border-left: 3px solid #f59e0b;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 0.73rem;
+            line-height: 1.4;
+        }
+
+        .bg-film-question-link .q-badge {
+            font-weight: 800;
+            color: #fbbf24;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+        }
+
+        .bg-film-question-link .q-text {
+            flex: 1 1 260px;
+            color: #f8fafc;
+            font-weight: 600;
+        }
+
+        .bg-film-question-link .q-status {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #fde68a;
+            background: rgba(245, 158, 11, 0.16);
+            border: 1px solid rgba(251, 191, 36, 0.32);
+            border-radius: 999px;
+            padding: 1px 8px;
+            white-space: nowrap;
+        }
+
         .question-box {
             background: rgba(30, 41, 59, 0.82);
             border: 1px solid rgba(148, 163, 184, 0.28);
@@ -910,6 +950,17 @@
             background: linear-gradient(135deg, #22c55e, #16a34a);
             color: #052e16;
             border: none;
+        }
+
+        .action-btn.next-q {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(37, 99, 235, 0.2));
+            border-color: rgba(96, 165, 250, 0.55);
+            color: #dbeafe;
+        }
+
+        .action-btn.next-q:hover {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.4), rgba(37, 99, 235, 0.32));
+            border-color: #93c5fd;
         }
 
         #feedback-area {
@@ -3684,6 +3735,7 @@
             <div class="modal-actions">
                 <button class="action-btn submit" id="submit-answer-btn">✅ Rätta svar</button>
                 <button class="action-btn" id="hint-btn">💡 Ledtråd (15 🪙)</button>
+                <button type="button" class="action-btn next-q" id="next-question-btn">➡️ Nästa fråga</button>
                 <button class="action-btn" id="show-facit-btn">📖 Visa facit</button>
             </div>
             <div id="feedback-area"></div>
@@ -6887,32 +6939,162 @@
         // =====================================================================
         const BG_FILM_DURATION = 17.4; // 3 akter à 5.8 sekunder
         const IND_FILM_SCENES = {
-            152: { scene: 'ind_furnace', accent: '#f97316', oldTitle: '🪵 Brist på träkol & dyrt järn', newTitle: '🔥 Abraham Darbys koksmasugn 1709', icons: ['🪵', '🪨', '🔥', '⚒️'], archetype: 'industry' },
-            153: { scene: 'ind_factory', accent: '#ef4444', oldTitle: '🏡 Hantverk på landsbygden', newTitle: '🏭 Cottonopolis ångdrivna textilfabriker', icons: ['🧵', '🏭', '🌫️', '🏚️'], archetype: 'industry' },
-            154: { scene: 'ind_steam', accent: '#f59e0b', oldTitle: '🌊 Fabriker låsta vid vattenfall', newTitle: '⚙️ James Watts ångmaskin 1769', icons: ['🌊', '🪨', '⚙️', '🏭'], archetype: 'industry' },
-            155: { scene: 'ind_factory', accent: '#eab308', oldTitle: '🧵 En tråd åt gången på spinnrock', newTitle: '🧶 Spinning Jenny mångdubblar tråden', icons: ['🧶', '⚙️', '🧵', '👕'], archetype: 'industry' },
-            156: { scene: 'ind_watermill', accent: '#0ea5e9', oldTitle: '🏠 Hemarbete i egen takt', newTitle: '⏰ Arkwrights fabrikssystem & skiftarbete', icons: ['🏡', '🌊', '🏭', '⏰'], archetype: 'industry' },
-            157: { scene: 'ind_railway', accent: '#ef4444', oldTitle: '🐎 Långsamma hästforor & kanaler', newTitle: '🚂 Stephensons The Rocket 1830', icons: ['🐎', '🛤️', '🚂', '💨'], archetype: 'voyage' },
-            158: { scene: 'ind_protest', accent: '#dc2626', oldTitle: '✂️ Skickliga vävare & skråhantverk', newTitle: '🔨 Ludditernas protest mot maskiner', icons: ['🧵', '⚙️', '🔨', '📜'], archetype: 'conflict' },
-            159: { scene: 'ind_protest', accent: '#b91c1c', oldTitle: '🔒 Saknad rösträtt för arbetare', newTitle: '⚖️ Peterloomassakern 1819 & reformkrav', icons: ['👥', '🪧', '🐎', '🗳️'], archetype: 'conflict' },
-            160: { scene: 'ind_palace', accent: '#38bdf8', oldTitle: '🔨 Regionalt hantverk i trä & sten', newTitle: '💎 Crystal Palace – Världens verkstad 1851', icons: ['⚙️', '🏛️', '💎', '🌍'], archetype: 'science' },
-            161: { scene: 'ind_town', accent: '#22c55e', oldTitle: '💰 Dyra varor & förfalskad mat', newTitle: '🤝 Rochdalepionjärernas kooperation 1844', icons: ['🍞', '🏪', '🤝', '🗳️'], archetype: 'reform' },
-            162: { scene: 'ind_factory', accent: '#a855f7', oldTitle: '🌾 Döttrar på New Englands gårdar', newTitle: '✊ Lowell-kvinnornas fabrik & strejker', icons: ['🌾', '🏭', '✊', '📜'], archetype: 'reform' },
-            163: { scene: 'ind_furnace', accent: '#f97316', oldTitle: '⚒️ Sprött gjutjärn i små partier', newTitle: '🏗️ Carnegies Bessemerstål i Pittsburgh', icons: ['🪨', '🔥', '🏗️', '🛤️'], archetype: 'industry' },
-            164: { scene: 'ind_assembly', accent: '#3b82f6', oldTitle: '🔧 Hantverksbyggda dyra bilar', newTitle: '🚗 Henry Fords löpande band & T-Forden', icons: ['🔧', '⚙️', '🚗', '📉'], archetype: 'industry' },
-            165: { scene: 'ind_electric', accent: '#facc15', oldTitle: '🕯️ Talgjus, fotogen & mörka kvällar', newTitle: '💡 Edisons glödlampa & kraftverk 1879', icons: ['🕯️', '⚡', '💡', '🏙️'], archetype: 'science' },
-            166: { scene: 'ind_flight', accent: '#38bdf8', oldTitle: '🎈 Drömmen om att lämna marken', newTitle: '✈️ Bröderna Wrights första flygning 1903', icons: ['🦅', '⚙️', '✈️', '☁️'], archetype: 'voyage' },
-            167: { scene: 'ind_furnace', accent: '#64748b', oldTitle: '🏰 Splittrat jordbruks-Tyskland', newTitle: '🏭 Ruhrområdets kol, stål & Krupp', icons: ['⛏️', '🔥', '🏭', '🚂'], archetype: 'industry' },
-            168: { scene: 'ind_furnace', accent: '#94a3b8', oldTitle: '⚒️ Äldre franska smedjor', newTitle: '🔨 Le Creusots ånghammare & lokomotiv', icons: ['⛏️', '🔨', '🚂', '🌉'], archetype: 'industry' },
-            169: { scene: 'ind_railway', accent: '#f59e0b', oldTitle: '🇬🇧 Brittiskt teknikmonopol', newTitle: '🇧🇪 Belgien – Kontinentens första industriland', icons: ['⛏️', '⚙️', '🚂', '🏭'], archetype: 'industry' },
-            170: { scene: 'ind_timber', accent: '#10b981', oldTitle: '🌲 Orörda älvar i Norrland', newTitle: '🪵 Ångsågarna & Sundsvallsstrejken 1879', icons: ['🌲', '🪚', '✊', '🚢'], archetype: 'conflict' },
-            171: { scene: 'ind_ironmine', accent: '#3b82f6', oldTitle: '❄️ Avlägsen fosforrik fjällmalm', newTitle: '⛏️ Kiruna & Malmbanan till Narvik', icons: ['🏔️', '⛏️', '🚂', '🚢'], archetype: 'industry' },
-            172: { scene: 'ind_harbor', accent: '#0ea5e9', oldTitle: '🌾 Överbefolkad landsbygd & fattigdom', newTitle: '🚢 Emigrationen & SKF:s kullager', icons: ['🌾', '🚢', '⚙️', '🗽'], archetype: 'voyage' },
-            173: { scene: 'ind_watermill', accent: '#06b6d4', oldTitle: '🌊 Motala ströms vattenfall', newTitle: '🧵 Norrköping – Sveriges Manchester', icons: ['🌊', '🧵', '🏭', '⚡'], archetype: 'industry' },
-            174: { scene: 'ind_canal', accent: '#f59e0b', oldTitle: '🌍 Lång omväg runt hela Afrika', newTitle: '🚢 Suezkanalen invigs 1869', icons: ['⛵', '⛏️', '🚢', '🇮🇳'], archetype: 'voyage' },
-            175: { scene: 'ind_canal', accent: '#14b8a6', oldTitle: '⛈️ Farlig seglats runt Kap Horn', newTitle: '🚢 Panamakanalens slussar 1914', icons: ['⛵', '⛰️', '🚢', '🌎'], archetype: 'voyage' },
-            176: { scene: 'ind_modern_jp', accent: '#ef4444', oldTitle: '🏯 Isolerat shogunat & samurajer', newTitle: '🚄 Meijirestaurationen moderniserar Japan', icons: ['🏯', '⚙️', '🏭', '🎓'], archetype: 'reform' },
-            177: { scene: 'cabocorso', accent: '#b91c1c', oldTitle: '⛵ Guldhandel vid Västafrikas kust', newTitle: '⛓️ Slavfortet Elmina & triangelhandeln', icons: ['🏰', '⛓️', '⛵', '🕯️'], archetype: 'tragedy' }
+            152: {
+                scene: 'ind_furnace', accent: '#f97316', oldTitle: '🪵 Brist på träkol & dyrt järn', newTitle: '🔥 Abraham Darbys koksmasugn 1709', icons: ['🪵', '🪨', '🔥', '⚒️'], archetype: 'industry',
+                compareOld: ['Skogar huggits ner → akut träkolsbrist', 'Svavel i rå stenkol förstörde järnet', 'Järn var dyrt och smältes i små mängder'],
+                compareNew: ['Abraham Darby renar stenkol till porös koks', 'Högre hetta i masugnen smälter järnmalm', 'Billigt gjutjärn kan tillverkas i stor skala'],
+                doneSummary: 'Abraham Darby ersatte träkol med renad koks av stenkol i masugnen och möjliggjorde billigt gjutjärn i stora mängder.'
+            },
+            153: {
+                scene: 'ind_factory', accent: '#ef4444', oldTitle: '🏡 Hantverk på landsbygden', newTitle: '🏭 Cottonopolis ångdrivna textilfabriker', icons: ['🧵', '🏭', '🌫️', '🏚️'], archetype: 'industry',
+                compareOld: ['Fattiga familjer flyttar från landsbygden', 'Snabb, planlös inflyttning till Manchester', 'Hantverk ersätts av ångdrivna fabriker'],
+                compareNew: ['Enorma textilfabriker spinner & väver bomull', 'Trånga slumkvarter utan avlopp & ren luft', 'Utbrett barnarbete vid spinnmaskinerna'],
+                doneSummary: 'Ångdrivna textilfabriker gjorde Manchester till världens första industristad, men skapade slum, föroreningar och barnarbete.'
+            },
+            154: {
+                scene: 'ind_steam', accent: '#f59e0b', oldTitle: '🌊 Fabriker låsta vid vattenfall', newTitle: '⚙️ James Watts ångmaskin 1769', icons: ['🌊', '🪨', '⚙️', '🏭'], archetype: 'industry',
+                compareOld: ['Fabriker måste byggas vid forsande floder', 'Vattenkraft styrde var industrier kunde ligga', 'Avstånd till hamnar och arbetskraft bromsade'],
+                compareNew: ['James Watt bygger separat kondensor & drivaxel', 'Koleldade ångmaskiner ger jämn kraft överallt', 'Fabriker flyttar in i städer och hamnar'],
+                doneSummary: 'James Watts förbättrade ångmaskin eldad med kol befriade fabrikerna från vattenfallen så de kunde byggas i städer och hamnar.'
+            },
+            155: {
+                scene: 'ind_factory', accent: '#eab308', oldTitle: '🧵 En tråd åt gången på spinnrock', newTitle: '🧶 Spinning Jenny mångdubblar tråden', icons: ['🧶', '⚙️', '🧵', '👕'], archetype: 'industry',
+                compareOld: ['Snabbare vävstolar skapade garnbrist', 'Vanlig spinnrock spann bara en tråd åt gången', 'Spinnarna hann inte leverera tillräckligt garn'],
+                compareNew: ['James Hargreaves bygger Spinning Jenny 1764', 'Spinnmaskin med 8 till över 100 spolar samtidigt', 'En enda person mångdubblar garnproduktionen'],
+                doneSummary: 'James Hargreaves uppfann Spinning Jenny 1764, vilket gjorde att en person kunde spinna många trådar samtidigt och mångdubbla textilproduktionen.'
+            },
+            156: {
+                scene: 'ind_watermill', accent: '#0ea5e9', oldTitle: '🏠 Hemarbete i egen takt', newTitle: '⏰ Arkwrights fabrikssystem & skiftarbete', icons: ['🏡', '🌊', '🏭', '⏰'], archetype: 'industry',
+                compareOld: ['Arbetet skedde hemma i egen takt', 'Nya tunga maskiner var för dyra för hemmen', 'Spridda små verkstäder saknade gemensam rytm'],
+                compareNew: ['Richard Arkwright uppfinner vattenramen', 'Bygger stor fabrik i Cromford för hundratals', 'Strikt klockstyrt skiftarbete under samma tak'],
+                doneSummary: 'Richard Arkwright samlade vattenramen och hundratals anställda under samma tak i Cromford med klockstyrt skiftarbete.'
+            },
+            157: {
+                scene: 'ind_railway', accent: '#ef4444', oldTitle: '🐎 Långsamma hästforor & kanaler', newTitle: '🚂 Stephensons The Rocket 1830', icons: ['🐎', '🛤️', '🚂', '💨'], archetype: 'voyage',
+                compareOld: ['Tunga bomullsbalar fraktades långsamt', 'Behov av snabb länk Liverpool–Manchester', 'Lokomotivtävling hålls i Rainhill inför invigning'],
+                compareNew: ['George Stephensons ånglok The Rocket segrar', 'Första regelbundna passagerarjärnvägen 1830', 'Tågtransporter revolutionerar handel & resande'],
+                doneSummary: 'George Stephensons ånglok The Rocket vann tävlingen vid Rainhill inför invigningen av järnvägen Liverpool–Manchester 1830.'
+            },
+            158: {
+                scene: 'ind_protest', accent: '#dc2626', oldTitle: '✂️ Skickliga vävare & skråhantverk', newTitle: '🔨 Ludditernas protest mot maskiner', icons: ['🧵', '⚙️', '🔨', '📜'], archetype: 'conflict',
+                compareOld: ['Mekaniska vävstolar sänkte priserna kraftigt', 'Yrkesutbildade hantverkare miste sina jobb', 'Lönerna pressades under svältgränsen 1811'],
+                compareNew: ['Hantverkare bildar hemliga nattliga grupper', 'Kallas ludditer och slår sönder vävmaskiner', 'Desperat protest mot arbetslöshet & löneras'],
+                doneSummary: 'Ludditerna var arbetslösa och lågbetalda textilhantverkare som 1811 slog sönder nya vävmaskiner i protest mot att de förlorade sin försörjning.'
+            },
+            159: {
+                scene: 'ind_protest', accent: '#b91c1c', oldTitle: '🔒 Saknad rösträtt för arbetare', newTitle: '⚖️ Peterloomassakern 1819 & reformkrav', icons: ['👥', '🪧', '🐎', '🗳️'], archetype: 'conflict',
+                compareOld: ['Industristäder växte utan rösträtt för arbetare', 'Höga brödpriser & ingen plats i parlamentet', '60 000 samlas fredligt vid St Peter’s Field 1819'],
+                compareNew: ['Demonstranterna kräver rösträtt & billigare bröd', 'Myndigheterna sätter in beväpnat kavalleri', 'Blodig attack med sablar blir Peterloomassakern'],
+                doneSummary: 'De 60 000 demonstranterna vid Peterloo 1819 krävde rösträtt och lägre brödpriser men angreps av beväpnat kavalleri.'
+            },
+            160: {
+                scene: 'ind_palace', accent: '#38bdf8', oldTitle: '🔨 Regionalt hantverk i trä & sten', newTitle: '💎 Crystal Palace – Världens verkstad 1851', icons: ['⚙️', '🏛️', '💎', '🌍'], archetype: 'science',
+                compareOld: ['Storbritannien har stort tekniskt försprång 1851', 'Vill visa upp sin makt som världens verkstad', 'Bygger enorm hall av glas och prefabricerat stål'],
+                compareNew: ['Crystal Palace invigs i Hyde Park, London', 'Visar tusentals maskiner & nya uppfinningar', 'Råvaror och varor från hela det brittiska imperiet'],
+                doneSummary: 'I Crystal Palace 1851 visade Storbritannien upp tusentals industrimaskiner, uppfinningar och råvaror från hela imperiet som ”världens verkstad”.'
+            },
+            161: {
+                scene: 'ind_town', accent: '#22c55e', oldTitle: '💰 Dyra varor & förfalskad mat', newTitle: '🤝 Rochdalepionjärernas kooperation 1844', icons: ['🍞', '🏪', '🤝', '🗳️'], archetype: 'reform',
+                compareOld: ['Handlare tog överpriser av fattiga arbetare', 'Mjöl och mat blandades ut med krita', '28 vävare i Rochdale samlar en startkassa 1844'],
+                compareNew: ['Öppnar egen demokratiskt styrd medlemsbutik', 'Säljer rena varor till rättvisa priser', 'Överskottet delas tillbaka till medlemmarna'],
+                doneSummary: 'Vävarna i Rochdale 1844 startade en gemensamt ägd, demokratisk butik med rättvisa priser – grunden till den moderna konsumentkooperationen.'
+            },
+            162: {
+                scene: 'ind_factory', accent: '#a855f7', oldTitle: '🌾 Döttrar på New Englands gårdar', newTitle: '✊ Lowell-kvinnornas fabrik & strejker', icons: ['🌾', '🏭', '✊', '📜'], archetype: 'reform',
+                compareOld: ['Fabrikerna i Lowell anställer unga bonddöttrar', 'Kvinnorna bor i övervakade fabriksinternat', 'Bullriga vävsalar i New England'],
+                compareNew: ['Tvingas arbeta 12–14 timmar per dag', 'Ägarna sänker ändå lönerna för arbetarna', 'Kvinnorna går samman i strejk för bättre villkor'],
+                doneSummary: 'I Lowells textilfabriker arbetade unga ogifta kvinnor 12–14 timmar om dagen och gick i strejk när lönerna sänktes.'
+            },
+            163: {
+                scene: 'ind_furnace', accent: '#f97316', oldTitle: '⚒️ Sprött gjutjärn i små partier', newTitle: '🏗️ Carnegies Bessemerstål i Pittsburgh', icons: ['🪨', '🔥', '🏗️', '🛤️'], archetype: 'industry',
+                compareOld: ['Skyskrapor & järnvägar krävde starkt, billigt stål', 'Pittsburgh hade väldiga kolfyndigheter', 'Vattenvägar förde dit stora mängder järnmalm'],
+                compareNew: ['Andrew Carnegie inför Bessemerprocessen', 'Jättelika stålverk producerar billigt stål snabbt', 'Pittsburgh blir hela USA:s stålcentrum'],
+                doneSummary: 'Med rika koltillgångar, malmtransporter och Andrew Carnegies stålverk med Bessemerprocessen blev Pittsburgh USA:s stålcentrum.'
+            },
+            164: {
+                scene: 'ind_assembly', accent: '#3b82f6', oldTitle: '🔧 Hantverksbyggda dyra bilar', newTitle: '🚗 Henry Fords löpande band & T-Forden', icons: ['🔧', '⚙️', '🚗', '📉'], archetype: 'industry',
+                compareOld: ['Före 1913 byggdes bilar för hand på ett ställe', 'Produktionen var långsam och mycket dyr', 'Bilen var en lyxvara endast för miljonärer'],
+                compareNew: ['Henry Ford inför det rörliga löpande bandet', 'Varje arbetare gör ett fast moment vid sin station', 'T-Forden massproduceras & blir billig för familjer'],
+                doneSummary: 'Genom det löpande bandet och specialiserat arbete kapade Henry Ford byggtiden för T-Forden så priset sjönk och vanliga familjer fick råd.'
+            },
+            165: {
+                scene: 'ind_electric', accent: '#facc15', oldTitle: '🕯️ Talgjus, fotogen & mörka kvällar', newTitle: '💡 Edisons glödlampa & kraftverk 1879', icons: ['🕯️', '⚡', '💡', '🏙️'], archetype: 'science',
+                compareOld: ['Gas- och fotogenlampor var brandfarliga', 'Behov av säkert och billigt ljus i städerna', 'Edison bygger forskningslabb i Menlo Park'],
+                compareNew: ['Utvecklar en hållbar elektrisk glödlampa', 'Skapar ljudapparaten fonografen', 'Bygger kraftverk & elnät för hela storstäder'],
+                doneSummary: 'I Menlo Park utvecklade Thomas Edison den hållbara glödlampan, fonografen samt system med elektriska kraftverk och elnät.'
+            },
+            166: {
+                scene: 'ind_flight', accent: '#38bdf8', oldTitle: '🎈 Drömmen om att lämna marken', newTitle: '✈️ Bröderna Wrights första flygning 1903', icons: ['🦅', '⚙️', '✈️', '☁️'], archetype: 'voyage',
+                compareOld: ['Tidiga flygpionjärer saknade styrkontroll', 'Farkosterna kraschade utan balanserade vingar', 'Orville & Wilbur Wright testar vid Kitty Hawk'],
+                compareNew: ['Konstruerar vridbart vingsystem & lätt motor', 'Genomför första kontrollerade motorflygningen 1903', 'Farkost tyngre än luft flyger under kontroll'],
+                doneSummary: 'Den 17 december 1903 genomförde bröderna Wright världens första kontrollerade motorflygning med en farkost tyngre än luft vid Kitty Hawk.'
+            },
+            167: {
+                scene: 'ind_furnace', accent: '#64748b', oldTitle: '🏰 Splittrat jordbruks-Tyskland', newTitle: '🏭 Ruhrområdets kol, stål & Krupp', icons: ['⛏️', '🔥', '🏭', '🚂'], archetype: 'industry',
+                compareOld: ['Tyskland enas 1871 och satsar på tung industri', 'Ruhrområdet kring Essen har rik stenkol', 'Tätt järnvägsnät för in nödvändig järnmalm'],
+                compareNew: ['Familjen Krupp bygger väldiga stål- & kanonverk', 'Kol, järnmalm och järnväg samlas på ett ställe', 'Tyskland går om Storbritannien i stålproduktion'],
+                doneSummary: 'Rika stenkolsfyndigheter, järnvägar med järnmalm och Krupps stålverk gjorde Ruhrområdet till motorn i Tysklands industrialisering.'
+            },
+            168: {
+                scene: 'ind_furnace', accent: '#94a3b8', oldTitle: '⚒️ Äldre franska smedjor', newTitle: '🔨 Le Creusots ånghammare & lokomotiv', icons: ['⛏️', '🔨', '🚂', '🌉'], archetype: 'industry',
+                compareOld: ['Lokala kolfyndigheter finns vid Le Creusot', 'Frankrike behöver tung utrustning till järnvägen', 'Familjen Schneider bygger upp industricentrum'],
+                compareNew: ['Gigantiska ånghammare smider tungt stål', 'Tillverkar lokomotiv, broar och maskiner', 'Blir Frankrikes ledande tunga verkstadsort'],
+                doneSummary: 'Le Creusot blev Frankrikes främsta centrum för tung verkstadsindustri som smidde lokomotiv, broar och maskiner med ånghammare.'
+            },
+            169: {
+                scene: 'ind_railway', accent: '#f59e0b', oldTitle: '🇬🇧 Brittiskt teknikmonopol', newTitle: '🇧🇪 Belgien – Kontinentens första industriland', icons: ['⛏️', '⚙️', '🚂', '🏭'], archetype: 'industry',
+                compareOld: ['Rika tillgångar på både kol & järn kring Liège', 'Lång tradition av hantverk och handel i landet', 'Närhet till Storbritannien över kanalen'],
+                compareNew: ['Entreprenörer hämtar över brittisk teknik tidigt', 'Bygger textilfabriker och järnvägar först i Europa', 'Belgien blir kontinentens första industriland'],
+                doneSummary: 'Belgien industrialiserades först på fastlandet tack vare rika kol- och järntillgångar, handelstradition och tidigt införd brittisk teknik.'
+            },
+            170: {
+                scene: 'ind_timber', accent: '#10b981', oldTitle: '🌲 Orörda älvar i Norrland', newTitle: '🪵 Ångsågarna & Sundsvallsstrejken 1879', icons: ['🌲', '🪚', '✊', '🚢'], archetype: 'conflict',
+                compareOld: ['Sundsvallskusten blir centrum för sågverk & export', 'Trävarupriserna faller kraftigt år 1879', 'Sågverksägarna sänker arbetarnas löner hårt'],
+                compareNew: ['Omkring 5 000 arbetare går ut i fredlig strejk', 'Landshövding & regering sätter in militär', 'Strejken tvingas upphöra under väpnat hot'],
+                doneSummary: 'Sundsvallsstrejken 1879 utlöstes av kraftiga lönesänkningar vid sågverken och slogs ner när myndigheterna satte in beväpnad militär.'
+            },
+            171: {
+                scene: 'ind_ironmine', accent: '#3b82f6', oldTitle: '❄️ Avlägsen fosforrik fjällmalm', newTitle: '⛏️ Kiruna & Malmbanan till Narvik', icons: ['🏔️', '⛏️', '🚂', '🚢'], archetype: 'industry',
+                compareOld: ['Enorma berg av järnmalm finns i Kiruna', 'Bottenviken fryser till is varje vinter', 'Vägar saknas genom den svåra fjällvärlden'],
+                compareNew: ['50 mil långa Malmbanan sprängs genom fjällen', 'Leder malmen till isfria hamnen i Narvik', 'Möjliggör stor export till Europas stålverk'],
+                doneSummary: 'Malmbanan byggdes till Kiruna och isfria Narvik eftersom Bottenviken frös på vintern och man måste kunna exportera järnmalmen året runt.'
+            },
+            172: {
+                scene: 'ind_harbor', accent: '#0ea5e9', oldTitle: '🌾 Överbefolkad landsbygd & fattigdom', newTitle: '🚢 Emigrationen & SKF:s kullager', icons: ['🌾', '🚢', '⚙️', '🗽'], archetype: 'voyage',
+                compareOld: ['Fattigdom och jordbrist på svensk landsbygd', 'Över en miljon svenskar söker ny framtid', 'Göteborgs hamn är utresans huvudpunkt'],
+                compareNew: ['Emigranter stiger på ångbåtar mot Amerika', 'Samtidigt uppfinner Sven Wingquist kullagret', 'Grundar högteknologiska industriföretaget SKF'],
+                doneSummary: 'Göteborg präglades dels av den stora emigrationen till Amerika via hamnen, dels av högteknologisk industri när Sven Wingquist grundade SKF.'
+            },
+            173: {
+                scene: 'ind_watermill', accent: '#06b6d4', oldTitle: '🌊 Motala ströms vattenfall', newTitle: '🧵 Norrköping – Sveriges Manchester', icons: ['🌊', '🧵', '🏭', '⚡'], archetype: 'industry',
+                compareOld: ['Motala ström störtar i kraftiga fall genom staden', 'Vattenfallen ger gratis, stark drivkraft', 'Tidiga industrier växer upp längs strömmen'],
+                compareNew: ['Vattenkraften driver stora bomulls- & yllefabriker', 'Tusentals textilarbetare spinner och väver tyger', 'Staden får smeknamnet ”Sveriges Manchester”'],
+                doneSummary: 'Norrköping kallades ”Sveriges Manchester” eftersom Motala ströms vattenkraft drev stora textilfabriker för bomull och ylle.'
+            },
+            174: {
+                scene: 'ind_canal', accent: '#f59e0b', oldTitle: '🌍 Lång omväg runt hela Afrika', newTitle: '🚢 Suezkanalen invigs 1869', icons: ['⛵', '⛏️', '🚢', '🇮🇳'], archetype: 'voyage',
+                compareOld: ['Handelsskepp mellan Europa och Asien tog omväg', 'Stormig och lång seglats runt hela Afrika', 'Behov av direkt vattenväg genom Egypten'],
+                compareNew: ['16 mil lång kanal grävs mellan två hav', 'Binder samman Medelhavet med Röda havet 1869', 'Halverar restiden för ångfartyg till Indien'],
+                doneSummary: 'Suezkanalen förband Medelhavet med Röda havet genom Egypten och halverade sjövägen för ångfartyg mellan Europa och Asien.'
+            },
+            175: {
+                scene: 'ind_canal', accent: '#14b8a6', oldTitle: '⛈️ Farlig seglats runt Kap Horn', newTitle: '🚢 Panamakanalens slussar 1914', icons: ['⛵', '⛰️', '🚢', '🌎'], archetype: 'voyage',
+                compareOld: ['Fartyg mellan USA:s kuster fick runda Sydamerika', 'Stormiga vatten vid Kap Horn var livsfarliga', 'Centralamerikas smala landtunga har bergsrygg'],
+                compareNew: ['Gigantiska slussar lyfter fartyg över bergen', 'Panamakanalen invigs och skär av långa omvägen', 'Knöt samman Atlanten och Stilla havet 1914'],
+                doneSummary: 'Panamakanalen lyfter fartyg genom slussar över Centralamerika och binder direkt samman världshaven Atlanten och Stilla havet.'
+            },
+            176: {
+                scene: 'ind_modern_jp', accent: '#ef4444', oldTitle: '🏯 Isolerat shogunat & samurajer', newTitle: '🚄 Meijirestaurationen moderniserar Japan', icons: ['🏯', '⚙️', '🏭', '🎓'], archetype: 'reform',
+                compareOld: ['Västerländska makter styckade upp Kina', 'Japan såg hotet att själva bli koloniserade', 'Nya ledare tar över vid Meijirestaurationen 1868'],
+                compareNew: ['Avskaffar feodalsamhället & inför skolplikt', 'Staten bygger järnvägar, varv och industrier', 'Tar in västerländsk teknik för att stå starkt'],
+                doneSummary: 'Genom Meijirestaurationen 1868 moderniserade Japan sig snabbt med allmän utbildning, västerländsk teknik och egna industrier och undvek kolonisering.'
+            },
+            177: {
+                scene: 'cabocorso', accent: '#b91c1c', oldTitle: '⛵ Guldhandel vid Västafrikas kust', newTitle: '⛓️ Slavfortet Elmina & triangelhandeln', icons: ['🏰', '⛓️', '⛵', '🕯️'], archetype: 'tragedy',
+                compareOld: ['Borgen Elmina byggs av portugiser 1482 för guld', 'Omvandlas till fruktat slavfort vid Guldkusten', 'Tillfångatagna afrikaner förs till kusten'],
+                compareNew: ['Låses in månader i mörka, fuktiga fängelsehålor', 'Lastas på skepp under omänskliga villkor', 'Blir nav i den transatlantiska triangelhandeln'],
+                doneSummary: 'Elmina fungerade som slavfort vid Västafrikas kust där tillfångatagna afrikaner hölls inspärrade innan de skeppades ut i triangelhandeln.'
+            }
         };
 
         const bgFilmState = {
@@ -6931,18 +7113,89 @@
             }
         }
 
-        function splitBgSentences(text) {
+        function escapeHtmlFilm(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function stripHtmlTagsFilm(str) {
+            return String(str ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+        }
+
+        function splitSentenceAtClause(sentence) {
+            const s = (sentence || '').trim();
+            if (s.length < 56) return null;
+            const markers = ['; ', ' – ', ': ', ', men ', ', vilket ', ', eftersom ', ', så att ', ', där ', ', medan ', ', samt '];
+            let best = null;
+            let bestScore = Infinity;
+            for (const mk of markers) {
+                let idx = s.indexOf(mk);
+                while (idx !== -1) {
+                    const left = s.slice(0, idx).trim();
+                    const right = s.slice(idx + mk.length).trim();
+                    if (left.length >= 26 && right.length >= 26) {
+                        const score = Math.abs(left.length - right.length);
+                        if (score < bestScore) {
+                            bestScore = score;
+                            best = [left + (mk === '; ' || mk === ': ' ? '.' : '…'), '…' + right];
+                        }
+                    }
+                    idx = s.indexOf(mk, idx + mk.length);
+                }
+            }
+            return best;
+        }
+
+        function splitBgSentences(text, fallbackMiddle = '') {
             const raw = (text || '').trim();
-            const parts = raw.split(/(?<=[.!?])\s+/).filter(Boolean);
+            // Skydda förkortningar och initialer (t.ex. f.Kr., e.Kr., t.ex., John F.) före meningsdelning
+            const masked = raw
+                .replace(/\b(f\.Kr|e\.Kr|t\.ex|bl\.a|d\.v\.s|osv|m\.m)\./gi, '$1§DOT§')
+                .replace(/\b([A-ZÅÄÖ])\.\s+(?=[A-ZÅÄÖ])/g, '$1§DOT§ ');
+            const parts = masked
+                .split(/(?<=[.!?])\s+(?=[A-ZÅÄÖ0-9"'(])/)
+                .map(p => p.replace(/§DOT§/g, '.').trim())
+                .filter(Boolean);
             if (parts.length >= 3) {
                 return [parts[0], parts.slice(1, -1).join(' '), parts[parts.length - 1]];
             }
             if (parts.length === 2) {
-                return [parts[0], null, parts[1]];
+                const splitFirst = splitSentenceAtClause(parts[0]);
+                if (splitFirst) {
+                    return [splitFirst[0], splitFirst[1], parts[1]];
+                }
+                const splitSecond = splitSentenceAtClause(parts[1]);
+                if (splitSecond) {
+                    return [parts[0], splitSecond[0], splitSecond[1]];
+                }
+                if (fallbackMiddle) {
+                    return [parts[0], fallbackMiddle, parts[1]];
+                }
+                return [parts[0], parts[1], parts[1]];
+            }
+            // 1 mening: försök dela upp i 3 naturliga led utifrån skiljetecken
+            const firstSplit = splitSentenceAtClause(raw);
+            if (firstSplit) {
+                const secondSplit = splitSentenceAtClause(firstSplit[1].replace(/^…/, ''));
+                if (secondSplit) {
+                    return [firstSplit[0], secondSplit[0], secondSplit[1]];
+                }
+                if (fallbackMiddle) {
+                    return [firstSplit[0], fallbackMiddle, firstSplit[1]];
+                }
             }
             const words = raw.split(/\s+/);
-            const mid = Math.max(6, Math.floor(words.length / 2));
-            return [words.slice(0, mid).join(' ') + '…', null, '…' + words.slice(mid).join(' ')];
+            const t1 = Math.max(6, Math.floor(words.length / 3));
+            const t2 = Math.max(t1 + 6, Math.floor((words.length * 2) / 3));
+            return [
+                words.slice(0, t1).join(' ') + '…',
+                fallbackMiddle || ('…' + words.slice(t1, t2).join(' ') + '…'),
+                '…' + words.slice(t2).join(' ')
+            ];
         }
 
         function inferFilmArchetype(city, revCfg, indCfg) {
@@ -6962,6 +7215,26 @@
             return 'monument';
         }
 
+        function inferFilmVisualMotif(city, scene, archetype) {
+            const txt = (' ' + (city.bg || '') + ' ' + (city.title || '') + ' ' + (city.question || '') + ' ' + (city.keywords || []).join(' ') + ' ').toLowerCase();
+            if (/^(rymdkapplopning|ind_flight|london_blitz|pearl_harbor|midway|berlin_luftbro)$/.test(scene) || /(?:\brymdkapplöpning|\bsputnik\b|\bapolloprogram|\bmånlandning|\bbröderna wright\b|\bmotorflygning\b|\bluftbron?\b)/.test(txt)) return 'space_flight';
+            if (/^(pompeji|messina_pest|wallstreet)$/.test(scene) || /(?:\bvulkanutbrott|\bvesuvius\b|\bbörskrasch|\baktiekurs|\bdigerdöden\b)/.test(txt)) return 'volcano_disaster';
+            if (/^(ind_furnace|ind_factory|ind_steam|ind_watermill|ind_railway|ind_assembly|ind_electric|ind_timber|ind_ironmine|ind_modern_jp)$/.test(scene)) return 'industry_machine';
+            if (/^(ind_canal|ind_harbor|columbus|magellan_victoria|sagres_karavell|calicut|macao|batavia|plymouth|botanybay|liverpool_tri|trafalgar|lusitania|skagerrak|dunkerque|birka|lindisfarne_793|vinland|knossos|byblos|venedig_lagun|genua_pengar|lubeck_hansa|bergen_resor|aksum|oresund_1943)$/.test(scene)) return 'voyage_canal';
+            if (/^(uruk|nineve|anyang|rosetta|susa|basel_tryck|mainz_gutenberg|bologna_uni|stockholm_1766)$/.test(scene) || /(?:\bkilskrift|\bhieroglyf|\bboktryck|\bgutenberg|\brosettastenen|\balfabet|\btryckfrihet)/.test(txt)) return 'writing_archive';
+            if (/^(jeriko|catalhoyuk|eketorp|hadrianus_mur|xian_terrakotta|berlin_muren|stonehenge)$/.test(scene)) return 'wall_settlement';
+            if (/^(ur_zikkurat|giza|caral|konungarnas_dal|abu_simbel|amarna|meroe|teotihuacan|tikal_maya|nazca|agra_tajmahal)$/.test(scene)) return 'pyramid_tomb';
+            if (/^(los_alamos|hiroshima|nagasaki|copernicus_sol|galilei_kikare|newton_gravitation|uppsala_linne|aten_filosofi|alexandria|bagdad_visdom|bletchley)$/.test(scene)) return 'philosophy_science';
+            if (/^(goree|barbados|charleston|harpers|cabocorso|wannsee|auschwitz|treblinka|warszawa_getto|amsterdam_frank|budapest_wallenberg|dachau|lidice|oradour|katyn|nanjing|robben_island|montgomery_mlk|gdansk_solidaritet|srebrenica_1995|adalen)$/.test(scene) || archetype === 'tragedy') return 'tragedy_freedom';
+            if (/^(aten_demokrati|rom_republik|thingvellir|babylon_lag|wittenberg_teser|vasteras_riksdag|paris_salong|montesquieu_makt|geneve_rousseau|augsburg_1555|westfalen_1648|london_1688|warszawa_1573|versailles|bollhuset|rights|philadelphia|vienna|stockholm|eidsvoll|westminster|berlin_conf|waitangi|versailles_1919|geneve|weimar|nurnberg_trials|san_francisco_fn|paris_1948|bryssel_1951|stockholm_1939|stockholm_palme|nato_warszawa|kubakrisen)$/.test(scene) || archetype === 'reform') return 'law_council';
+            if (/^(karnak|jerusalem_salomo|bodh_gaya|varanasi|mekka_medina|kristendom_rom|nicaea_konstantin|chartres_tro|cluny_kloster|montecassino|avignon_kyrka|skara_tionde|albi_kattare|gamla_uppsala|florens_renassans|delfi_oraklet|delphi_arvet)$/.test(scene)) return 'temple_belief';
+            if (archetype === 'conflict') return 'battle_siege';
+            if (archetype === 'voyage') return 'voyage_canal';
+            if (archetype === 'science') return 'philosophy_science';
+            if (archetype === 'agriculture') return 'wall_settlement';
+            return 'pyramid_tomb';
+        }
+
         function pickSceneIcons(city, revCfg, indCfg, archetype) {
             if (indCfg && indCfg.icons) return indCfg.icons;
             const txt = (' ' + (city.bg || '') + ' ' + (city.keywords || []).join(' ') + ' ' + (city.title || '') + ' ').toLowerCase();
@@ -6970,17 +7243,28 @@
             if (city.id === 5 || /hammurabi/.test(txt)) return ['🗿', '✍️', '⚖️', '📜'];
             if (city.id === 24 || /çatalhöyük|catalhoyuk/.test(txt)) return ['🪜', '🏠', '🎨', '🏡'];
             if (city.id === 25 || /stonehenge/.test(txt)) return ['🪨', '☀️', '🤝', '⭕'];
+            if (city.id === 50 || /pompeji|vesuvius/.test(txt)) return ['🏛️', '🌋', '🌫️', '🏺'];
+            if (city.id === 80 || /digerdöden/.test(txt)) return ['⛵', '🦠', '🕯️', '⚖️'];
+            if (city.id === 110 || /montesquieu/.test(txt)) return ['👑', '⚖️', '🏛️', '📜'];
+            if (city.id === 128 || /bastiljen/.test(txt)) return ['🏰', '💣', '💥', '🗽'];
+            if (city.id === 253 || /wall street|börskrasch/.test(txt)) return ['📈', '📉', '🏦', '🏚️'];
+            if (city.id === 307 || /berlinmuren/.test(txt)) return ['🧱', '🚧', '🔨', '🤝'];
+            if (city.id === 310 || /kubakrisen/.test(txt)) return ['🚀', '☢️', '🚢', '🕊️'];
+            if (city.id === 315 || /sputnik|månland/.test(txt)) return ['🛰️', '🚀', '👨‍🚀', '🌕'];
             const map = {
                 voyage: ['🗺️', '⛵', '🧭', '🌍'],
                 conflict: ['🏰', '⚔️', '💥', '🚩'],
                 science: ['📜', '🔬', '💡', '✨'],
                 industry: ['⛏️', '⚙️', '🏭', '🚂'],
                 reform: ['🏛️', '⚖️', '📜', '🕊️'],
-                tragedy: ['🏘️', '🌑', '🕯️', '🕊️'],
+                tragedy: ['🏘️', '⛓️', '🕯️', '🕊️'],
                 agriculture: ['🏹', '🌾', '💧', '🏡'],
                 monument: ['🪨', '🗿', '🏛️', '✨']
             };
             const base = [...(map[archetype] || map.monument)];
+            if (/(manhattanprojekt|atombomb|kärnvapen|hiroshima|nagasaki)/.test(txt)) return ['🔬', '☢️', '💥', '🕊️'];
+            if (/(förintelse|auschwitz|treblinka|getto|anne frank|kristallnatten)/.test(txt)) return ['✡️', '🚂', '🕯️', '🕊️'];
+            if (/(slaveri|slavhandel|triangelhandel|slavfort|plantag)/.test(txt)) return ['⛵', '⛓️', '🌾', '✊'];
             if (city.id >= 100 && /(boktryck|gutenberg|tryckpress|tryckfrihet|tidning|encyklopedi)/.test(txt)) { base[1] = '🖨️'; base[2] = '📚'; }
             else if (/(kilskrift|lertavl|hieroglyf|alfabet|linear b|rosettastenen|spådomsben|papyrus)/.test(txt)) { base[0] = '🪨'; base[1] = '✍️'; base[2] = '🏺'; base[3] = '📜'; }
             else if (/(mumifiering|tutankhamun|konungarnas dal)/.test(txt)) { base[0] = '🏜️'; base[1] = '🏺'; base[2] = '👑'; base[3] = '✨'; }
@@ -6990,41 +7274,40 @@
             else if (/(flyg|luftbro|blitz)/.test(txt)) { base[1] = '✈️'; base[2] = '☁️'; }
             else if (/(pyramid|zikkurat|tempel|taj mahal|katedral|gotik|stenmur)/.test(txt)) { base[1] = '🏛️'; base[2] = '✨'; }
             else if (/(pest|sjukdom|läkare|penicillin)/.test(txt)) { base[1] = '🩺'; base[2] = '🌿'; }
-            else if (/(börs|aktie|wall street|inflation|krasch)/.test(txt)) { base[1] = '🏦'; base[2] = '📈'; }
+            else if (/(börs|aktie|wall street|inflation|krasch)/.test(txt)) { base[1] = '🏦'; base[2] = '📉'; }
             else if (/(mynt|guld|handel|skatt)/.test(txt)) { base[1] = '🪙'; base[2] = '⛵'; }
             else if (/(kvinna|rösträtt|jämlik|demokrati|riksdag|parlament)/.test(txt)) { base[1] = '🗳️'; base[2] = '⚖️'; }
-            else if (/(fred|tolerans|\bfn\b|\beu\b|nobel|mandela)/.test(txt)) { base[2] = '🤝'; base[3] = '🕊️'; }
+            else if (/(fred|tolerans|\bfn\b|\beu\b|nobel|mandela|apartheid)/.test(txt)) { base[2] = '🤝'; base[3] = '🕊️'; }
             return base;
         }
 
         function getBgFilmBlueprint(city) {
             const revCfg = REV_GAMES[city.id] || null;
             const indCfg = IND_FILM_SCENES[city.id] || null;
-            const sents = splitBgSentences(city.bg);
+            const summaryText = stripHtmlTagsFilm((revCfg && revCfg.doneSummary) || (indCfg && indCfg.doneSummary) || '');
+            const sents = splitBgSentences(city.bg, summaryText);
             const archetype = inferFilmArchetype(city, revCfg, indCfg);
             const scene = (revCfg && revCfg.scene) || (indCfg && indCfg.scene) || 'film_generic';
             const accent = (revCfg && revCfg.accent) || (indCfg && indCfg.accent) || '#f59e0b';
             const icons = pickSceneIcons(city, revCfg, indCfg, archetype);
+            const motif = inferFilmVisualMotif(city, scene, archetype);
 
             const act1Heading = (revCfg && revCfg.compareOldTitle) || (indCfg && indCfg.oldTitle) || `📍 ${city.city} (${city.year})`;
             const act2Heading = (revCfg && revCfg.compareNewTitle) || (indCfg && indCfg.newTitle) || `⚡ ${city.title}`;
-            const act3Heading = `✨ Följd & slutsats i bakgrunden`;
+            const act3Heading = city.id === 1
+                ? `✨ Följd & slutsats i bakgrunden`
+                : `❓ Koppling mellan bakgrund & fråga`;
 
             const act1Cap = sents[0];
-            let act2Cap = sents[1];
-            if (!act2Cap) {
-                if (revCfg && Array.isArray(revCfg.compareNew) && revCfg.compareNew.length) {
-                    act2Cap = revCfg.compareNew.join(' • ');
-                } else {
-                    act2Cap = `${city.title} (${city.year}) blir en avgörande historisk vändpunkt i ${city.country}.`;
-                }
-            }
-            const act3Cap = sents[2];
+            const act2Cap = sents[1] || summaryText || `${city.title} (${city.year}) i ${city.country}.`;
+            const act3Cap = sents[2] || summaryText || sents[0];
 
-            const act1Facts = (revCfg && Array.isArray(revCfg.compareOld) && revCfg.compareOld.slice(0, 2))
-                || [`${city.city} • ${city.year}`, ...(city.keywords || []).slice(0, 1)];
-            const act2Facts = (revCfg && Array.isArray(revCfg.compareNew) && revCfg.compareNew.slice(0, 2))
-                || (city.keywords || []).slice(1, 3);
+            const srcOld = (revCfg && Array.isArray(revCfg.compareOld) && revCfg.compareOld)
+                || (indCfg && Array.isArray(indCfg.compareOld) && indCfg.compareOld)
+                || [`${city.city} • ${city.year}`, ...(city.keywords || []).slice(0, 2)];
+            const srcNew = (revCfg && Array.isArray(revCfg.compareNew) && revCfg.compareNew)
+                || (indCfg && Array.isArray(indCfg.compareNew) && indCfg.compareNew)
+                || (city.keywords || []).slice(1, 4);
 
             return {
                 id: city.id,
@@ -7032,13 +7315,15 @@
                 scene,
                 accent,
                 archetype,
+                motif,
                 icons,
-                act1Facts,
-                act2Facts,
+                summaryText,
+                act1Facts: srcOld.slice(0, 3),
+                act2Facts: srcNew.slice(0, 3),
                 acts: [
                     { label: 'Akt 1/3 • Bakgrunden', heading: act1Heading, caption: act1Cap },
-                    { label: 'Akt 2/3 • Händelsen', heading: act2Heading, caption: act2Cap },
-                    { label: 'Akt 3/3 • Sista meningen', heading: act3Heading, caption: act3Cap }
+                    { label: city.id === 1 ? 'Akt 2/3 • Händelsen' : 'Akt 2/3 • Orsak & vändpunkt', heading: act2Heading, caption: act2Cap },
+                    { label: city.id === 1 ? 'Akt 3/3 • Sista meningen' : 'Akt 3/3 • Svarar på frågan', heading: act3Heading, caption: act3Cap }
                 ]
             };
         }
@@ -7069,16 +7354,36 @@
             return lines;
         }
 
-        function drawFilmPillChip(ctx, x, y, text, borderColor = 'rgba(251, 191, 36, 0.55)', textColor = '#fef08a') {
-            ctx.font = 'bold 9.5px Inter, sans-serif';
-            const tw = Math.min(250, ctx.measureText(text).width + 18);
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        function truncateFilmText(ctx, text, maxWidth) {
+            let s = String(text || '');
+            if (ctx.measureText(s).width <= maxWidth) return s;
+            while (s.length > 6 && ctx.measureText(s + '…').width > maxWidth) {
+                s = s.slice(0, -1).trim();
+            }
+            return s + '…';
+        }
+
+        function drawFilmPillChip(ctx, x, y, text, borderColor = 'rgba(251, 191, 36, 0.55)', textColor = '#fef08a', maxW = 280, bgColor = 'rgba(15, 23, 42, 0.9)') {
+            let fontSize = 9.5;
+            ctx.font = `bold ${fontSize}px Inter, sans-serif`;
+            let label = String(text || '');
+            if (ctx.measureText(label).width + 16 > maxW) {
+                fontSize = 8.5;
+                ctx.font = `bold ${fontSize}px Inter, sans-serif`;
+            }
+            if (ctx.measureText(label).width + 14 > maxW) {
+                fontSize = 7.8;
+                ctx.font = `bold ${fontSize}px Inter, sans-serif`;
+                label = truncateFilmText(ctx, label, maxW - 14);
+            }
+            const tw = Math.min(maxW, ctx.measureText(label).width + 16);
+            ctx.fillStyle = bgColor;
             ctx.strokeStyle = borderColor;
             ctx.lineWidth = 1.2;
-            ctx.beginPath(); ctx.roundRect(x - tw / 2, y - 10, tw, 20, 999); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.roundRect(x - tw / 2, y - 9.5, tw, 19, 999); ctx.fill(); ctx.stroke();
             ctx.fillStyle = textColor;
             ctx.textAlign = 'center';
-            ctx.fillText(text, x, y + 3.5);
+            ctx.fillText(label, x, y + 3.1);
         }
 
         function drawGobekliPillar(ctx, x, baseY, h, tiltRad, reliefEmoji) {
@@ -7189,6 +7494,297 @@
             }
         }
 
+        function drawFilmMotifStage(ctx, bp, actIdx, ease, t) {
+            const cx = 132, cy = 92;
+            const [iOld, iAct, iMid, iLeg] = bp.icons;
+            const isAct2 = actIdx === 1;
+
+            // Scenram på vänstra halvan (x: 18..248, y: 34..136)
+            ctx.save();
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.62)';
+            ctx.strokeStyle = isAct2 ? bp.accent : 'rgba(148, 163, 184, 0.36)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.roundRect(18, 34, 232, 102, 11);
+            ctx.fill();
+            ctx.stroke();
+
+            // Klipp inom vänstra scenramen
+            ctx.beginPath();
+            ctx.roundRect(18, 34, 232, 102, 11);
+            ctx.clip();
+
+            const m = bp.motif;
+            if (m === 'wall_settlement') {
+                // Mur / bosättning som byggs eller bryts
+                ctx.fillStyle = 'rgba(21, 128, 61, 0.35)';
+                ctx.fillRect(18, 114, 232, 22);
+                const blocks = isAct2 ? Math.ceil(ease * 6) : 3;
+                for (let b = 0; b < blocks; b++) {
+                    ctx.fillStyle = bp.scene === 'berlin_muren' ? 'rgba(148, 163, 184, 0.7)' : 'rgba(180, 83, 9, 0.78)';
+                    const bx = 56 + b * 26;
+                    const gapOff = (bp.scene === 'berlin_muren' && isAct2 && b === 2) ? ease * 18 : 0;
+                    ctx.fillRect(bx, 86 - gapOff, 22, 28);
+                    ctx.strokeStyle = 'rgba(253, 230, 138, 0.35)';
+                    ctx.strokeRect(bx, 86 - gapOff, 22, 28);
+                }
+                ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(isAct2 ? iAct : iOld, 134, 72 + Math.sin(t * 2.5) * 3);
+            } else if (m === 'writing_archive') {
+                // Skrivtavla / tryckpress med rader som växer fram
+                ctx.fillStyle = 'rgba(217, 119, 6, 0.25)';
+                ctx.strokeStyle = 'rgba(253, 230, 138, 0.55)';
+                ctx.beginPath(); ctx.roundRect(78, 46, 112, 78, 8); ctx.fill(); ctx.stroke();
+                const linesCount = isAct2 ? Math.max(1, Math.ceil(ease * 4)) : 2;
+                ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2;
+                for (let l = 0; l < linesCount; l++) {
+                    ctx.beginPath();
+                    ctx.moveTo(92, 66 + l * 13);
+                    ctx.lineTo(176, 66 + l * 13);
+                    ctx.stroke();
+                }
+                ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(isAct2 ? iAct : iOld, 52 + (isAct2 ? ease * 24 : 0), 92);
+                if (isAct2) ctx.fillText(iMid, 214, 92 - Math.sin(t * 3) * 3);
+            } else if (m === 'pyramid_tomb') {
+                // Pyramid / klippgrav / zikkurat med strålande guldskatt
+                ctx.fillStyle = 'rgba(234, 179, 8, 0.36)';
+                ctx.beginPath();
+                ctx.moveTo(64, 126); ctx.lineTo(134, 52); ctx.lineTo(204, 126); ctx.closePath(); ctx.fill();
+                ctx.strokeStyle = 'rgba(254, 240, 138, 0.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+                if (isAct2) {
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.26)';
+                    ctx.beginPath(); ctx.arc(134, 92, 20 + Math.sin(t * 4) * 3, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.font = '26px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(isAct2 ? iAct : iOld, 134, 98);
+            } else if (m === 'voyage_canal') {
+                // Skepp som seglar längs rutt över animerade vågor
+                ctx.fillStyle = 'rgba(14, 116, 144, 0.55)';
+                ctx.beginPath(); ctx.moveTo(18, 108);
+                for (let wx = 18; wx <= 250; wx += 18) ctx.lineTo(wx, 108 + Math.sin(wx * 0.08 + t * 3.5) * 4);
+                ctx.lineTo(250, 136); ctx.lineTo(18, 136); ctx.closePath(); ctx.fill();
+                const shipX = isAct2 ? 52 + ease * 156 : 95 + Math.sin(t * 1.8) * 14;
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)'; ctx.setLineDash([4, 4]);
+                ctx.beginPath(); ctx.moveTo(46, 102); ctx.lineTo(216, 102); ctx.stroke(); ctx.setLineDash([]);
+                ctx.font = '26px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(isAct2 ? iAct : iOld, shipX, 94 + Math.sin(t * 4) * 3);
+                ctx.font = '18px sans-serif';
+                ctx.fillText(iMid, 222, 86);
+            } else if (m === 'industry_machine') {
+                // Kugghjul / fabriksskorsten / lok / produktion
+                ctx.fillStyle = 'rgba(71, 85, 105, 0.72)';
+                ctx.fillRect(58, 76, 86, 52);
+                ctx.fillRect(72, 46, 12, 32);
+                ctx.fillRect(102, 54, 12, 24);
+                // Rök eller glöd
+                for (let s = 0; s < 3; s++) {
+                    const sy = 44 - ((t * 16 + s * 10) % 24);
+                    ctx.fillStyle = 'rgba(226, 232, 240, 0.45)';
+                    ctx.beginPath(); ctx.arc(78 + Math.sin(t * 2 + s) * 4, sy, 5 + s, 0, Math.PI * 2); ctx.fill();
+                }
+                // Roterande kugghjul
+                ctx.save();
+                ctx.translate(182, 88); ctx.rotate(t * (isAct2 ? 2.8 : 0.9));
+                ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.stroke();
+                for (let g = 0; g < 6; g++) {
+                    ctx.rotate(Math.PI / 3);
+                    ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(0, -22); ctx.stroke();
+                }
+                ctx.restore();
+                ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(isAct2 ? iAct : iOld, 102, 110);
+            } else if (m === 'space_flight') {
+                // Rymd / flyg / luftbro
+                ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+                ctx.beginPath(); ctx.arc(204, 58, 16, 0, Math.PI * 2); ctx.fill();
+                const fx = isAct2 ? 48 + ease * 145 : 70;
+                const fy = isAct2 ? 114 - ease * 52 : 98 + Math.sin(t * 2.5) * 4;
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)'; ctx.setLineDash([4, 4]);
+                ctx.beginPath(); ctx.moveTo(48, 114); ctx.quadraticCurveTo(120, 62, 198, 60); ctx.stroke(); ctx.setLineDash([]);
+                ctx.font = '26px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(isAct2 ? iAct : iOld, fx, fy);
+            } else if (m === 'volcano_disaster') {
+                // Vulkanutbrott / kris / börsfall
+                if (bp.scene === 'wallstreet') {
+                    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(42, 64); ctx.lineTo(95, 58); ctx.lineTo(132, 82);
+                    if (isAct2) { ctx.lineTo(175, 118); ctx.lineTo(220, 126); }
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = 'rgba(239, 68, 68, 0.32)';
+                    ctx.beginPath(); ctx.arc(134, 62, 18 + Math.sin(t * 5) * 4, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = 'rgba(71, 85, 105, 0.8)';
+                    ctx.beginPath(); ctx.moveTo(64, 128); ctx.lineTo(118, 68); ctx.lineTo(150, 68); ctx.lineTo(204, 128); ctx.closePath(); ctx.fill();
+                }
+                ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(isAct2 ? iAct : iOld, 134, 108);
+            } else if (m === 'law_council') {
+                // Kolonner, vågskål & lagrulle
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(48, 64); ctx.lineTo(134, 42); ctx.lineTo(220, 64); ctx.closePath(); ctx.stroke();
+                for (let px = 66; px <= 202; px += 44) ctx.strokeRect(px - 6, 64, 12, 60);
+                // Vågskål som väger över i akt 2
+                const tilt = isAct2 ? (ease - 0.5) * 0.35 : 0;
+                ctx.save();
+                ctx.translate(134, 88); ctx.rotate(tilt);
+                ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(-36, 0); ctx.lineTo(36, 0); ctx.stroke();
+                ctx.restore();
+                ctx.font = '26px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(isAct2 ? iAct : iOld, 134, 106);
+            } else if (m === 'philosophy_science') {
+                // Omloppsbanor / ljus / vetenskap
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)'; ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.ellipse(134, 86, 64, 24, -0.2, 0, Math.PI * 2); ctx.stroke();
+                ctx.beginPath(); ctx.ellipse(134, 86, 36, 14, 0.35, 0, Math.PI * 2); ctx.stroke();
+                const orbX = 134 + Math.cos(t * 2.2) * 60;
+                const orbY = 86 + Math.sin(t * 2.2) * 20;
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath(); ctx.arc(orbX, orbY, 4.5, 0, Math.PI * 2); ctx.fill();
+                ctx.font = '26px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(isAct2 ? iAct : iOld, 134, 95);
+            } else if (m === 'battle_siege') {
+                // Taktisk båge / fästning / konfrontation
+                ctx.fillStyle = 'rgba(51, 65, 85, 0.72)';
+                ctx.fillRect(178, 66, 54, 58);
+                for (let tx = 178; tx <= 220; tx += 18) ctx.fillRect(tx, 54, 11, 14);
+                const moveX = isAct2 ? 52 + ease * 108 : 58;
+                ctx.strokeStyle = bp.accent; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+                ctx.beginPath(); ctx.moveTo(52, 98); ctx.quadraticCurveTo(116, 48, moveX, 94); ctx.stroke(); ctx.setLineDash([]);
+                ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(isAct2 ? iAct : iOld, moveX, 98);
+                ctx.font = '20px sans-serif';
+                ctx.fillText(iMid, 204, 102);
+            } else if (m === 'tragedy_freedom') {
+                // Mörker / kedja / ljus & befrielse
+                ctx.fillStyle = isAct2 ? 'rgba(251, 191, 36, 0.18)' : 'rgba(15, 23, 42, 0.5)';
+                ctx.beginPath(); ctx.arc(134, 84, 34 + Math.sin(t * 3) * 3, 0, Math.PI * 2); ctx.fill();
+                ctx.font = '28px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(isAct2 ? iAct : iOld, 134, 94);
+                if (isAct2) {
+                    ctx.font = '20px sans-serif';
+                    ctx.fillText(iMid, 194, 92 - ease * 10);
+                }
+            } else {
+                // Tempel / monument / kulturarv
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.2)';
+                ctx.beginPath(); ctx.arc(134, 78, 32 + Math.sin(t * 2.5) * 3, 0, Math.PI * 2); ctx.fill();
+                ctx.font = '28px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(isAct2 ? iAct : iOld, 134, 92);
+            }
+            ctx.restore();
+
+            // Plats & årtal-etikett precis under vänstra scenramen
+            drawFilmPillChip(ctx, cx, 149, `📍 ${bp.city.city} • ${bp.city.year}`, 'rgba(251, 191, 36, 0.55)', '#fde68a', 232);
+        }
+
+        function drawQuestionConnectedFilm(ctx, W, H, bp, actIdx, actProg, t) {
+            const ease = actProg < 0.5 ? 2 * actProg * actProg : 1 - Math.pow(-2 * actProg + 2, 2) / 2;
+            const [iOld, , , iLeg] = bp.icons;
+
+            if (actIdx === 0) {
+                ctx.globalAlpha = Math.min(1, actProg * 3.2);
+                drawFilmMotifStage(ctx, bp, 0, ease, t);
+
+                // Höger halva: 1. Bakgrunden
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = 'bold 9.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('1. BAKGRUNDENS UTGÅNGSLÄGE:', 415, 44);
+
+                bp.act1Facts.forEach((f, fi) => {
+                    const reveal = Math.max(0, Math.min(1, actProg * 2.2 - fi * 0.25));
+                    ctx.globalAlpha = reveal;
+                    drawFilmPillChip(ctx, 415, 65 + fi * 27, f, 'rgba(148, 163, 184, 0.55)', '#e2e8f0', 308);
+                });
+                ctx.globalAlpha = Math.min(1, actProg * 2);
+                drawFilmPillChip(ctx, 415, 149, '⬇ Leder till vändpunkten i nästa akt', 'rgba(251, 191, 36, 0.42)', '#fde68a', 298, 'rgba(30, 41, 59, 0.88)');
+                ctx.globalAlpha = 1;
+            } else if (actIdx === 1) {
+                drawFilmMotifStage(ctx, bp, 1, ease, t);
+
+                // Höger halva: 2. Vad som hände / förändrades i bakgrunden
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 9.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('2. ORSAK & VÄNDPUNKT I BAKGRUNDEN:', 415, 44);
+
+                bp.act2Facts.forEach((f, fi) => {
+                    const reveal = Math.max(0, Math.min(1, actProg * 2.2 - fi * 0.25));
+                    ctx.globalAlpha = reveal;
+                    drawFilmPillChip(ctx, 415, 65 + fi * 27, f, bp.accent, '#fef08a', 308);
+                });
+                ctx.globalAlpha = Math.min(1, actProg * 2);
+                drawFilmPillChip(ctx, 415, 149, '🎯 Förklarar frågan i Akt 3 ➜', '#4ade80', '#dcfce7', 298, 'rgba(20, 83, 45, 0.45)');
+                ctx.globalAlpha = 1;
+            } else {
+                // Akt 3: Tydlig koppling mellan FRÅGAN, BAKGRUNDEN och NYCKELBEGREPPEN
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.roundRect(18, 28, W - 36, 49, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                const qPrompt = `❓ FRÅGA: ${bp.city.question}`;
+                ctx.font = 'bold 9.5px Inter, sans-serif';
+                let qLines = wrapFilmLines(ctx, qPrompt, W - 56, 2);
+                let qLineH = 13;
+                if (qLines.length === 2 && qLines[1].endsWith('…')) {
+                    ctx.font = 'bold 8.8px Inter, sans-serif';
+                    qLines = wrapFilmLines(ctx, qPrompt, W - 52, 2);
+                    qLineH = 12.5;
+                }
+                if (qLines.length === 2 && qLines[1].endsWith('…')) {
+                    ctx.font = 'bold 8.3px Inter, sans-serif';
+                    qLines = wrapFilmLines(ctx, qPrompt, W - 50, 3);
+                    qLineH = 11.4;
+                }
+                ctx.textAlign = 'center';
+                const qStartY = qLines.length === 1 ? 56 : (qLines.length === 2 ? 47 : 41);
+                qLines.forEach((line, li) => {
+                    ctx.fillStyle = li === 0 ? '#fde68a' : '#f8fafc';
+                    ctx.fillText(line, W / 2, qStartY + li * qLineH);
+                });
+
+                // Visuell bro: Bakgrund -> Koppling -> Nyckelbegrepp
+                drawFilmPillChip(ctx, 142, 95, `${iOld} Bakgrund: ${bp.city.city}`, 'rgba(148, 163, 184, 0.55)', '#e2e8f0', 228);
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = 'bold 16px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('➜', 274 + Math.sin(t * 4) * 3, 100);
+                drawFilmPillChip(ctx, 426, 95, `${iLeg} Svar ur bakgrunden:`, '#4ade80', '#dcfce7', 248, 'rgba(20, 83, 45, 0.42)');
+
+                // Alla 5 nyckelbegrepp i två balanserade rader utan överlapp
+                const kws = (bp.city.keywords || []).slice(0, 5);
+                const rows = kws.length > 3 ? [kws.slice(0, 3), kws.slice(3)] : [kws];
+                rows.forEach((row, rIdx) => {
+                    ctx.font = 'bold 9.2px Inter, sans-serif';
+                    const capW = row.length <= 2 ? 220 : 176;
+                    const widths = row.map(kw => Math.min(capW, ctx.measureText(kw.toUpperCase()).width + 18));
+                    const gap = 8;
+                    const totalW = widths.reduce((a, b) => a + b, 0) + gap * (row.length - 1);
+                    let curX = (W - totalW) / 2;
+                    const rowY = rows.length === 1 ? 136 : (rIdx === 0 ? 123 : 147);
+                    row.forEach((kw, cIdx) => {
+                        const globalIdx = rIdx * 3 + cIdx;
+                        const appear = Math.max(0, Math.min(1, (actProg * 1.6) - globalIdx * 0.12));
+                        const pw = widths[cIdx];
+                        if (appear > 0) {
+                            ctx.globalAlpha = appear;
+                            drawFilmPillChip(ctx, curX + pw / 2, rowY + (1 - appear) * 6, kw.toUpperCase(), '#fbbf24', '#fef08a', pw);
+                        }
+                        curX += pw + gap;
+                    });
+                });
+                ctx.globalAlpha = 1;
+            }
+        }
+
         function drawIndExtraBackdrop(ctx, W, H, scene, t) {
             if (scene === 'ind_furnace' || scene === 'ind_ironmine') {
                 ctx.fillStyle = 'rgba(249, 115, 22, 0.25)';
@@ -7264,76 +7860,7 @@
             if (bp.id === 1) {
                 drawCustomGobekliFilm(ctx, W, H, bp, actIdx, actProg, t);
             } else {
-                const [iOld, iAct, iMid, iLeg] = bp.icons;
-                const ease = actProg < 0.5 ? 2 * actProg * actProg : 1 - Math.pow(-2 * actProg + 2, 2) / 2;
-                const stageY = 82;
-
-                if (actIdx === 0) {
-                    ctx.globalAlpha = Math.min(1, actProg * 3);
-                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.32)';
-                    ctx.lineWidth = 2;
-                    ctx.beginPath(); ctx.moveTo(70, 116); ctx.lineTo(W - 70, 116); ctx.stroke();
-
-                    const drift = Math.sin(t * 2) * 4;
-                    ctx.font = '32px sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText(iOld, 145 + ease * 32, stageY + drift);
-                    ctx.fillStyle = '#e2e8f0';
-                    ctx.font = 'bold 10.5px Inter, sans-serif';
-                    ctx.fillText(`${bp.city.city} • ${bp.city.year}`, 145 + ease * 32, stageY + 26);
-
-                    // Konkreta faktapunkter från frågans bakgrund (compareOld)
-                    bp.act1Facts.forEach((f, fi) => {
-                        drawFilmPillChip(ctx, 405, 62 + fi * 28, f, 'rgba(148, 163, 184, 0.55)', '#e2e8f0');
-                    });
-                    ctx.globalAlpha = 1;
-                } else if (actIdx === 1) {
-                    const leftX = 105;
-                    const rightX = W - 105;
-                    const moverX = leftX + (rightX - leftX) * ease;
-                    const bounce = bp.archetype === 'voyage' ? Math.sin(t * 5) * 5 : bp.archetype === 'conflict' ? Math.sin(t * 9) * 3 : -Math.sin(actProg * Math.PI) * 12;
-
-                    ctx.strokeStyle = bp.accent;
-                    ctx.lineWidth = 2.4;
-                    ctx.setLineDash([6, 5]);
-                    ctx.beginPath();
-                    ctx.moveTo(leftX, stageY + 10);
-                    ctx.quadraticCurveTo(W / 2, stageY - 22, moverX, stageY + 10);
-                    ctx.stroke();
-                    ctx.setLineDash([]);
-
-                    ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
-                    ctx.globalAlpha = 0.55;
-                    ctx.fillText(iOld, leftX, stageY + 6);
-                    ctx.globalAlpha = 1;
-
-                    ctx.fillStyle = 'rgba(251, 191, 36, 0.24)';
-                    ctx.beginPath(); ctx.arc(moverX, stageY - 4 + bounce, 24, 0, Math.PI * 2); ctx.fill();
-                    ctx.font = '32px sans-serif';
-                    ctx.fillText(iAct, moverX, stageY + 7 + bounce);
-                    ctx.font = '26px sans-serif';
-                    ctx.fillText(iMid, rightX, stageY + 6 + Math.cos(t * 3) * 3);
-
-                    // Konkreta faktapunkter för vändpunkten (compareNew)
-                    bp.act2Facts.forEach((f, fi) => {
-                        drawFilmPillChip(ctx, W / 2, 120 + fi * 24, f, bp.accent, '#fde68a');
-                    });
-                } else {
-                    ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
-                    ctx.beginPath(); ctx.arc(W / 2, 74, 24 + Math.sin(t * 3) * 3, 0, Math.PI * 2); ctx.fill();
-                    ctx.font = '34px sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText(iLeg, W / 2, 85 + Math.sin(t * 2.5) * 4);
-
-                    const kws = (bp.city.keywords || []).slice(0, 5);
-                    const gap = Math.min(108, (W - 60) / Math.max(1, kws.length));
-                    const sx = W / 2 - ((kws.length - 1) * gap) / 2;
-                    kws.forEach((kw, idx) => {
-                        const appear = Math.max(0, Math.min(1, (actProg * 1.4) - idx * 0.14));
-                        if (appear <= 0) return;
-                        ctx.globalAlpha = appear;
-                        drawFilmPillChip(ctx, sx + idx * gap, 128 + (1 - appear) * 8, kw.toUpperCase(), '#fbbf24', '#fef08a');
-                    });
-                    ctx.globalAlpha = 1;
-                }
+                drawQuestionConnectedFilm(ctx, W, H, bp, actIdx, actProg, t);
             }
 
             // Ambienta filmpartiklar
@@ -7356,24 +7883,38 @@
                 ctx.fillRect(fx, 3, 10, 4);
             }
 
-            // Akt-rubrik i överkant
+            // Akt-rubrik i överkant (skyddad mot överlapp med etikett)
             const act = bp.acts[actIdx];
-            ctx.fillStyle = '#fde68a';
             ctx.font = 'bold 10.5px Inter, sans-serif';
+            const labelW = ctx.measureText(act.label).width;
+            ctx.fillStyle = '#fde68a';
             ctx.textAlign = 'left';
-            ctx.fillText(act.heading, 14, 19);
+            ctx.fillText(truncateFilmText(ctx, act.heading, W - 36 - labelW), 14, 19);
             ctx.textAlign = 'right';
             ctx.fillStyle = '#94a3b8';
             ctx.fillText(act.label, W - 14, 19);
 
             // Undertext längst ner (fullständiga meningar utan avhuggning)
             ctx.fillStyle = '#f8fafc';
-            ctx.font = '600 10.6px Inter, sans-serif';
+            ctx.font = '600 10.5px Inter, sans-serif';
             ctx.textAlign = 'center';
-            const subLines = wrapFilmLines(ctx, act.caption, W - 32, 4);
-            const startSubY = H - 56 + (subLines.length === 1 ? 20 : subLines.length === 2 ? 12 : subLines.length === 3 ? 5 : 0);
+            let subLines = wrapFilmLines(ctx, act.caption, W - 30, 4);
+            let subLineH = 14.5;
+            if (subLines.length === 4 && subLines[3].endsWith('…')) {
+                ctx.font = '600 9.6px Inter, sans-serif';
+                subLines = wrapFilmLines(ctx, act.caption, W - 26, 4);
+                subLineH = 14;
+            }
+            if (subLines.length === 4 && subLines[3].endsWith('…')) {
+                ctx.font = '600 8.6px Inter, sans-serif';
+                subLines = wrapFilmLines(ctx, act.caption, W - 24, 5);
+                subLineH = 11.6;
+            }
+            const startSubY = subLines.length === 5
+                ? H - 59
+                : H - 56 + (subLines.length === 1 ? 20 : subLines.length === 2 ? 12 : subLines.length === 3 ? 5 : 0);
             subLines.forEach((line, li) => {
-                ctx.fillText(line, W / 2, startSubY + li * 15);
+                ctx.fillText(line, W / 2, startSubY + li * subLineH);
             });
         }
 
@@ -7395,6 +7936,15 @@
 
             const tagEl = document.getElementById('bg-film-act-tag');
             if (tagEl) tagEl.textContent = bp.acts[actIdx].label;
+
+            const qStatusEl = document.getElementById('bg-film-q-status');
+            if (qStatusEl) {
+                qStatusEl.textContent = actIdx === 0
+                    ? '1/3 Bakgrunden'
+                    : actIdx === 1
+                        ? '2/3 Vändpunkt'
+                        : '3/3 Svarar på frågan';
+            }
 
             const playBtn = document.getElementById('bg-film-play-btn');
             if (playBtn) playBtn.textContent = bgFilmState.playing ? '⏸ Pausa' : '▶ Spela film';
@@ -7432,14 +7982,23 @@
             bgFilmState.lastTick = 0;
             bgFilmState.playing = true;
 
+            const questionLinkHtml = city.id === 1
+                ? ''
+                : `
+                <div class="bg-film-question-link" id="bg-film-question-link">
+                    <span class="q-badge">🔗 FRÅGAN:</span>
+                    <span class="q-text">${escapeHtmlFilm(city.question)}</span>
+                    <span class="q-status" id="bg-film-q-status">1/3 Bakgrunden</span>
+                </div>`;
+
             player.innerHTML = `
                 <div class="bg-film-topbar">
-                    <span class="bg-film-title">🎬 Animerad bakgrundsfilm • ${city.city} (${city.year})</span>
+                    <span class="bg-film-title">🎬 Animerad bakgrundsfilm • ${escapeHtmlFilm(city.city)} (${escapeHtmlFilm(city.year)})</span>
                     <span class="bg-film-act-tag" id="bg-film-act-tag">Akt 1/3 • Bakgrunden</span>
                 </div>
                 <div class="bg-film-screen">
                     <canvas id="bg-film-canvas" width="580" height="236"></canvas>
-                </div>
+                </div>${questionLinkHtml}
                 <div class="bg-film-timeline" id="bg-film-timeline" title="Klicka för att spola i filmen">
                     <div class="bg-film-progress" id="bg-film-progress"></div>
                 </div>
@@ -31402,7 +31961,10 @@
             fb.style.display = 'none';
             fb.innerHTML = '';
 
-            document.getElementById('question-modal').classList.add('open');
+            const qModal = document.getElementById('question-modal');
+            qModal.classList.add('open');
+            const qBox = qModal.querySelector('.modal-box');
+            if (qBox) qBox.scrollTop = 0;
         }
 
         document.getElementById('clue-bg-btn').addEventListener('click', () => {
@@ -31610,6 +32172,24 @@
             saveState();
             updateHudStats();
             showToast(`💡 Ledtråd: Försök få med "${reveal}" i ditt svar!`);
+        });
+
+        document.getElementById('next-question-btn').addEventListener('click', () => {
+            if (!currentModalCity || !CITIES.length) return;
+            if (saveDraftAnswerFromInput()) {
+                syncSessionToServer(true);
+            }
+            const curIdx = CITIES.findIndex(c => c.id === currentModalCity.id);
+            const nextIdx = curIdx >= 0 ? (curIdx + 1) % CITIES.length : 0;
+            const nextCity = CITIES[nextIdx];
+            if (!nextCity) return;
+            if (state.activeEra !== 'all' && !getFilteredCities().some(c => c.id === nextCity.id)) {
+                setActiveEra('all');
+            }
+            if (curIdx === CITIES.length - 1) {
+                showToast('🔄 Sista frågan nådd – hoppar till fråga 1!');
+            }
+            travelToCity(nextCity, true);
         });
 
         document.getElementById('show-facit-btn').addEventListener('click', () => {
