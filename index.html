@@ -6947,12 +6947,14 @@
 
         function inferFilmArchetype(city, revCfg, indCfg) {
             if (indCfg && indCfg.archetype) return indCfg.archetype;
-            const text = ((city.bg || '') + ' ' + (city.keywords || []).join(' ') + ' ' + (city.title || '')).toLowerCase();
-            if (/(pest|digerdöden|förintelse|auschwitz|hiroshima|nagasaki|slav|tvångsarbete|svält|massaker|lidice|oradour|katyn|nanjing|srebrenica|apartheid|gulag|folkmord|wallenberg|anne frank|öresund|elmina|gorée)/.test(text)) return 'tragedy';
-            if (/(sjö|skepp|karavell|segl|resa|upptäckt|expedition|handels|karavan|järnväg|flyg|kanal|sidenvägen|emigration|utforsk|magellan|columbus|marco polo|viking|birka|vinland)/.test(text)) return 'voyage';
-            if (/(astronomi|kikare|solen|gravitation|tryck|gutenberg|linné|darwin|marie curie|penicillin|atom|rymd|månen|dator|dna|sputnik|encyklopedi|skrift|kilskrift|hieroglyf|uppfinn|universitet)/.test(text)) return 'science';
-            if (/(krig|slag|erövr|belägr|revolution|storm|bastilj|uppror|barrikad|mur|kors|invas|d-dagen|stalingrad|waterloo|verdun|pearl harbor|maraton|troja)/.test(text)) return 'conflict';
-            if (/(lag|grundlag|demokrati|rösträtt|parlament|maktdelning|tolerans|fred|författning|rättighet|folksuveränitet|fn|eu|tryckfrihet|reformation|teser|magna carta|hammurabi)/.test(text)) return 'reform';
+            const text = (' ' + (city.bg || '') + ' ' + (city.keywords || []).join(' ') + ' ' + (city.title || '') + ' ').toLowerCase();
+            if (/(digerdöden|\bpest|förintelse|auschwitz|hiroshima|nagasaki|\bslavhandel|\bslaveri|\bslavfort|tvångsarbete|\bsvält|massaker|lidice|oradour|katyn|nanjing|srebrenica|apartheid|gulag|folkmord|wallenberg|anne frank|öresund|elmina|gorée)/.test(text)) return 'tragedy';
+            if (/(tempelplats|göbekli|kultplats|zikkurat|pyramid|stonehenge|lerhus|takluckor|grottmålning|terrakotta|colosseum|parthenon|taj mahal|mumifiering|tutankhamun)/.test(text)) return 'monument';
+            if (/(jordbruk|odla jorden|bördiga halvmånen|översvämning|\bslam\b|konstbevattning|treskifte|plog)/.test(text) && city.id < 152) return 'agriculture';
+            if (/(sjöfart|skepp|karavell|segl|världsomsegling|upptäckt|expedition|handelsflotta|karavan|järnväg|flyg|kanal|sidenvägen|emigration|utforsk|magellan|columbus|marco polo|viking|birka|vinland)/.test(text)) return 'voyage';
+            if (/(astronomi|kikare|heliocentr|geocentr|gravitation|boktryck|gutenberg|linné|darwin|marie curie|penicillin|atomklyvning|rymd|månen|dator|dna|sputnik|encyklopedi|kilskrift|hieroglyf|alfabet|spådomsben|uppfinn|universitet)/.test(text)) return 'science';
+            if (/(\bkrig|\bslag|erövr|belägr|revolution|stormning|bastilj|uppror|barrikad|\bmur|korståg|invasion|d-dagen|stalingrad|waterloo|verdun|pearl harbor|maraton|troja)/.test(text)) return 'conflict';
+            if (/(\blag|grundlag|demokrati|rösträtt|parlament|maktdelning|tolerans|\bfred|författning|rättighet|folksuveränitet|\bfn\b|\beu\b|tryckfrihet|reformation|teser|magna carta|hammurabi|skriven lag)/.test(text)) return 'reform';
             if (revCfg && revCfg.mode === 'journey_survival') return 'voyage';
             if (revCfg && revCfg.mode === 'tactical_battle') return 'conflict';
             if (revCfg && (revCfg.mode === 'parliament_vote' || revCfg.mode === 'balance_constitution')) return 'reform';
@@ -6962,27 +6964,36 @@
 
         function pickSceneIcons(city, revCfg, indCfg, archetype) {
             if (indCfg && indCfg.icons) return indCfg.icons;
-            const txt = ((city.bg || '') + ' ' + (city.keywords || []).join(' ') + ' ' + (city.title || '')).toLowerCase();
+            const txt = (' ' + (city.bg || '') + ' ' + (city.keywords || []).join(' ') + ' ' + (city.title || '') + ' ').toLowerCase();
+            if (city.id === 1 || /göbekli/.test(txt)) return ['🏹', '🗿', '🤝', '🏡'];
+            if (city.id === 2 || /jeriko/.test(txt)) return ['🌾', '🧱', '💧', '🏡'];
+            if (city.id === 5 || /hammurabi/.test(txt)) return ['🗿', '✍️', '⚖️', '📜'];
+            if (city.id === 24 || /çatalhöyük|catalhoyuk/.test(txt)) return ['🪜', '🏠', '🎨', '🏡'];
+            if (city.id === 25 || /stonehenge/.test(txt)) return ['🪨', '☀️', '🤝', '⭕'];
             const map = {
                 voyage: ['🗺️', '⛵', '🧭', '🌍'],
                 conflict: ['🏰', '⚔️', '💥', '🚩'],
                 science: ['📜', '🔬', '💡', '✨'],
                 industry: ['⛏️', '⚙️', '🏭', '🚂'],
-                reform: ['👑', '⚖️', '📜', '🕊️'],
+                reform: ['🏛️', '⚖️', '📜', '🕊️'],
                 tragedy: ['🏘️', '🌑', '🕯️', '🕊️'],
-                monument: ['🪨', '🏛️', '✨', '👑']
+                agriculture: ['🏹', '🌾', '💧', '🏡'],
+                monument: ['🪨', '🗿', '🏛️', '✨']
             };
             const base = [...(map[archetype] || map.monument)];
-            if (/boktryck|gutenberg|tryck|böcker|skrift|bibel|tidning/.test(txt)) { base[1] = '🖨️'; base[2] = '📚'; }
-            else if (/solen|planet|stjärn|kikare|jupiter|rymd|apollo|sputnik/.test(txt)) { base[1] = '🔭'; base[2] = '🌌'; base[3] = '🚀'; }
-            else if (/kamel|sahara|sidenvägen|karavan|arab/.test(txt)) { base[1] = '🐪'; base[2] = '🕌'; }
-            else if (/tåg|järnväg|lok/.test(txt)) { base[1] = '🚂'; base[2] = '🛤️'; }
-            else if (/flyg|luftbro|blitz/.test(txt)) { base[1] = '✈️'; base[2] = '☁️'; }
-            else if (/pyramid|zikkurat|tempel|taj mahal|katedral|gotik|stenmur/.test(txt)) { base[1] = '🏛️'; base[2] = '✨'; }
-            else if (/pest|sjukdom|läkare|penicillin/.test(txt)) { base[1] = '🩺'; base[2] = '🌿'; }
-            else if (/mynt|guld|börs|bank|skatt|pengar|handel/.test(txt)) { base[1] = '🪙'; base[2] = '📈'; }
-            else if (/kvinna|rösträtt|jämlik|demokrati|riksdag|parlament/.test(txt)) { base[1] = '🗳️'; base[2] = '⚖️'; }
-            else if (/fred|tolerans|fn|eu|nobel|mandela/.test(txt)) { base[2] = '🤝'; base[3] = '🕊️'; }
+            if (city.id >= 100 && /(boktryck|gutenberg|tryckpress|tryckfrihet|tidning|encyklopedi)/.test(txt)) { base[1] = '🖨️'; base[2] = '📚'; }
+            else if (/(kilskrift|lertavl|hieroglyf|alfabet|linear b|rosettastenen|spådomsben|papyrus)/.test(txt)) { base[0] = '🪨'; base[1] = '✍️'; base[2] = '🏺'; base[3] = '📜'; }
+            else if (/(mumifiering|tutankhamun|konungarnas dal)/.test(txt)) { base[0] = '🏜️'; base[1] = '🏺'; base[2] = '👑'; base[3] = '✨'; }
+            else if (/(solen|planet|stjärn|kikare|jupiter|rymd|apollo|sputnik|solstånd)/.test(txt)) { base[1] = '🔭'; base[2] = '🌌'; base[3] = city.id > 300 ? '🚀' : '☀️'; }
+            else if (/(kamel|sahara|sidenvägen|karavan)/.test(txt)) { base[1] = '🐪'; base[2] = '🕌'; }
+            else if (/(tåg|järnväg|lok)/.test(txt)) { base[1] = '🚂'; base[2] = '🛤️'; }
+            else if (/(flyg|luftbro|blitz)/.test(txt)) { base[1] = '✈️'; base[2] = '☁️'; }
+            else if (/(pyramid|zikkurat|tempel|taj mahal|katedral|gotik|stenmur)/.test(txt)) { base[1] = '🏛️'; base[2] = '✨'; }
+            else if (/(pest|sjukdom|läkare|penicillin)/.test(txt)) { base[1] = '🩺'; base[2] = '🌿'; }
+            else if (/(börs|aktie|wall street|inflation|krasch)/.test(txt)) { base[1] = '🏦'; base[2] = '📈'; }
+            else if (/(mynt|guld|handel|skatt)/.test(txt)) { base[1] = '🪙'; base[2] = '⛵'; }
+            else if (/(kvinna|rösträtt|jämlik|demokrati|riksdag|parlament)/.test(txt)) { base[1] = '🗳️'; base[2] = '⚖️'; }
+            else if (/(fred|tolerans|\bfn\b|\beu\b|nobel|mandela)/.test(txt)) { base[2] = '🤝'; base[3] = '🕊️'; }
             return base;
         }
 
@@ -6997,18 +7008,23 @@
 
             const act1Heading = (revCfg && revCfg.compareOldTitle) || (indCfg && indCfg.oldTitle) || `📍 ${city.city} (${city.year})`;
             const act2Heading = (revCfg && revCfg.compareNewTitle) || (indCfg && indCfg.newTitle) || `⚡ ${city.title}`;
-            const act3Heading = `✨ Historisk betydelse & följd`;
+            const act3Heading = `✨ Följd & slutsats i bakgrunden`;
 
             const act1Cap = sents[0];
             let act2Cap = sents[1];
             if (!act2Cap) {
                 if (revCfg && Array.isArray(revCfg.compareNew) && revCfg.compareNew.length) {
-                    act2Cap = revCfg.compareNew.slice(0, 2).join(' • ');
+                    act2Cap = revCfg.compareNew.join(' • ');
                 } else {
                     act2Cap = `${city.title} (${city.year}) blir en avgörande historisk vändpunkt i ${city.country}.`;
                 }
             }
             const act3Cap = sents[2];
+
+            const act1Facts = (revCfg && Array.isArray(revCfg.compareOld) && revCfg.compareOld.slice(0, 2))
+                || [`${city.city} • ${city.year}`, ...(city.keywords || []).slice(0, 1)];
+            const act2Facts = (revCfg && Array.isArray(revCfg.compareNew) && revCfg.compareNew.slice(0, 2))
+                || (city.keywords || []).slice(1, 3);
 
             return {
                 id: city.id,
@@ -7017,10 +7033,12 @@
                 accent,
                 archetype,
                 icons,
+                act1Facts,
+                act2Facts,
                 acts: [
-                    { label: 'Akt 1/3 • Utgångsläge', heading: act1Heading, caption: act1Cap },
-                    { label: 'Akt 2/3 • Vändpunkten', heading: act2Heading, caption: act2Cap },
-                    { label: 'Akt 3/3 • Sista mening & följd', heading: act3Heading, caption: act3Cap }
+                    { label: 'Akt 1/3 • Bakgrunden', heading: act1Heading, caption: act1Cap },
+                    { label: 'Akt 2/3 • Händelsen', heading: act2Heading, caption: act2Cap },
+                    { label: 'Akt 3/3 • Sista meningen', heading: act3Heading, caption: act3Cap }
                 ]
             };
         }
@@ -7049,6 +7067,126 @@
                 lines[lines.length - 1] = last + '…';
             }
             return lines;
+        }
+
+        function drawFilmPillChip(ctx, x, y, text, borderColor = 'rgba(251, 191, 36, 0.55)', textColor = '#fef08a') {
+            ctx.font = 'bold 9.5px Inter, sans-serif';
+            const tw = Math.min(250, ctx.measureText(text).width + 18);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.roundRect(x - tw / 2, y - 10, tw, 20, 999); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'center';
+            ctx.fillText(text, x, y + 3.5);
+        }
+
+        function drawGobekliPillar(ctx, x, baseY, h, tiltRad, reliefEmoji) {
+            ctx.save();
+            ctx.translate(x, baseY);
+            ctx.rotate(tiltRad);
+            // T-formad kalkstenspelare
+            ctx.fillStyle = '#d6c7a9';
+            ctx.strokeStyle = '#78694e';
+            ctx.lineWidth = 1.6;
+            ctx.fillRect(-9, -h + 12, 18, h - 12);
+            ctx.strokeRect(-9, -h + 12, 18, h - 12);
+            ctx.fillStyle = '#e7dcc5';
+            ctx.fillRect(-19, -h, 38, 14);
+            ctx.strokeRect(-19, -h, 38, 14);
+            if (reliefEmoji) {
+                ctx.font = '11px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(reliefEmoji, 0, -h * 0.48);
+            }
+            ctx.restore();
+        }
+
+        function drawCustomGobekliFilm(ctx, W, H, bp, actIdx, actProg, t) {
+            const ease = actProg < 0.5 ? 2 * actProg * actProg : 1 - Math.pow(-2 * actProg + 2, 2) / 2;
+            // Kulle i sydöstra Turkiet
+            ctx.fillStyle = 'rgba(120, 80, 40, 0.42)';
+            ctx.beginPath();
+            ctx.moveTo(0, 162);
+            ctx.quadraticCurveTo(W / 2, 112, W, 162);
+            ctx.lineTo(W, 180);
+            ctx.lineTo(0, 180);
+            ctx.closePath();
+            ctx.fill();
+
+            if (actIdx === 0) {
+                // Akt 1: Före jordbruk & keramik — jägare och samlare vandrar upp på kullen
+                drawFilmPillChip(ctx, 130, 44, '🚫 Ej jordbruk ännu', 'rgba(248, 113, 113, 0.6)', '#fecaca');
+                drawFilmPillChip(ctx, 290, 44, '🚫 Ej keramik ännu', 'rgba(248, 113, 113, 0.6)', '#fecaca');
+                drawFilmPillChip(ctx, 455, 44, '📍 Kulle i sydöstra Turkiet', 'rgba(251, 191, 36, 0.65)', '#fde68a');
+
+                const walkL = 110 + ease * 115;
+                const walkR = 470 - ease * 115;
+                const bob = Math.abs(Math.sin(t * 6)) * 4;
+                ctx.font = '26px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('🏹', walkL, 126 - bob);
+                ctx.fillText('🧺', walkL - 32, 132 - bob * 0.6);
+                ctx.fillText('🏹', walkR, 126 - bob);
+                ctx.fillText('🦌', 290, 116 + Math.sin(t * 3) * 2);
+
+                drawFilmPillChip(ctx, W / 2, 149, 'Jägare och samlare samlas ca 9500 f.Kr.', '#fbbf24', '#fff');
+            } else if (actIdx === 1) {
+                // Akt 2: Högg ut och reste flera meter höga T-formade kalkstenspelare med djurreliefer
+                const lift1 = Math.max(0, (1 - ease * 1.4)) * -0.95;
+                const lift2 = Math.max(0, (1 - ease * 1.1)) * 0.85;
+                drawGobekliPillar(ctx, 215, 138, 62, lift1, '🦊');
+                drawGobekliPillar(ctx, 290, 136, 72, 0, '🐂');
+                drawGobekliPillar(ctx, 365, 138, 62, lift2, '🦅');
+
+                // Samarbetande grupper som reser pelarna
+                const pull = Math.sin(t * 7) * 3;
+                ctx.font = '20px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('🧍', 150 + pull, 134);
+                ctx.fillText('🧍', 172 + pull, 135);
+                ctx.fillText('🧍', 408 - pull, 135);
+                ctx.fillText('🧍', 430 - pull, 134);
+
+                drawFilmPillChip(ctx, 130, 44, '🗿 T-formade kalkstenspelare', '#fbbf24', '#fef08a');
+                drawFilmPillChip(ctx, 310, 44, '🐂 Djurreliefer inhuggna i sten', '#fbbf24', '#fef08a');
+                drawFilmPillChip(ctx, 475, 44, '🤝 Stora grupper samarbetar', '#4ade80', '#dcfce7');
+            } else {
+                // Akt 3: Gemensam religiös kultplats -> samarbete -> bofasta samhällen
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.16)';
+                ctx.beginPath(); ctx.arc(170, 102, 46 + Math.sin(t * 3) * 3, 0, Math.PI * 2); ctx.fill();
+                drawGobekliPillar(ctx, 140, 128, 46, 0, '🦊');
+                drawGobekliPillar(ctx, 170, 126, 54, 0, '🐂');
+                drawGobekliPillar(ctx, 200, 128, 46, 0, '🦅');
+
+                // Pil från kultplats -> samarbete -> bofasta
+                ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(235, 104); ctx.lineTo(315, 104); ctx.stroke();
+                ctx.font = '18px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('🤝', 275, 96);
+                ctx.fillText('➜', 324, 109);
+
+                // Bofasta hyddor & odling som växer fram
+                ctx.globalAlpha = Math.min(1, 0.35 + ease * 0.7);
+                ctx.font = '28px sans-serif';
+                ctx.fillText('🏡', 392, 114);
+                ctx.fillText('🏡', 442, 118);
+                ctx.fillText('🌾', 488, 120);
+                ctx.globalAlpha = 1;
+
+                drawFilmPillChip(ctx, 170, 42, '🏛️ Gemensam kultplats', '#fbbf24', '#fef08a');
+                drawFilmPillChip(ctx, 430, 42, '🏡 Vägen mot bofasta samhällen', '#4ade80', '#dcfce7');
+
+                // De 5 nyckelbegreppen längst ner i scenen
+                const kws = (bp.city.keywords || []).slice(0, 5);
+                const gap = 108;
+                const sx = W / 2 - ((kws.length - 1) * gap) / 2;
+                kws.forEach((kw, idx) => {
+                    const appear = Math.max(0, Math.min(1, (actProg * 1.45) - idx * 0.13));
+                    if (appear <= 0) return;
+                    ctx.globalAlpha = appear;
+                    drawFilmPillChip(ctx, sx + idx * gap, 147, kw.toUpperCase(), '#fbbf24', '#fef08a');
+                });
+                ctx.globalAlpha = 1;
+            }
         }
 
         function drawIndExtraBackdrop(ctx, W, H, scene, t) {
@@ -7103,8 +7241,8 @@
 
             ctx.save();
             // Långsam filmisk kamera-åkning & zoom
-            const camZoom = 1 + (elapsed / BG_FILM_DURATION) * 0.055;
-            const camPanX = -((elapsed / BG_FILM_DURATION) - 0.5) * 14;
+            const camZoom = 1 + (elapsed / BG_FILM_DURATION) * 0.045;
+            const camPanX = -((elapsed / BG_FILM_DURATION) - 0.5) * 12;
             ctx.translate(W / 2 + camPanX, H / 2);
             ctx.scale(camZoom, camZoom);
             ctx.translate(-W / 2, -H / 2);
@@ -7112,9 +7250,8 @@
             drawRevSceneBackdrop(ctx, W, H, { scene: bp.scene, accent: bp.accent }, t);
             drawIndExtraBackdrop(ctx, W, H, bp.scene, t);
 
-            // Varm tonförändring per akt
             if (actIdx === 0) {
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
                 ctx.fillRect(0, 0, W, H);
             } else if (actIdx === 1) {
                 ctx.fillStyle = 'rgba(245, 158, 11, 0.08)';
@@ -7124,109 +7261,99 @@
                 ctx.fillRect(0, 0, W, H);
             }
 
-            // Animerad filmisk berättelse på scenytan (y: 36..136)
-            const [iOld, iAct, iMid, iLeg] = bp.icons;
-            const ease = actProg < 0.5 ? 2 * actProg * actProg : 1 - Math.pow(-2 * actProg + 2, 2) / 2;
-            const stageY = 86;
-
-            if (actIdx === 0) {
-                // Akt 1: Utgångsläge & miljö som växer fram
-                ctx.globalAlpha = Math.min(1, actProg * 3);
-                ctx.strokeStyle = 'rgba(251, 191, 36, 0.32)';
-                ctx.lineWidth = 2;
-                ctx.beginPath(); ctx.moveTo(75, 118); ctx.lineTo(W - 75, 118); ctx.stroke();
-
-                const drift = Math.sin(t * 2) * 5;
-                ctx.font = '34px sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText(iOld, 145 + ease * 35, stageY + drift);
-                ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
-                ctx.font = 'bold 11px Inter, sans-serif';
-                ctx.fillText(`${bp.city.city} • ${bp.city.year}`, 145 + ease * 35, stageY + 28);
-
-                // Skymt av kommande förändring till höger
-                ctx.globalAlpha = 0.45 + 0.4 * actProg;
-                ctx.font = '28px sans-serif';
-                ctx.fillText(iAct, 430 - ease * 18, stageY - drift * 0.5);
-                ctx.globalAlpha = 1;
-            } else if (actIdx === 1) {
-                // Akt 2: Vändpunkten i rörelse!
-                const leftX = 115;
-                const rightX = W - 115;
-                const moverX = leftX + (rightX - leftX) * ease;
-                const bounce = bp.archetype === 'voyage' ? Math.sin(t * 5) * 6 : bp.archetype === 'conflict' ? Math.sin(t * 9) * 3 : -Math.sin(actProg * Math.PI) * 14;
-
-                // Spår / rörelsebåge
-                ctx.strokeStyle = bp.accent;
-                ctx.lineWidth = 2.5;
-                ctx.setLineDash([6, 5]);
-                ctx.beginPath();
-                ctx.moveTo(leftX, stageY + 12);
-                ctx.quadraticCurveTo(W / 2, stageY - 26, moverX, stageY + 12);
-                ctx.stroke();
-                ctx.setLineDash([]);
-
-                ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
-                ctx.globalAlpha = 0.55;
-                ctx.fillText(iOld, leftX, stageY + 6);
-                ctx.globalAlpha = 1;
-
-                // Aktiv aktör med ljusglöd
-                ctx.fillStyle = 'rgba(251, 191, 36, 0.24)';
-                ctx.beginPath(); ctx.arc(moverX, stageY - 4 + bounce, 26, 0, Math.PI * 2); ctx.fill();
-                ctx.font = '34px sans-serif';
-                ctx.fillText(iAct, moverX, stageY + 8 + bounce);
-
-                // Sekundär rekvisita / mötespunkt
-                ctx.font = '28px sans-serif';
-                ctx.fillText(iMid, rightX, stageY + 6 + Math.cos(t * 3) * 3);
+            if (bp.id === 1) {
+                drawCustomGobekliFilm(ctx, W, H, bp, actIdx, actProg, t);
             } else {
-                // Akt 3: Historiskt resultat + nyckelordsstråle
-                ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
-                ctx.beginPath(); ctx.arc(W / 2, 74, 24 + Math.sin(t * 3) * 3, 0, Math.PI * 2); ctx.fill();
-                ctx.font = '36px sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText(iLeg, W / 2, 85 + Math.sin(t * 2.5) * 4);
+                const [iOld, iAct, iMid, iLeg] = bp.icons;
+                const ease = actProg < 0.5 ? 2 * actProg * actProg : 1 - Math.pow(-2 * actProg + 2, 2) / 2;
+                const stageY = 82;
 
-                // Visa de 5 nyckelorden som flyter in som guldbadges
-                const kws = (bp.city.keywords || []).slice(0, 5);
-                const gap = Math.min(108, (W - 60) / Math.max(1, kws.length));
-                const sx = W / 2 - ((kws.length - 1) * gap) / 2;
-                kws.forEach((kw, idx) => {
-                    const appear = Math.max(0, Math.min(1, (actProg * 1.4) - idx * 0.14));
-                    if (appear <= 0) return;
-                    ctx.globalAlpha = appear;
-                    const kx = sx + idx * gap;
-                    const ky = 114 + (1 - appear) * 10;
-                    const bw = Math.min(102, Math.max(64, kw.length * 6.4 + 16));
-                    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-                    ctx.strokeStyle = '#fbbf24';
-                    ctx.lineWidth = 1.2;
-                    ctx.beginPath(); ctx.roundRect(kx - bw / 2, ky - 11, bw, 21, 999); ctx.fill(); ctx.stroke();
-                    ctx.fillStyle = '#fef08a';
-                    ctx.font = 'bold 9.5px Inter, sans-serif';
-                    ctx.fillText(kw.toUpperCase(), kx, ky + 3);
-                });
-                ctx.globalAlpha = 1;
+                if (actIdx === 0) {
+                    ctx.globalAlpha = Math.min(1, actProg * 3);
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.32)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(70, 116); ctx.lineTo(W - 70, 116); ctx.stroke();
+
+                    const drift = Math.sin(t * 2) * 4;
+                    ctx.font = '32px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(iOld, 145 + ease * 32, stageY + drift);
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.fillText(`${bp.city.city} • ${bp.city.year}`, 145 + ease * 32, stageY + 26);
+
+                    // Konkreta faktapunkter från frågans bakgrund (compareOld)
+                    bp.act1Facts.forEach((f, fi) => {
+                        drawFilmPillChip(ctx, 405, 62 + fi * 28, f, 'rgba(148, 163, 184, 0.55)', '#e2e8f0');
+                    });
+                    ctx.globalAlpha = 1;
+                } else if (actIdx === 1) {
+                    const leftX = 105;
+                    const rightX = W - 105;
+                    const moverX = leftX + (rightX - leftX) * ease;
+                    const bounce = bp.archetype === 'voyage' ? Math.sin(t * 5) * 5 : bp.archetype === 'conflict' ? Math.sin(t * 9) * 3 : -Math.sin(actProg * Math.PI) * 12;
+
+                    ctx.strokeStyle = bp.accent;
+                    ctx.lineWidth = 2.4;
+                    ctx.setLineDash([6, 5]);
+                    ctx.beginPath();
+                    ctx.moveTo(leftX, stageY + 10);
+                    ctx.quadraticCurveTo(W / 2, stageY - 22, moverX, stageY + 10);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
+                    ctx.globalAlpha = 0.55;
+                    ctx.fillText(iOld, leftX, stageY + 6);
+                    ctx.globalAlpha = 1;
+
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.24)';
+                    ctx.beginPath(); ctx.arc(moverX, stageY - 4 + bounce, 24, 0, Math.PI * 2); ctx.fill();
+                    ctx.font = '32px sans-serif';
+                    ctx.fillText(iAct, moverX, stageY + 7 + bounce);
+                    ctx.font = '26px sans-serif';
+                    ctx.fillText(iMid, rightX, stageY + 6 + Math.cos(t * 3) * 3);
+
+                    // Konkreta faktapunkter för vändpunkten (compareNew)
+                    bp.act2Facts.forEach((f, fi) => {
+                        drawFilmPillChip(ctx, W / 2, 120 + fi * 24, f, bp.accent, '#fde68a');
+                    });
+                } else {
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+                    ctx.beginPath(); ctx.arc(W / 2, 74, 24 + Math.sin(t * 3) * 3, 0, Math.PI * 2); ctx.fill();
+                    ctx.font = '34px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(iLeg, W / 2, 85 + Math.sin(t * 2.5) * 4);
+
+                    const kws = (bp.city.keywords || []).slice(0, 5);
+                    const gap = Math.min(108, (W - 60) / Math.max(1, kws.length));
+                    const sx = W / 2 - ((kws.length - 1) * gap) / 2;
+                    kws.forEach((kw, idx) => {
+                        const appear = Math.max(0, Math.min(1, (actProg * 1.4) - idx * 0.14));
+                        if (appear <= 0) return;
+                        ctx.globalAlpha = appear;
+                        drawFilmPillChip(ctx, sx + idx * gap, 128 + (1 - appear) * 8, kw.toUpperCase(), '#fbbf24', '#fef08a');
+                    });
+                    ctx.globalAlpha = 1;
+                }
             }
 
             // Ambienta filmpartiklar
             for (let p = 0; p < 12; p++) {
                 const px = (p * 53 + t * (16 + (p % 3) * 9)) % W;
-                const py = 28 + ((p * 29 + Math.sin(t * 2 + p) * 18) % 98);
+                const py = 28 + ((p * 29 + Math.sin(t * 2 + p) * 18) % 110);
                 ctx.fillStyle = actIdx === 2 ? 'rgba(254, 240, 138, 0.45)' : 'rgba(248, 250, 252, 0.26)';
                 ctx.beginPath(); ctx.arc(px, py, 1.5, 0, Math.PI * 2); ctx.fill();
             }
 
             ctx.restore();
 
-            // Övre & undre biograframar med filmperforering (ej skalade av kameran)
-            ctx.fillStyle = 'rgba(2, 6, 23, 0.92)';
-            ctx.fillRect(0, 0, W, 24);
-            ctx.fillRect(0, H - 62, W, 62);
+            // Övre & undre biograframar med filmperforering
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.94)';
+            ctx.fillRect(0, 0, W, 25);
+            ctx.fillRect(0, H - 72, W, 72);
 
-            // Filmhål högst upp
             ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
             for (let fx = 10; fx < W; fx += 22) {
-                ctx.fillRect(fx, 4, 10, 5);
+                ctx.fillRect(fx, 3, 10, 4);
             }
 
             // Akt-rubrik i överkant
@@ -7239,12 +7366,12 @@
             ctx.fillStyle = '#94a3b8';
             ctx.fillText(act.label, W - 14, 19);
 
-            // Undertext längst ner (tydlig svensk berättartext från frågans bakgrund)
+            // Undertext längst ner (fullständiga meningar utan avhuggning)
             ctx.fillStyle = '#f8fafc';
-            ctx.font = '600 11.2px Inter, sans-serif';
+            ctx.font = '600 10.6px Inter, sans-serif';
             ctx.textAlign = 'center';
-            const subLines = wrapFilmLines(ctx, act.caption, W - 36, 3);
-            const startSubY = H - 43 + (subLines.length === 1 ? 14 : subLines.length === 2 ? 6 : 0);
+            const subLines = wrapFilmLines(ctx, act.caption, W - 32, 4);
+            const startSubY = H - 56 + (subLines.length === 1 ? 20 : subLines.length === 2 ? 12 : subLines.length === 3 ? 5 : 0);
             subLines.forEach((line, li) => {
                 ctx.fillText(line, W / 2, startSubY + li * 15);
             });
@@ -7308,10 +7435,10 @@
             player.innerHTML = `
                 <div class="bg-film-topbar">
                     <span class="bg-film-title">🎬 Animerad bakgrundsfilm • ${city.city} (${city.year})</span>
-                    <span class="bg-film-act-tag" id="bg-film-act-tag">Akt 1/3 • Utgångsläge</span>
+                    <span class="bg-film-act-tag" id="bg-film-act-tag">Akt 1/3 • Bakgrunden</span>
                 </div>
                 <div class="bg-film-screen">
-                    <canvas id="bg-film-canvas" width="580" height="208"></canvas>
+                    <canvas id="bg-film-canvas" width="580" height="236"></canvas>
                 </div>
                 <div class="bg-film-timeline" id="bg-film-timeline" title="Klicka för att spola i filmen">
                     <div class="bg-film-progress" id="bg-film-progress"></div>
