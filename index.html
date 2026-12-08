@@ -24572,6 +24572,611 @@
                 sealBtn: '📜 Dokumentera Waitangifördraget 1840!',
                 doneSummary: 'I Waitangi-<strong>fördrag</strong>et 1840 gavs <strong>Storbritannien</strong> suveränitet i utbyte mot att <strong>maori</strong> lovades rätt till sin <strong>mark</strong> – ett löfte som ofta bröts när europeiska <strong>nybyggare</strong> strömmade in.',
                 keywordsHint: 'maori, storbritannien, mark, fördrag, nybyggare'
+            },
+
+            // =================================================================
+            // 226–255: FÖRSTA VÄRLDSKRIGET & MELLANKRIGSTIDEN
+            // =================================================================
+            226: {
+                mode: 'balance_constitution',
+                accent: '#10b981',
+                badge: '🔫 SARAJEVO 28 JUNI 1914 • SKOTTEN I SARAJEVO',
+                scene: 'sarajevo',
+                compareOldTitle: '🔥 Spänt Europa & Alliansblock',
+                compareOld: ['Två misstänksamma stormaktsblock', 'Sydslavisk nationalism på Balkan', 'Hemliga gruppen Svarta handen'],
+                compareNewTitle: '💥 Mordet som utlöste storkriget',
+                compareNew: ['Franz Ferdinand skjuts av Gavrilo Princip', 'Österrike-Ungern angriper Serbien', 'Allianssystemet drar in hela Europa'],
+                prompt: '<strong>Skotten i Sarajevo 28 juni 1914:</strong><br>Placera alla <strong>4 orsaksbrickorna</strong> för att visa hur mordet på <strong>Franz Ferdinand</strong> genom <strong>allianssystemet</strong> utlöste första världskriget!',
+                items: [
+                    { id: 'franz', label: '👑 Tronföljaren Franz Ferdinand skjuts', side: 'left', msg: '👑 Ärkehertig <strong>Franz Ferdinand</strong> och hans hustru mördades under besöket i Sarajevo 28 juni 1914.' },
+                    { id: 'princip', label: '🔫 Gavrilo Princip (Svarta handen)', side: 'left', msg: '🔫 Skotten avlossades av <strong>Gavrilo Princip</strong> från den hemliga nationalistgruppen <strong>Svarta handen</strong>.' },
+                    { id: 'aus', label: '⚔️ Österrike-Ungern angriper Serbien', side: 'right', msg: '⚔️ <strong>Österrike-Ungern</strong> höll Serbien ansvarigt och förklarade krig en månad senare.' },
+                    { id: 'all', label: '🕸️ Allianssystemet utlöser storkrig', side: 'right', msg: '🕸️ Stormakternas ömsesidiga <strong>allianssystemet</strong> drog kedjereaktionen vidare till hela Europa!' }
+                ],
+                sealBtn: '📜 Lås händelsekedjan från Sarajevo!',
+                doneSummary: 'När <strong>Franz Ferdinand</strong> mördades av <strong>Gavrilo Princip</strong> (<strong>Svarta handen</strong>) angrep <strong>Österrike-Ungern</strong> Serbien, vilket genom <strong>allianssystemet</strong> utlöste första världskriget.',
+                keywordsHint: 'franz ferdinand, gavrilo princip, svarta handen, österrike-ungern, allianssystemet'
+            },
+            227: {
+                mode: 'tactical_battle',
+                accent: '#10b981',
+                badge: '🚂 PETROGRAD JULI–AUG 1914 • MOBILISERING',
+                scene: 'petrograd_mob',
+                compareOldTitle: '🛡️ Beskyddare av Serbien',
+                compareOld: ['Österrike förklarar Serbien krig i juli 1914', 'Ryssland ser sig som Serbiens beskyddare', 'Tsaren beordrar full mobilisering'],
+                compareNewTitle: '⚔️ Kedjereaktionen i allianserna',
+                compareNew: ['Tyskland är Österrikes allierade', 'Tysk krigsplan kräver snabbt anfall', 'Tyskland förklarar krig mot Ryssland & Frankrike'],
+                stepPrompts: [
+                    '<strong>Steg 1/3 – Österrike mot Serbien:</strong><br>Klicka i det gröna fältet när krisen kring <strong>Serbien</strong> bryter ut i juli 1914!',
+                    '<strong>Steg 2/3 – Rysslands fulla mobilisering:</strong><br>Som Serbiens beskyddare startar <strong>Ryssland</strong> en enorm <strong>mobilisering</strong> av sin armé!',
+                    '<strong>Steg 3/3 – Alliansernas kedjereaktion:</strong><br><strong>Tyskland</strong> aktiverar sina <strong>allianser</strong> och förklarar krig mot Ryssland och Frankrike!'
+                ],
+                stepBtns: ['🇷🇸 Steg 1: Krig mot Serbien!', '🚂 Steg 2: Rysslands mobilisering!', '🇩🇪 Steg 3: Tysklands krigsförklaring!'],
+                stepMsgs: [
+                    '🇷🇸 Steg 1 klart! Österrike-Ungern anföll <strong>Serbien</strong> i juli 1914.',
+                    '🚂 Steg 2 klart! <strong>Ryssland</strong> såg sig som Serbiens beskyddare och inledde full <strong>mobilisering</strong>.',
+                    '🇩🇪 Kedjan sluten! Genom sina <strong>allianser</strong> förklarade <strong>Tyskland</strong> krig mot både Ryssland och Frankrike!'
+                ],
+                doneSummary: 'Då Österrike anföll <strong>Serbien</strong> inledde beskyddaren <strong>Ryssland</strong> full <strong>mobilisering</strong>, vilket genom <strong>allianser</strong> fick <strong>Tyskland</strong> att genast förklara krig mot Ryssland och Frankrike.',
+                keywordsHint: 'ryssland, serbien, mobilisering, tyskland, allianser'
+            },
+            228: {
+                mode: 'journey_survival',
+                accent: '#f59e0b',
+                badge: '🗺️ LIÈGE AUG 1914 • SCHLIEFFENPLANEN',
+                scene: 'liege',
+                compareOldTitle: '⚡ Rädslan för tvåfrontskrig',
+                compareOld: ['Frankrike i väster & Ryssland i öster', 'Tyskland vill inte strida på två fronter', 'Plan: slå ut Frankrike på sex veckor'],
+                compareNewTitle: '🇧🇪 Neutrala Belgien → Storbritannien',
+                compareNew: ['Kringgående marsch genom neutrala Belgien', 'Belgiens neutralitet kränks', 'Storbritannien går in i kriget mot Tyskland'],
+                prompt: '<strong>Schlieffenplanen genom Belgien 1914:</strong><br>Styr fältobservatören längs västmarschen och samla <strong>4 historiska orsaker</strong> om <strong>Schlieffenplanen</strong>, <strong>tvåfrontskrig</strong>, <strong>Belgien</strong> och <strong>Storbritannien</strong>!',
+                goodItems: ['⚡ Undvika tvåfrontskrig', '🗺️ Tyska Schlieffenplanen', '🇧🇪 Marschen genom Belgien', '🇬🇧 Kränkt neutralitet → Storbritannien'],
+                badItems: ['🕊️ Lång fredspakt', '🚢 Sjöslag i Stilla havet', '❄️ Sibiriens vinter'],
+                doneSummary: 'För att undvika ett <strong>tvåfrontskrig</strong> skulle <strong>Schlieffenplanen</strong> snabbt slå ut Frankrike via det neutrala <strong>Belgien</strong> – men brottet mot Belgiens <strong>neutralitet</strong> fick <strong>Storbritannien</strong> att förklara krig.',
+                keywordsHint: 'schlieffenplanen, tvåfrontskrig, belgien, neutralitet, storbritannien'
+            },
+            229: {
+                mode: 'tactical_battle',
+                accent: '#3b82f6',
+                badge: '🚕 MARNE SEPT 1914 • SKYTTEGRAVSKRIGETS BÖRJAN',
+                scene: 'marne',
+                compareOldTitle: '🏃 Tysk framryckning mot Paris',
+                compareOld: ['Tyska trupper bara mil från Paris', 'Snabb anfallsplan håller på att lyckas', 'Franska reserver kallas snabbt in'],
+                compareNewTitle: '🪖 Skyttegravskrig & Stillestånd',
+                compareNew: ['Motanfall vid floden Marne stoppar tyskarna', 'Båda arméer gräver ner sig i skyttegravar', 'Västfronten låses i mångårigt stillestånd'],
+                stepPrompts: [
+                    '<strong>Fas 1/3 – Reserver till fronten (Paris taxibilar):</strong><br>Klicka i det gröna fältet för att skynda reserverna mot <strong>Paris</strong> försvar!',
+                    '<strong>Fas 2/3 – Motanfallet vid floden Marne:</strong><br>Brittiska och franska styrkor stoppar den tyska offensiven vid <strong>Marne</strong>!',
+                    '<strong>Fas 3/3 – Västfronten låses fast:</strong><br>Arméerna gräver ner sig i milslånga skyttegravar: <strong>skyttegravskrig</strong> och <strong>stillestånd</strong>!'
+                ],
+                stepBtns: ['🚕 Fas 1: Kör ut reserver från Paris!', '🛡️ Fas 2: Hejda offensiven vid Marne!', '🪖 Fas 3: Skyttegravar på västfronten!'],
+                stepMsgs: [
+                    '🚕 Fas 1 klar! Franska reserver fördes snabbt fram från <strong>Paris</strong> – bland annat med taxibilar.',
+                    '🛡️ Fas 2 klar! Vid floden <strong>Marne</strong> i september 1914 stoppades den tyska framryckningen.',
+                    '🪖 Nytt läge! <strong>Västfronten</strong> låstes nu i ett mångårigt <strong>stillestånd</strong> av <strong>skyttegravskrig</strong>!'
+                ],
+                doneSummary: 'Vid <strong>Marne</strong> utanför <strong>Paris</strong> 1914 stoppades tyskarna, varefter båda sidor grävde ner sig i ett mångårigt <strong>skyttegravskrig</strong> och <strong>stillestånd</strong> längs hela <strong>västfronten</strong>.',
+                keywordsHint: 'marne, paris, skyttegravskrig, västfronten, stillestånd'
+            },
+            230: {
+                mode: 'parliament_vote',
+                accent: '#84cc16',
+                badge: '☣️ YPRES APRIL 1915 • GIFTGASENS INTÅG',
+                scene: 'ypres',
+                compareOldTitle: '🪖 Dödläge framför taggtråd',
+                compareOld: ['Kulsprutor & taggtråd stoppar anfall', 'Soldater sitter fast i skyttegravar', 'Jakten på ett vapen som bryter dödläget'],
+                compareNewTitle: '😷 Klorgas, Senapsgas & Gasmask',
+                compareNew: ['Tyskland släpper ut klorgas vid Ypres 1915', 'Senare används även senapsgas', 'Gasmasker blir livsnödvändig utrustning'],
+                step1Prompt: '<strong>Steg 1/3 – Vilket nytt vapen debuterade i stor skala vid Ypres 1915?</strong><br>Välj varför Tyskland släppte ut gröngula gasmoln över <strong>skyttegravarna</strong>.',
+                step1OldBtn: '🔦 Strålkastare för att lysa upp natten',
+                step1OldMsg: '❌ Nej! Det var ett kemiskt massförstörelsevapen som drev med vinden ner i skyttegravarna.',
+                step1NewBtn: '☣️ Dödlig giftgas (klorgas) i kemisk krigföring!',
+                step1NewMsg: '✅ Rätt! Vid Ypres 1915 öppnades tusentals behållare med dödlig <strong>klorgas</strong> (<strong>giftgas</strong>)!',
+                step2Prompt: '<strong>Steg 2/3 – Dokumentera den kemiska krigföringen:</strong><br>Fånga 4 sanna kort om <strong>giftgas</strong>, <strong>klorgas</strong>, <strong>senapsgas</strong> och <strong>gasmask</strong>!',
+                goodItems: ['☣️ Giftgas vid Ypres 1915', '🧪 Dödlig klorgas', '⚠️ Brännande senapsgas', '😷 Skyddande gasmask'],
+                badItems: ['🕊️ Fredsfördrag', '🐎 Kavallerichock', '⛵ Flottparad'],
+                step3Prompt: '<strong>Steg 3/3 – Lås analysen av Ypres 1915:</strong><br>Klicka när visaren är i det <strong>gröna fältet</strong>!',
+                step3Btn: '😷 Dokumentera kemisk krigföring i skyttegravar!',
+                doneSummary: 'Vid Ypres 1915 sattes dödlig <strong>giftgas</strong> (<strong>klorgas</strong>, senare följd av <strong>senapsgas</strong>) in i stor skala mot motståndarnas <strong>skyttegravar</strong>, vilket tvingade fram utdelning av <strong>gasmask</strong>er.',
+                keywordsHint: 'giftgas, klorgas, senapsgas, gasmask, skyttegravar'
+            },
+            231: {
+                mode: 'siege_aim',
+                accent: '#ef4444',
+                badge: '💥 VERDUN 1916 • UTMATTNINGSKRIGET',
+                scene: 'verdun',
+                compareOldTitle: '🏰 Symboliska fästningen Verdun',
+                compareOld: ['Tysk krigsledning anfaller feb 1916', 'Räknar med att Frankrike försvarar till sista man', 'Tio månaders oavbrutet granatregn'],
+                compareNewTitle: '💔 Över 700 000 offer utan vinst',
+                compareNew: ['Kallades "Köttkvarnen" vid Verdun', 'Franska & tyska soldater mals ner', 'Fronten flyttas knappt alls'],
+                prompt: '<strong>Slaget vid Verdun 1916:</strong><br>Sikta på de <strong>4 centrala fakta</strong> som förklarar varför <strong>Verdun</strong> <strong>1916</strong> blev ett av historiens blodigaste <strong>utmattningskrig</strong>!',
+                fireBtn: '💥 Dokumentera striderna vid Verdun!',
+                targetLabels: ['🏰 Fästningen Verdun 1916', '⚖️ Medvetet utmattningskrig', '🇫🇷 Franska försvarare', '🇩🇪 Tyska anfallare – 700 000 offer'],
+                hitMessages: [
+                    '🏰 I februari <strong>1916</strong> anföll Tyskland den symboliskt viktiga franska fästningen <strong>Verdun</strong>.',
+                    '⚖️ Målet var ett hänsynslöst <strong>utmattningskrig</strong> som skulle "förblöda" fiendens armé.',
+                    '🇫🇷 Hundratusentals <strong>franska</strong> soldater skickades in i försvaret under tio månaders granatregn.',
+                    '💔 Över 700 000 <strong>franska</strong> och <strong>tyska</strong> soldater stupade eller sårades medan fronten knappt rörde sig!'
+                ],
+                doneSummary: 'Vid <strong>Verdun</strong> <strong>1916</strong> förde <strong>tyska</strong> och <strong>franska</strong> arméer ett tio månader långt <strong>utmattningskrig</strong> med över 700 000 döda och sårade utan att fronten knappt flyttades.',
+                keywordsHint: 'utmattningskrig, verdun, 1916, franska, tyska'
+            },
+            232: {
+                mode: 'parliament_vote',
+                accent: '#f97316',
+                badge: '🚜 SOMME 1916 • KULSPRUTOR & STRIDSVAGNEN',
+                scene: 'somme',
+                compareOldTitle: '💔 Blodig offensiv mot kulsprutor',
+                compareOld: ['Brittisk-fransk offensiv juli–nov 1916', 'Nära 60 000 britter faller första dagen', 'Tyska kulsprutor stoppar infanteriet'],
+                compareNewTitle: '🚜 Stridsvagnen debuterar',
+                compareNew: ['Bepansrade larvfotsfordon sätts in', 'Kan rulla över taggtråd & skyttegravar', 'Startar en ny epok i markkriget'],
+                step1Prompt: '<strong>Steg 1/3 – Vad utmärkte slaget vid Somme 1916?</strong><br>Välj den sanna beskrivningen av offensiven och dess nya fordon.',
+                step1OldBtn: '⛵ Endast sjöstrider utan nya vapen',
+                step1OldMsg: '❌ Fel! Somme var ett gigantiskt fältslag i norra Frankrike.',
+                step1NewBtn: '🚜 Enorma förluster mot kulsprutor – och första stridsvagnen!',
+                step1NewMsg: '✅ Rätt! Vid <strong>Somme</strong> skördade tyska <strong>kulsprutor</strong> enorma <strong>förluster</strong>, och britterna satte in världens första <strong>stridsvagn</strong>!',
+                step2Prompt: '<strong>Steg 2/3 – Fånga nyckelfakta om Somme 1916:</strong><br>Samla 4 sanna brickor om <strong>brittiska</strong> trupper, <strong>kulsprutor</strong>, <strong>förluster</strong> och <strong>stridsvagn</strong>!',
+                goodItems: ['🇬🇧 Brittiska offensiven vid Somme', '💥 Eld från tyska kulsprutor', '💔 60 000 förluster dag 1', '🚜 Första stridsvagn debuterar'],
+                badItems: ['🐎 Medeltida riddare', '🚀 Rymdraket', '❄️ Alpernas snö'],
+                step3Prompt: '<strong>Steg 3/3 – Rulla stridsvagnen över skyttegraven:</strong><br>Klicka när visaren är i det <strong>gröna fältet</strong>!',
+                step3Btn: '🚜 Dokumentera slaget vid Somme 1916!',
+                doneSummary: 'Vid <strong>Somme</strong> 1916 led den <strong>brittiska</strong> armén enorma <strong>förluster</strong> redan första dagen i elden från <strong>kulsprutor</strong>, och där användes bepansrade <strong>stridsvagn</strong>ar för första gången.',
+                keywordsHint: 'stridsvagn, kulsprutor, somme, förluster, brittiska'
+            },
+            233: {
+                mode: 'journey_survival',
+                accent: '#06b6d4',
+                badge: '🌊 GALLIPOLI 1915 • DARDANELLERNA & ANZAC',
+                scene: 'gallipoli',
+                compareOldTitle: '🚧 Stängda Dardanellerna',
+                compareOld: ['Osmanska riket allierat med Tyskland', 'Spärrar sundet Dardanellerna', 'Ententen kan inte skicka vapen till Ryssland'],
+                compareNewTitle: '🇦🇺 ANZAC & Blodigt misslyckande',
+                compareNew: ['Landstigning av britter, fransmän & ANZAC', 'Starkt osmanskt försvar stoppar dem', 'Kampanjen slutar i misslyckande'],
+                prompt: '<strong>Landstigningen vid Gallipoli 1915:</strong><br>Styr landstigningsbåten mot <strong>Dardanellerna</strong> och samla <strong>4 fakta</strong> om <strong>Osmanska riket</strong>, <strong>ANZAC</strong>, vägen till <strong>Ryssland</strong> och det blodiga <strong>misslyckande</strong>t!',
+                goodItems: ['🌊 Sundet Dardanellerna', '🌙 Osmanska rikets försvar', '🇦🇺 Brittiska & ANZAC-trupper', '🚫 Misslyckande nå Ryssland'],
+                badItems: ['🚂 Bagdadbanan till Berlin', '❄️ Alpernas glaciärer', '🇺🇸 USA går in 1915'],
+                doneSummary: 'Ententen försökte öppna sundet <strong>Dardanellerna</strong> till <strong>Ryssland</strong> och besegra <strong>Osmanska riket</strong>, men trots stora insatser av bland annat <strong>ANZAC</strong>-trupper slutade Gallipoli i ett blodigt <strong>misslyckande</strong>.',
+                keywordsHint: 'dardanellerna, osmanska riket, anzac, ryssland, misslyckande'
+            },
+            234: {
+                mode: 'tactical_battle',
+                accent: '#ef4444',
+                badge: '📻 TANNENBERG AUG 1914 • ÖSTFRONTEN',
+                scene: 'tannenberg',
+                compareOldTitle: '📻 Okrypterade ryska order',
+                compareOld: ['Två ryska arméer går in i Ostpreussen', 'Dålig samordning mellan arméerna', 'Sänder okrypterade radiomeddelanden'],
+                compareNewTitle: '🔄 Inringad under Hindenburg',
+                compareNew: ['Tyske Paul von Hindenburg läser varje drag', 'Tyskarna omringar en hel rysk armé', 'Ger Tyskland tidigt övertag på östfronten'],
+                stepPrompts: [
+                    '<strong>Fas 1/3 – Avlyssnade ryska planer:</strong><br><strong>Ryssland</strong> sänder okrypterade radioorder på <strong>östfronten</strong>!',
+                    '<strong>Fas 2/3 – Hindenburgs kringgångsmanöver:</strong><br><strong>Tyskland</strong> under befälhavaren <strong>Hindenburg</strong> sluter fällan i Ostpreussen!',
+                    '<strong>Fas 3/3 – En hel rysk armé inringad:</strong><br>Fullborda omringningen vid Tannenberg i det gröna fältet!'
+                ],
+                stepBtns: ['📻 Fas 1: Läs okrypterade ryska order!', '🇩🇪 Fas 2: Hindenburgs motanfall!', '🔄 Fas 3: Rysk armé inringad!'],
+                stepMsgs: [
+                    '📻 Fas 1 klar! Dålig samordning och okrypterad radio avslöjade <strong>Ryssland</strong>s rörelser på <strong>östfronten</strong>.',
+                    '🇩🇪 Fas 2 klar! Paul von <strong>Hindenburg</strong> kunde förflytta <strong>Tyskland</strong>s styrkor med precision.',
+                    '🔄 Avgörande seger i öster! En hel rysk armé blev <strong>inringad</strong> och krossad vid Tannenberg!'
+                ],
+                doneSummary: 'På <strong>östfronten</strong> i augusti 1914 utnyttjade den tyske befälhavaren <strong>Hindenburg</strong> dålig rysk samordning, vilket ledde till att en hel armé från <strong>Ryssland</strong> blev <strong>inringad</strong> och krossad av <strong>Tyskland</strong>.',
+                keywordsHint: 'östfronten, ryssland, tyskland, inringad, hindenburg'
+            },
+            235: {
+                mode: 'siege_aim',
+                accent: '#3b82f6',
+                badge: '🚢 ATLANTEN 1915–1917 • LUSITANIA & UBÅTSKRIG',
+                scene: 'lusitania',
+                compareOldTitle: '🚢 Sänkningen av Lusitania 1915',
+                compareOld: ['Tyskland vill bryta brittisk sjöblockad', 'Torpederar passagerarfartyget Lusitania', 'Nära 1 200 civila (128 amerikaner) dör'],
+                compareNewTitle: '🇺🇸 Oinskränkt ubåtskrig 1917',
+                compareNew: ['Sänker alla handelsfartyg mot Storbritannien', 'Amerikanska opinionen vänds mot Tyskland', 'Driver USA närmare krigsinträde'],
+                prompt: '<strong>Ubåtskriget i Atlanten 1915–1917:</strong><br>Pricka in de <strong>4 faktorer</strong> som visar hur Tysklands <strong>ubåtskrig</strong>, <strong>Lusitania</strong> och attacker på <strong>handelsfartyg</strong> drog <strong>USA</strong> mot kriget!',
+                fireBtn: '🚢 Dokumentera ubåtskrigets följder!',
+                targetLabels: ['🚢 Passagerarfartyget Lusitania', '💔 Nästan 1 200 civila offer', '📦 Alla handelsfartyg måltavlor', '🇺🇸 USA:s opinion mot ubåtskrig'],
+                hitMessages: [
+                    '🚢 I maj 1915 torpederade en tysk ubåt det stora passagerarfartyget <strong>Lusitania</strong> utanför Irland.',
+                    '💔 Nästan 1 200 <strong>civila</strong> omkom, däribland 128 amerikanska medborgare.',
+                    '📦 År 1917 återupptog Tyskland oinskränkt <strong>ubåtskrig</strong> mot alla <strong>handelsfartyg</strong> på väg till Storbritannien.',
+                    '🇺🇸 De civila förlusterna vände den amerikanska opinionen och bidrog starkt till att <strong>USA</strong> gick in i kriget!'
+                ],
+                doneSummary: 'Sänkningen av passagerarfartyget <strong>Lusitania</strong> (med många <strong>civila</strong>) och 1917 års oinskränkta <strong>ubåtskrig</strong> mot alla <strong>handelsfartyg</strong> till Storbritannien drev <strong>USA</strong> in i kriget.',
+                keywordsHint: 'ubåtskrig, lusitania, civila, usa, handelsfartyg'
+            },
+            236: {
+                mode: 'tactical_battle',
+                accent: '#06b6d4',
+                badge: '⚓ SKAGERRAK 1916 • STORA SJÖSLAGET',
+                scene: 'skagerrak',
+                compareOldTitle: '🚢 Högsjöflottorna möts 1916',
+                compareOld: ['Storbritanniens Grand Fleet mot tyska flottan', 'Krigets största sjöslag i Nordsjön/Skagerrak', 'Tunga förluster på båda sidor'],
+                compareNewTitle: '🚫 Brittisk sjöblockad består',
+                compareNew: ['Tyska flottan vågar aldrig lämna hamn igen', 'Storbritannien behåller makten på Nordsjön', 'Sjöblockaden svälter ut Tyskland'],
+                stepPrompts: [
+                    '<strong>Fas 1/3 – Krigets största sjöslag:</strong><br>Slagskepp från <strong>Storbritannien</strong> och <strong>Tyskland</strong> möts i ett gigantiskt <strong>sjöslag</strong>!',
+                    '<strong>Fas 2/3 – Kampen om Nordsjön:</strong><br>Trots brittiska förluster behåller britterna kontrollen över <strong>Nordsjön</strong>!',
+                    '<strong>Fas 3/3 – Sjöblockaden stryper försörjningen:</strong><br>Tyska flottan stannar i hamn och Storbritanniens <strong>sjöblockad</strong> svälter ut Tyskland!'
+                ],
+                stepBtns: ['⚓ Fas 1: Högsjöflottorna i sjöslag!', '🌊 Fas 2: Kontroll över Nordsjön!', '🚫 Fas 3: Sjöblockaden håller!'],
+                stepMsgs: [
+                    '⚓ Fas 1 klar! Krigets största <strong>sjöslag</strong> stod mellan <strong>Storbritannien</strong> och <strong>Tyskland</strong> i Skagerrak 1916.',
+                    '🌊 Fas 2 klar! Även om tyskarna sänkte fler skepp stannade makten över <strong>Nordsjön</strong> hos britterna.',
+                    '🚫 Avgörande följd! Den brittiska <strong>sjöblockad</strong>en upprätthölls och skapade svår svält i Tyskland!'
+                ],
+                doneSummary: 'I det stora <strong>sjöslag</strong>et i Skagerrak 1916 led både <strong>Storbritannien</strong> och <strong>Tyskland</strong> förluster, men britterna behöll makten över <strong>Nordsjön</strong> och sin <strong>sjöblockad</strong>.',
+                keywordsHint: 'sjöslag, storbritannien, tyskland, sjöblockad, nordsjön'
+            },
+            237: {
+                mode: 'scroll_and_crown',
+                accent: '#ef4444',
+                badge: '🕯️ VAN / ANATOLIEN 1915 • ARMENISKA FOLKMORDET',
+                scene: 'anatolien',
+                compareOldTitle: '🌙 Misstänkliggörande i krig 1915',
+                compareOld: ['Ungturkiska regeringen i Osmanska riket', 'Anklagar kristna armenier för att stödja Ryssland', 'Använder världskriget som täckmantel'],
+                compareNewTitle: '⚠️ Massakrer & Tvångsdeportationer',
+                compareNew: ['Systematiska massakrer & dödsmarscher', 'Tvångsdeportationer genom öknen', 'Omkring 1,5 miljoner armenier dödas'],
+                phase1Prompt: '<strong>Steg 1/2 – Dokumentera händelserna 1915:</strong><br>Fånga <strong>4 historiska fakta</strong> om <strong>armenier</strong>, <strong>Osmanska riket</strong>, <strong>deportationer</strong> och <strong>folkmord</strong>!',
+                goodClauses: ['🌙 Ungturkar i Osmanska riket', '📅 Övergreppen startar 1915', '🏜️ Tvångsdeportationer & marscher', '💔 Folkmord på armenier'],
+                badClauses: ['🤝 Skyddsavtal i Genève', '⚓ Sjöslag i Skagerrak', '🚜 Brittisk stridsvagn'],
+                phase2Prompt: '<strong>Steg 2/2 – Lås minnesrapporten om 1915:</strong><br>Klicka när visaren är i det <strong>gröna fältet</strong>!',
+                phase2Btn: '🕯️ Dokumentera det armeniska folkmordet!',
+                doneSummary: 'År <strong>1915</strong> genomförde den ungturkiska regeringen i <strong>Osmanska riket</strong> massakrer och <strong>deportationer</strong> (dödsmarscher i öknen) där omkring 1,5 miljoner <strong>armenier</strong> dödades i ett <strong>folkmord</strong>.',
+                keywordsHint: 'armenier, folkmord, deportationer, osmanska riket, 1915'
+            },
+            238: {
+                mode: 'journey_survival',
+                accent: '#06b6d4',
+                badge: '⛰️ CAPORETTO 1915–1917 • ALPERNAS FRONT',
+                scene: 'caporetto',
+                compareOldTitle: '🏔️ Iskallt bergskrig i Alperna',
+                compareOld: ['Italien byter till ententen 1915', 'Kämpar mot Österrike-Ungern i Alperna', 'Utmattande krig i snö och is'],
+                compareNewTitle: '🏃 Genombrottet vid Caporetto 1917',
+                compareNew: ['Österrike-Ungern + Tyskland bryter igenom', 'Italienska linjen kollapsar hösten 1917', 'Kaotisk reträtt över 100 km'],
+                prompt: '<strong>Alpernas snötäckta front 1915–1917:</strong><br>Styr alpjägaren genom bergspassen och samla <strong>4 fakta</strong> om <strong>Italien</strong>, <strong>Österrike-Ungern</strong>, <strong>Tyskland</strong>, <strong>Alperna</strong> och den kaotiska <strong>reträtt</strong>en!',
+                goodItems: ['🇮🇹 Italien i Alperna 1915', '🇦🇹 Österrike-Ungern i bergen', '🇩🇪 Tyskland förstärker 1917', '🏃 Kaotisk reträtt 100 km'],
+                badItems: ['🏜️ Ökenmarsch till Aqaba', '🚢 Ubåtskrig i Nordsjön', '🏭 Ruhr ockuperas'],
+                doneSummary: 'I de snötäckta <strong>Alperna</strong> stred <strong>Italien</strong> mot <strong>Österrike-Ungern</strong> tills <strong>Tyskland</strong> hjälpte till att bryta linjerna vid Caporetto 1917 och tvingade italienarna till kaotisk <strong>reträtt</strong>.',
+                keywordsHint: 'italien, österrike-ungern, tyskland, alperna, reträtt'
+            },
+            239: {
+                mode: 'parliament_vote',
+                accent: '#ef4444',
+                badge: '🚩 PETROGRAD 1917 • RYSKA REVOLUTIONEN',
+                scene: 'vinterpalatset',
+                compareOldTitle: '🥖 Feb 1917: Tsaren störtas',
+                compareOld: ['Miljontals stupade, svält & brödköer', 'Tsar Nikolaj II tvingas abdikera i februari', 'Provisorisk regering fortsätter dock kriget'],
+                compareNewTitle: '🚩 Okt 1917: Lenin & Bolsjevikerna',
+                compareNew: ['Lenin lovar: "Fred, bröd och jord"', 'Bolsjevikerna griper makten i oktober', 'Lägger grunden till Sovjetunionen'],
+                step1Prompt: '<strong>Steg 1/3 – Varför störtades först tsaren och sedan den provisoriska regeringen 1917?</strong><br>Välj den sanna förklaringen bakom 1917 års två ryska revolutioner.',
+                step1OldBtn: '💰 Högkonjunktur och stora lönehöjningar',
+                step1OldMsg: '❌ Tvärtom! Ryssland var utmattat av krigsförluster, svält och brödköer.',
+                step1NewBtn: '🥖 Svält & krigströtthet fällde tsaren – Lenin lovade fred, bröd & jord!',
+                step1NewMsg: '✅ Rätt! Efter att <strong>tsar Nikolaj II</strong> abdikerat tog <strong>Lenin</strong> och <strong>bolsjevikerna</strong> makten med parollen "<strong>Fred, bröd och jord</strong>"!',
+                step2Prompt: '<strong>Steg 2/3 – Samla 1917 års ryska hörnstenar:</strong><br>Fånga 4 sanna kort om <strong>tsar Nikolaj II</strong>, <strong>Lenin</strong>, <strong>bolsjevikerna</strong> och <strong>Sovjet</strong>!',
+                goodItems: ['👑 Tsar Nikolaj II abdikerar', '🚩 Lenin & bolsjevikerna', '🍞 Parollen: Fred, bröd, jord', '⭐ Grunden till Sovjet'],
+                badItems: ['🗽 Wilsons 14 punkter', '🖤 Svartskjortor i Rom', '💎 Diamanter i Transvaal'],
+                step3Prompt: '<strong>Steg 3/3 – Lås historiken om Ryska revolutionen 1917:</strong><br>Klicka när visaren är i det <strong>gröna fältet</strong>!',
+                step3Btn: '🚩 Dokumentera revolutionerna 1917!',
+                doneSummary: 'Under 1917 föll först <strong>tsar Nikolaj II</strong> i februari av svält och krigströtthet, innan <strong>Lenin</strong> och <strong>bolsjevikerna</strong> grep makten i oktober med parollen <strong>Fred, bröd och jord</strong> – grunden till <strong>Sovjet</strong>.',
+                keywordsHint: 'tsar nikolaj ii, lenin, bolsjevikerna, fred bröd jord, sovjet'
+            },
+            240: {
+                mode: 'balance_constitution',
+                accent: '#f59e0b',
+                badge: '🕊️ BREST-LITOVSK MARS 1918 • SEPARATFREDEN',
+                scene: 'brestlitovsk',
+                compareOldTitle: '🚪 Ryssland lämnar kriget',
+                compareOld: ['Lenin behöver hålla löftet om fred', 'Säkra bolsjevikernas makt i inbördeskriget', 'Sluter separatfred med Tyskland mars 1918'],
+                compareNewTitle: '🗺️ Enorma landavträdelser',
+                compareNew: ['Stenhårda tyska fredsvillkor', 'Avträder Ukraina, Polen & Finland', 'Förlorar även hela Baltikum'],
+                prompt: '<strong>Freden i Brest-Litovsk mars 1918:</strong><br>Placera alla <strong>4 fredsvillkoren</strong> på vågskålen för att se priset som <strong>Lenin</strong> fick betala för att få en <strong>separatfred</strong>!',
+                items: [
+                    { id: 'lenin', label: '🚩 Lenin sluter separatfred', side: 'left', msg: '🚩 För att få omedelbar fred och säkra sin makt slöt <strong>Lenin</strong> en <strong>separatfred</strong> med Tyskland.' },
+                    { id: 'exit', label: '🚪 Ryssland lämnar världskriget', side: 'left', msg: '🚪 Ryssland drog sig ur första världskriget i mars 1918.' },
+                    { id: 'land', label: '🗺️ Enorma landavträdelser i väster', side: 'right', msg: '🗺️ Priset blev gigantiska <strong>landavträdelser</strong> i de västra delarna av det gamla riket.' },
+                    { id: 'ukr', label: '📍 Avträder Ukraina, Polen, Finland & Baltikum', side: 'right', msg: '📍 Ryssland tvingades lämna ifrån sig bland annat <strong>Ukraina</strong>, Polen, Finland och hela <strong>Baltikum</strong>.' }
+                ],
+                sealBtn: '📜 Fastställ fredsvillkoren i Brest-Litovsk!',
+                doneSummary: 'För att få en <strong>separatfred</strong> med Tyskland i mars 1918 gick <strong>Lenin</strong> med på enorma <strong>landavträdelser</strong> och avträdde bland annat <strong>Ukraina</strong>, Polen, Finland och hela <strong>Baltikum</strong>.',
+                keywordsHint: 'separatfred, landavträdelser, ukraina, baltikum, lenin'
+            },
+            241: {
+                mode: 'scroll_and_crown',
+                accent: '#3b82f6',
+                badge: '🗽 WASHINGTON D.C. 1917–1918 • WILSONS 14 PUNKTER',
+                scene: 'washington14',
+                compareOldTitle: '📨 Provokationer mot USA våren 1917',
+                compareOld: ['Tysklands oinskränkta ubåtskrig', 'Snappade Zimmermanntelegrammet till Mexiko', 'USA förklarar Tyskland krig april 1917'],
+                compareNewTitle: '🕊️ Wilsons 14 punkter för fred',
+                compareNew: ['President Woodrow Wilsons fredsplan', 'Folkens självbestämmande', 'Bildandet av Nationernas förbund'],
+                phase1Prompt: '<strong>Steg 1/2 – USA:s inträde 1917 & Wilsons fredsplan:</strong><br>Fånga <strong>4 äkta principer</strong> om <strong>ubåtskrig</strong>, <strong>Zimmermanntelegrammet</strong>, <strong>Woodrow Wilson</strong>, <strong>självbestämmande</strong> och <strong>Nationernas förbund</strong>!',
+                goodClauses: ['📨 Zimmermanntelegrammet', '⚓ Oinskränkt ubåtskrig', '🗽 Woodrow Wilsons 14 punkter', '🕊️ Självbestämmande & NF'],
+                badClauses: ['👑 Rysk tsarkrona', '🖤 Marschen mot Rom', '☣️ Klorgas vid Ypres'],
+                phase2Prompt: '<strong>Steg 2/2 – Anta Wilsons 14 punkter:</strong><br>Klicka när visaren är inne i det <strong>gröna fältet</strong>!',
+                phase2Btn: '📜 Dokumentera USA 1917 & Wilsons 14 punkter!',
+                doneSummary: 'Oinskränkt <strong>ubåtskrig</strong> och <strong>Zimmermanntelegrammet</strong> fick USA in i kriget 1917; president <strong>Woodrow Wilson</strong> presenterade 14 punkter om folkens <strong>självbestämmande</strong> och bildandet av <strong>Nationernas förbund</strong>.',
+                keywordsHint: 'zimmermanntelegrammet, ubåtskrig, woodrow wilson, nationernas förbund, självbestämmande'
+            },
+            242: {
+                mode: 'tactical_battle',
+                accent: '#10b981',
+                badge: '🚜 AMIENS AUG 1918 • HUNDRADAGARSOFFENSIVEN',
+                scene: 'amiens',
+                compareOldTitle: '😩 Tysk utmattning sommaren 1918',
+                compareOld: ['Tysklands sista våroffensiv kör fast', 'Soldaterna trötta, svältande & utmattade', 'Ententen får enorma förstärkningar'],
+                compareNewTitle: '💥 Genombrott & Tysk kollaps',
+                compareNew: ['Hundratusentals färska amerikanska trupper', 'Hundratals stridsvagnar bryter linjerna', 'Utlöser Tysklands militära kollaps'],
+                stepPrompts: [
+                    '<strong>Fas 1/3 – Amerikansk förstärkning:</strong><br>Färska <strong>amerikanska trupper</strong> ansluter till <strong>ententen</strong> sommaren 1918!',
+                    '<strong>Fas 2/3 – Offensiv med stridsvagnar:</strong><br>Vid Amiens i augusti sätter ententen in hundratals <strong>stridsvagnar</strong> i sin stora <strong>offensiv</strong>!',
+                    '<strong>Fas 3/3 – Genombrott & tysk kollaps:</strong><br>De tyska linjerna bryts igenom och <strong>tysk kollaps</strong> blir oundviklig!'
+                ],
+                stepBtns: ['🇺🇸 Fas 1: Färska amerikanska trupper!', '🚜 Fas 2: Stridsvagnar i offensiven!', '🏳️ Fas 3: Genombrott & tysk kollaps!'],
+                stepMsgs: [
+                    '🇺🇸 Fas 1 klar! <strong>Ententen</strong> stärktes kraftigt av hundratusentals färska <strong>amerikanska trupper</strong>.',
+                    '🚜 Fas 2 klar! Vid Amiens bröt en massiv <strong>offensiv</strong> med hundratals <strong>stridsvagnar</strong> igenom fronten.',
+                    '🏳️ Avgörandet faller! Tyska armén drev bakåt och stod inför fullständig <strong>tysk kollaps</strong>!'
+                ],
+                doneSummary: 'När Tysklands sista offensiv kört fast gick <strong>ententen</strong> med färska <strong>amerikanska trupper</strong> och hundratals <strong>stridsvagnar</strong> till <strong>offensiv</strong> vid Amiens 1918 – vilket utlöste en <strong>tysk kollaps</strong>.',
+                keywordsHint: 'amerikanska trupper, stridsvagnar, tysk kollaps, offensiv, ententen'
+            },
+            243: {
+                mode: 'parliament_vote',
+                accent: '#ef4444',
+                badge: '⚓ KIEL NOV 1918 • MATROSUPPRORET & REPUBLIKEN',
+                scene: 'kiel',
+                compareOldTitle: '🚢 Hopplöst sista flottanfall',
+                compareOld: ['Nov 1918: Kriget praktiskt taget förlorat', 'Civilbefolkningen svälter i Tyskland', 'Marinledningen beordrar ut flottan i sista strid'],
+                compareNewTitle: '🇩🇪 Novemberrevolutionen 1918',
+                compareNew: ['Matroser gör uppror i Kiel', 'Växer till landsomfattande revolution', 'Kejsar Vilhelm II abdikerar → Tyskland blir republik'],
+                step1Prompt: '<strong>Steg 1/3 – Hur började Novemberrevolutionen i Kiel 1918?</strong><br>Välj varför tyska matroser vägrade lyda marinledningens order.',
+                step1OldBtn: '⛵ De ville segla vidare till New York',
+                step1OldMsg: '❌ Nej! De vägrade att offras i ett meningslöst sista slag när kriget redan var förlorat.',
+                step1NewBtn: '✊ Matrosuppror mot ett hopplöst självmordsanfall mot Storbritannien!',
+                step1NewMsg: '✅ Rätt! Ett <strong>matrosuppror</strong> i Kiel spred en <strong>revolution</strong> över hela landet!',
+                step2Prompt: '<strong>Steg 2/3 – Fånga följderna i Tyskland nov 1918:</strong><br>Samla 4 fakta om <strong>matrosuppror</strong>, <strong>kejsar Vilhelm II</strong>, <strong>abdikation</strong> och <strong>republik</strong>!',
+                goodItems: ['⚓ Matrosuppror i Kiel', '🔥 Novemberrevolutionen', '👑 Kejsar Vilhelm II:s abdikation', '🇩🇪 Tyskland blir republik'],
+                badItems: ['⚔️ Tysk våroffensiv mot Paris', '🏜️ Ökenmarsch i Jordanien', '❄️ Alperna'],
+                step3Prompt: '<strong>Steg 3/3 – Utropa republiken i november 1918:</strong><br>Klicka när visaren står i det <strong>gröna fältet</strong>!',
+                step3Btn: '🇩🇪 Dokumentera Novemberrevolutionen!',
+                doneSummary: 'Efter ett <strong>matrosuppror</strong> i Kiel spred sig en <strong>revolution</strong> över Tyskland i november 1918; <strong>kejsar Vilhelm II</strong> tvingades till <strong>abdikation</strong> och Tyskland utropades till <strong>republik</strong>.',
+                keywordsHint: 'matrosuppror, kejsar vilhelm ii, republik, revolution, abdikation'
+            },
+            244: {
+                mode: 'siege_aim',
+                accent: '#84cc16',
+                badge: '🚂 COMPIÈGNE 11 NOV 1918 • VAPENSTILLESTÅNDET',
+                scene: 'compiegne',
+                compareOldTitle: '🚂 Järnvägsvagn i Compiègneskogen',
+                compareOld: ['Fronter kollapsar & revolution hemma', 'Tysk delegation reser till Compiègneskogen', 'Möter allierade överbefälhavaren i järnvägsvagn'],
+                compareNewTitle: '🕚 11 november 1918 klockan 11.00',
+                compareNew: ['Vapenstilleståndet undertecknas', 'Träder i kraft kl 11.00 på förmiddagen', 'Kanonerna tystnar på västfronten'],
+                prompt: '<strong>Vapenstilleståndet 11 november 1918:</strong><br>Sikta på de <strong>4 exakta fakta</strong> om <strong>Tyskland</strong>, <strong>järnvägsvagn</strong>en i Compiègne och när <strong>vapenstillestånd</strong>et trädde i kraft!',
+                fireBtn: '🚂 Lås detalj om vapenstilleståndet!',
+                targetLabels: ['🚂 Järnvägsvagn i Compiègne', '🇩🇪 Tyskland undertecknar', '📅 Den 11 november 1918', '🕚 Klockan 11.00 tystnar elden!'],
+                hitMessages: [
+                    '🚂 Avtalet skrevs under i den allierade överbefälhavarens <strong>järnvägsvagn</strong> i Compiègneskogen.',
+                    '🇩🇪 Det var <strong>Tyskland</strong>s nya regering som sände en delegation för att avsluta striderna.',
+                    '📅 Det historiska datumet var den <strong>11 november 1918</strong>.',
+                    '🕚 Precis <strong>klockan 11</strong> (11.00 på förmiddagen) trädde <strong>vapenstillestånd</strong>et i kraft!'
+                ],
+                doneSummary: 'I en <strong>järnvägsvagn</strong> i Compiègneskogen skrev <strong>Tyskland</strong> under det <strong>vapenstillestånd</strong> som trädde i kraft den <strong>11 november 1918</strong> <strong>klockan 11</strong>.00.',
+                keywordsHint: '11 november 1918, klockan 11, järnvägsvagn, vapenstillestånd, tyskland'
+            },
+            245: {
+                mode: 'balance_constitution',
+                accent: '#ef4444',
+                badge: '📜 VERSAILLES 1919 • VERSAILLESFREDEN',
+                scene: 'versailles_1919',
+                compareOldTitle: '⚖️ En hård "diktatfred"',
+                compareOld: ['Tyskland fick inte delta i förhandlingarna', 'Undertecknas i Spegelsalen 28 juni 1919', 'Tyskland får ensam hela krigsskulden'],
+                compareNewTitle: '💰 Skadestånd, Land & 100 000 man',
+                compareNew: ['Astronomiska krigsskadestånd', 'Stora landavträdelser & förlorade kolonier', 'Armén begränsas till max 100 000 man'],
+                prompt: '<strong>Versaillesfredens villkor 1919:</strong><br>Placera alla <strong>4 villkoren</strong> på vågskålen för att se varför tyskarna kallade Versaillesfreden för en <strong>diktatfred</strong>!',
+                items: [
+                    { id: 'skuld', label: '⚖️ Ensam krigsskuld (diktatfred)', side: 'left', msg: '⚖️ Tyskland utestängdes från förhandlingarna och tvingades ta på sig hela <strong>krigsskuld</strong>en i en <strong>diktatfred</strong>.' },
+                    { id: 'skad', label: '💰 Astronomiska krigsskadestånd', side: 'left', msg: '💰 Tyskland ålades att betala enorma <strong>krigsskadestånd</strong> till segrarmakterna.' },
+                    { id: 'land', label: '🗺️ Stora landavträdelser & kolonier', side: 'right', msg: '🗺️ Tyskland tvingades till omfattande <strong>landavträdelser</strong> (13 % av ytan) och miste alla kolonier.' },
+                    { id: 'arme', label: '🪖 Armén begränsas till 100 000 man', side: 'right', msg: '🪖 Försvaret begränsades hårt till en <strong>armé 100 000</strong> man utan flygvapen eller stridsvagnar.' }
+                ],
+                sealBtn: '📜 Fastställ Versaillesfredens villkor!',
+                doneSummary: 'I <strong>diktatfred</strong>en i Versailles 1919 fick Tyskland ensam <strong>krigsskuld</strong>, tvingades betala enorma <strong>krigsskadestånd</strong>, göra stora <strong>landavträdelser</strong> samt begränsa sin <strong>armé 100 000</strong> man.',
+                keywordsHint: 'krigsskuld, krigsskadestånd, landavträdelser, armé 100 000, diktatfred'
+            },
+            246: {
+                mode: 'parliament_vote',
+                accent: '#06b6d4',
+                badge: '🕊️ GENÈVE 1920 • NATIONERNAS FÖRBUND',
+                scene: 'geneve',
+                compareOldTitle: '🌍 Mål: Lösa tvister fredligt',
+                compareOld: ['Grundas i Genève 1920 efter Wilsons idé', 'Skulle säkra världsfreden efter storkriget', 'Många stater ansluter sig'],
+                compareNewTitle: '⚠️ Varför NF blev svagt',
+                compareNew: ['USA:s senat sa nej – USA gick inte med', 'Saknade egen armé mot angripare', 'Krav på enhällighet (veto) bromsade beslut'],
+                step1Prompt: '<strong>Steg 1/3 – Varför blev Nationernas förbund svagt trots sina goda avsikter?</strong><br>Välj de två största bristerna hos 1920-talets fredsorganisation.',
+                step1OldBtn: '🪖 NF hade för många stridsvagnar i Schweiz',
+                step1OldMsg: '❌ Tvärtom! NF hade ingen egen militär styrka alls att sätta bakom sina ord.',
+                step1NewBtn: '⚠️ USA gick inte med & NF saknade egen armé!',
+                step1NewMsg: '✅ Rätt! Trots president Wilsons förslag stannade <strong>USA</strong> utanför, och <strong>NF</strong> saknade <strong>egen armé</strong>!',
+                step2Prompt: '<strong>Steg 2/3 – Samla fakta om Nationernas förbund:</strong><br>Fånga 4 sanna kort om <strong>Nationernas förbund</strong>, <strong>USA gick inte med</strong>, <strong>egen armé</strong> och <strong>veto</strong>!',
+                goodItems: ['🕊️ Fredsorganisation 1920', '🇺🇸 USA gick inte med', '🚫 Saknade egen armé', '✋ Krav på enhällighet (veto)'],
+                badItems: ['☢️ Kärnvapenarsenal', '⚔️ Oinskränkt ubåtskrig', '👑 Kung Leopold II'],
+                step3Prompt: '<strong>Steg 3/3 – Dokumentera Genève 1920:</strong><br>Klicka när visaren står i det <strong>gröna fältet</strong>!',
+                step3Btn: '🕊️ Lås analysen av Nationernas förbund!',
+                doneSummary: '<strong>Nationernas förbund</strong> i Genève bildades som en <strong>fredsorganisation</strong>, men blev svag eftersom <strong>USA gick inte med</strong>, kravet på enhällighet gav <strong>veto</strong> och NF saknade <strong>egen armé</strong>.',
+                keywordsHint: 'nationernas förbund, usa gick inte med, egen armé, veto, fredsorganisation'
+            },
+            247: {
+                mode: 'journey_survival',
+                accent: '#eab308',
+                badge: '🐪 AQABA 1917 • ARABISKA REVOLTEN',
+                scene: 'aqaba',
+                compareOldTitle: '🌙 Uppror mot Osmanska riket',
+                compareOld: ['Storbritannien vill försvaga Osmanska riket', 'Lovar stöd för ett självständigt arabiskt rike', 'Arabiska stammar reser sig 1917'],
+                compareNewTitle: '🧭 Lawrence av Arabien & Aqaba',
+                compareNew: ['Brittiske officeren T.E. Lawrence ger råd', 'Djärv ökenmarsch runt fiendens försvar', 'Erövrar hamnstaden Aqaba 1917'],
+                prompt: '<strong>Ökenmarschen mot Aqaba 1917:</strong><br>Styr kamelkaravanen genom öknen och samla <strong>4 historiska fakta</strong> om <strong>arabiska revolten</strong>, <strong>T.E. Lawrence</strong>, <strong>Osmanska riket</strong> och löftet om <strong>självständighet</strong>!',
+                goodItems: ['✊ Arabiska revolten 1917', '🧭 Officer T.E. Lawrence', '🌙 Mot Osmanska riket', '🇬🇧 Löfte om självständighet'],
+                badItems: ['❄️ Alpernas snöstorm', '🚂 Järnvägsvagn i Frankrike', '🚢 Ubåt i Atlanten'],
+                doneSummary: 'Under den <strong>arabiska revolten</strong> mot <strong>Osmanska riket</strong> hjälpte den brittiske officeren <strong>T.E. Lawrence</strong> arabiska styrkor att inta Aqaba, mot <strong>Storbritannien</strong>s löften om arabisk <strong>självständighet</strong>.',
+                keywordsHint: 'arabiska revolten, t.e. lawrence, osmanska riket, självständighet, storbritannien'
+            },
+            248: {
+                mode: 'balance_constitution',
+                accent: '#3b82f6',
+                badge: '📜 JERUSALEM 1916–1917 • SYKES-PICOT & BALFOUR',
+                scene: 'jerusalem',
+                compareOldTitle: '🗺️ Hemliga Sykes-Picot-avtalet',
+                compareOld: ['Lovade samtidigt araberna självständighet', 'Storbritannien & Frankrike delar Mellanöstern', 'Regionen blir brittiska & franska mandatområden'],
+                compareNewTitle: '📜 Balfourdeklarationen 1917',
+                compareNew: ['Brittiskt dokument i nov 1917', 'Stöd för ett judiskt nationalhem i Palestina', 'Skapade motstridiga löften i Mellanöstern'],
+                prompt: '<strong>Motstridiga löften i Mellanöstern 1916–1917:</strong><br>Placera alla <strong>4 pusselbitarna</strong> för att förstå krocken mellan <strong>Sykes-Picot</strong> och <strong>Balfourdeklarationen</strong>!',
+                items: [
+                    { id: 'sp', label: '🗺️ Hemliga Sykes-Picot-avtalet', side: 'left', msg: '🗺️ I det hemliga <strong>Sykes-Picot</strong>-avtalet kom Storbritannien och Frankrike överens om att dela upp Mellanöstern.' },
+                    { id: 'mand', label: '🏛️ Brittiska & franska mandatområden', side: 'left', msg: '🏛️ Istället för utlovad arabisk självständighet blev <strong>Mellanöstern</strong> europeiska <strong>mandatområden</strong>.' },
+                    { id: 'balf', label: '📜 Balfourdeklarationen 1917', side: 'right', msg: '📜 Genom <strong>Balfourdeklarationen</strong> 1917 gav Storbritannien ännu ett löfte i samma region.' },
+                    { id: 'hom', label: '🕊️ Löfte om judiskt nationalhem', side: 'right', msg: '🕊️ Deklarationen utlovade brittiskt stöd för ett <strong>judiskt nationalhem</strong> i Palestina.' }
+                ],
+                sealBtn: '📜 Lås Mellanösterns krigslöften!',
+                doneSummary: 'I <strong>Mellanöstern</strong> avgav Storbritannien motstridiga löften: hemliga <strong>Sykes-Picot</strong> delade upp området i <strong>mandatområden</strong> samtidigt som <strong>Balfourdeklarationen</strong> stödde ett <strong>judiskt nationalhem</strong>.',
+                keywordsHint: 'balfourdeklarationen, sykes-picot, judiskt nationalhem, mandatområden, mellanöstern'
+            },
+            249: {
+                mode: 'tactical_battle',
+                accent: '#3b82f6',
+                badge: '🇫🇮 HELSINGFORS 1917–1918 • FINLANDS SJÄLVSTÄNDIGHET',
+                scene: 'helsingfors',
+                compareOldTitle: '🇫🇮 Självständigt 6 december 1917',
+                compareOld: ['Tsaren störtas i ryska revolutionen 1917', 'Bolsjevikerna tar makten i Ryssland', 'Finland utropar självständighet 6 dec 1917'],
+                compareNewTitle: '⚔️ Inbördeskriget 1918',
+                compareNew: ['Brutalt inbördeskrig bryter ut jan 1918', 'Socialistiska "röda" mot borgerliga "vita"', 'Vita trupper leds av general Mannerheim'],
+                stepPrompts: [
+                    '<strong>Fas 1/3 – Ryska revolutionen skapar öppning:</strong><br>Efter <strong>ryska revolutionen</strong> försvagas Rysslands grepp om Finland 1917!',
+                    '<strong>Fas 2/3 – Finlands självständighetsförklaring:</strong><br>Den <strong>6 december 1917</strong> förklarar sig Finland självständigt!',
+                    '<strong>Fas 3/3 – Inbördeskriget 1918:</strong><br>I januari 1918 bryter <strong>inbördeskrig</strong> ut mellan <strong>röda och vita</strong> under general <strong>Mannerheim</strong>!'
+                ],
+                stepBtns: ['🚩 Fas 1: Ryska revolutionen 1917!', '🇫🇮 Fas 2: Självständigt 6 december 1917!', '⚔️ Fas 3: Röda mot vita (Mannerheim)!'],
+                stepMsgs: [
+                    '🚩 Fas 1 klar! <strong>Ryska revolutionen</strong> 1917 förändrade hela maktläget i norr.',
+                    '🇫🇮 Fas 2 klar! Finlands parlament utropade självständighet den <strong>6 december 1917</strong>.',
+                    '⚔️ Tragedi året därpå! I januari 1918 utbröt ett blodigt <strong>inbördeskrig</strong> mellan de <strong>röda och vita</strong> under Gustaf <strong>Mannerheim</strong>.'
+                ],
+                doneSummary: 'Efter <strong>ryska revolutionen</strong> utropade Finland sig självständigt den <strong>6 december 1917</strong>, men redan i januari 1918 bröt ett blodigt <strong>inbördeskrig</strong> ut mellan de <strong>röda och vita</strong> (under <strong>Mannerheim</strong>).',
+                keywordsHint: '6 december 1917, ryska revolutionen, inbördeskrig, röda och vita, mannerheim'
+            },
+            250: {
+                mode: 'balance_constitution',
+                accent: '#84cc16',
+                badge: '🗺️ WARSZAWA 1918 • NYA STATER I EUROPA',
+                scene: 'warszawa_1918',
+                compareOldTitle: '💥 Fyra kejsardömen faller 1918',
+                compareOld: ['Tyskland & Österrike-Ungern kollapsar', 'Ryssland & Osmanska riket faller samman', 'Kartan över Öst- & Centraleuropa ritas om'],
+                compareNewTitle: '🇵🇱 Polen & Nya stater uppstår',
+                compareNew: ['Polen återuppstår som egen stat', 'Tjeckoslovakien & Jugoslavien bildas', 'Baltiska länderna blir självständiga'],
+                prompt: '<strong>Europas nya karta 1918:</strong><br>Placera alla <strong>4 hörnstenarna</strong> för att se hur de fyra <strong>kejsardömen</strong>as fall skapade <strong>nya stater</strong> som <strong>Polen</strong>, <strong>Tjeckoslovakien</strong> och <strong>Jugoslavien</strong>!',
+                items: [
+                    { id: 'emp', label: '💥 Fyra kejsardömen föll 1918', side: 'left', msg: '💥 Vid krigsslutet 1918 hade fyra gamla <strong>kejsardömen föll</strong> samman: Tyskland, Österrike-Ungern, Ryssland och Osmanska riket.' },
+                    { id: 'map', label: '🗺️ Öst- & Centraleuropas karta ritas om', side: 'left', msg: '🗺️ På imperiernas ruiner ritades gränserna om helt i Öst- och Centraleuropa.' },
+                    { id: 'pol', label: '🇵🇱 Polen återuppstår som stat', side: 'right', msg: '🇵🇱 Det delade <strong>Polen</strong> återuppstod 1918 som en självständig stat med Warszawa som huvudstad.' },
+                    { id: 'new', label: '🆕 Nya stater: Tjeckoslovakien & Jugoslavien', side: 'right', msg: '🆕 Bland de <strong>nya stater</strong> som bildades fanns <strong>Tjeckoslovakien</strong>, <strong>Jugoslavien</strong> och de baltiska länderna!' }
+                ],
+                sealBtn: '🗺️ Lås Europas nya statskarta 1918!',
+                doneSummary: 'När fyra <strong>kejsardömen föll</strong> 1918 bildades en rad <strong>nya stater</strong> i Öst- och Centraleuropa, däribland det återuppståndna <strong>Polen</strong> samt <strong>Tjeckoslovakien</strong> och <strong>Jugoslavien</strong>.',
+                keywordsHint: 'polen, kejsardömen föll, nya stater, tjeckoslovakien, jugoslavien'
+            },
+            251: {
+                mode: 'parliament_vote',
+                accent: '#f59e0b',
+                badge: '💵 WEIMAR 1919–1923 • HYPERINFLATIONEN',
+                scene: 'weimar',
+                compareOldTitle: '🏛️ Ung pressad demokrati',
+                compareOld: ['Tysklands första demokrati – Weimarrepubliken', 'Kuppförsök från höger- & vänsterextremister', 'Tung skadeståndsbörda efter Versaillesfreden'],
+                compareNewTitle: '💸 Ruhr & Hyperinflation 1923',
+                compareNew: ['Frankrike ockuperar Ruhr 1923', 'Regeringen trycker papperspengar i massor', 'Extrem hyperinflation gör pengar värdelösa'],
+                step1Prompt: '<strong>Steg 1/3 – Vad utlöste den extrema hyperinflationen i Tyskland 1923?</strong><br>Välj orsaken bakom varför sedlar blev helt värdelösa i Weimarrepubliken.',
+                step1OldBtn: '🪙 Tyska regeringen vägrade trycka några pengar alls',
+                step1OldMsg: '❌ Tvärtom! Sedelpressarna gick varma dag och natt för att betala strejkande i Ruhr.',
+                step1NewBtn: '💸 Ockupationen av Ruhr & massuttryckning av sedlar pga skadestånden!',
+                step1NewMsg: '✅ Rätt! Efter <strong>Versaillesfreden</strong> ockuperades <strong>Ruhr</strong> 1923 och sedelpressarna drev fram extrem <strong>hyperinflation</strong>!',
+                step2Prompt: '<strong>Steg 2/3 – Fånga kriserna i Weimarrepubliken:</strong><br>Samla 4 sanna kort om <strong>demokrati</strong>, <strong>Versaillesfreden</strong>, <strong>Ruhr</strong>, <strong>kupp</strong> och <strong>hyperinflation</strong>!',
+                goodItems: ['🏛️ Ung tysk demokrati', '📜 Ilska mot Versaillesfreden', '🏭 Ockupation av Ruhr 1923', '💵 Hyperinflation & kuppförsök'],
+                badItems: ['⛵ Sjöväg runt Afrika', '🐪 Arabiska revolten', '🌾 Feodalt treskifte'],
+                step3Prompt: '<strong>Steg 3/3 – Dokumentera krisåren 1919–1923:</strong><br>Klicka när visaren är i det <strong>gröna fältet</strong>!',
+                step3Btn: '💵 Lås historiken om Weimarrepubliken!',
+                doneSummary: 'Tysklands första <strong>demokrati</strong> drabbades av <strong>kupp</strong>försök och vrede över <strong>Versaillesfreden</strong>; 1923 ledde ockupationen av <strong>Ruhr</strong> och sedelpressande till extrem <strong>hyperinflation</strong>.',
+                keywordsHint: 'hyperinflation, versaillesfreden, ruhr, kupp, demokrati'
+            },
+            252: {
+                mode: 'scroll_and_crown',
+                accent: '#ef4444',
+                badge: '🖤 ROM OKT 1922 • MARSCHEN MOT ROM',
+                scene: 'rom_1922',
+                compareOldTitle: '⚠️ Kris & Rädsla i efterkrigstidens Italien',
+                compareOld: ['Arbetslöshet & strejker efter kriget', 'Skräck för kommunistisk revolution', 'Mussolinis våldsamma "svartskjortor"'],
+                compareNewTitle: '🪖 Fascistisk diktatur 1922',
+                compareNew: ['Hot om väpnad marsch mot Rom okt 1922', 'Kungen gör Mussolini till premiärminister', 'Demokratin avskaffas & diktatur införs'],
+                phase1Prompt: '<strong>Steg 1/2 – Hur grep fascisterna makten i Italien 1922?</strong><br>Fånga <strong>4 historiska fakta</strong> om <strong>Mussolini</strong>, <strong>fascism</strong>, <strong>svartskjortor</strong>, <strong>Marschen mot Rom</strong> och <strong>diktatur</strong>!',
+                goodClauses: ['🖤 Uniformerade svartskjortor', '🚶 Hot om Marschen mot Rom', '🪖 Mussolini & fascism', '🚫 Demokrati → diktatur'],
+                badClauses: ['🗳️ Utökad demokrati', '🕊️ Nationernas förbund segrar', '🚲 Naturgummi i Kongo'],
+                phase2Prompt: '<strong>Steg 2/2 – Dokumentera oktober 1922 i Italien:</strong><br>Klicka när visaren är i det <strong>gröna fältet</strong>!',
+                phase2Btn: '📜 Lås historiken om Marschen mot Rom 1922!',
+                doneSummary: 'Benito <strong>Mussolini</strong> ledde sin våldsamma <strong>fascism</strong> och hotade med sina <strong>svartskjortor</strong> i <strong>Marschen mot Rom</strong> 1922, fick makten av kungen och införde snart en brutal <strong>diktatur</strong>.',
+                keywordsHint: 'mussolini, fascism, svartskjortor, marschen mot rom, diktatur'
+            },
+            253: {
+                mode: 'journey_survival',
+                accent: '#f97316',
+                badge: '📉 NEW YORK OKT 1929 • WALL STREET-KRASCHEN',
+                scene: 'wallstreet',
+                compareOldTitle: '📈 Överhettad aktiespekulation',
+                compareOld: ['Lånade pengar pumpades in i aktier', 'Oktober 1929 sprack bubblan plötsligt', 'Våldsam börskrasch på Wall Street'],
+                compareNewTitle: '😔 Den stora depressionen',
+                compareNew: ['Banker & företag går i konkurs', 'Massarbetslöshet i USA & Europa', 'Extremism som nazismen växer'],
+                prompt: '<strong>Wall Street-kraschen oktober 1929:</strong><br>Styr börskurvan och samla <strong>4 konsekvenser</strong>: <strong>börskrasch</strong>, fallande <strong>banker</strong>, <strong>depressionen</strong> med <strong>massarbetslöshet</strong> och politisk <strong>extremism</strong>!',
+                goodItems: ['📉 Börskrasch på Wall Street', '🏦 Banker går omkull', '😔 Massarbetslöshet (depressionen)', '⚠️ Extremism & nazism växer'],
+                badItems: ['💰 Stabil full sysselsättning', '📈 Rekordlånga köer till fabriker', '🕊️ Lättsam optimism'],
+                doneSummary: 'Efter 1929 års <strong>börskrasch</strong> på Wall Street gick <strong>banker</strong> och företag omkull, <strong>depressionen</strong> spred <strong>massarbetslöshet</strong> i USA och Europa och gav politisk <strong>extremism</strong> vind i seglen.',
+                keywordsHint: 'börskrasch, massarbetslöshet, depressionen, banker, extremism'
+            },
+            254: {
+                mode: 'parliament_vote',
+                accent: '#ef4444',
+                badge: '🕯️ ÅDALEN (LUNDE) 14 MAJ 1931 • SKOTTEN I ÅDALEN',
+                scene: 'adalen',
+                compareOldTitle: '✊ Arbetskonflikt i Ådalen 1931',
+                compareOld: ['Konflikt om lönesänkningar i sågverk', 'Arbetsgivare kallar in strejkbrytare', 'Fredligt demonstrationståg mot Lunde 14 maj'],
+                compareNewTitle: '🕊️ Fem döda & Nytt samförstånd',
+                compareNew: ['Inkallad militär öppnar eld → fem döda', 'Militär används aldrig mer mot arbetare', 'Banar väg för Saltsjöbadsavtalet'],
+                step1Prompt: '<strong>Steg 1/3 – Vad hände i Ådalen den 14 maj 1931?</strong><br>Välj det korrekta händelseförloppet kring konflikten i Ådalen.',
+                step1OldBtn: '🚂 En ny statsbana invigdes med festtal',
+                step1OldMsg: '❌ Nej! Det var en allvarlig arbetsmarknadskonflikt som slutade i en nationell tragedi.',
+                step1NewBtn: '💔 Militären sköt mot ett fredligt demonstrationståg – fem döda!',
+                step1NewMsg: '✅ Rätt! Inkallad <strong>militär</strong> öppnade eld mot <strong>demonstranter</strong> i en konflikt om <strong>strejkbrytare</strong> och dödade fem personer!',
+                step2Prompt: '<strong>Steg 2/3 – Fånga nyckelbegreppen kring Ådalen 1931:</strong><br>Samla 4 fakta om <strong>strejkbrytare</strong>, <strong>demonstranter</strong>, <strong>fem döda</strong> och <strong>Saltsjöbadsavtalet</strong>!',
+                goodItems: ['🏭 Konflikt om strejkbrytare', '🚶 Fredliga demonstranter', '🪖 Militär → fem döda', '🤝 Väg till Saltsjöbadsavtalet'],
+                badItems: ['⚓ Ubåtskrig i Atlanten', '🖤 Marschen mot Rom', '🏜️ Aqaba'],
+                step3Prompt: '<strong>Steg 3/3 – Dokumentera den politiska betydelsen i Sverige:</strong><br>Klicka när visaren är i det <strong>gröna fältet</strong>!',
+                step3Btn: '🕊️ Lås historiken om Ådalen 1931!',
+                doneSummary: 'I en konflikt om <strong>strejkbrytare</strong> i Ådalen 1931 sköt inkallad <strong>militär</strong> mot fredliga <strong>demonstranter</strong> så att det blev <strong>fem döda</strong> – vilket ledde till att militär aldrig mer sattes in mot arbetare och banade väg för <strong>Saltsjöbadsavtalet</strong>.',
+                keywordsHint: 'militär, demonstranter, strejkbrytare, fem döda, saltsjöbadsavtalet'
+            },
+            255: {
+                mode: 'balance_constitution',
+                accent: '#10b981',
+                badge: '🇹🇷 ANKARA 1923 • ATATÜRKS MODERNA TURKIET',
+                scene: 'ankara',
+                compareOldTitle: '🌙 Spillrorna av Osmanska riket',
+                compareOld: ['Besegrat kejsardöme efter världskriget', 'General Mustafa Kemal leder frihetskamp', 'Kalifatet & det gamla styret avskaffas'],
+                compareNewTitle: '⚖️ Sekulär & Modern republik 1923',
+                compareNew: ['Utropar modern, sekulär republik 1923', 'Arabisk skrift byts mot latinska alfabetet', 'Europeiska lagar & kvinnlig rösträtt införs'],
+                prompt: '<strong>Det moderna Turkiet 1923 på vågskålen:</strong><br>Placera alla <strong>4 reformerna</strong> som visar hur Mustafa Kemal <strong>Atatürk</strong> genomförde sin <strong>modernisering</strong> av Turkiet!',
+                items: [
+                    { id: 'rep', label: '🇹🇷 Atatürk & sekulär republik 1923', side: 'left', msg: '🇹🇷 General Mustafa Kemal <strong>Atatürk</strong> skilde religion från stat och utropade en <strong>sekulär republik</strong> 1923.' },
+                    { id: 'alf', label: '🔤 Latinska alfabetet införs', side: 'left', msg: '🔤 Den arabiska skriften byttes ut mot det lättare <strong>latinska alfabetet</strong>.' },
+                    { id: 'kvin', label: '🗳️ Kvinnlig rösträtt & nya lagar', side: 'right', msg: '🗳️ Europeiska lagar infördes och turkiska kvinnor fick <strong>kvinnlig rösträtt</strong>.' },
+                    { id: 'mod', label: '🚀 Genomgripande modernisering', side: 'right', msg: '🚀 Reformerna förvandlade spillrorna av Osmanska riket genom en snabb <strong>modernisering</strong>!' }
+                ],
+                sealBtn: '🇹🇷 Fastställ reformerna i Ankara 1923!',
+                doneSummary: 'Mustafa Kemal <strong>Atatürk</strong> utropade en <strong>sekulär republik</strong> i Turkiet 1923, införde det <strong>latinska alfabetet</strong>, europeiska lagar och <strong>kvinnlig rösträtt</strong> i en omfattande <strong>modernisering</strong>.',
+                keywordsHint: 'atatürk, sekulär republik, latinska alfabetet, kvinnlig rösträtt, modernisering'
             }
         };
 
@@ -24885,6 +25490,53 @@
                 for (let rx = 30; rx < W - 20; rx += 26) {
                     ctx.beginPath(); ctx.moveTo(rx, 179); ctx.lineTo(rx, 193); ctx.stroke();
                 }
+            } else if (cfg.scene === 'sarajevo' || cfg.scene === 'vinterpalatset' || cfg.scene === 'versailles_1919' || cfg.scene === 'geneve' || cfg.scene === 'rom_1922' || cfg.scene === 'ankara') {
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.18)';
+                ctx.lineWidth = 2;
+                for (let px = 55; px <= 545; px += 98) ctx.strokeRect(px, 38, 22, 150);
+            } else if (cfg.scene === 'petrograd_mob' || cfg.scene === 'compiegne' || cfg.scene === 'weimar') {
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(20, 188); ctx.lineTo(W - 20, 188); ctx.stroke();
+                for (let rx = 30; rx < W - 20; rx += 24) {
+                    ctx.beginPath(); ctx.moveTo(rx, 182); ctx.lineTo(rx, 194); ctx.stroke();
+                }
+            } else if (cfg.scene === 'liege' || cfg.scene === 'marne' || cfg.scene === 'ypres' || cfg.scene === 'verdun' || cfg.scene === 'somme' || cfg.scene === 'tannenberg' || cfg.scene === 'amiens') {
+                ctx.fillStyle = 'rgba(51, 65, 85, 0.58)';
+                ctx.fillRect(0, 172, W, 48);
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.25)';
+                ctx.lineWidth = 1.5;
+                for (let wx = 30; wx < W - 20; wx += 42) {
+                    ctx.beginPath(); ctx.moveTo(wx, 172); ctx.lineTo(wx + 16, 156); ctx.moveTo(wx + 16, 172); ctx.lineTo(wx, 156); ctx.stroke();
+                }
+            } else if (cfg.scene === 'gallipoli' || cfg.scene === 'lusitania' || cfg.scene === 'skagerrak' || cfg.scene === 'kiel') {
+                ctx.fillStyle = 'rgba(14, 116, 144, 0.38)';
+                ctx.beginPath(); ctx.moveTo(0, 174);
+                for (let wx = 0; wx <= W; wx += 28) ctx.lineTo(wx, 174 + Math.sin(wx * 0.045 + t * 2.5) * 5);
+                ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+            } else if (cfg.scene === 'anatolien' || cfg.scene === 'aqaba' || cfg.scene === 'jerusalem') {
+                ctx.fillStyle = 'rgba(180, 83, 9, 0.32)';
+                ctx.beginPath(); ctx.moveTo(0, 190); ctx.lineTo(140, 144); ctx.lineTo(310, 168); ctx.lineTo(480, 134); ctx.lineTo(600, 186); ctx.lineTo(600, 220); ctx.lineTo(0, 220); ctx.closePath(); ctx.fill();
+            } else if (cfg.scene === 'caporetto' || cfg.scene === 'helsingfors') {
+                ctx.fillStyle = 'rgba(51, 65, 85, 0.68)';
+                ctx.beginPath(); ctx.moveTo(0, 195); ctx.lineTo(110, 96); ctx.lineTo(230, 165); ctx.lineTo(360, 72); ctx.lineTo(490, 162); ctx.lineTo(600, 110); ctx.lineTo(600, 220); ctx.lineTo(0, 220); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = 'rgba(241, 245, 249, 0.6)';
+                ctx.beginPath(); ctx.moveTo(360, 72); ctx.lineTo(332, 102); ctx.lineTo(388, 102); ctx.closePath(); ctx.fill();
+            } else if (cfg.scene === 'brestlitovsk' || cfg.scene === 'warszawa_1918' || cfg.scene === 'washington14') {
+                ctx.strokeStyle = 'rgba(16, 185, 129, 0.28)';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath(); ctx.moveTo(W / 2, 24); ctx.lineTo(W / 2, 196); ctx.stroke();
+                ctx.setLineDash([]);
+            } else if (cfg.scene === 'wallstreet') {
+                ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
+                ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(40, 62); ctx.lineTo(180, 56); ctx.lineTo(290, 96); ctx.lineTo(410, 148); ctx.lineTo(560, 186); ctx.stroke();
+            } else if (cfg.scene === 'adalen') {
+                ctx.fillStyle = 'rgba(20, 83, 45, 0.45)';
+                for (let tx = 24; tx < W; tx += 58) {
+                    ctx.beginPath(); ctx.moveTo(tx, 186); ctx.lineTo(tx + 18, 124); ctx.lineTo(tx + 36, 186); ctx.closePath(); ctx.fill();
+                }
             }
         }
 
@@ -25000,7 +25652,8 @@
                 ctx.fillStyle = '#f59e0b';
                 ctx.beginPath(); ctx.arc(aimX, 175, 13, 0, Math.PI * 2); ctx.fill();
                 ctx.fillStyle = '#fff'; ctx.font = '14px sans-serif';
-                ctx.fillText(cfg.scene === 'dolores' ? '🔔' : (cfg.scene === 'boston' ? '🍵' : (cfg.scene === 'capetown' ? '🥬' : (cfg.scene === 'batavia' ? '🌿' : (cfg.scene === 'cabocorso' ? '🏰' : (cfg.scene === 'omdurman' ? '⚙️' : (cfg.scene === 'peking' ? '🏯' : (cfg.scene === 'portarthur' ? '⚓' : '💣'))))))), aimX, 180);
+                const siegeIcons = { dolores: '🔔', boston: '🍵', capetown: '🥬', batavia: '🌿', cabocorso: '🏰', omdurman: '⚙️', peking: '🏯', portarthur: '⚓', lusitania: '🚢', compiegne: '🚂' };
+                ctx.fillText(siegeIcons[cfg.scene] || '💣', aimX, 180);
 
                 // Träff-progress
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
@@ -25042,7 +25695,8 @@
                 drawRevTimingMeter(ctx, W, H, revGameState.needle, cfg.stepBtns[phase - 1], 158);
             } else if (cfg.mode === 'journey_survival') {
                 const py = 34 + revGameState.playerY * 144;
-                const heroIcon = cfg.scene === 'varennes' ? '🔦' : (cfg.scene === 'moscow' ? '🥾' : (cfg.scene === 'lexington' ? '🐎' : (cfg.scene === 'andes' ? '⛰️' : (cfg.scene === 'columbus' || cfg.scene === 'calicut' || cfg.scene === 'plymouth' || cfg.scene === 'saigon' ? '⛵' : (cfg.scene === 'tokyo_perry' ? '🚢' : (cfg.scene === 'bagdad' ? '🚂' : (cfg.scene === 'quebec' ? '🛶' : (cfg.scene === 'goree' || cfg.scene === 'havanna' ? '🕯️' : '🚩'))))))));
+                const heroIcons = { varennes: '🔦', moscow: '🥾', liege: '🥾', lexington: '🐎', andes: '⛰️', caporetto: '⛰️', columbus: '⛵', calicut: '⛵', plymouth: '⛵', saigon: '⛵', gallipoli: '⛵', tokyo_perry: '🚢', bagdad: '🚂', quebec: '🛶', aqaba: '🐪', wallstreet: '📉', goree: '🕯️', havanna: '🕯️' };
+                const heroIcon = heroIcons[cfg.scene] || '🚩';
                 ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
                 ctx.beginPath(); ctx.arc(105, py, 24, 0, Math.PI * 2); ctx.fill();
                 ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
@@ -25112,7 +25766,8 @@
                     ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'left';
                     ctx.fillText(`Äkta principer: ${revGameState.score}/4  •  Fel: ${revGameState.misses}/3`, 22, 23);
                 } else {
-                    const icon = cfg.scene === 'notredame' ? '👑' : (cfg.scene === 'philadelphia' ? '🔔' : (cfg.scene === 'jamestown' ? '🍂' : (cfg.scene === 'stbart' ? '⚓' : (cfg.scene === 'alger' ? '⛵' : (cfg.scene === 'hongkong' ? '🏝️' : (cfg.scene === 'windhoek' ? '🏜️' : '🪶'))))));
+                    const scrollIcons = { notredame: '👑', philadelphia: '🔔', jamestown: '🍂', stbart: '⚓', alger: '⛵', hongkong: '🏝️', windhoek: '🏜️', anatolien: '🕯️', washington14: '🗽', rom_1922: '🪖' };
+                    const icon = scrollIcons[cfg.scene] || '🪶';
                     ctx.font = '40px sans-serif'; ctx.textAlign = 'center';
                     ctx.fillText(icon, W / 2, 82 + Math.sin(t * 3) * 5);
                     drawRevTimingMeter(ctx, W, H, revGameState.needle, cfg.phase2Btn, 134);
@@ -25587,7 +26242,7 @@
             renderModalBackgroundText(city);
             document.getElementById('toggle-bg-visibility').textContent = '🙈 Dölj (Utmaningsläge)';
 
-            // Visa minispel för epokerna Revolutionerna (126–151), Slaveri & kolonialism (178–200) samt Imperialism (201–225)
+            // Visa minispel för epokerna Revolutionerna (126–151), Slaveri & kolonialism (178–200), Imperialism (201–225) samt Första världskriget (226–255)
             const revBox = document.getElementById('rev-game-container');
             stopRevGameTimer();
             if (REV_GAMES[city.id] && revBox) {
