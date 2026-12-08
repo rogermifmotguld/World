@@ -2624,6 +2624,108 @@
             touch-action: manipulation;
         }
 
+        /* =====================================================================
+           INBÄDDADE MINISPEL FÖR EPOKEN REVOLUTIONERNA (FRÅGA 126–151)
+           ===================================================================== */
+        #rev-game-container {
+            display: none;
+            background: linear-gradient(160deg, rgba(42, 18, 24, 0.98), rgba(15, 23, 42, 0.99));
+            border: 1px solid rgba(239, 68, 68, 0.56);
+            border-left: 4px solid #ef4444;
+            border-radius: 14px;
+            padding: 14px 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+        }
+
+        .rev-canvas-wrap {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(248, 113, 113, 0.45);
+            background: #0b1120;
+            margin-bottom: 9px;
+            box-shadow: inset 0 0 24px rgba(239, 68, 68, 0.16);
+        }
+
+        #rev-canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 600 / 220;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .rev-controls-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rev-btn {
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid rgba(248, 113, 113, 0.5);
+            color: #f8fafc;
+            border-radius: 10px;
+            padding: 8px 13px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .rev-btn:hover:not(:disabled) {
+            border-color: #fbbf24;
+            background: rgba(51, 65, 85, 0.98);
+            transform: translateY(-1px);
+        }
+
+        .rev-btn:disabled {
+            opacity: 0.48;
+            cursor: default;
+        }
+
+        .rev-btn.primary {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            border-color: #fca5a5;
+            color: #fff;
+        }
+
+        .rev-btn.gold {
+            background: linear-gradient(135deg, #d97706, #b45309);
+            border-color: #fde68a;
+            color: #fff;
+        }
+
+        .rev-choice-pill {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            color: #f1f5f9;
+            border-radius: 10px;
+            padding: 7px 11px;
+            font-size: 0.77rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .rev-choice-pill:hover:not(:disabled) {
+            border-color: #fbbf24;
+            background: rgba(30, 41, 59, 0.98);
+        }
+
+        .rev-choice-pill.done {
+            background: rgba(22, 163, 74, 0.25);
+            border-color: #4ade80;
+            color: #bbf7d0;
+        }
+
         /* =============================================================== */
         /* OBLIGATORISK E-POSTINLOGGNING, 60-MIN TIMER & SAMMANFATTNING    */
         /* =============================================================== */
@@ -3356,6 +3458,9 @@
                 <div style="font-size:0.75rem;color:#fde68a;margin-bottom:7px;">Läs underlaget noggrant – texten ger den historiska kontext och de indirekta ledtrådar som behövs för att besvara uppgiften nedan.</div>
                 <p class="bg-story-text" id="modal-bg-text">Bakgrundstext laddas...</p>
             </div>
+
+            <!-- Inbäddat pedagogiskt minispel för epoken Revolutionerna (126–151) -->
+            <div id="rev-game-container" aria-label="Interaktivt minispel för Revolutionerna"></div>
 
             <!-- Inbäddat pedagogiskt minispel enbart för fråga 27 (Coalbrookdale 1709) -->
             <div id="game-27-container" aria-label="Interaktivt minispel för fråga 27"></div>
@@ -5886,7 +5991,8 @@
             g49Done: false,
             g50Done: false,
             g51Done: false,
-            g52Done: false
+            g52Done: false,
+            revGamesDone: {}
         };
 
         let state = { ...defaultState };
@@ -5931,7 +6037,8 @@
                             answers: mapIdObj(saved.answers),
                             revealedClues: mapIdList(saved.revealedClues),
                             ownedItems: Array.isArray(saved.ownedItems) ? saved.ownedItems : [...defaultState.ownedItems],
-                            equipped: { ...defaultState.equipped, ...(saved.equipped || {}) }
+                            equipped: { ...defaultState.equipped, ...(saved.equipped || {}) },
+                            revGamesDone: (saved.revGamesDone && typeof saved.revGamesDone === 'object') ? { ...saved.revGamesDone } : {}
                         };
                     }
                 }
@@ -22993,6 +23100,1446 @@
             }
         }
 
+        // =========================================================================
+        // MINISPEL FÖR EPOKEN REVOLUTIONERNA (FRÅGA 126–151)
+        // Varje fråga har en skräddarsydd interaktiv Canvas 2D-scen & mekanik
+        // =========================================================================
+        const REV_GAMES = {
+            126: {
+                mode: 'parliament_vote',
+                accent: '#ef4444',
+                badge: '🏛️ VERSAILLES 1789 • GENERALSTÄNDERNA',
+                scene: 'versailles',
+                compareOldTitle: '👑 Ståndssamhället (Före 1789)',
+                compareOld: ['Adel & präster befriade från skatter', 'Röstning per stånd: 2 mot 1 varje gång', 'Ekonomisk kris efter dyra krig & dålig skörd'],
+                compareNewTitle: '🗳️ Tredje ståndets genombrott',
+                compareNew: ['Ludvig XVI behöver nya skatter', 'Tredje ståndet (98 %) kräver röst per huvud', 'Bryter sig loss → Nationalförsamlingen'],
+                step1Prompt: '<strong>Steg 1/3 – Röstningen i Generalständerna:</strong><br>Testa först hur omröstningen fungerade per stånd och byt sedan röstregel så de 98 % i <strong>tredje ståndet</strong> får sin röst hörd!',
+                step1OldBtn: '⚖️ Rösta per stånd (Adel + Präster)',
+                step1OldMsg: '❌ Resultat 2–1 mot folket! Adeln (1) och prästerna (1) röstar alltid ner tredje ståndet (1), fastän tredje ståndet är 98 % av Frankrike.',
+                step1NewBtn: '🗳️ Kräv röstning per huvud → Nationalförsamlingen!',
+                step1NewMsg: '✅ Rätt! När Ludvig XVI vägrar rösta per huvud lämnar ombuden salen och utropar <strong>Nationalförsamlingen</strong>!',
+                step2Prompt: '<strong>Steg 2/3 – Samla reformkrav i Versailles:</strong><br>Styr ombudets fackla upp och ner i salen (mus, finger eller knapparna) och fånga 4 gröna reformkort, men undvik röda kungliga veton!',
+                goodItems: ['💰 Beskatta adel & präster', '📉 Lös ekonomisk kris', '👥 98 % Tredje ståndet', '🏛️ Nationalförsamling'],
+                badItems: ['👑 Fortsatt skattefrihet', '🚫 Ståndsröst 2–1', '🔒 Kungligt veto'],
+                step3Prompt: '<strong>Steg 3/3 – Lås in reformbeslutet:</strong><br>Klicka precis när visaren står i det <strong>gröna fältet</strong> för att befästa folkets nya församling!',
+                step3Btn: '📜 Utropa Nationalförsamlingen!',
+                doneSummary: 'Frankrike var i <strong>ekonomisk kris</strong> efter dyra krig. <strong>Ludvig XVI</strong> ville ta in nya <strong>skatter</strong> från adeln och prästerna, och <strong>tredje ståndet</strong> bröt sig loss för att bilda <strong>Nationalförsamlingen</strong>.',
+                keywordsHint: 'ludvig xvi, skatter, tredje ståndet, nationalförsamlingen, ekonomisk kris'
+            },
+            127: {
+                mode: 'parliament_vote',
+                accent: '#f59e0b',
+                badge: '🎾 BOLLHUSET 1789 • BOLLHUSEDEN',
+                scene: 'bollhuset',
+                compareOldTitle: '🔒 Låsta portar i Versailles',
+                compareOld: ['Kungens vakter låser mötessalen 20 juni 1789', 'Målet är att skicka hem ombuden', 'Kungen styr genom envälde utan grundlag'],
+                compareNewTitle: '✋ Eden i Bollhuset',
+                compareNew: ['Tredje ståndet samlas i bollspelshallen', 'Svär att aldrig skiljas åt', 'Krav på en bindande grundlag (konstitution)'],
+                step1Prompt: '<strong>Steg 1/3 – Portarna är låsta!</strong><br>Kungens vakter har spärrat den vanliga salen. Välj hur <strong>tredje ståndet</strong> ska svara den 20 juni 1789!',
+                step1OldBtn: '🚶 Acceptera stängningen & gå hem',
+                step1OldMsg: '❌ Om ombuden ger upp nu fortsätter kungens envälde utan några reformer.',
+                step1NewBtn: '🎾 Tåga till Bollhuset & håll mötet där!',
+                step1NewMsg: '✅ Ledamöterna marscherar in i den närliggande bollspelshallen!',
+                step2Prompt: '<strong>Steg 2/3 – Samla ledamöternas höjda händer:</strong><br>Styr i bollhallen och fånga 4 gröna löften för <strong>grundlag</strong> och enighet, och undvik vakter!',
+                goodItems: ['✋ Inte skiljas åt', '📜 Ny grundlag', '⚖️ Konstitution', '🤝 Tredje ståndet enat'],
+                badItems: ['🔒 Låsta portar', '👑 Oinskränkt envälde', '⚔️ Kungliga vakter'],
+                step3Prompt: '<strong>Steg 3/3 – Svär Bollhuseden:</strong><br>Klicka när visaren är i det <strong>gröna fältet</strong> för att svära eden om en ny <strong>konstitution</strong>!',
+                step3Btn: '✋ Svär Bollhuseden!',
+                doneSummary: 'Trots låsta dörrar samlades <strong>tredje ståndet</strong> i Bollhuset och svor att inte <strong>skiljas åt</strong> förrän Frankrike fått en <strong>grundlag (konstitution)</strong> som begränsade kungens makt.',
+                keywordsHint: 'grundlag, konstitution, skiljas åt, tredje ståndet'
+            },
+            128: {
+                mode: 'siege_aim',
+                accent: '#ef4444',
+                badge: '🏰 PARIS 14 JULI 1789 • BASTILJEN',
+                scene: 'bastille',
+                compareOldTitle: '⛓️ Kungligt envälde & oro',
+                compareOld: ['Kungliga regementen omringar Paris', 'Borgarna har gevär men saknar krut', 'Fästningen spärrar in fångar utan rättegång'],
+                compareNewTitle: '🔥 Stormningen 14 juli 1789',
+                compareNew: ['Folket intar fästningen Bastiljen', 'Säkrar vapen & krut för självförsvar', 'Raserar en hatad symbol för envälde'],
+                prompt: '<strong>Kanonen mot Bastiljen:</strong><br>Justera vinkeln eller tajma skottet när siktet sveper över porten och tornen! Träffa <strong>4 mål</strong> (fästningsmur, krutmagasin, vindbrygga & symbol) för att säkra <strong>krut</strong> och <strong>vapen</strong>!',
+                fireBtn: '🔥 Avfyra kanonen mot Bastiljen!',
+                targetLabels: ['🏰 Fästningsmuren', '💣 Krutförrådet', '⛓️ Vindbryggan', '👑 Symbol för envälde'],
+                hitMessages: [
+                    '💥 Murkrönet bräckt! Folket behöver <strong>vapen</strong> för att försvara sig mot kungens trupper.',
+                    '💣 Krutförrådet hittat! Nu har Parisborna <strong>krut</strong> till sina gevär!',
+                    '⛓️ Vindbryggan faller! Fångar som spärrats in utan dom befrias ur <strong>fästningen</strong>.',
+                    '🚩 Bastiljen har fallit! En hatad <strong>symbol</strong> för kungens <strong>envälde</strong> är raserad!'
+                ],
+                doneSummary: 'Den 14 juli 1789 stormades <strong>fästningen</strong> Bastiljen eftersom folket behövde <strong>krut</strong> och <strong>vapen</strong> – och ville krossa en hatad <strong>symbol</strong> för kungligt <strong>envälde</strong>.',
+                keywordsHint: 'vapen, krut, symbol, envälde, fästning'
+            },
+            129: {
+                mode: 'scroll_and_crown',
+                accent: '#3b82f6',
+                badge: '📜 TUILERIERNA AUG 1789 • RÄTTIGHETER',
+                scene: 'rights',
+                compareOldTitle: '⚖️ Gamla ståndsprivilegier',
+                compareOld: ['Födsel bestämde rättigheter & skatter', 'Censur mot fria tankar', 'Adelns feodala särförmåner'],
+                compareNewTitle: '🗽 Människans rättigheter 1789',
+                compareNew: ['Alla människor föds fria och lika', 'Yttrandefrihet & religionsfrihet', 'Rättssäkerhet & skydd för äganderätten'],
+                phase1Prompt: '<strong>Steg 1/2 – Stämpla de nya rättigheterna:</strong><br>Klicka/fånga <strong>4 äkta principer</strong> ur deklarationen från 1789 när de glider förbi fjäderpennan, och låt gamla privilegier passera!',
+                goodClauses: ['🕊️ Alla föds fria', '⚖️ Jämlikhet inför lag', '🗣️ Yttrandefrihet', '🏡 Skyddad äganderätt'],
+                badClauses: ['👑 Adelns skattefrihet', '🤐 Censur av åsikter', '⛓️ Livegenskap'],
+                phase2Prompt: '<strong>Steg 2/2 – Signera deklarationen:</strong><br>Klicka när bläcket och sigillet möts i det <strong>gröna fältet</strong> för att anta <em>Deklarationen om människans och medborgarens rättigheter</em>!',
+                phase2Btn: '🪶 Signera rättighetsförklaringen!',
+                doneSummary: 'Deklarationen slog fast att alla människor <strong>föds fria</strong> och lika med <strong>frihet</strong>, <strong>jämlikhet</strong>, <strong>yttrandefrihet</strong> och skyddad <strong>äganderätt</strong>.',
+                keywordsHint: 'frihet, jämlikhet, yttrandefrihet, äganderätt, föds fria'
+            },
+            130: {
+                mode: 'journey_survival',
+                accent: '#eab308',
+                badge: '🌙 VARENNES JUNI 1791 • FLYKTEN',
+                scene: 'varennes',
+                compareOldTitle: '🎭 Hemlig flykt nattetid',
+                compareOld: ['Ludvig XVI skriver under lagar utåt sett', 'Planerar i hemlighet flykt till utlandet', 'Vill hämta utländska & rojalistiska arméer'],
+                compareNewTitle: '🔦 Avslöjad vid gränsen',
+                compareNew: ['Kungafamiljen förklädd till borgare', 'Känns igen i Varennes före gränsen', 'Ses som förrädare → krav på republik'],
+                prompt: '<strong>Nattpatrullen mot Varennes:</strong><br>Styr vaktlyktan upp och ner längs nattvägen (mus, finger eller knapparna) för att fånga <strong>4 spår</strong> som avslöjar kungafamiljens flykt till <strong>utlandet</strong> – undvik villospår!',
+                goodItems: ['🧳 Förklädd vagn', '🪙 Kungen igenkänd!', '🚧 Stoppad i Varennes', '🏛️ Krav på republik'],
+                badItems: ['🌲 Tom skogsväg', '💨 Dimma över fält', '🐎 Vanlig postryttare'],
+                doneSummary: 'Kungaparet försökte <strong>fly</strong> förklädda till <strong>utlandet</strong> för att få militärt stöd, men <strong>avslöjades</strong> i Varennes och sågs som <strong>förrädare</strong> – vilket drev fram kravet på <strong>republik</strong>.',
+                keywordsHint: 'fly, utlandet, förrädare, avslöjades, republik'
+            },
+            131: {
+                mode: 'parliament_vote',
+                accent: '#dc2626',
+                badge: '⚖️ PARIS 1793–1794 • SKRÄCKVÄLDET',
+                scene: 'terror',
+                compareOldTitle: '⚠️ Nödläge i unga republiken',
+                compareOld: ['Invasion utifrån + rojalistiska uppror', 'Matbrist & oro på gatorna i Paris', 'Välfärdsutskottet får nödmakt'],
+                compareNewTitle: '🪓 Jakobiner & Skräckväldet',
+                compareNew: ['Maximilien Robespierre tar ledningen', 'Snabba domstolar mot misstänkta fiender', 'Tiotusentals avrättas i giljotinen'],
+                step1Prompt: '<strong>Steg 1/3 – Vem tog makten i Välfärdsutskottet 1793?</strong><br>Välj den historiska politiska gruppering och ledare som införde <strong>Skräckväldet</strong>.',
+                step1OldBtn: '🕊️ Fredliga rojalister utan nödlagar',
+                step1OldMsg: '❌ Rojalisterna försökte störta republiken, inte styra Välfärdsutskottet.',
+                step1NewBtn: '🔥 Jakobinerna under Maximilien Robespierre',
+                step1NewMsg: '✅ Rätt! <strong>Jakobinerna</strong> och <strong>Robespierre</strong> tog ledningen och införde hårda undantagslagar.',
+                step2Prompt: '<strong>Steg 2/3 – Historisk arkivgranskning:</strong><br>Styr arkivpekaren på tidslinjen 1793–1794 och samla 4 sanna fakta om <strong>Skräckväldet</strong> – undvik myter!',
+                goodItems: ['⚖️ Snabba domstolar', '🪓 Fallbilan giljotinen', '🚨 Misstänkta fiender', '🗣️ Robespierres styre'],
+                badItems: ['👑 Återinförd kung', '🕊️ Inga avrättningar', '📜 Allmän amnesti'],
+                step3Prompt: '<strong>Steg 3/3 – Avsluta epokanalysen:</strong><br>Klicka när visaren når det <strong>gröna fältet</strong> (Thermidor 1794) då skräckväldet föll!',
+                step3Btn: '📅 Dokumentera 1793–1794!',
+                doneSummary: 'Under <strong>Skräckväldet</strong> ledde <strong>Robespierre</strong> och <strong>jakobinerna</strong> Välfärdsutskottet och avrättade tiotusentals verkliga eller misstänkta <strong>fiender</strong> med hjälp av <strong>giljotinen</strong>.',
+                keywordsHint: 'robespierre, jakobiner, giljotin, fiender, skräckväldet'
+            },
+            132: {
+                mode: 'siege_aim',
+                accent: '#10b981',
+                badge: '💨 VALMY SEP 1792 • VÄDERKVARNARNA',
+                scene: 'valmy',
+                compareOldTitle: '⚔️ Invasion mot Frankrike',
+                compareOld: ['Preussen & Österrike tågar in 1792', 'Vältränade yrkesarméer vill återinsätta kungen', 'Revolutionen hotas av undergång'],
+                compareNewTitle: '🇫🇷 Medborgararmén vid Valmy',
+                compareNew: ['Frivilliga medborgare håller höjden', 'Överlägset artilleri tvingar fienden bakåt', 'Dagen efter utropas Frankrike till republik'],
+                prompt: '<strong>Artilleriet vid väderkvarnarna i Valmy:</strong><br>Sikta och avfyra när siktet passerar de anfallande styrkorna från <strong>Preussen</strong> och <strong>Österrike</strong>! <strong>4 träffar</strong> räddar revolutionen och öppnar för <strong>republik</strong>!',
+                fireBtn: '💥 Avfyra medborgarartilleriet!',
+                targetLabels: ['🦅 Preussens förtrupp', '🛡️ Österrikes kolonn', '⚔️ Invasionsbatteri', '🚩 Sista framryckningen'],
+                hitMessages: [
+                    '💥 Fullträff! <strong>Preussens</strong> yrkessoldater chockas av att medborgararmén står fast!',
+                    '💥 Direktträff! <strong>Österrikes</strong> framryckning hejdas i leran framför väderkvarnarna!',
+                    '🔥 Stridsmoralen stiger! Artilleriet <strong>räddade revolutionen</strong> från att krossas.',
+                    '🇫🇷 Fienden drar sig tillbaka! Dagen efter avskaffas monarkin och Frankrike blir en <strong>republik</strong>!'
+                ],
+                doneSummary: 'Vid Valmy 1792 stoppade den franska medborgararmén trupperna från <strong>Preussen</strong> och <strong>Österrike</strong>, <strong>räddade</strong> <strong>revolutionen</strong> och ledde till att Frankrike utropades till <strong>republik</strong>.',
+                keywordsHint: 'republik, preussen, österrike, räddade, revolutionen'
+            },
+            133: {
+                mode: 'siege_aim',
+                accent: '#f97316',
+                badge: '💣 TOULON 1793 • NAPOLEONS GENOMBROTT',
+                scene: 'toulon',
+                compareOldTitle: '⚓ Låst belägring vid Toulon',
+                compareOld: ['Rojalister släpper in brittiska flottan', 'Franska trupper kommer ingen vart', 'Hamnen skyddas av starka krigsskepp'],
+                compareNewTitle: '🎯 24-årig artilleriofficer',
+                compareNew: ['Napoleon placerar tunga kanoner på en höjd', 'Beskjuter inloppet & driver ut flottan', 'Befordras direkt till brigadgeneral'],
+                prompt: '<strong>Napoleons höjdbatteri över Toulons hamn:</strong><br>Justera kanonsiktet från höjden och sänk förtöjningarna för den <strong>brittiska flottan</strong> med <strong>4 välriktade kanonskott</strong>!',
+                fireBtn: '🎯 Avfyra tunga kanoner från höjden!',
+                targetLabels: ['⛵ Brittisk fregatt', '⚓ Hamninloppets vaktskepp', '🚢 Flaggskepp i viken', '🏳️ Sista eskaderskeppet'],
+                hitMessages: [
+                    '💥 Träff från höjden! Höjdplaceringen ger Napoleons <strong>artilleri</strong> perfekt räckvidd!',
+                    '💣 Inloppet behärskas! Den <strong>brittiska flottan</strong> kan inte längre försörja staden.',
+                    '🔥 Tunga <strong>kanoner</strong> tvingar fiendens skepp att kapa ankartrossarna och fly!',
+                    '⭐ Hamnen intagen! Vid bara 24 års ålder utnämns Napoleon direkt till brigad<strong>general</strong>!'
+                ],
+                doneSummary: 'Genom att placera tungt <strong>artilleri</strong> och <strong>kanoner</strong> på en höjd över hamnen drev Napoleon ut den <strong>brittiska flottan</strong> ur Toulon och blev brigad<strong>general</strong> vid 24 års ålder.',
+                keywordsHint: 'artilleri, brittiska, flotta, general, kanoner'
+            },
+            134: {
+                mode: 'scroll_and_crown',
+                accent: '#fbbf24',
+                badge: '👑 NOTRE-DAME 1804 • KEJSARKRÖNINGEN',
+                scene: 'notredame',
+                compareOldTitle: '⛪ Traditionell kröning',
+                compareOld: ['Påven reste från Rom för att kröna', 'Tidigare kungar fick makt av kyrka & arv', 'Splittrade lokala lagar i Frankrike'],
+                compareNewTitle: '👑 Code Napoléon & Egen kraft',
+                compareNew: ['Lagboken Code Napoléon införs', 'Napoleon lyfter själv kronan ur påvens händer', 'Makten vilar på egen kraft, ej kyrkan'],
+                phase1Prompt: '<strong>Steg 1/2 – Bygg Code Napoléon & kejsardömet:</strong><br>Fånga <strong>4 äkta reformer & fakta</strong> från Napoleons maktövertagande och låt gamla privilegier passera!',
+                goodClauses: ['📘 Code Napoléon', '⚖️ Likhet inför lag', '👑 Kejsare 1804', '💪 Makt av egen kraft'],
+                badClauses: ['⛪ Påven styr staten', '🏰 Feodala adelslagar', '📜 Arvskungadöme'],
+                phase2Prompt: '<strong>Steg 2/2 – Kröningen i Notre-Dame:</strong><br>Klicka precis i det <strong>gröna ögonblicket</strong> innan <strong>påven</strong> hinner sätta kronan på huvudet – Napoleon kröner sig själv!',
+                phase2Btn: '👑 Ta kronan själv & krön dig till kejsare!',
+                doneSummary: 'Napoleon införde lagboken <strong>Code Napoléon</strong> och tog kronan från <strong>påven</strong> för att kröna sig till <strong>kejsare</strong> av sin <strong>egen kraft</strong> och <strong>makt</strong>.',
+                keywordsHint: 'kejsare, påven, egen kraft, makt, code napoléon'
+            },
+            135: {
+                mode: 'tactical_battle',
+                accent: '#0ea5e9',
+                badge: '⚓ KAP TRAFALGAR 1805 • SJÖSLAGET',
+                scene: 'trafalgar',
+                compareOldTitle: '🇫🇷🇪🇸 Napoleons invasionsplan',
+                compareOld: ['Planerad landstigning i England', 'Fransk-spansk flotta bildar lång linje', 'Måste bryta brittisk sjökontroll'],
+                compareNewTitle: '🇬🇧 Amiral Horatio Nelson',
+                compareNew: ['Delar brittiska skepp i två kolonner', 'Skär rakt igenom fiendens linje', 'Säkrar Storbritanniens herravälde på haven'],
+                stepPrompts: [
+                    '<strong>Fas 1/3 – Forma två anfallskolonner:</strong><br>Dela Nelsons brittiska linjeskepp i två täta kolonner och träffa det gröna manöverfönstret!',
+                    '<strong>Fas 2/3 – Bryt rakt igenom fiendens linje!</strong><br>Skär vinkelrätt genom den fransk-spanska flottan i rätt vindögonblick!',
+                    '<strong>Fas 3/3 – Säkra världshaven:</strong><br>Stoppa de sista fientliga skeppen och grusa Napoleons invasionsplaner mot Storbritannien!'
+                ],
+                stepBtns: ['⛵ Forma två kolonner!', '💥 Skär igenom linjen!', '🇬🇧 Säkra herraväldet på haven!'],
+                stepMsgs: [
+                    '⛵ Två brittiska kolonner styr rakt mot den fransk-spanska linjen!',
+                    '💥 Genombrottet lyckas! <strong>Nelson</strong> klyver den fientliga flottan i delar!',
+                    '🏆 Seger för <strong>Storbritannien</strong>! Napoleons <strong>invasion</strong> stoppas och britterna vinner totalt <strong>herravälde</strong> över <strong>haven</strong>!'
+                ],
+                doneSummary: 'Amiral Horatio <strong>Nelson</strong> ledde <strong>Storbritannien</strong> till seger vid Trafalgar, vilket stoppade Napoleons <strong>invasion</strong> och gav britterna obestritt <strong>herravälde</strong> på <strong>haven</strong>.',
+                keywordsHint: 'nelson, storbritannien, herravälde, haven, invasion'
+            },
+            136: {
+                mode: 'tactical_battle',
+                accent: '#f59e0b',
+                badge: '☀️ AUSTERLITZ DEC 1805 • TREKEJSARSLAGET',
+                scene: 'austerlitz',
+                compareOldTitle: '🇷🇺🇦🇹 Tredje koalitionens övertag',
+                compareOld: ['Tsar Alexander I & kejsar Frans II', 'Numerärt överlägsen armé på höjderna', 'Tror att Napoleons högerflank är svag'],
+                compareNewTitle: '🎯 Fällan vid Pratzenhöjderna',
+                compareNew: ['Napoleon låtsas svag på högerflanken', 'Fienden lämnar Pratzenhöjderna i mitten', 'Klyver fiendelinjen i en taktisk fälla'],
+                stepPrompts: [
+                    '<strong>Fas 1/3 – Krigslisten:</strong><br>Låt högra flanken se svag ut för att locka ner <strong>Ryssland</strong> och <strong>Österrike</strong> från höjderna!',
+                    '<strong>Fas 2/3 – Slå igen fällan i mitten!</strong><br>Fienden har övergett Pratzenhöjderna – klicka i rätt ögonblick för att storma höjden!',
+                    '<strong>Fas 3/3 – Klyv fiendens armé:</strong><br>Fullborda omringningen och krossa den tredje koalitionen!'
+                ],
+                stepBtns: ['🎭 Spela svag på högerflanken!', '⛰️ Storma Pratzenhöjderna!', '⚔️ Slå igen fällan!'],
+                stepMsgs: [
+                    '🎭 Ryska och österrikiska styrkor tar betet och marscherar ner från höjderna!',
+                    '⛰️ Napoleons styrkor intar mitten! Den berömda <strong>taktik</strong>-fällan slår igen!',
+                    '🏆 Seger i <strong>Trekejsarslaget</strong>! <strong>Ryssland</strong> och <strong>Österrike</strong> besegras genom Napoleons briljanta <strong>fälla</strong>!'
+                ],
+                doneSummary: 'I <strong>Trekejsarslaget</strong> vid Austerlitz besegrade Napoleon <strong>Ryssland</strong> och <strong>Österrike</strong> genom skicklig <strong>taktik</strong> som lurade fienden i en <strong>fälla</strong>.',
+                keywordsHint: 'ryssland, österrike, trekejsarslaget, taktik, fälla'
+            },
+            137: {
+                mode: 'journey_survival',
+                accent: '#38bdf8',
+                badge: '❄️ MOSKVA 1812 • VINTERRETRÄTTEN',
+                scene: 'moscow',
+                compareOldTitle: '🔥 Den brända jordens taktik',
+                compareOld: ['Grande Armée (600 000 man) invaderar', 'Ryssarna bränner byar, spannmål & foder', 'Till och med Moskva sätts i brand'],
+                compareNewTitle: '❄️ Katastrofal vinterreträtt',
+                compareNew: ['Utan mat eller vinterkvarter i kylan', 'Svält, frost och ryska angrepp', 'Merparten av armén går under i reträtten'],
+                prompt: '<strong>Reträtten från det brinnande Moskva:</strong><br>Styr arméns sista vagnar upp och ner (mus, finger eller knapparna) för att hitta <strong>4 nödförråd</strong> undan den ryska <strong>vintern</strong>, medan eldarna från <strong>brända jordens taktik</strong> rasar!',
+                goodItems: ['🍞 Kvarlämnat bröd', '🧥 Vinterkappor', '🔥 Värmande lägereld', '🌉 Över floden Berezina'],
+                badItems: ['🔥 Bränd by (ingen mat)', '❄️ -30°C Snöstorm', '💨 Isande frostvind'],
+                doneSummary: 'Ryssarna tillämpade <strong>brända jordens taktik</strong> och brände Moskva. Under den långa <strong>reträtten</strong> utplånades Napoleons armé av <strong>vinter</strong>, <strong>kyla</strong> och <strong>svält</strong>.',
+                keywordsHint: 'brända jordens taktik, vinter, kyla, svält, reträtt'
+            },
+            138: {
+                mode: 'tactical_battle',
+                accent: '#8b5cf6',
+                badge: '🗺️ LEIPZIG OKT 1813 • FOLKSLAGET',
+                scene: 'leipzig',
+                compareOldTitle: '🇫🇷 Napoleons sista fäste i Tyskland',
+                compareOld: ['Efter Ryssland drar sig Frankrike västerut', 'Napoleon samlar nya arméer i Tyskland', 'Håller ställningar runt Leipzig'],
+                compareNewTitle: '🤝 Fyrmaktskoalitionen sluter ringen',
+                compareNew: ['Ryssland, Preussen, Österrike & Sverige (Karl Johan)', 'Omringar fransmännen i Folkslaget', 'Abdikerar → förvisas till ön Elba'],
+                stepPrompts: [
+                    '<strong>Fas 1/3 – Samla koalitionen:</strong><br>För fram trupperna från Ryssland, Preussen, Österrike och Sverige (Karl Johan) mot Leipzig i <strong>Tyskland</strong>!',
+                    '<strong>Fas 2/3 – Slut ringen i Folkslaget:</strong><br>Tajma det gemensamma anfallet när alla fyra arméer omringar Napoleon!',
+                    '<strong>Fas 3/3 – Förvisningen till Elba:</strong><br>Tvinga fram abdikationen och skeppa Napoleon till medelhavsön <strong>Elba</strong>!'
+                ],
+                stepBtns: ['🤝 Samordna koalitionen!', '⭕ Slut ringen runt Leipzig!', '⛵ Förvisa till Elba!'],
+                stepMsgs: [
+                    '🤝 Den stora <strong>koalitionen</strong> rycker fram mot Leipzig från alla väderstreck!',
+                    '💥 Ringen sluts i <strong>Tyskland</strong>! Napoleons armé lider ett förödande <strong>nederlag</strong>!',
+                    '⛵ Napoleon tvingas abdikera och blir <strong>förvisad</strong> till medelhavsön <strong>Elba</strong>!'
+                ],
+                doneSummary: 'En stor <strong>koalition</strong> (bl.a. Sverige) tillfogade Napoleon ett avgörande <strong>nederlag</strong> i <strong>Tyskland</strong>, varefter han blev <strong>förvisad</strong> till ön <strong>Elba</strong>.',
+                keywordsHint: 'koalition, nederlag, elba, förvisad, tyskland'
+            },
+            139: {
+                mode: 'tactical_battle',
+                accent: '#ef4444',
+                badge: '🛡️ WATERLOO 18 JUNI 1815 • SLUTKAMPEN',
+                scene: 'waterloo',
+                compareOldTitle: '⚡ De hundra dagarna 1815',
+                compareOld: ['Napoleon rymmer från Elba våren 1815', 'Återtog makten i "hundra dagarna"', 'Anfaller de allierade i Belgien'],
+                compareNewTitle: '🇬🇧🇩🇪 Wellington & Blücher',
+                compareNew: ['Wellington håller linjen hela dagen', 'Blüchers preussare anländer i flanken', 'Slutgiltigt nederlag → Sankta Helena'],
+                stepPrompts: [
+                    '<strong>Fas 1/3 – Håll höjdryggen!</strong><br>Stå emot Napoleons kavallerianfall med <strong>Wellingtons</strong> infanterifyrkanter under de <strong>hundra dagarna</strong>!',
+                    '<strong>Fas 2/3 – Blücher i flanken!</strong><br>Håll ut tills preussaren <strong>Blücher</strong> bryter fram på högerflanken i rätt sekund!',
+                    '<strong>Fas 3/3 – Mot Sankta Helena:</strong><br>Säkra det slutgiltiga nederlaget och förpassa Napoleon till atlantön!'
+                ],
+                stepBtns: ['🛡️ Håll fyrkanterna (Wellington)!', '🎺 Anfall i flanken (Blücher)!', '🏝️ Skeppa till Sankta Helena!'],
+                stepMsgs: [
+                    '🛡️ <strong>Wellington</strong> håller stånd hela dagen mot våldsamma franska anfall!',
+                    '🎺 <strong>Blücher</strong> anländer i flanken – den franska linjen kollapsar!',
+                    '🏝️ Efter de <strong>hundra dagarna</strong> är Napoleon besegrad <strong>slutgiltigt</strong> och förs till <strong>Sankta Helena</strong>!'
+                ],
+                doneSummary: 'Efter de <strong>hundra dagarna</strong> besegrades Napoleon <strong>slutgiltigt</strong> vid Waterloo av <strong>Wellington</strong> och <strong>Blücher</strong>, och förvisades till <strong>Sankta Helena</strong>.',
+                keywordsHint: 'wellington, blücher, sankta helena, hundra dagarna, slutgiltigt'
+            },
+            140: {
+                mode: 'balance_constitution',
+                accent: '#a855f7',
+                badge: '⚖️ WIEN 1814–1815 • WIENKONGRESSEN',
+                scene: 'vienna',
+                compareOldTitle: '🔥 25 år av krig & revolution',
+                compareOld: ['Kartan i Europa helt omritad av Napoleon', 'Gamla kungahus hade störtats', 'Stormakterna fruktar nya uppror'],
+                compareNewTitle: '🤝 Metternich & Maktbalans',
+                compareNew: ['Återställer de gamla kungahusen', 'Skapar buffertstater runt Frankrike', 'Skapar maktbalans & långvarig fred i Europa'],
+                prompt: '<strong>Wienkongressens vågskål:</strong><br>Placera alla <strong>4 diplomatiska beslut</strong> på kongressens vågskål för att stabilisera <strong>maktbalans</strong> och <strong>fred</strong> i <strong>Europa</strong> – klicka sedan på fredssigillet!',
+                items: [
+                    { id: 'kings', label: '👑 Återställ gamla kungahus', side: 'left', msg: '👑 Legitimitetsprincipen: gamla <strong>kungahus</strong> återfår sina troner.' },
+                    { id: 'buffer', label: '🛡️ Buffertstater runt Frankrike', side: 'right', msg: '🛡️ Starka grannar runt Frankrike hindrar ny expansion.' },
+                    { id: 'balance', label: '⚖️ Jämn stormaktsbalans', side: 'left', msg: '⚖️ Ingen enskild stat får dominera hela <strong>Europa</strong>.' },
+                    { id: 'peace', label: '🕊️ Samarbete mot revolutioner', side: 'right', msg: '🕊️ Stormakterna samarbetar för <strong>fred</strong> och mot nya revolutioner.' }
+                ],
+                sealBtn: '📜 Underteckna Wienkongressens slutakt!',
+                doneSummary: 'Wienkongressen ville <strong>återställa</strong> gamla <strong>kungahus</strong>, skapa <strong>maktbalans</strong> mellan stormakterna och bevara <strong>fred</strong> i <strong>Europa</strong>.',
+                keywordsHint: 'maktbalans, återställa, kungahus, fred, europa'
+            },
+            141: {
+                mode: 'siege_aim',
+                accent: '#14b8a6',
+                badge: '🍵 BOSTON 1773 • BOSTON TEA PARTY',
+                scene: 'boston',
+                compareOldTitle: '🇬🇧 Brittiska skatter & monopol',
+                compareOld: ['Skulder efter sjuårskriget → nya skatter', 'Ostindiska kompaniet får te-monopol', 'Kolonisterna saknar representation i London'],
+                compareNewTitle: '🌊 Bojkott i Bostons hamn',
+                compareNew: ['Förklädda kolonister smyger ombord', 'Kastar hundratals tekistor i vattnet', 'No taxation without representation!'],
+                prompt: '<strong>Däcket på tefartyget i Boston:</strong><br>Tajma kastet när måltavlan i hamnvattnet passerar förbi så att <strong>4 tekistor</strong> hamnar i vattnet i protest mot brittiskt <strong>monopol</strong> och <strong>skatter</strong> utan <strong>representation</strong>!',
+                fireBtn: '🍵 Kasta tekista i Bostons hamn!',
+                targetLabels: ['📦 Kista #1 (Monopol-te)', '📦 Kista #2 (Skatte-te)', '📦 Kista #3 (Bojkott-te)', '📦 Kista #4 (Hamnprotest)'],
+                hitMessages: [
+                    '💦 Plask! Kolonisterna protesterar mot brittiska <strong>skatter</strong> från London!',
+                    '💦 Plask! Ingen <strong>representation</strong> i parlamentet – ingen rätt att beskatta oss!',
+                    '💦 Plask! Brittiska Ostindiska kompaniets <strong>monopol</strong> på <strong>te</strong> kastas överbord!',
+                    '✊ <strong>Bojkott</strong>en är ett faktum! Boston Tea Party blir gnistan inför revolutionen!'
+                ],
+                doneSummary: 'Kolonisterna genomförde en <strong>bojkott</strong> mot brittiska <strong>skatter</strong> och kompaniets <strong>monopol</strong> på <strong>te</strong> eftersom de saknade egen <strong>representation</strong> i parlamentet.',
+                keywordsHint: 'skatter, representation, te, monopol, bojkott'
+            },
+            142: {
+                mode: 'journey_survival',
+                accent: '#f59e0b',
+                badge: '🐎 LEXINGTON APRIL 1775 • FÖRSTA SKOTTEN',
+                scene: 'lexington',
+                compareOldTitle: '🇬🇧 Brittisk marsch mot Concord',
+                compareOld: ['Spänningar i Massachusetts stiger', 'Brittiska trupper ska beslagta vapenförråd', 'Kolonisterna har tränat lokal milis'],
+                compareNewTitle: '💥 Skotten i Lexington 1775',
+                compareNew: ['Varningen når milismännen i natten', 'Skärmytsling vid Lexington Green', 'Utlöser amerikanska frihetskriget'],
+                prompt: '<strong>Nattlig ritt till Lexington & Concord:</strong><br>Styr ryttaren längs vägen (mus, finger eller knapparna), tänd <strong>4 varningslyktor</strong> och varna den lokala <strong>milis</strong>en innan de <strong>brittiska</strong> trupperna når fram!',
+                goodItems: ['🏮 Varningslykta!', '🥁 Samla lokal milis', '🔫 Skydda förråden', '📍 Nå Lexington!'],
+                badItems: ['💂 Brittisk patrull', '🚧 Vägspärr', '🌑 Mörk återvändsgränd'],
+                doneSummary: 'När <strong>brittiska</strong> trupper drabbade samman med amerikansk <strong>milis</strong> i Lexington 1775 bröt det <strong>amerikanska</strong> <strong>frihetskriget</strong> (<strong>självständighetskriget</strong>) ut.',
+                keywordsHint: 'frihetskriget, amerikanska, självständighetskriget, milis, brittiska'
+            },
+            143: {
+                mode: 'scroll_and_crown',
+                accent: '#3b82f6',
+                badge: '🔔 PHILADELPHIA 4 JULI 1776 • FRIHETSDEKLARATIONEN',
+                scene: 'philadelphia',
+                compareOldTitle: '👑 Under brittiska kronan',
+                compareOld: ['Tretton kolonier styrda från London', 'Kunglig kontroll utan självbestämmande', 'John Lockes idéer sprids bland tänkare'],
+                compareNewTitle: '📜 Självständighetsförklaringen',
+                compareNew: ['Skriven främst av Thomas Jefferson', 'Alla har rätt till liv, frihet & lycka', 'Ny självständig stat utropas 4 juli 1776'],
+                phase1Prompt: '<strong>Steg 1/2 – Formulera förklaringen med Thomas Jefferson:</strong><br>Fånga <strong>4 bärande idéer</strong> ur <em>Självständighetsförklaringen</em> och avvisa kungligt beroende!',
+                goodClauses: ['🪶 Thomas Jefferson', '❤️ Rätt till liv', '🗽 Rätt till frihet', '✨ Strävan efter lycka'],
+                badClauses: ['👑 Evig lydnad till kung', '⛓️ Kolonialt beroende', '🚫 Ingen självständighet'],
+                phase2Prompt: '<strong>Steg 2/2 – Ring i Frihetsklockan (Liberty Bell):</strong><br>Klicka precis i det <strong>gröna fältet</strong> den 4 juli 1776 för att utropa USA:s <strong>självständighet</strong>!',
+                phase2Btn: '🔔 Ring ut självständigheten 4 juli 1776!',
+                doneSummary: '<strong>Thomas Jefferson</strong> skrev huvudtexten som slog fast alla människors rätt till <strong>liv</strong>, <strong>frihet</strong> och strävan efter <strong>lycka</strong> – grunden för USA:s <strong>självständighet</strong>.',
+                keywordsHint: 'thomas jefferson, liv, frihet, lycka, självständighet'
+            },
+            144: {
+                mode: 'tactical_battle',
+                accent: '#10b981',
+                badge: '🌲 SARATOGA 1777 • KRIGETS VÄNDPUNKT',
+                scene: 'saratoga',
+                compareOldTitle: '😰 Svår inledning av kriget',
+                compareOld: ['Amerikanska trupper svagare i öppna slag', 'Behöver utländskt stöd för att orka vidare', 'Brittisk armé marscherar genom skogarna'],
+                compareNewTitle: '🇫🇷 Vändpunkten & Fransk allians',
+                compareNew: ['Britterna inringas & kapitulerar i skogen', 'Frankrike övertygas om att USA kan vinna', 'Militär allians med pengar, soldater & flotta'],
+                stepPrompts: [
+                    '<strong>Fas 1/3 – Spärra skogspassen vid Saratoga:</strong><br>Placera amerikanska förband i skogsgläntan i rätt ögonblick för att stänga flyktvägen!',
+                    '<strong>Fas 2/3 – Tvinga britterna till kapitulation:</strong><br>Vinn den avgörande segern vid Saratoga!',
+                    '<strong>Fas 3/3 – Segla budskapet till Paris!</strong><br>Skicka sändebudet över Atlanten och slut <strong>allians</strong> med <strong>Frankrike</strong>!'
+                ],
+                stepBtns: ['🌲 Spärra skogen!', '🏆 Vinn slaget vid Saratoga!', '🇫🇷 Slut allians med Frankrike!'],
+                stepMsgs: [
+                    '🌲 Den brittiska armén är instängd i skogarna vid Saratoga!',
+                    '🎉 Stor amerikansk <strong>seger</strong>! Detta blir krigets stora <strong>vändpunkt</strong>!',
+                    '🤝 <strong>Frankrike</strong> går in i kriget i en <strong>allians</strong> med <strong>stöd</strong> av pengar, trupper och krigsfartyg!'
+                ],
+                doneSummary: 'Den amerikanska <strong>segern</strong> vid Saratoga blev krigets <strong>vändpunkt</strong> eftersom den övertygade <strong>Frankrike</strong> att gå in i en <strong>allians</strong> med militärt <strong>stöd</strong>.',
+                keywordsHint: 'vändpunkt, frankrike, allians, stöd, seger'
+            },
+            145: {
+                mode: 'tactical_battle',
+                accent: '#ef4444',
+                badge: '⚔️ YORKTOWN 1781 • KNIPTÅNGSMANÖVERN',
+                scene: 'yorktown',
+                compareOldTitle: '🇬🇧 Cornwallis på halvön',
+                compareOld: ['Brittiske generalen Cornwallis i Virginia', 'Hoppas på undsättning via havet', 'Kriget har pågått i sex år'],
+                compareNewTitle: '🇺🇸🇫🇷 Kniptång till lands & sjöss',
+                compareNew: ['George Washington belägrar på land', 'Franska flottan blockerar Chesapeakebukten', 'Cornwallis kapitulerar → vägen till fred'],
+                stepPrompts: [
+                    '<strong>Fas 1/3 – Franska flottan till sjöss:</strong><br>Styr <strong>franska flottan</strong> in i Chesapeakebukten för att stänga havsvägen!',
+                    '<strong>Fas 2/3 – Washingtons skyttegravar på land:</strong><br>Låt <strong>George Washington</strong> sluta kniptången runt Yorktown på halvön!',
+                    '<strong>Fas 3/3 – Slutgiltigt avgörande:</strong><br>Utan undsättning måste <strong>Cornwallis</strong> ge upp!'
+                ],
+                stepBtns: ['⛵ Blockera bukten (Franska flottan)!', '⚔️ Slut ringen (Washington)!', '🏳️ Ta emot kapitulationen!'],
+                stepMsgs: [
+                    '⛵ Den <strong>franska flottan</strong> blockerar bukten – inga brittiska skepp slipper in!',
+                    '⚔️ <strong>George Washington</strong> stänger in fienden på land i en perfekt kniptång!',
+                    '🕊️ General <strong>Cornwallis</strong> <strong>kapitulerade</strong> – striderna upphör och leder till <strong>fred</strong>!'
+                ],
+                doneSummary: '<strong>George Washington</strong> på land och den <strong>franska flottan</strong> till sjöss inringade general <strong>Cornwallis</strong>, som <strong>kapitulerade</strong> – vilket banade väg för <strong>fred</strong>.',
+                keywordsHint: 'george washington, cornwallis, kapitulerade, franska flottan, fred'
+            },
+            146: {
+                mode: 'journey_survival',
+                accent: '#22c55e',
+                badge: '✊ PORT-AU-PRINCE 1791–1804 • HAITIS FRIHET',
+                scene: 'haiti',
+                compareOldTitle: '⛓️ Sockerkolonin Saint-Domingue',
+                compareOld: ['Hundratusentals förslavade afrikaner', 'Fruktansvärda villkor på plantagerna', 'Franskt kolonialstyre & europeiska trupper'],
+                compareNewTitle: '🇭🇹 Världens första fria svarta republik',
+                compareNew: ['Slavuppror inspirerat av frihetsidéer 1791', 'Toussaint Louverture leder kampen', 'Självständiga Haiti utropas 1804'],
+                prompt: '<strong>Befrielsekampen på Saint-Domingue:</strong><br>Styr <strong>Toussaint Louvertures</strong> styrkor genom bergspassen (mus, finger eller knapparna), samla <strong>4 frihetsband</strong> för <strong>slavupproret</strong> och bryt <strong>Frankrikes</strong> grepp mot självständighet!',
+                goodItems: ['✊ Toussaint Louverture', '🔥 Slavuppror 1791', '🛡️ Besegra kolonialarmén', '🇭🇹 Första svarta republiken'],
+                badItems: ['⛓️ Plantagekedjor', '🚢 Europeisk blockad', '⚔️ Kolonialpatrull'],
+                doneSummary: 'Under ledning av <strong>Toussaint Louverture</strong> besegrade det stora <strong>slavupproret</strong> arméer från <strong>Frankrike</strong>, och år 1804 blev Haiti <strong>självständigt</strong> som världens <strong>första svarta republik</strong>.',
+                keywordsHint: 'toussaint louverture, slavuppror, första svarta republiken, självständigt, frankrike'
+            },
+            147: {
+                mode: 'journey_survival',
+                accent: '#eab308',
+                badge: '🏔️ CARACAS 1810–1825 • SIMÓN BOLÍVAR',
+                scene: 'bolivar',
+                compareOldTitle: '🇪🇸 Spanskt kolonialmonopol',
+                compareOld: ['Spanien styrde all handel i Sydamerika', 'Höga ämbeten endast för infödda spanjorer', 'Växande vrede i Caracas'],
+                compareNewTitle: '⭐ Befriaren (El Libertador)',
+                compareNew: ['Simón Bolívar leder djärva fälttåg', 'Driver ut de spanska arméerna', 'Befriar 5 länder & Gran Colombia'],
+                prompt: '<strong>Simón Bolívars fälttåg från Caracas:</strong><br>Styr "<strong>Befriaren</strong>" över berg och slätter (mus, finger eller knapparna) för att befria <strong>4 regioner</strong> från <strong>Spanien</strong> och grunda <strong>Gran Colombia</strong>!',
+                goodItems: ['🇻🇪 Befria Venezuela', '🇨🇴 Befria Colombia', '🇪🇨 Befria Ecuador', '⭐ Gran Colombia & Peru/Bolivia'],
+                badItems: ['🇪🇸 Spansk kolonialtrupp', '🚧 Stängt bergspass', '⚓ Spansk tullblockad'],
+                doneSummary: 'Frihetskämpen <strong>Simón Bolívar</strong> – kallad <strong>Befriaren</strong> – drev ut <strong>Spanien</strong> och gav <strong>självständighet</strong> åt stora delar av Sydamerika samt statsförbundet <strong>Gran Colombia</strong>.',
+                keywordsHint: 'simón bolívar, spanien, befriaren, gran colombia, självständighet'
+            },
+            148: {
+                mode: 'journey_survival',
+                accent: '#06b6d4',
+                badge: '⛰️ BUENOS AIRES 1817 • ÖVER ANDERNA',
+                scene: 'andes',
+                compareOldTitle: '❄️ Omöjlig bergskedja?',
+                compareOld: ['Spanjorerna väntar anfall vid kusten', 'Höga snöklädda pass i Anderna', 'Argentina fritt – men Chile & Peru hotas'],
+                compareNewTitle: '🇦🇷🇨🇱🇵🇪 José de San Martíns bragdmarsch',
+                compareNew: ['Vågad vintermarsch 1817 över Anderna', 'Överraskar spanjorerna & befriar Chile', 'Fortsätter med flotta mot Peru'],
+                prompt: '<strong>Vintermarschen över Anderna 1817:</strong><br>Led general <strong>San Martíns</strong> armé från <strong>Argentina</strong> genom de höga passen i <strong>Anderna</strong> (mus, finger eller knapparna), samla <strong>4 etapper</strong> för att överraska spanjorerna i <strong>Chile</strong> och nå <strong>Peru</strong>!',
+                goodItems: ['🇦🇷 Utgångspunkt Argentina', '⛰️ Passera Anderna', '🇨🇱 Överraska & befria Chile', '🇵🇪 Segla norrut till Peru'],
+                badItems: ['🌨️ Lavinfara!', '🥶 Iskall bergssturm', '🇪🇸 Spansk vaktpost'],
+                doneSummary: 'General José de <strong>San Martín</strong> säkrade friheten i <strong>Argentina</strong>, korsade <strong>Anderna</strong> för att befria <strong>Chile</strong> och fortsatte sedan norrut för att bidra till befrielsen av <strong>Peru</strong>.',
+                keywordsHint: 'san martín, argentina, chile, peru, anderna'
+            },
+            149: {
+                mode: 'siege_aim',
+                accent: '#22c55e',
+                badge: '🔔 DOLORES 16 SEP 1810 • GRITO DE DOLORES',
+                scene: 'dolores',
+                compareOldTitle: '😞 Förtryck i Nya Spanien',
+                compareOld: ['Fattiga bönder, mestiser & urinvånare', 'Hårt styre av spanska ämbetsmän', 'Orättvis jordfördelning'],
+                compareNewTitle: '🔔 Ropet i Dolores 1810',
+                compareNew: ['Sockenprästen Miguel Hidalgo ringer klockan', 'Håller flammande tal den 16 september', 'Startar Mexikos frihetskrig mot Spanien'],
+                prompt: '<strong>Kyrkklockan i Dolores 1810:</strong><br>Slå an kyrkklockan precis när svängningen når den <strong>gyllene zonen</strong>! <strong>4 klockslag</strong> samlar hela församlingen till <strong>Miguel Hidalgos</strong> upprop mot <strong>Spanien</strong>!',
+                fireBtn: '🔔 Ring i kyrkklockan i Dolores!',
+                targetLabels: ['🔔 Klockslag 1: Kalla bönderna', '🔔 Klockslag 2: Samla mestiser & urinvånare', '🔔 Klockslag 3: Grito de Dolores!', '🔔 Klockslag 4: Frihetskriget börjar!'],
+                hitMessages: [
+                    '🔔 Klangen ekar! Socken<strong>präst</strong>en <strong>Miguel Hidalgo</strong> samlar församlingsborna i gryningen!',
+                    '🗣️ Folket strömmar till torget i Dolores för att höra det flammande talet!',
+                    '🔥 "Grito de Dolores!" Upprop mot det orättvisa styret från <strong>Spanien</strong>!',
+                    '🇲🇽 Startskottet har gått! <strong>Mexiko</strong> reser sig till <strong>uppror</strong> och frihetskrig!'
+                ],
+                doneSummary: 'Socken<strong>präst</strong>en <strong>Miguel Hidalgo</strong> kallade folket till <strong>uppror</strong> mot <strong>Spanien</strong> med klockorna i Dolores 1810, vilket startade frihetskriget i <strong>Mexiko</strong>.',
+                keywordsHint: 'miguel hidalgo, präst, mexiko, spanien, uppror'
+            },
+            150: {
+                mode: 'balance_constitution',
+                accent: '#3b82f6',
+                badge: '⚖️ STOCKHOLM 1809 • 1809 ÅRS REGERINGSFORM',
+                scene: 'stockholm',
+                compareOldTitle: '👑 Kungligt envälde & kris',
+                compareOld: ['Gustav IV Adolfs politik drar in Sverige i krig', 'Finland förloras till Ryssland 1808–1809', 'Officerare avsätter kungen i mars 1809'],
+                compareNewTitle: '📜 Maktdelning & Tryckfrihet',
+                compareNew: ['Kungligt envälde avskaffas', 'Maktdelning: Kung, Riksdag & Domstolar', '1809 års regeringsform + tryckfrihet'],
+                prompt: '<strong>Riddarhusets vågskål 1809:</strong><br>Efter att <strong>Gustav IV Adolf</strong> avsatts måste statens makt delas upp jämnt! Placera de <strong>4 grundpelarna</strong> för <strong>maktdelning</strong> och <strong>tryckfrihet</strong> och anta den nya <strong>regeringsformen</strong>!',
+                items: [
+                    { id: 'king', label: '👑 Kungens styrande makt (begränsad)', side: 'left', msg: '👑 Kungen styr riket med rådgivare, men utan envälde.' },
+                    { id: 'riksdag', label: '🏛️ Riksdagen stiftar lag & beskattar', side: 'right', msg: '🏛️ <strong>Riksdagen</strong> får makten över skatter och lagstiftning.' },
+                    { id: 'courts', label: '⚖️ Självständiga domstolar', side: 'left', msg: '⚖️ Domstolarna dömer fritt utan kunglig inblandning.' },
+                    { id: 'press', label: '🗞️ Återinförd tryckfrihet', side: 'right', msg: '🗞️ <strong>Tryckfrihet</strong> skyddar fri granskning av makten.' }
+                ],
+                sealBtn: '📜 Anta 1809 års regeringsform!',
+                doneSummary: 'Sedan <strong>Gustav IV Adolf</strong> avsatts efter förlusten av Finland antog <strong>riksdagen</strong> 1809 års <strong>regeringsform</strong> med <strong>maktdelning</strong> och <strong>tryckfrihet</strong>.',
+                keywordsHint: 'gustav iv adolf, maktdelning, regeringsform, tryckfrihet, riksdagen'
+            },
+            151: {
+                mode: 'parliament_vote',
+                accent: '#ef4444',
+                badge: '🇳🇴 EIDSVOLL 17 MAJ 1814 • NORGES GRUNDLAG',
+                scene: 'eidsvoll',
+                compareOldTitle: '📜 Freden i Kiel jan 1814',
+                compareOld: ['Danmark-Norge på förlorarsidan', 'Danske kungen överlåter Norge till Sverige', 'Norrmännen tillfrågades aldrig'],
+                compareNewTitle: '🇳🇴 Grundlag & 17 maj 1814',
+                compareNew: ['Riksförsamling samlas på Eidsvoll', 'Antar en fri grundlag 17 maj 1814', 'Säkrar eget parlament även i unionen'],
+                step1Prompt: '<strong>Steg 1/3 – Svaret på freden i Kiel 1814:</strong><br>Hur reagerade norrmännen när den danske kungen skänkte bort Norge till Sveriges kung?',
+                step1OldBtn: '😔 Acceptera att styras utan egna lagar',
+                step1OldMsg: '❌ Norrmännen vägrade att bara skänkas bort som en provins utan eget inflytande!',
+                step1NewBtn: '🏛️ Samla riksförsamling på Eidsvoll!',
+                step1NewMsg: '✅ Rätt! Ombud från hela landet möts på <strong>Eidsvoll</strong> för att skriva sin egen författning!',
+                step2Prompt: '<strong>Steg 2/3 – Samla grundlagens hörnstenar på Eidsvoll:</strong><br>Styr fjäderpennan på duken och fånga 4 gröna principer för Norges <strong>grundlag</strong> och <strong>självständighet</strong> – undvik Kiel-tvånget!',
+                goodItems: ['📜 Fri grundlag', '📅 Den 17 maj 1814', '🏛️ Eget storting/lagar', '🇳🇴 Självständighetsvilja'],
+                badItems: ['🤝 Kiel-överlåtelsen', '👑 Utan folkets röst', '🚫 Upphävd författning'],
+                step3Prompt: '<strong>Steg 3/3 – Underteckna grundlagen den 17 maj:</strong><br>Klicka när visaren är i det <strong>gröna fältet</strong> för att stadfästa Norges grundlag innan unionen!',
+                step3Btn: '🇳🇴 Anta grundlagen 17 maj 1814!',
+                doneSummary: 'På <strong>Eidsvoll</strong> den <strong>17 maj</strong> 1814 antog Norge sin fria <strong>grundlag</strong> och förklarade sin <strong>självständighet</strong> – vilket skyddade eget styre även i den senare <strong>union</strong>en med Sverige.',
+                keywordsHint: 'grundlag, 17 maj, union, självständighet, eidsvoll'
+            }
+        };
+
+        const revGameState = {
+            cityId: null,
+            rafId: null,
+            lastTime: 0,
+            transitionTimer: null,
+            completed: false,
+            step: 1,
+            // Gemensamma animeringsvärden
+            playerY: 0.5,
+            needle: 0.2,
+            needleDir: 1,
+            aimPos: 0.2,
+            aimDir: 1,
+            score: 0,
+            misses: 0,
+            items: [],
+            projectiles: [],
+            particles: [],
+            spawnTimer: 0.35,
+            feedbackType: 'info',
+            feedbackMsg: '',
+            balancePlaced: [],
+            balanceTilt: 0,
+            scenePhase: 0
+        };
+
+        function stopRevGameTimer() {
+            if (revGameState.rafId !== null) {
+                cancelAnimationFrame(revGameState.rafId);
+                revGameState.rafId = null;
+            }
+            if (revGameState.transitionTimer !== null) {
+                clearTimeout(revGameState.transitionTimer);
+                revGameState.transitionTimer = null;
+            }
+        }
+
+        function resetRevGameForCity(cityId) {
+            stopRevGameTimer();
+            revGameState.cityId = cityId;
+            revGameState.completed = Boolean(state.revGamesDone && state.revGamesDone[cityId]);
+            revGameState.step = 1;
+            revGameState.playerY = 0.5;
+            revGameState.needle = 0.22;
+            revGameState.needleDir = 1;
+            revGameState.aimPos = 0.18;
+            revGameState.aimDir = 1;
+            revGameState.score = 0;
+            revGameState.misses = 0;
+            revGameState.items = [];
+            revGameState.projectiles = [];
+            revGameState.particles = [];
+            revGameState.spawnTimer = 0.3;
+            revGameState.feedbackType = 'info';
+            revGameState.feedbackMsg = '';
+            revGameState.balancePlaced = [];
+            revGameState.balanceTilt = 0;
+            revGameState.scenePhase = 0;
+        }
+
+        function spawnRevParticles(x, y, color, count = 14) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 30 + Math.random() * 80;
+                revGameState.particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 16,
+                    life: 0.45 + Math.random() * 0.45,
+                    maxLife: 0.9,
+                    color,
+                    r: 2 + Math.random() * 2.5
+                });
+            }
+        }
+
+        function completeRevGame() {
+            const cfg = REV_GAMES[revGameState.cityId];
+            if (!cfg) return;
+            revGameState.completed = true;
+            if (!state.revGamesDone || typeof state.revGamesDone !== 'object') {
+                state.revGamesDone = {};
+            }
+            if (!state.revGamesDone[revGameState.cityId]) {
+                state.revGamesDone[revGameState.cityId] = true;
+                state.coins += 20;
+                saveState();
+                updateHudStats();
+                showToast(`🎉 Historiskt minispel klart! +20 bonusmynt!`);
+            }
+            renderRevGame();
+            startRevGameLoop();
+        }
+
+        function updateRevFeedbackDom(type, html) {
+            const el = document.getElementById('rev-feedback-box');
+            if (el && html) {
+                el.className = `g27-feedback ${type || 'info'}`;
+                el.innerHTML = html;
+            }
+        }
+
+        function drawRevSceneBackdrop(ctx, W, H, cfg, t) {
+            // Anpassad himmel & historisk siluett per fråga
+            const g = ctx.createLinearGradient(0, 0, 0, H);
+            if (cfg.scene === 'moscow' || cfg.scene === 'andes') {
+                g.addColorStop(0, '#0f172a');
+                g.addColorStop(0.65, '#1e3a5f');
+                g.addColorStop(1, '#334155');
+            } else if (cfg.scene === 'bastille' || cfg.scene === 'toulon' || cfg.scene === 'waterloo') {
+                g.addColorStop(0, '#1e1b2e');
+                g.addColorStop(0.6, '#3b1d2a');
+                g.addColorStop(1, '#111827');
+            } else if (cfg.scene === 'trafalgar' || cfg.scene === 'boston' || cfg.scene === 'yorktown') {
+                g.addColorStop(0, '#0c192c');
+                g.addColorStop(0.58, '#163554');
+                g.addColorStop(1, '#082032');
+            } else {
+                g.addColorStop(0, '#131c31');
+                g.addColorStop(0.65, '#1e293b');
+                g.addColorStop(1, '#0f172a');
+            }
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, W, H);
+
+            // Stjärnor / gnistor / snö beroende på miljö
+            if (cfg.scene === 'varennes' || cfg.scene === 'lexington') {
+                ctx.fillStyle = 'rgba(254, 240, 138, 0.9)';
+                ctx.beginPath();
+                ctx.arc(520, 38, 16, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#131c31';
+                ctx.beginPath();
+                ctx.arc(526, 34, 13, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (cfg.scene === 'moscow' || cfg.scene === 'andes') {
+                ctx.fillStyle = 'rgba(241, 245, 249, 0.55)';
+                for (let i = 0; i < 24; i++) {
+                    const sx = ((i * 59 + t * (45 + (i % 4) * 14)) % (W + 20)) - 10;
+                    const sy = ((i * 37 + t * 28) % (H - 30));
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 1.5 + (i % 2), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Dekorativ historisk horisont per plats & händelse
+            if (cfg.scene === 'bastille') {
+                ctx.fillStyle = 'rgba(30, 41, 59, 0.72)';
+                ctx.fillRect(430, 62, 135, 130);
+                for (let tx = 430; tx <= 545; tx += 36) ctx.fillRect(tx, 46, 22, 18);
+                ctx.fillStyle = 'rgba(249, 115, 22, 0.28)';
+                ctx.beginPath(); ctx.arc(495, 145, 28 + Math.sin(t * 5) * 4, 0, Math.PI * 2); ctx.fill();
+            } else if (cfg.scene === 'bollhuset') {
+                ctx.strokeStyle = 'rgba(248, 250, 252, 0.16)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(48, 42, W - 96, H - 72);
+                ctx.beginPath(); ctx.moveTo(W / 2, 42); ctx.lineTo(W / 2, H - 30); ctx.stroke();
+            } else if (cfg.scene === 'rights' || cfg.scene === 'philadelphia') {
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.2)';
+                ctx.lineWidth = 2;
+                for (let a = 0; a < 8; a++) {
+                    const ang = (a / 8) * Math.PI * 2 + t * 0.15;
+                    ctx.beginPath();
+                    ctx.moveTo(W / 2 + Math.cos(ang) * 28, 76 + Math.sin(ang) * 28);
+                    ctx.lineTo(W / 2 + Math.cos(ang) * 95, 76 + Math.sin(ang) * 95);
+                    ctx.stroke();
+                }
+            } else if (cfg.scene === 'terror') {
+                ctx.strokeStyle = 'rgba(220, 38, 38, 0.35)';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(475, 44, 44, 135);
+                ctx.fillStyle = 'rgba(226, 232, 240, 0.45)';
+                ctx.beginPath(); ctx.moveTo(479, 76); ctx.lineTo(515, 76); ctx.lineTo(515, 98); ctx.lineTo(479, 86); ctx.closePath(); ctx.fill();
+            } else if (cfg.scene === 'valmy') {
+                ctx.fillStyle = 'rgba(71, 85, 105, 0.65)';
+                ctx.beginPath(); ctx.moveTo(72, 190); ctx.lineTo(86, 110); ctx.lineTo(106, 110); ctx.lineTo(120, 190); ctx.closePath(); ctx.fill();
+                ctx.save();
+                ctx.translate(96, 118); ctx.rotate(t * 1.1);
+                ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)'; ctx.lineWidth = 3;
+                for (let k = 0; k < 4; k++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -34); ctx.stroke(); }
+                ctx.restore();
+            } else if (cfg.scene === 'toulon') {
+                ctx.fillStyle = 'rgba(51, 65, 85, 0.72)';
+                ctx.beginPath(); ctx.moveTo(0, 190); ctx.lineTo(0, 125); ctx.lineTo(155, 145); ctx.lineTo(220, 190); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = 'rgba(14, 116, 144, 0.35)';
+                ctx.fillRect(190, 172, W - 190, 48);
+            } else if (cfg.scene === 'trafalgar' || cfg.scene === 'boston' || cfg.scene === 'yorktown') {
+                ctx.fillStyle = 'rgba(14, 116, 144, 0.35)';
+                ctx.beginPath(); ctx.moveTo(0, 178);
+                for (let wx = 0; wx <= W; wx += 30) ctx.lineTo(wx, 178 + Math.sin(wx * 0.04 + t * 2.5) * 5);
+                ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+            } else if (cfg.scene === 'austerlitz') {
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
+                ctx.beginPath(); ctx.arc(485, 52, 26, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(71, 85, 105, 0.55)';
+                ctx.beginPath(); ctx.moveTo(0, 185); ctx.lineTo(220, 130); ctx.lineTo(390, 125); ctx.lineTo(600, 185); ctx.lineTo(600, 220); ctx.lineTo(0, 220); ctx.closePath(); ctx.fill();
+            } else if (cfg.scene === 'moscow') {
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.28)';
+                ctx.beginPath(); ctx.arc(510, 165, 42 + Math.sin(t * 4) * 5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(30, 41, 59, 0.78)';
+                [460, 495, 535].forEach((kx, idx) => {
+                    ctx.fillRect(kx, 125 - idx * 6, 22, 65 + idx * 6);
+                    ctx.beginPath(); ctx.arc(kx + 11, 125 - idx * 6, 11, Math.PI, 0); ctx.fill();
+                });
+            } else if (cfg.scene === 'leipzig' || cfg.scene === 'waterloo') {
+                ctx.fillStyle = 'rgba(51, 65, 85, 0.6)';
+                ctx.beginPath(); ctx.moveTo(0, 192); ctx.lineTo(300, 146); ctx.lineTo(600, 192); ctx.lineTo(600, 220); ctx.lineTo(0, 220); ctx.closePath(); ctx.fill();
+            } else if (cfg.scene === 'saratoga') {
+                ctx.fillStyle = 'rgba(20, 83, 45, 0.55)';
+                for (let tx = 20; tx < W; tx += 52) {
+                    ctx.beginPath(); ctx.moveTo(tx, 185); ctx.lineTo(tx + 18, 122); ctx.lineTo(tx + 36, 185); ctx.closePath(); ctx.fill();
+                }
+            } else if (cfg.scene === 'haiti' || cfg.scene === 'bolivar') {
+                ctx.fillStyle = 'rgba(22, 101, 52, 0.45)';
+                ctx.beginPath(); ctx.moveTo(0, 190); ctx.lineTo(140, 128); ctx.lineTo(320, 162); ctx.lineTo(480, 115); ctx.lineTo(600, 175); ctx.lineTo(600, 220); ctx.lineTo(0, 220); ctx.closePath(); ctx.fill();
+            } else if (cfg.scene === 'dolores') {
+                ctx.fillStyle = 'rgba(120, 53, 15, 0.55)';
+                ctx.fillRect(465, 62, 62, 130);
+                ctx.beginPath(); ctx.arc(496, 62, 31, Math.PI, 0); ctx.fill();
+            } else if (cfg.scene === 'andes') {
+                ctx.fillStyle = 'rgba(51, 65, 85, 0.72)';
+                ctx.beginPath(); ctx.moveTo(0, 195); ctx.lineTo(95, 95); ctx.lineTo(190, 170); ctx.lineTo(310, 62); ctx.lineTo(430, 165); ctx.lineTo(535, 82); ctx.lineTo(600, 150); ctx.lineTo(600, 220); ctx.lineTo(0, 220); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = 'rgba(241, 245, 249, 0.65)';
+                ctx.beginPath(); ctx.moveTo(310, 62); ctx.lineTo(282, 92); ctx.lineTo(336, 92); ctx.closePath(); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(535, 82); ctx.lineTo(510, 108); ctx.lineTo(558, 108); ctx.closePath(); ctx.fill();
+            } else if (cfg.scene === 'notredame' || cfg.scene === 'versailles' || cfg.scene === 'eidsvoll' || cfg.scene === 'vienna' || cfg.scene === 'stockholm') {
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.16)';
+                ctx.lineWidth = 2;
+                for (let px = 55; px <= 545; px += 98) ctx.strokeRect(px, 38, 22, 150);
+            }
+        }
+
+        function drawRevCanvas(t) {
+            const canvas = document.getElementById('rev-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width, H = canvas.height;
+            const cfg = REV_GAMES[revGameState.cityId];
+            if (!cfg) return;
+
+            ctx.save();
+            drawRevSceneBackdrop(ctx, W, H, cfg, t);
+
+            // Om spelet är klart: visa festlig historisk slutanimation
+            if (revGameState.completed) {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+                ctx.fillRect(0, 0, W, H);
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 17px Cinzel, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`🏆 ${cfg.badge}`, W / 2, 74);
+
+                ctx.fillStyle = '#4ade80';
+                ctx.font = 'bold 13.5px Inter, sans-serif';
+                ctx.fillText('✅ Historisk utmaning slutförd! (+20 🪙)', W / 2, 104);
+
+                const tags = cfg.keywordsHint.split(',').map(s => s.trim()).filter(Boolean).slice(0, 5);
+                const startX = W / 2 - ((tags.length - 1) * 105) / 2;
+                tags.forEach((tag, idx) => {
+                    const bx = startX + idx * 105;
+                    const by = 148 + Math.sin(t * 2.4 + idx) * 4;
+                    ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.roundRect(bx - 48, by - 14, 96, 28, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 10px Inter, sans-serif';
+                    ctx.fillText(tag.toUpperCase(), bx, by + 4);
+                });
+            } else if (cfg.mode === 'parliament_vote') {
+                if (revGameState.step === 1) {
+                    // Visa röstbalans / ställning i församlingen
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath(); ctx.roundRect(38, 36, W - 76, 148, 14); ctx.fill(); ctx.stroke();
+
+                    ctx.fillStyle = '#fde68a';
+                    ctx.font = 'bold 13px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(cfg.compareOldTitle + '  ⚡  ' + cfg.compareNewTitle, W / 2, 66);
+
+                    // Rita delegatfigurer i halvcirkel
+                    for (let i = 0; i < 15; i++) {
+                        const ang = Math.PI + (i / 14) * Math.PI;
+                        const dx = W / 2 + Math.cos(ang) * 175;
+                        const dy = 160 + Math.sin(ang) * 64;
+                        ctx.fillStyle = i < 4 ? '#f59e0b' : (i < 7 ? '#a78bfa' : '#ef4444');
+                        ctx.beginPath(); ctx.arc(dx, dy, 8, 0, Math.PI * 2); ctx.fill();
+                    }
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.font = '600 11.5px Inter, sans-serif';
+                    ctx.fillText('Välj rätt historiskt beslut nedan för att driva utvecklingen vidare!', W / 2, 168);
+                } else if (revGameState.step === 2) {
+                    const py = 32 + revGameState.playerY * 144;
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+                    ctx.beginPath(); ctx.arc(105, py, 24, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#fde68a';
+                    ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('🪶', 105, py + 8);
+
+                    for (const it of revGameState.items) {
+                        const iy = 32 + it.yNorm * 144;
+                        ctx.fillStyle = it.good ? 'rgba(22, 163, 74, 0.92)' : 'rgba(185, 28, 28, 0.92)';
+                        ctx.strokeStyle = it.good ? '#86efac' : '#fca5a5';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath(); ctx.roundRect(it.x - 68, iy - 13, 136, 26, 999); ctx.fill(); ctx.stroke();
+                        ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Inter, sans-serif';
+                        ctx.fillText(it.label, it.x, iy + 4);
+                    }
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+                    ctx.beginPath(); ctx.roundRect(14, 8, 240, 22, 6); ctx.fill();
+                    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'left';
+                    ctx.fillText(`Insamlade principer: ${revGameState.score}/4  •  Fel: ${revGameState.misses}/3`, 22, 23);
+                } else {
+                    drawRevTimingMeter(ctx, W, H, revGameState.needle, cfg.step3Btn);
+                }
+            } else if (cfg.mode === 'siege_aim') {
+                // Rita siktmätare + aktiva mål på duken
+                const targetX = 110 + (Math.sin(t * 2.1 + revGameState.score) * 0.5 + 0.5) * 380;
+                const aimX = 110 + revGameState.aimPos * 380;
+
+                // Målzon
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.roundRect(targetX - 56, 48, 112, 46, 10); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fff'; ctx.font = 'bold 10.5px Inter, sans-serif'; ctx.textAlign = 'center';
+                const tLabel = cfg.targetLabels[Math.min(revGameState.score, cfg.targetLabels.length - 1)];
+                ctx.fillText(tLabel, targetX, 75);
+
+                // Sikte / spårlinje
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath(); ctx.moveTo(aimX, 172); ctx.lineTo(aimX, 68); ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Avfyringspunkt längst ner
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath(); ctx.arc(aimX, 175, 13, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fff'; ctx.font = '14px sans-serif';
+                ctx.fillText(cfg.scene === 'dolores' ? '🔔' : (cfg.scene === 'boston' ? '🍵' : '💣'), aimX, 180);
+
+                // Träff-progress
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath(); ctx.roundRect(14, 10, 230, 22, 6); ctx.fill();
+                ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'left';
+                ctx.fillText(`Historiska träffar: ${revGameState.score}/4`, 22, 25);
+            } else if (cfg.mode === 'tactical_battle') {
+                // Rita taktisk slagfältskarta med 3 faser + siktfält
+                const phase = revGameState.step;
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+                ctx.lineWidth = 1;
+                for (let gx = 40; gx < W; gx += 60) {
+                    ctx.beginPath(); ctx.moveTo(gx, 16); ctx.lineTo(gx, 146); ctx.stroke();
+                }
+                for (let gy = 26; gy <= 146; gy += 40) {
+                    ctx.beginPath(); ctx.moveTo(26, gy); ctx.lineTo(W - 26, gy); ctx.stroke();
+                }
+
+                // Truppenheter som rör sig efter fas
+                const prog = (phase - 1) / 2;
+                const blueX = 115 + prog * 140 + Math.sin(t * 2) * 8;
+                const redX = 465 - prog * 95 + Math.cos(t * 2) * 6;
+
+                ctx.fillStyle = 'rgba(59, 130, 246, 0.88)';
+                ctx.strokeStyle = '#93c5fd';
+                ctx.beginPath(); ctx.roundRect(blueX - 42, 48, 84, 24, 6); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.roundRect(blueX - 30, 92, 84, 24, 6); ctx.fill(); ctx.stroke();
+
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.88)';
+                ctx.strokeStyle = '#fca5a5';
+                ctx.beginPath(); ctx.roundRect(redX - 42, 68, 84, 28, 6); ctx.fill(); ctx.stroke();
+
+                ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('ALLIERAD / FÖRSTA', blueX, 64);
+                ctx.fillText('FLANK / KOLONN', blueX + 12, 108);
+                ctx.fillText('MOTSTÅNDARE', redX, 86);
+
+                // Timing-mätare längst ner på slagfältet
+                drawRevTimingMeter(ctx, W, H, revGameState.needle, cfg.stepBtns[phase - 1], 158);
+            } else if (cfg.mode === 'journey_survival') {
+                const py = 34 + revGameState.playerY * 144;
+                const heroIcon = cfg.scene === 'varennes' ? '🔦' : (cfg.scene === 'moscow' ? '🥾' : (cfg.scene === 'lexington' ? '🐎' : (cfg.scene === 'andes' ? '⛰️' : '🚩')));
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
+                ctx.beginPath(); ctx.arc(105, py, 24, 0, Math.PI * 2); ctx.fill();
+                ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(heroIcon, 105, py + 8);
+
+                for (const it of revGameState.items) {
+                    const iy = 34 + it.yNorm * 144;
+                    ctx.fillStyle = it.good ? 'rgba(22, 163, 74, 0.92)' : 'rgba(185, 28, 28, 0.92)';
+                    ctx.strokeStyle = it.good ? '#86efac' : '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath(); ctx.roundRect(it.x - 72, iy - 13, 144, 26, 999); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Inter, sans-serif';
+                    ctx.fillText(it.label, it.x, iy + 4);
+                }
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+                ctx.beginPath(); ctx.roundRect(14, 8, 255, 22, 6); ctx.fill();
+                ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'left';
+                ctx.fillText(`Delmål klarade: ${revGameState.score}/4  •  Hinder: ${revGameState.misses}/3`, 22, 23);
+            } else if (cfg.mode === 'balance_constitution') {
+                // Rita vågskålen / maktdelningspelarna
+                const cx = W / 2, cy = 104;
+                ctx.fillStyle = '#94a3b8';
+                ctx.beginPath(); ctx.moveTo(cx - 24, 188); ctx.lineTo(cx, 108); ctx.lineTo(cx + 24, 188); ctx.closePath(); ctx.fill();
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(revGameState.balanceTilt * 0.22);
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 5;
+                ctx.beginPath(); ctx.moveTo(-165, 0); ctx.lineTo(165, 0); ctx.stroke();
+
+                // Vänster och höger skål
+                [-165, 165].forEach((px, idx) => {
+                    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px - 24, 42); ctx.moveTo(px, 0); ctx.lineTo(px + 24, 42); ctx.stroke();
+                    ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.beginPath(); ctx.roundRect(px - 44, 42, 88, 20, 8); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(idx === 0 ? 'MAKT / LAG' : 'BALANS / FRIHET', px, 56);
+                });
+                ctx.restore();
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath(); ctx.roundRect(14, 10, 260, 22, 6); ctx.fill();
+                ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'left';
+                ctx.fillText(`Placerade grundstenar: ${revGameState.balancePlaced.length}/4`, 22, 25);
+            } else if (cfg.mode === 'scroll_and_crown') {
+                if (revGameState.step === 1) {
+                    const py = 34 + revGameState.playerY * 144;
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+                    ctx.beginPath(); ctx.arc(105, py, 24, 0, Math.PI * 2); ctx.fill();
+                    ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('📜', 105, py + 8);
+
+                    for (const it of revGameState.items) {
+                        const iy = 34 + it.yNorm * 144;
+                        ctx.fillStyle = it.good ? 'rgba(22, 163, 74, 0.92)' : 'rgba(185, 28, 28, 0.92)';
+                        ctx.strokeStyle = it.good ? '#86efac' : '#fca5a5';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath(); ctx.roundRect(it.x - 74, iy - 13, 148, 26, 999); ctx.fill(); ctx.stroke();
+                        ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Inter, sans-serif';
+                        ctx.fillText(it.label, it.x, iy + 4);
+                    }
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+                    ctx.beginPath(); ctx.roundRect(14, 8, 255, 22, 6); ctx.fill();
+                    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'left';
+                    ctx.fillText(`Äkta principer: ${revGameState.score}/4  •  Fel: ${revGameState.misses}/3`, 22, 23);
+                } else {
+                    const icon = cfg.scene === 'notredame' ? '👑' : (cfg.scene === 'philadelphia' ? '🔔' : '🪶');
+                    ctx.font = '40px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(icon, W / 2, 82 + Math.sin(t * 3) * 5);
+                    drawRevTimingMeter(ctx, W, H, revGameState.needle, cfg.phase2Btn, 134);
+                }
+            }
+
+            // Partiklar
+            for (const p of revGameState.particles) {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            ctx.restore();
+        }
+
+        function drawRevTimingMeter(ctx, W, H, needle, label, barY = 112) {
+            const bx = 65, bw = W - 130, bh = 26;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.roundRect(bx, barY, bw, bh, 12); ctx.fill(); ctx.stroke();
+
+            // Grön målzon i mitten (0.36..0.64)
+            const gx = bx + bw * 0.36;
+            const gw = bw * 0.28;
+            ctx.fillStyle = 'rgba(34, 197, 94, 0.42)';
+            ctx.strokeStyle = '#4ade80';
+            ctx.beginPath(); ctx.roundRect(gx, barY + 2, gw, bh - 4, 8); ctx.fill(); ctx.stroke();
+
+            const nx = bx + needle * bw;
+            ctx.fillStyle = '#fde68a';
+            ctx.beginPath(); ctx.roundRect(nx - 4, barY - 4, 8, bh + 8, 4); ctx.fill();
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Klicka när visaren är i det GRÖNA fältet!', W / 2, barY + bh + 20);
+        }
+
+        function updateRevSimulation(dt) {
+            const cfg = REV_GAMES[revGameState.cityId];
+            if (!cfg) return;
+
+            revGameState.particles = revGameState.particles.filter(p => {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 48 * dt;
+                p.life -= dt;
+                return p.life > 0;
+            });
+
+            if (revGameState.completed) return;
+
+            // Svepande visare / sikte
+            const spd = 1.05 + revGameState.score * 0.14;
+            revGameState.needle += revGameState.needleDir * spd * dt;
+            if (revGameState.needle >= 0.96) { revGameState.needle = 0.96; revGameState.needleDir = -1; }
+            else if (revGameState.needle <= 0.04) { revGameState.needle = 0.04; revGameState.needleDir = 1; }
+
+            revGameState.aimPos += revGameState.aimDir * (0.85 + revGameState.score * 0.12) * dt;
+            if (revGameState.aimPos >= 0.96) { revGameState.aimPos = 0.96; revGameState.aimDir = -1; }
+            else if (revGameState.aimPos <= 0.04) { revGameState.aimPos = 0.04; revGameState.aimDir = 1; }
+
+            // Side-scrolling fångst i journey_survival, parliament_vote (step 2) och scroll_and_crown (step 1)
+            const isCatchPhase =
+                cfg.mode === 'journey_survival' ||
+                (cfg.mode === 'parliament_vote' && revGameState.step === 2) ||
+                (cfg.mode === 'scroll_and_crown' && revGameState.step === 1);
+
+            if (isCatchPhase && !revGameState.transitionTimer) {
+                revGameState.spawnTimer -= dt;
+                if (revGameState.spawnTimer <= 0 && revGameState.items.length < 4) {
+                    revGameState.spawnTimer = 0.98;
+                    const isGood = Math.random() < 0.66;
+                    const goodList = cfg.goodItems || cfg.goodClauses || [];
+                    const badList = cfg.badItems || cfg.badClauses || [];
+                    revGameState.items.push({
+                        x: 590,
+                        yNorm: 0.14 + Math.random() * 0.72,
+                        vx: -(128 + revGameState.score * 10),
+                        good: isGood,
+                        label: isGood
+                            ? goodList[Math.floor(Math.random() * goodList.length)]
+                            : badList[Math.floor(Math.random() * badList.length)]
+                    });
+                }
+
+                const py = 34 + revGameState.playerY * 144;
+                const nextItems = [];
+                for (const it of revGameState.items) {
+                    it.x += it.vx * dt;
+                    const iy = 34 + it.yNorm * 144;
+                    if (it.x <= 154 && it.x >= 72 && Math.abs(iy - py) < 26) {
+                        if (it.good) {
+                            revGameState.score++;
+                            spawnRevParticles(112, py, '#4ade80', 14);
+                            revGameState.feedbackType = 'ok';
+                            revGameState.feedbackMsg = `✅ <strong>${it.label}</strong> insamlad (${revGameState.score}/4)!`;
+                            updateRevFeedbackDom(revGameState.feedbackType, revGameState.feedbackMsg);
+                            if (revGameState.score >= 4) {
+                                revGameState.items = [];
+                                if (cfg.mode === 'journey_survival') {
+                                    completeRevGame();
+                                    return;
+                                } else {
+                                    revGameState.step = cfg.mode === 'parliament_vote' ? 3 : 2;
+                                    revGameState.feedbackMsg = '🎉 Alla 4 principer säkrade! Gå vidare till slutsteget!';
+                                    renderRevGame();
+                                    startRevGameLoop();
+                                    return;
+                                }
+                            }
+                        } else {
+                            revGameState.misses++;
+                            spawnRevParticles(112, py, '#ef4444', 14);
+                            revGameState.feedbackType = 'info';
+                            if (revGameState.misses >= 3) {
+                                revGameState.score = 0;
+                                revGameState.misses = 0;
+                                revGameState.items = [];
+                                revGameState.feedbackMsg = '⚠️ 3 felträffar! Fånga de gröna historiska korten och undvik de röda!';
+                            } else {
+                                revGameState.feedbackMsg = `⚠️ <strong>Fel kort (${revGameState.misses}/3)!</strong> Sikta bara på de gröna brickorna!`;
+                            }
+                            updateRevFeedbackDom(revGameState.feedbackType, revGameState.feedbackMsg);
+                        }
+                        continue;
+                    }
+                    if (it.x > -80) nextItems.push(it);
+                }
+                revGameState.items = nextItems;
+            }
+        }
+
+        function startRevGameLoop() {
+            stopRevGameTimer();
+            revGameState.lastTime = performance.now();
+            function tick(now) {
+                const box = document.getElementById('rev-game-container');
+                if (!box || box.style.display === 'none') {
+                    stopRevGameTimer();
+                    return;
+                }
+                const dt = Math.min(0.05, (now - revGameState.lastTime) / 1000);
+                revGameState.lastTime = now;
+                updateRevSimulation(dt);
+                drawRevCanvas(now / 1000);
+                revGameState.rafId = requestAnimationFrame(tick);
+            }
+            revGameState.rafId = requestAnimationFrame(tick);
+        }
+
+        function handleRevPrimaryAction() {
+            const cfg = REV_GAMES[revGameState.cityId];
+            if (!cfg || revGameState.completed) return;
+
+            if (cfg.mode === 'siege_aim') {
+                const tNow = performance.now() / 1000;
+                const targetX = 110 + (Math.sin(tNow * 2.1 + revGameState.score) * 0.5 + 0.5) * 380;
+                const aimX = 110 + revGameState.aimPos * 380;
+                if (Math.abs(aimX - targetX) <= 68) {
+                    const msg = cfg.hitMessages[Math.min(revGameState.score, cfg.hitMessages.length - 1)];
+                    revGameState.score++;
+                    spawnRevParticles(targetX, 70, '#fbbf24', 18);
+                    revGameState.feedbackType = 'ok';
+                    revGameState.feedbackMsg = msg;
+                    updateRevFeedbackDom('ok', msg);
+                    if (revGameState.score >= 4) {
+                        completeRevGame();
+                    }
+                } else {
+                    spawnRevParticles(aimX, 70, '#ef4444', 10);
+                    revGameState.feedbackType = 'info';
+                    revGameState.feedbackMsg = '🎯 Nära! Tryck precis när siktlinjen skär igenom målrutan!';
+                    updateRevFeedbackDom('info', revGameState.feedbackMsg);
+                }
+                return;
+            }
+
+            if (cfg.mode === 'tactical_battle') {
+                if (revGameState.needle >= 0.34 && revGameState.needle <= 0.66) {
+                    const idx = revGameState.step - 1;
+                    spawnRevParticles(300, 90, '#4ade80', 18);
+                    revGameState.feedbackType = 'ok';
+                    revGameState.feedbackMsg = cfg.stepMsgs[idx] || '✅ Taktisk manöver lyckad!';
+                    if (revGameState.step >= 3) {
+                        completeRevGame();
+                    } else {
+                        revGameState.step++;
+                        renderRevGame();
+                        startRevGameLoop();
+                    }
+                } else {
+                    spawnRevParticles(300, 160, '#ef4444', 10);
+                    revGameState.feedbackType = 'info';
+                    revGameState.feedbackMsg = '⏱️ Tajma klicket när visaren står i det <strong>gröna fältet</strong>!';
+                    updateRevFeedbackDom('info', revGameState.feedbackMsg);
+                }
+                return;
+            }
+
+            if ((cfg.mode === 'parliament_vote' && revGameState.step === 3) ||
+                (cfg.mode === 'scroll_and_crown' && revGameState.step === 2)) {
+                if (revGameState.needle >= 0.34 && revGameState.needle <= 0.66) {
+                    spawnRevParticles(300, 90, '#fde68a', 22);
+                    completeRevGame();
+                } else {
+                    revGameState.feedbackType = 'info';
+                    revGameState.feedbackMsg = '⏱️ Klicka när visaren är inne i det <strong>gröna fältet</strong>!';
+                    updateRevFeedbackDom('info', revGameState.feedbackMsg);
+                }
+            }
+        }
+
+        function renderRevGame() {
+            const container = document.getElementById('rev-game-container');
+            const cfg = REV_GAMES[revGameState.cityId];
+            if (!container || !cfg) return;
+
+            const isDone = revGameState.completed;
+            const bonusEarned = Boolean(state.revGamesDone && state.revGamesDone[revGameState.cityId]);
+            const compareHtml = `
+                <div class="g31-compare-grid">
+                    <div class="g31-compare-card old" style="border-left-color:#94a3b8;">
+                        <span class="g31-compare-title">${cfg.compareOldTitle}</span>
+                        <ul class="g31-compare-list">
+                            ${cfg.compareOld.map(li => `<li>• ${li}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="g31-compare-card new" style="border-left-color:${cfg.accent};background:rgba(239,68,68,0.11);">
+                        <span class="g31-compare-title">${cfg.compareNewTitle}</span>
+                        <ul class="g31-compare-list">
+                            ${cfg.compareNew.map(li => `<li>${isDone ? '✅' : '🧭'} ${li}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            let promptHtml = '';
+            let controlsHtml = '';
+            if (isDone) {
+                promptHtml = `<strong>🎉 Uppdraget slutfört!</strong><br>${cfg.doneSummary}`;
+                controlsHtml = `
+                    <div class="rev-controls-row">
+                        <button type="button" class="rev-btn gold" id="rev-replay-btn">🔄 Spela om minispelet</button>
+                    </div>
+                `;
+            } else if (cfg.mode === 'parliament_vote') {
+                if (revGameState.step === 1) {
+                    promptHtml = cfg.step1Prompt;
+                    controlsHtml = `
+                        <div class="rev-controls-row">
+                            <button type="button" class="rev-btn" id="rev-p-old">${cfg.step1OldBtn}</button>
+                            <button type="button" class="rev-btn primary" id="rev-p-new">${cfg.step1NewBtn}</button>
+                        </div>
+                    `;
+                } else if (revGameState.step === 2) {
+                    promptHtml = cfg.step2Prompt;
+                    controlsHtml = `
+                        <div class="rev-controls-row">
+                            <button type="button" class="rev-btn" id="rev-move-up">⬆️ Upp</button>
+                            <button type="button" class="rev-btn" id="rev-move-down">⬇️ Ner</button>
+                        </div>
+                    `;
+                } else {
+                    promptHtml = cfg.step3Prompt;
+                    controlsHtml = `
+                        <div class="rev-controls-row">
+                            <button type="button" class="rev-btn primary" id="rev-action-btn">${cfg.step3Btn}</button>
+                        </div>
+                    `;
+                }
+            } else if (cfg.mode === 'siege_aim') {
+                promptHtml = cfg.prompt;
+                controlsHtml = `
+                    <div class="rev-controls-row">
+                        <button type="button" class="rev-btn primary" id="rev-action-btn">${cfg.fireBtn}</button>
+                    </div>
+                `;
+            } else if (cfg.mode === 'tactical_battle') {
+                promptHtml = cfg.stepPrompts[revGameState.step - 1];
+                controlsHtml = `
+                    <div class="rev-controls-row">
+                        <button type="button" class="rev-btn primary" id="rev-action-btn">${cfg.stepBtns[revGameState.step - 1]}</button>
+                    </div>
+                `;
+            } else if (cfg.mode === 'journey_survival') {
+                promptHtml = cfg.prompt;
+                controlsHtml = `
+                    <div class="rev-controls-row">
+                        <button type="button" class="rev-btn" id="rev-move-up">⬆️ Styr upp</button>
+                        <button type="button" class="rev-btn" id="rev-move-down">⬇️ Styr ner</button>
+                    </div>
+                `;
+            } else if (cfg.mode === 'balance_constitution') {
+                promptHtml = cfg.prompt;
+                const allPlaced = revGameState.balancePlaced.length >= cfg.items.length;
+                controlsHtml = `
+                    <div class="rev-controls-row">
+                        ${cfg.items.map(it => {
+                            const placed = revGameState.balancePlaced.includes(it.id);
+                            return `<button type="button" class="rev-choice-pill ${placed ? 'done' : ''}" data-rev-bal="${it.id}" ${placed ? 'disabled' : ''}>${placed ? '✅ ' : ''}${it.label}</button>`;
+                        }).join('')}
+                    </div>
+                    ${allPlaced ? `<div class="rev-controls-row" style="margin-top:8px;"><button type="button" class="rev-btn gold" id="rev-bal-seal">${cfg.sealBtn}</button></div>` : ''}
+                `;
+            } else if (cfg.mode === 'scroll_and_crown') {
+                if (revGameState.step === 1) {
+                    promptHtml = cfg.phase1Prompt;
+                    controlsHtml = `
+                        <div class="rev-controls-row">
+                            <button type="button" class="rev-btn" id="rev-move-up">⬆️ Styr upp</button>
+                            <button type="button" class="rev-btn" id="rev-move-down">⬇️ Styr ner</button>
+                        </div>
+                    `;
+                } else {
+                    promptHtml = cfg.phase2Prompt;
+                    controlsHtml = `
+                        <div class="rev-controls-row">
+                            <button type="button" class="rev-btn gold" id="rev-action-btn">${cfg.phase2Btn}</button>
+                        </div>
+                    `;
+                }
+            }
+
+            const fbClass = isDone ? 'ok' : (revGameState.feedbackType || 'info');
+            const fbText = isDone
+                ? `✅ Använd gärna begrepp som <strong>${cfg.keywordsHint}</strong> i ditt skriftliga svar nedan!`
+                : (revGameState.feedbackMsg || '🎮 Spela minispelet för att uppleva den historiska händelsen och tjäna <strong>+20 🪙</strong>!');
+
+            container.innerHTML = `
+                <div class="g27-header">
+                    <span class="g27-badge" style="color:#fca5a5;">${cfg.badge}</span>
+                    <span class="g27-coin-pill">${bonusEarned ? '✅ Bonus +20 🪙 hämtad' : '🎁 Klara minispelet: +20 🪙'}</span>
+                </div>
+                ${compareHtml}
+                <div class="g27-instruction">${promptHtml}</div>
+                <div class="rev-canvas-wrap">
+                    <canvas id="rev-canvas" width="600" height="220"></canvas>
+                </div>
+                ${controlsHtml}
+                <div class="g27-feedback ${fbClass}" id="rev-feedback-box" style="margin-top:8px;">${fbText}</div>
+            `;
+
+            bindRevGameEvents();
+            drawRevCanvas(performance.now() / 1000);
+        }
+
+        function bindRevGameEvents() {
+            const container = document.getElementById('rev-game-container');
+            const cfg = REV_GAMES[revGameState.cityId];
+            if (!container || !cfg) return;
+
+            const canvas = document.getElementById('rev-canvas');
+            if (canvas) {
+                const moveSteer = (clientY) => {
+                    const rect = canvas.getBoundingClientRect();
+                    if (!rect.height) return;
+                    const relY = ((clientY - rect.top) / rect.height) * 220;
+                    revGameState.playerY = Math.max(0.08, Math.min(0.92, (relY - 34) / 144));
+                };
+                canvas.addEventListener('pointermove', (e) => moveSteer(e.clientY));
+                canvas.addEventListener('pointerdown', (e) => {
+                    if (revGameState.completed) return;
+                    moveSteer(e.clientY);
+                    if (cfg.mode === 'siege_aim' || cfg.mode === 'tactical_battle' ||
+                        (cfg.mode === 'parliament_vote' && revGameState.step === 3) ||
+                        (cfg.mode === 'scroll_and_crown' && revGameState.step === 2)) {
+                        handleRevPrimaryAction();
+                    }
+                });
+            }
+
+            const pOld = document.getElementById('rev-p-old');
+            if (pOld) {
+                pOld.addEventListener('click', () => {
+                    revGameState.feedbackType = 'info';
+                    revGameState.feedbackMsg = cfg.step1OldMsg;
+                    updateRevFeedbackDom('info', cfg.step1OldMsg);
+                });
+            }
+
+            const pNew = document.getElementById('rev-p-new');
+            if (pNew) {
+                pNew.addEventListener('click', () => {
+                    revGameState.step = 2;
+                    revGameState.score = 0;
+                    revGameState.misses = 0;
+                    revGameState.items = [];
+                    revGameState.feedbackType = 'ok';
+                    revGameState.feedbackMsg = cfg.step1NewMsg;
+                    renderRevGame();
+                    startRevGameLoop();
+                });
+            }
+
+            const moveUp = document.getElementById('rev-move-up');
+            if (moveUp) {
+                moveUp.addEventListener('click', () => {
+                    revGameState.playerY = Math.max(0.08, revGameState.playerY - 0.18);
+                });
+            }
+
+            const moveDown = document.getElementById('rev-move-down');
+            if (moveDown) {
+                moveDown.addEventListener('click', () => {
+                    revGameState.playerY = Math.min(0.92, revGameState.playerY + 0.18);
+                });
+            }
+
+            const actionBtn = document.getElementById('rev-action-btn');
+            if (actionBtn) {
+                actionBtn.addEventListener('click', handleRevPrimaryAction);
+            }
+
+            container.querySelectorAll('[data-rev-bal]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-rev-bal');
+                    const item = (cfg.items || []).find(i => i.id === id);
+                    if (!item || revGameState.balancePlaced.includes(id)) return;
+                    revGameState.balancePlaced.push(id);
+                    const leftCount = revGameState.balancePlaced.filter(pid => cfg.items.find(i => i.id === pid)?.side === 'left').length;
+                    const rightCount = revGameState.balancePlaced.filter(pid => cfg.items.find(i => i.id === pid)?.side === 'right').length;
+                    revGameState.balanceTilt = (rightCount - leftCount) * 0.45;
+                    revGameState.feedbackType = 'ok';
+                    revGameState.feedbackMsg = item.msg;
+                    spawnRevParticles(300, 104, '#fbbf24', 12);
+                    renderRevGame();
+                    startRevGameLoop();
+                });
+            });
+
+            const balSeal = document.getElementById('rev-bal-seal');
+            if (balSeal) {
+                balSeal.addEventListener('click', () => {
+                    revGameState.balanceTilt = 0;
+                    spawnRevParticles(300, 104, '#4ade80', 22);
+                    completeRevGame();
+                });
+            }
+
+            const replayBtn = document.getElementById('rev-replay-btn');
+            if (replayBtn) {
+                replayBtn.addEventListener('click', () => {
+                    stopRevGameTimer();
+                    revGameState.completed = false;
+                    revGameState.step = 1;
+                    revGameState.score = 0;
+                    revGameState.misses = 0;
+                    revGameState.items = [];
+                    revGameState.balancePlaced = [];
+                    revGameState.balanceTilt = 0;
+                    revGameState.feedbackType = 'info';
+                    revGameState.feedbackMsg = '';
+                    renderRevGame();
+                    startRevGameLoop();
+                });
+            }
+        }
+
         function openQuestionModal(city) {
             currentModalCity = city;
             bgBlurred = false;
@@ -23003,6 +24550,18 @@
             bgEl.classList.remove('hidden-mode');
             renderModalBackgroundText(city);
             document.getElementById('toggle-bg-visibility').textContent = '🙈 Dölj (Utmaningsläge)';
+
+            // Visa minispel för epoken Revolutionerna (126–151)
+            const revBox = document.getElementById('rev-game-container');
+            stopRevGameTimer();
+            if (city.id >= 126 && city.id <= 151 && REV_GAMES[city.id] && revBox) {
+                revBox.style.display = 'block';
+                resetRevGameForCity(city.id);
+                renderRevGame();
+                startRevGameLoop();
+            } else if (revBox) {
+                revBox.style.display = 'none';
+            }
 
             // Visa minispel enbart för fråga 152–154, 156–177 (Industrialisering)
             const g27Box = document.getElementById('game-27-container');
@@ -23335,6 +24894,7 @@
             if (saveDraftAnswerFromInput()) {
                 syncSessionToServer(true);
             }
+            stopRevGameTimer();
             stopG27Timer();
             stopG28Timer();
             stopG31Timer();
