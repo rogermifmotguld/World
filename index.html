@@ -691,8 +691,8 @@
             font-size: 0.93rem;
             line-height: 1.68;
             color: #f8fafc;
-            max-height: 220px;
-            overflow-y: auto;
+            max-height: none;
+            overflow-y: visible;
             padding-right: 4px;
         }
 
@@ -709,6 +709,140 @@
             padding: 0 3px;
             border-radius: 4px;
             font-weight: 600;
+        }
+
+        .bg-film-tail {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: 7px;
+            padding: 1px 8px;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            color: #fde68a;
+            font-size: 0.72rem;
+            font-weight: 700;
+            vertical-align: baseline;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.15s ease;
+        }
+
+        .bg-film-tail:hover {
+            background: rgba(245, 158, 11, 0.34);
+            transform: translateY(-1px);
+        }
+
+        .bg-film-player {
+            margin-top: 10px;
+            background: linear-gradient(180deg, #070b14 0%, #0d1526 100%);
+            border: 1px solid rgba(251, 191, 36, 0.38);
+            border-radius: 12px;
+            padding: 9px 10px;
+            box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.65);
+        }
+
+        .bg-film-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 7px;
+            font-size: 0.72rem;
+        }
+
+        .bg-film-title {
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #fbbf24;
+        }
+
+        .bg-film-act-tag {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.32);
+            color: #e2e8f0;
+            border-radius: 999px;
+            padding: 2px 9px;
+            font-weight: 700;
+            font-size: 0.68rem;
+        }
+
+        .bg-film-screen {
+            width: 100%;
+            border-radius: 9px;
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: #020617;
+        }
+
+        .bg-film-screen canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .bg-film-timeline {
+            height: 6px;
+            background: rgba(148, 163, 184, 0.22);
+            border-radius: 999px;
+            margin: 8px 0 7px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bg-film-progress {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #f59e0b, #fde047);
+            transition: width 0.06s linear;
+        }
+
+        .bg-film-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .bg-film-btn-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .bg-film-btn {
+            background: rgba(30, 41, 59, 0.92);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            color: #f8fafc;
+            border-radius: 8px;
+            padding: 4px 9px;
+            font-size: 0.71rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .bg-film-btn:hover {
+            border-color: #fbbf24;
+            color: #fde68a;
+        }
+
+        .bg-film-btn.active {
+            background: rgba(245, 158, 11, 0.24);
+            border-color: #fbbf24;
+            color: #fde68a;
+        }
+
+        .bg-film-clock {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #94a3b8;
+            font-variant-numeric: tabular-nums;
         }
 
         .question-box {
@@ -3456,7 +3590,10 @@
                     </div>
                 </div>
                 <div style="font-size:0.75rem;color:#fde68a;margin-bottom:7px;">Läs underlaget noggrant – texten ger den historiska kontext och de indirekta ledtrådar som behövs för att besvara uppgiften nedan.</div>
-                <p class="bg-story-text" id="modal-bg-text">Bakgrundstext laddas...</p>
+                <div class="bg-story-text" id="modal-bg-text">
+                    <span id="modal-bg-copy">Bakgrundstext laddas...</span><span class="bg-film-tail" id="bg-film-tail" title="Kort animerad film om frågans historiska bakgrund">🎬 Kortfilm om bakgrunden</span>
+                    <div class="bg-film-player" id="bg-film-player" aria-label="Kort animerad film om bakgrunden"></div>
+                </div>
             </div>
 
             <!-- Inbäddat pedagogiskt minispel för epoken Revolutionerna (126–151) -->
@@ -6721,14 +6858,14 @@
         }
 
         function renderModalBackgroundText(city) {
-            const bgEl = document.getElementById('modal-bg-text');
+            const copyEl = document.getElementById('modal-bg-copy') || document.getElementById('modal-bg-text');
             const clueBtn = document.getElementById('clue-bg-btn');
             const isRevealed = state.revealedClues.includes(city.id);
 
             clueBtn.textContent = isRevealed ? '✨ Textledtrådar aktiva' : '🔍 Textledtrådar (10 🪙)';
 
             if (!isRevealed) {
-                bgEl.textContent = city.bg;
+                copyEl.textContent = city.bg;
                 return;
             }
 
@@ -6742,7 +6879,500 @@
                 const regex = new RegExp(`(${escapeRegExp(stem)}[a-zåäöA-ZÅÄÖ0-9-]*)`, 'gi');
                 html = html.replace(regex, '<span class="clue-highlight">$1</span>');
             });
-            bgEl.innerHTML = html;
+            copyEl.innerHTML = html;
+        }
+
+        // =====================================================================
+        // KORT ANIMERAD FILM OM BAKGRUNDEN (ALLA 325 FRÅGOR, I SLUTET AV TEXTEN)
+        // =====================================================================
+        const BG_FILM_DURATION = 17.4; // 3 akter à 5.8 sekunder
+        const IND_FILM_SCENES = {
+            152: { scene: 'ind_furnace', accent: '#f97316', oldTitle: '🪵 Brist på träkol & dyrt järn', newTitle: '🔥 Abraham Darbys koksmasugn 1709', icons: ['🪵', '🪨', '🔥', '⚒️'], archetype: 'industry' },
+            153: { scene: 'ind_factory', accent: '#ef4444', oldTitle: '🏡 Hantverk på landsbygden', newTitle: '🏭 Cottonopolis ångdrivna textilfabriker', icons: ['🧵', '🏭', '🌫️', '🏚️'], archetype: 'industry' },
+            154: { scene: 'ind_steam', accent: '#f59e0b', oldTitle: '🌊 Fabriker låsta vid vattenfall', newTitle: '⚙️ James Watts ångmaskin 1769', icons: ['🌊', '🪨', '⚙️', '🏭'], archetype: 'industry' },
+            155: { scene: 'ind_factory', accent: '#eab308', oldTitle: '🧵 En tråd åt gången på spinnrock', newTitle: '🧶 Spinning Jenny mångdubblar tråden', icons: ['🧶', '⚙️', '🧵', '👕'], archetype: 'industry' },
+            156: { scene: 'ind_watermill', accent: '#0ea5e9', oldTitle: '🏠 Hemarbete i egen takt', newTitle: '⏰ Arkwrights fabrikssystem & skiftarbete', icons: ['🏡', '🌊', '🏭', '⏰'], archetype: 'industry' },
+            157: { scene: 'ind_railway', accent: '#ef4444', oldTitle: '🐎 Långsamma hästforor & kanaler', newTitle: '🚂 Stephensons The Rocket 1830', icons: ['🐎', '🛤️', '🚂', '💨'], archetype: 'voyage' },
+            158: { scene: 'ind_protest', accent: '#dc2626', oldTitle: '✂️ Skickliga vävare & skråhantverk', newTitle: '🔨 Ludditernas protest mot maskiner', icons: ['🧵', '⚙️', '🔨', '📜'], archetype: 'conflict' },
+            159: { scene: 'ind_protest', accent: '#b91c1c', oldTitle: '🔒 Saknad rösträtt för arbetare', newTitle: '⚖️ Peterloomassakern 1819 & reformkrav', icons: ['👥', '🪧', '🐎', '🗳️'], archetype: 'conflict' },
+            160: { scene: 'ind_palace', accent: '#38bdf8', oldTitle: '🔨 Regionalt hantverk i trä & sten', newTitle: '💎 Crystal Palace – Världens verkstad 1851', icons: ['⚙️', '🏛️', '💎', '🌍'], archetype: 'science' },
+            161: { scene: 'ind_town', accent: '#22c55e', oldTitle: '💰 Dyra varor & förfalskad mat', newTitle: '🤝 Rochdalepionjärernas kooperation 1844', icons: ['🍞', '🏪', '🤝', '🗳️'], archetype: 'reform' },
+            162: { scene: 'ind_factory', accent: '#a855f7', oldTitle: '🌾 Döttrar på New Englands gårdar', newTitle: '✊ Lowell-kvinnornas fabrik & strejker', icons: ['🌾', '🏭', '✊', '📜'], archetype: 'reform' },
+            163: { scene: 'ind_furnace', accent: '#f97316', oldTitle: '⚒️ Sprött gjutjärn i små partier', newTitle: '🏗️ Carnegies Bessemerstål i Pittsburgh', icons: ['🪨', '🔥', '🏗️', '🛤️'], archetype: 'industry' },
+            164: { scene: 'ind_assembly', accent: '#3b82f6', oldTitle: '🔧 Hantverksbyggda dyra bilar', newTitle: '🚗 Henry Fords löpande band & T-Forden', icons: ['🔧', '⚙️', '🚗', '📉'], archetype: 'industry' },
+            165: { scene: 'ind_electric', accent: '#facc15', oldTitle: '🕯️ Talgjus, fotogen & mörka kvällar', newTitle: '💡 Edisons glödlampa & kraftverk 1879', icons: ['🕯️', '⚡', '💡', '🏙️'], archetype: 'science' },
+            166: { scene: 'ind_flight', accent: '#38bdf8', oldTitle: '🎈 Drömmen om att lämna marken', newTitle: '✈️ Bröderna Wrights första flygning 1903', icons: ['🦅', '⚙️', '✈️', '☁️'], archetype: 'voyage' },
+            167: { scene: 'ind_furnace', accent: '#64748b', oldTitle: '🏰 Splittrat jordbruks-Tyskland', newTitle: '🏭 Ruhrområdets kol, stål & Krupp', icons: ['⛏️', '🔥', '🏭', '🚂'], archetype: 'industry' },
+            168: { scene: 'ind_furnace', accent: '#94a3b8', oldTitle: '⚒️ Äldre franska smedjor', newTitle: '🔨 Le Creusots ånghammare & lokomotiv', icons: ['⛏️', '🔨', '🚂', '🌉'], archetype: 'industry' },
+            169: { scene: 'ind_railway', accent: '#f59e0b', oldTitle: '🇬🇧 Brittiskt teknikmonopol', newTitle: '🇧🇪 Belgien – Kontinentens första industriland', icons: ['⛏️', '⚙️', '🚂', '🏭'], archetype: 'industry' },
+            170: { scene: 'ind_timber', accent: '#10b981', oldTitle: '🌲 Orörda älvar i Norrland', newTitle: '🪵 Ångsågarna & Sundsvallsstrejken 1879', icons: ['🌲', '🪚', '✊', '🚢'], archetype: 'conflict' },
+            171: { scene: 'ind_ironmine', accent: '#3b82f6', oldTitle: '❄️ Avlägsen fosforrik fjällmalm', newTitle: '⛏️ Kiruna & Malmbanan till Narvik', icons: ['🏔️', '⛏️', '🚂', '🚢'], archetype: 'industry' },
+            172: { scene: 'ind_harbor', accent: '#0ea5e9', oldTitle: '🌾 Överbefolkad landsbygd & fattigdom', newTitle: '🚢 Emigrationen & SKF:s kullager', icons: ['🌾', '🚢', '⚙️', '🗽'], archetype: 'voyage' },
+            173: { scene: 'ind_watermill', accent: '#06b6d4', oldTitle: '🌊 Motala ströms vattenfall', newTitle: '🧵 Norrköping – Sveriges Manchester', icons: ['🌊', '🧵', '🏭', '⚡'], archetype: 'industry' },
+            174: { scene: 'ind_canal', accent: '#f59e0b', oldTitle: '🌍 Lång omväg runt hela Afrika', newTitle: '🚢 Suezkanalen invigs 1869', icons: ['⛵', '⛏️', '🚢', '🇮🇳'], archetype: 'voyage' },
+            175: { scene: 'ind_canal', accent: '#14b8a6', oldTitle: '⛈️ Farlig seglats runt Kap Horn', newTitle: '🚢 Panamakanalens slussar 1914', icons: ['⛵', '⛰️', '🚢', '🌎'], archetype: 'voyage' },
+            176: { scene: 'ind_modern_jp', accent: '#ef4444', oldTitle: '🏯 Isolerat shogunat & samurajer', newTitle: '🚄 Meijirestaurationen moderniserar Japan', icons: ['🏯', '⚙️', '🏭', '🎓'], archetype: 'reform' },
+            177: { scene: 'cabocorso', accent: '#b91c1c', oldTitle: '⛵ Guldhandel vid Västafrikas kust', newTitle: '⛓️ Slavfortet Elmina & triangelhandeln', icons: ['🏰', '⛓️', '⛵', '🕯️'], archetype: 'tragedy' }
+        };
+
+        const bgFilmState = {
+            cityId: null,
+            playing: true,
+            elapsed: 0,
+            lastTick: 0,
+            rafId: null,
+            blueprint: null
+        };
+
+        function stopBgFilmTimer() {
+            if (bgFilmState.rafId) {
+                cancelAnimationFrame(bgFilmState.rafId);
+                bgFilmState.rafId = null;
+            }
+        }
+
+        function splitBgSentences(text) {
+            const raw = (text || '').trim();
+            const parts = raw.split(/(?<=[.!?])\s+/).filter(Boolean);
+            if (parts.length >= 3) {
+                return [parts[0], parts.slice(1, -1).join(' '), parts[parts.length - 1]];
+            }
+            if (parts.length === 2) {
+                return [parts[0], null, parts[1]];
+            }
+            const words = raw.split(/\s+/);
+            const mid = Math.max(6, Math.floor(words.length / 2));
+            return [words.slice(0, mid).join(' ') + '…', null, '…' + words.slice(mid).join(' ')];
+        }
+
+        function inferFilmArchetype(city, revCfg, indCfg) {
+            if (indCfg && indCfg.archetype) return indCfg.archetype;
+            const text = ((city.bg || '') + ' ' + (city.keywords || []).join(' ') + ' ' + (city.title || '')).toLowerCase();
+            if (/(pest|digerdöden|förintelse|auschwitz|hiroshima|nagasaki|slav|tvångsarbete|svält|massaker|lidice|oradour|katyn|nanjing|srebrenica|apartheid|gulag|folkmord|wallenberg|anne frank|öresund|elmina|gorée)/.test(text)) return 'tragedy';
+            if (/(sjö|skepp|karavell|segl|resa|upptäckt|expedition|handels|karavan|järnväg|flyg|kanal|sidenvägen|emigration|utforsk|magellan|columbus|marco polo|viking|birka|vinland)/.test(text)) return 'voyage';
+            if (/(astronomi|kikare|solen|gravitation|tryck|gutenberg|linné|darwin|marie curie|penicillin|atom|rymd|månen|dator|dna|sputnik|encyklopedi|skrift|kilskrift|hieroglyf|uppfinn|universitet)/.test(text)) return 'science';
+            if (/(krig|slag|erövr|belägr|revolution|storm|bastilj|uppror|barrikad|mur|kors|invas|d-dagen|stalingrad|waterloo|verdun|pearl harbor|maraton|troja)/.test(text)) return 'conflict';
+            if (/(lag|grundlag|demokrati|rösträtt|parlament|maktdelning|tolerans|fred|författning|rättighet|folksuveränitet|fn|eu|tryckfrihet|reformation|teser|magna carta|hammurabi)/.test(text)) return 'reform';
+            if (revCfg && revCfg.mode === 'journey_survival') return 'voyage';
+            if (revCfg && revCfg.mode === 'tactical_battle') return 'conflict';
+            if (revCfg && (revCfg.mode === 'parliament_vote' || revCfg.mode === 'balance_constitution')) return 'reform';
+            if (revCfg && revCfg.mode === 'scroll_and_crown') return 'science';
+            return 'monument';
+        }
+
+        function pickSceneIcons(city, revCfg, indCfg, archetype) {
+            if (indCfg && indCfg.icons) return indCfg.icons;
+            const txt = ((city.bg || '') + ' ' + (city.keywords || []).join(' ') + ' ' + (city.title || '')).toLowerCase();
+            const map = {
+                voyage: ['🗺️', '⛵', '🧭', '🌍'],
+                conflict: ['🏰', '⚔️', '💥', '🚩'],
+                science: ['📜', '🔬', '💡', '✨'],
+                industry: ['⛏️', '⚙️', '🏭', '🚂'],
+                reform: ['👑', '⚖️', '📜', '🕊️'],
+                tragedy: ['🏘️', '🌑', '🕯️', '🕊️'],
+                monument: ['🪨', '🏛️', '✨', '👑']
+            };
+            const base = [...(map[archetype] || map.monument)];
+            if (/boktryck|gutenberg|tryck|böcker|skrift|bibel|tidning/.test(txt)) { base[1] = '🖨️'; base[2] = '📚'; }
+            else if (/solen|planet|stjärn|kikare|jupiter|rymd|apollo|sputnik/.test(txt)) { base[1] = '🔭'; base[2] = '🌌'; base[3] = '🚀'; }
+            else if (/kamel|sahara|sidenvägen|karavan|arab/.test(txt)) { base[1] = '🐪'; base[2] = '🕌'; }
+            else if (/tåg|järnväg|lok/.test(txt)) { base[1] = '🚂'; base[2] = '🛤️'; }
+            else if (/flyg|luftbro|blitz/.test(txt)) { base[1] = '✈️'; base[2] = '☁️'; }
+            else if (/pyramid|zikkurat|tempel|taj mahal|katedral|gotik|stenmur/.test(txt)) { base[1] = '🏛️'; base[2] = '✨'; }
+            else if (/pest|sjukdom|läkare|penicillin/.test(txt)) { base[1] = '🩺'; base[2] = '🌿'; }
+            else if (/mynt|guld|börs|bank|skatt|pengar|handel/.test(txt)) { base[1] = '🪙'; base[2] = '📈'; }
+            else if (/kvinna|rösträtt|jämlik|demokrati|riksdag|parlament/.test(txt)) { base[1] = '🗳️'; base[2] = '⚖️'; }
+            else if (/fred|tolerans|fn|eu|nobel|mandela/.test(txt)) { base[2] = '🤝'; base[3] = '🕊️'; }
+            return base;
+        }
+
+        function getBgFilmBlueprint(city) {
+            const revCfg = REV_GAMES[city.id] || null;
+            const indCfg = IND_FILM_SCENES[city.id] || null;
+            const sents = splitBgSentences(city.bg);
+            const archetype = inferFilmArchetype(city, revCfg, indCfg);
+            const scene = (revCfg && revCfg.scene) || (indCfg && indCfg.scene) || 'film_generic';
+            const accent = (revCfg && revCfg.accent) || (indCfg && indCfg.accent) || '#f59e0b';
+            const icons = pickSceneIcons(city, revCfg, indCfg, archetype);
+
+            const act1Heading = (revCfg && revCfg.compareOldTitle) || (indCfg && indCfg.oldTitle) || `📍 ${city.city} (${city.year})`;
+            const act2Heading = (revCfg && revCfg.compareNewTitle) || (indCfg && indCfg.newTitle) || `⚡ ${city.title}`;
+            const act3Heading = `✨ Historisk betydelse & följd`;
+
+            const act1Cap = sents[0];
+            let act2Cap = sents[1];
+            if (!act2Cap) {
+                if (revCfg && Array.isArray(revCfg.compareNew) && revCfg.compareNew.length) {
+                    act2Cap = revCfg.compareNew.slice(0, 2).join(' • ');
+                } else {
+                    act2Cap = `${city.title} (${city.year}) blir en avgörande historisk vändpunkt i ${city.country}.`;
+                }
+            }
+            const act3Cap = sents[2];
+
+            return {
+                id: city.id,
+                city,
+                scene,
+                accent,
+                archetype,
+                icons,
+                acts: [
+                    { label: 'Akt 1/3 • Utgångsläge', heading: act1Heading, caption: act1Cap },
+                    { label: 'Akt 2/3 • Vändpunkten', heading: act2Heading, caption: act2Cap },
+                    { label: 'Akt 3/3 • Sista mening & följd', heading: act3Heading, caption: act3Cap }
+                ]
+            };
+        }
+
+        function wrapFilmLines(ctx, text, maxWidth, maxLines) {
+            const words = (text || '').split(/\s+/).filter(Boolean);
+            const lines = [];
+            let cur = '';
+            for (const w of words) {
+                const test = cur ? cur + ' ' + w : w;
+                if (ctx.measureText(test).width > maxWidth && cur) {
+                    lines.push(cur);
+                    cur = w;
+                    if (lines.length === maxLines - 1) break;
+                } else {
+                    cur = test;
+                }
+            }
+            if (cur) lines.push(cur);
+            const usedWords = lines.join(' ').split(/\s+/).filter(Boolean).length;
+            if (usedWords < words.length && lines.length > 0) {
+                let last = lines[lines.length - 1];
+                while (last.length > 8 && ctx.measureText(last + '…').width > maxWidth) {
+                    last = last.slice(0, -1).trim();
+                }
+                lines[lines.length - 1] = last + '…';
+            }
+            return lines;
+        }
+
+        function drawIndExtraBackdrop(ctx, W, H, scene, t) {
+            if (scene === 'ind_furnace' || scene === 'ind_ironmine') {
+                ctx.fillStyle = 'rgba(249, 115, 22, 0.25)';
+                ctx.beginPath(); ctx.arc(470, 146, 36 + Math.sin(t * 5) * 4, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(51, 65, 85, 0.72)';
+                ctx.fillRect(435, 78, 70, 108);
+            } else if (scene === 'ind_factory' || scene === 'ind_watermill' || scene === 'ind_assembly' || scene === 'ind_town') {
+                ctx.fillStyle = 'rgba(71, 85, 105, 0.65)';
+                ctx.fillRect(405, 104, 150, 82);
+                ctx.fillRect(424, 58, 16, 48);
+                ctx.fillRect(458, 66, 16, 40);
+                for (let s = 0; s < 3; s++) {
+                    const sy = 52 - ((t * 18 + s * 14) % 36);
+                    ctx.fillStyle = 'rgba(203, 213, 225, 0.35)';
+                    ctx.beginPath(); ctx.arc(432 + Math.sin(t * 2 + s) * 6, sy, 8 + s * 2, 0, Math.PI * 2); ctx.fill();
+                }
+            } else if (scene === 'ind_railway') {
+                ctx.strokeStyle = 'rgba(203, 213, 225, 0.45)';
+                ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(24, 174); ctx.lineTo(W - 24, 174); ctx.stroke();
+            } else if (scene === 'ind_palace' || scene === 'ind_electric') {
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.2)';
+                ctx.beginPath(); ctx.arc(485, 126, 62, Math.PI, 0); ctx.fill();
+                ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)';
+                ctx.strokeRect(415, 126, 140, 56);
+            } else if (scene === 'ind_canal' || scene === 'ind_harbor') {
+                ctx.fillStyle = 'rgba(14, 116, 144, 0.45)';
+                ctx.beginPath(); ctx.moveTo(0, 168);
+                for (let wx = 0; wx <= W; wx += 28) ctx.lineTo(wx, 168 + Math.sin(wx * 0.05 + t * 2.6) * 5);
+                ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+            } else if (scene === 'ind_timber') {
+                ctx.fillStyle = 'rgba(22, 101, 52, 0.48)';
+                [410, 448, 488, 526].forEach(tx => {
+                    ctx.beginPath(); ctx.moveTo(tx, 182); ctx.lineTo(tx + 18, 108); ctx.lineTo(tx + 36, 182); ctx.closePath(); ctx.fill();
+                });
+            }
+        }
+
+        function drawBgFilmCanvas() {
+            const canvas = document.getElementById('bg-film-canvas');
+            const bp = bgFilmState.blueprint;
+            if (!canvas || !bp) return;
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width, H = canvas.height;
+            const elapsed = Math.max(0, Math.min(BG_FILM_DURATION, bgFilmState.elapsed));
+            const actLen = BG_FILM_DURATION / 3;
+            const actIdx = Math.min(2, Math.floor(elapsed / actLen));
+            const actProg = Math.min(1, (elapsed - actIdx * actLen) / actLen);
+            const t = elapsed;
+
+            ctx.save();
+            // Långsam filmisk kamera-åkning & zoom
+            const camZoom = 1 + (elapsed / BG_FILM_DURATION) * 0.055;
+            const camPanX = -((elapsed / BG_FILM_DURATION) - 0.5) * 14;
+            ctx.translate(W / 2 + camPanX, H / 2);
+            ctx.scale(camZoom, camZoom);
+            ctx.translate(-W / 2, -H / 2);
+
+            drawRevSceneBackdrop(ctx, W, H, { scene: bp.scene, accent: bp.accent }, t);
+            drawIndExtraBackdrop(ctx, W, H, bp.scene, t);
+
+            // Varm tonförändring per akt
+            if (actIdx === 0) {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+                ctx.fillRect(0, 0, W, H);
+            } else if (actIdx === 1) {
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.08)';
+                ctx.fillRect(0, 0, W, H);
+            } else {
+                ctx.fillStyle = 'rgba(250, 204, 21, 0.09)';
+                ctx.fillRect(0, 0, W, H);
+            }
+
+            // Animerad filmisk berättelse på scenytan (y: 36..136)
+            const [iOld, iAct, iMid, iLeg] = bp.icons;
+            const ease = actProg < 0.5 ? 2 * actProg * actProg : 1 - Math.pow(-2 * actProg + 2, 2) / 2;
+            const stageY = 86;
+
+            if (actIdx === 0) {
+                // Akt 1: Utgångsläge & miljö som växer fram
+                ctx.globalAlpha = Math.min(1, actProg * 3);
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.32)';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(75, 118); ctx.lineTo(W - 75, 118); ctx.stroke();
+
+                const drift = Math.sin(t * 2) * 5;
+                ctx.font = '34px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(iOld, 145 + ease * 35, stageY + drift);
+                ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillText(`${bp.city.city} • ${bp.city.year}`, 145 + ease * 35, stageY + 28);
+
+                // Skymt av kommande förändring till höger
+                ctx.globalAlpha = 0.45 + 0.4 * actProg;
+                ctx.font = '28px sans-serif';
+                ctx.fillText(iAct, 430 - ease * 18, stageY - drift * 0.5);
+                ctx.globalAlpha = 1;
+            } else if (actIdx === 1) {
+                // Akt 2: Vändpunkten i rörelse!
+                const leftX = 115;
+                const rightX = W - 115;
+                const moverX = leftX + (rightX - leftX) * ease;
+                const bounce = bp.archetype === 'voyage' ? Math.sin(t * 5) * 6 : bp.archetype === 'conflict' ? Math.sin(t * 9) * 3 : -Math.sin(actProg * Math.PI) * 14;
+
+                // Spår / rörelsebåge
+                ctx.strokeStyle = bp.accent;
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([6, 5]);
+                ctx.beginPath();
+                ctx.moveTo(leftX, stageY + 12);
+                ctx.quadraticCurveTo(W / 2, stageY - 26, moverX, stageY + 12);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
+                ctx.globalAlpha = 0.55;
+                ctx.fillText(iOld, leftX, stageY + 6);
+                ctx.globalAlpha = 1;
+
+                // Aktiv aktör med ljusglöd
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.24)';
+                ctx.beginPath(); ctx.arc(moverX, stageY - 4 + bounce, 26, 0, Math.PI * 2); ctx.fill();
+                ctx.font = '34px sans-serif';
+                ctx.fillText(iAct, moverX, stageY + 8 + bounce);
+
+                // Sekundär rekvisita / mötespunkt
+                ctx.font = '28px sans-serif';
+                ctx.fillText(iMid, rightX, stageY + 6 + Math.cos(t * 3) * 3);
+            } else {
+                // Akt 3: Historiskt resultat + nyckelordsstråle
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+                ctx.beginPath(); ctx.arc(W / 2, 74, 24 + Math.sin(t * 3) * 3, 0, Math.PI * 2); ctx.fill();
+                ctx.font = '36px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(iLeg, W / 2, 85 + Math.sin(t * 2.5) * 4);
+
+                // Visa de 5 nyckelorden som flyter in som guldbadges
+                const kws = (bp.city.keywords || []).slice(0, 5);
+                const gap = Math.min(108, (W - 60) / Math.max(1, kws.length));
+                const sx = W / 2 - ((kws.length - 1) * gap) / 2;
+                kws.forEach((kw, idx) => {
+                    const appear = Math.max(0, Math.min(1, (actProg * 1.4) - idx * 0.14));
+                    if (appear <= 0) return;
+                    ctx.globalAlpha = appear;
+                    const kx = sx + idx * gap;
+                    const ky = 114 + (1 - appear) * 10;
+                    const bw = Math.min(102, Math.max(64, kw.length * 6.4 + 16));
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath(); ctx.roundRect(kx - bw / 2, ky - 11, bw, 21, 999); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#fef08a';
+                    ctx.font = 'bold 9.5px Inter, sans-serif';
+                    ctx.fillText(kw.toUpperCase(), kx, ky + 3);
+                });
+                ctx.globalAlpha = 1;
+            }
+
+            // Ambienta filmpartiklar
+            for (let p = 0; p < 12; p++) {
+                const px = (p * 53 + t * (16 + (p % 3) * 9)) % W;
+                const py = 28 + ((p * 29 + Math.sin(t * 2 + p) * 18) % 98);
+                ctx.fillStyle = actIdx === 2 ? 'rgba(254, 240, 138, 0.45)' : 'rgba(248, 250, 252, 0.26)';
+                ctx.beginPath(); ctx.arc(px, py, 1.5, 0, Math.PI * 2); ctx.fill();
+            }
+
+            ctx.restore();
+
+            // Övre & undre biograframar med filmperforering (ej skalade av kameran)
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.92)';
+            ctx.fillRect(0, 0, W, 24);
+            ctx.fillRect(0, H - 62, W, 62);
+
+            // Filmhål högst upp
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+            for (let fx = 10; fx < W; fx += 22) {
+                ctx.fillRect(fx, 4, 10, 5);
+            }
+
+            // Akt-rubrik i överkant
+            const act = bp.acts[actIdx];
+            ctx.fillStyle = '#fde68a';
+            ctx.font = 'bold 10.5px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(act.heading, 14, 19);
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText(act.label, W - 14, 19);
+
+            // Undertext längst ner (tydlig svensk berättartext från frågans bakgrund)
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = '600 11.2px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            const subLines = wrapFilmLines(ctx, act.caption, W - 36, 3);
+            const startSubY = H - 43 + (subLines.length === 1 ? 14 : subLines.length === 2 ? 6 : 0);
+            subLines.forEach((line, li) => {
+                ctx.fillText(line, W / 2, startSubY + li * 15);
+            });
+        }
+
+        function updateBgFilmUi() {
+            const bp = bgFilmState.blueprint;
+            if (!bp) return;
+            const actIdx = Math.min(2, Math.floor(bgFilmState.elapsed / (BG_FILM_DURATION / 3)));
+            const pct = Math.min(100, (bgFilmState.elapsed / BG_FILM_DURATION) * 100);
+
+            const progEl = document.getElementById('bg-film-progress');
+            if (progEl) progEl.style.width = `${pct.toFixed(1)}%`;
+
+            const clockEl = document.getElementById('bg-film-clock');
+            if (clockEl) {
+                const curS = Math.floor(bgFilmState.elapsed);
+                const totS = Math.floor(BG_FILM_DURATION);
+                clockEl.textContent = `0:${String(curS).padStart(2, '0')} / 0:${String(totS).padStart(2, '0')}`;
+            }
+
+            const tagEl = document.getElementById('bg-film-act-tag');
+            if (tagEl) tagEl.textContent = bp.acts[actIdx].label;
+
+            const playBtn = document.getElementById('bg-film-play-btn');
+            if (playBtn) playBtn.textContent = bgFilmState.playing ? '⏸ Pausa' : '▶ Spela film';
+
+            document.querySelectorAll('[data-film-act]').forEach(btn => {
+                btn.classList.toggle('active', Number(btn.getAttribute('data-film-act')) === actIdx);
+            });
+        }
+
+        function bgFilmLoop(now) {
+            if (!bgFilmState.lastTick) bgFilmState.lastTick = now;
+            const dt = Math.min(0.08, (now - bgFilmState.lastTick) / 1000);
+            bgFilmState.lastTick = now;
+
+            if (bgFilmState.playing) {
+                bgFilmState.elapsed += dt;
+                if (bgFilmState.elapsed >= BG_FILM_DURATION) {
+                    bgFilmState.elapsed = 0;
+                }
+            }
+            drawBgFilmCanvas();
+            updateBgFilmUi();
+            bgFilmState.rafId = requestAnimationFrame(bgFilmLoop);
+        }
+
+        function startBgFilmForCity(city) {
+            stopBgFilmTimer();
+            const player = document.getElementById('bg-film-player');
+            if (!player || !city) return;
+
+            const bp = getBgFilmBlueprint(city);
+            bgFilmState.cityId = city.id;
+            bgFilmState.blueprint = bp;
+            bgFilmState.elapsed = 0;
+            bgFilmState.lastTick = 0;
+            bgFilmState.playing = true;
+
+            player.innerHTML = `
+                <div class="bg-film-topbar">
+                    <span class="bg-film-title">🎬 Animerad bakgrundsfilm • ${city.city} (${city.year})</span>
+                    <span class="bg-film-act-tag" id="bg-film-act-tag">Akt 1/3 • Utgångsläge</span>
+                </div>
+                <div class="bg-film-screen">
+                    <canvas id="bg-film-canvas" width="580" height="208"></canvas>
+                </div>
+                <div class="bg-film-timeline" id="bg-film-timeline" title="Klicka för att spola i filmen">
+                    <div class="bg-film-progress" id="bg-film-progress"></div>
+                </div>
+                <div class="bg-film-controls">
+                    <div class="bg-film-btn-group">
+                        <button type="button" class="bg-film-btn" id="bg-film-play-btn">⏸ Pausa</button>
+                        <button type="button" class="bg-film-btn" id="bg-film-restart-btn">↺ Omstart</button>
+                        <button type="button" class="bg-film-btn active" data-film-act="0">Akt 1</button>
+                        <button type="button" class="bg-film-btn" data-film-act="1">Akt 2</button>
+                        <button type="button" class="bg-film-btn" data-film-act="2">Akt 3</button>
+                    </div>
+                    <span class="bg-film-clock" id="bg-film-clock">0:00 / 0:17</span>
+                </div>
+            `;
+
+            document.getElementById('bg-film-play-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                bgFilmState.playing = !bgFilmState.playing;
+                updateBgFilmUi();
+            });
+            document.getElementById('bg-film-restart-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                bgFilmState.elapsed = 0;
+                bgFilmState.playing = true;
+                drawBgFilmCanvas();
+                updateBgFilmUi();
+            });
+            player.querySelectorAll('[data-film-act]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const act = Number(btn.getAttribute('data-film-act'));
+                    bgFilmState.elapsed = act * (BG_FILM_DURATION / 3) + 0.05;
+                    bgFilmState.playing = true;
+                    drawBgFilmCanvas();
+                    updateBgFilmUi();
+                });
+            });
+            document.getElementById('bg-film-timeline').addEventListener('click', (e) => {
+                e.stopPropagation();
+                const rect = e.currentTarget.getBoundingClientRect();
+                const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                bgFilmState.elapsed = frac * BG_FILM_DURATION;
+                drawBgFilmCanvas();
+                updateBgFilmUi();
+            });
+
+            const tailEl = document.getElementById('bg-film-tail');
+            if (tailEl) {
+                tailEl.onclick = (e) => {
+                    if (bgBlurred) return;
+                    e.stopPropagation();
+                    bgFilmState.elapsed = 0;
+                    bgFilmState.playing = true;
+                    player.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                };
+            }
+
+            drawBgFilmCanvas();
+            updateBgFilmUi();
+            bgFilmState.rafId = requestAnimationFrame(bgFilmLoop);
         }
 
         // =====================================================================
@@ -30371,6 +31001,7 @@
             const bgEl = document.getElementById('modal-bg-text');
             bgEl.classList.remove('hidden-mode');
             renderModalBackgroundText(city);
+            startBgFilmForCity(city);
             document.getElementById('toggle-bg-visibility').textContent = '🙈 Dölj (Utmaningsläge)';
 
             // Visa minispel för epokerna Flodkulturer och forntiden (1–35), Antiken (36–75), Medeltiden (76–100), Renässans och upplysning (101–125), Revolutionerna (126–151), Slaveri & kolonialism (178–200), Imperialism (201–225), Första världskriget (226–255), Andra världskriget (256–305) samt Kalla kriget (306–325)
@@ -30719,6 +31350,7 @@
                 syncSessionToServer(true);
             }
             stopRevGameTimer();
+            stopBgFilmTimer();
             stopG27Timer();
             stopG28Timer();
             stopG31Timer();
