@@ -248,23 +248,6 @@
             color: #fff;
         }
 
-        .quick-ancient-btn {
-            background: linear-gradient(135deg, rgba(217, 119, 6, 0.35), rgba(180, 83, 9, 0.55));
-            border: 1px solid rgba(251, 191, 36, 0.55);
-            color: #fde68a;
-            border-radius: 999px;
-            padding: 4px 10px;
-            font-size: 0.72rem;
-            font-weight: 700;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        .quick-ancient-btn:hover {
-            background: rgba(217, 119, 6, 0.75);
-            color: #fff;
-        }
-
         /* Höger sidopanel för zoom & regionhopp */
         .right-tools {
             display: flex;
@@ -540,12 +523,6 @@
                 padding: 3px 8px;
                 font-size: 0.72rem;
                 border-radius: 8px;
-            }
-
-            .quick-ancient-btn {
-                flex-shrink: 0;
-                padding: 4px 8px;
-                font-size: 0.68rem;
             }
 
             .right-tools {
@@ -3320,8 +3297,6 @@
                 <select id="city-select" aria-label="Hoppa till stad">
                     <option value="">🔍 Hoppa direkt till stad (1–300)...</option>
                 </select>
-                <button class="quick-ancient-btn" id="jump-flod-btn">🏺 Flodkulturer (1–35)</button>
-                <button class="quick-ancient-btn" id="jump-antiken-btn">🏛️ Antiken (36–75)</button>
             </div>
         </div>
 
@@ -23521,18 +23496,6 @@
 
         document.getElementById('open-question-btn').addEventListener('click', () => {
             if (activeNearbyCity) openQuestionModal(activeNearbyCity);
-        });
-
-        document.getElementById('jump-flod-btn').addEventListener('click', () => {
-            setActiveEra('flod');
-            const uruk = CITIES.find(c => c.id === 3);
-            if (uruk) travelToCity(uruk, true);
-        });
-
-        document.getElementById('jump-antiken-btn').addEventListener('click', () => {
-            setActiveEra('ant');
-            const aten = CITIES.find(c => c.id === 36);
-            if (aten) travelToCity(aten, true);
         });
 
         document.getElementById('map-style-btn').addEventListener('click', () => {
