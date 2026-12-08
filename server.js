@@ -1179,12 +1179,14 @@ app.get('/firebase-applet-config.json', (_req, res) => {
 });
 
 app.get(['/', '/index.html'], (_req, res) => {
+  res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use((_req, res) => {
+  res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 

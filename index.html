@@ -23616,6 +23616,962 @@
                 step3Btn: '🇳🇴 Anta grundlagen 17 maj 1814!',
                 doneSummary: 'På <strong>Eidsvoll</strong> den <strong>17 maj</strong> 1814 antog Norge sin fria <strong>grundlag</strong> och förklarade sin <strong>självständighet</strong> – vilket skyddade eget styre även i den senare <strong>union</strong>en med Sverige.',
                 keywordsHint: 'grundlag, 17 maj, union, självständighet, eidsvoll'
+            },
+
+            // =================================================================
+            // 178–200: SLAVERI OCH KOLONIALISM (177 HAR REDAN SITT ELMINA-SPEL)
+            // =================================================================
+            178: {
+                mode: 'journey_survival',
+                accent: '#eab308',
+                badge: '🚪 GORÉE 1600–1800-TALET • DÖRREN UTAN ÅTERVÄNDO',
+                scene: 'goree',
+                compareOldTitle: '⛓️ Uppsamlingsplats vid Västafrika',
+                compareOld: ['Fångar i trånga stenrum på ön Gorée', 'Tvingas ut genom "Dörren utan återvändo"', 'Fastkedjade under däck över Atlanten'],
+                compareNewTitle: '🕯️ Mellangången & Minnesmärke',
+                compareNew: ['Överfarten kallas "mellangången"', 'Miljontals drabbades av slavhandeln', 'Idag ett internationellt minnesmärke'],
+                prompt: '<strong>Historisk dokumentation vid Gorée:</strong><br>Styr minneslyktan över Atlantens kust (mus, finger eller knapparna) för att samla <strong>4 sanna fakta</strong> om ön Gorée, <strong>mellangången</strong> och <strong>Västafrika</strong> – undvik myter!',
+                goodItems: ['🚪 Dörren utan återvändo', '⛓️ Mellangången över Atlanten', '🌍 Uppsamling i Västafrika', '🕯️ Internationellt minnesmärke'],
+                badItems: ['🚢 Frivillig båtresa', '🏨 Öppen turistborg', '🌾 Endast kryddhamn'],
+                doneSummary: 'Ön Gorée i <strong>Västafrika</strong> var uppsamlingsplats före den fruktansvärda överfarten över <strong>Atlanten</strong> (<strong>mellangången</strong>) och fungerar idag som ett <strong>minnesmärke</strong> över <strong>slavhandel</strong>n.',
+                keywordsHint: 'slavhandel, atlanten, mellangången, minnesmärke, västafrika'
+            },
+            179: {
+                mode: 'tactical_battle',
+                accent: '#eab308',
+                badge: '⛵ LIVERPOOL 1700-TALET • TRIANGELHANDELN',
+                scene: 'liverpool_tri',
+                compareOldTitle: '🏭 Etapp 1: Från Europa till Afrika',
+                compareOld: ['Liverpool-skepp lastas med tyger & rom', 'Järnvaror & skjutvapen (vapen)', 'Seglas söderut mot Västafrikas kust'],
+                compareNewTitle: '🔺 Etapp 2 & 3: Över Atlanten',
+                compareNew: ['Byts mot förslavade människor till Amerika', 'Socker, bomull & tobak lastas i Amerika', 'Stora vinster förs tillbaka till Europa'],
+                stepPrompts: [
+                    '<strong>Etapp 1/3 – Europa → Västafrika:</strong><br>Lasta skeppen i Liverpool med fabriksgjorda <strong>tyger</strong>, järn och <strong>vapen</strong> när visaren står i det gröna fältet!',
+                    '<strong>Etapp 2/3 – Västafrika → Amerika (Mellangången):</strong><br>Varorna byts mot <strong>förslavade</strong> människor som tvingas över Atlanten!',
+                    '<strong>Etapp 3/3 – Amerika → Europa:</strong><br>Lasta plantagevaror som <strong>socker</strong>, <strong>bomull</strong> och tobak tillbaka till Liverpool!'
+                ],
+                stepBtns: ['🔫 Etapp 1: Lasta tyger & vapen!', '⛓️ Etapp 2: Mellangången (förslavade)', '🍬 Etapp 3: Lasta socker & bomull!'],
+                stepMsgs: [
+                    '📦 Etapp 1 klar! <strong>Tyger</strong>, järnvaror och <strong>vapen</strong> skeppas från Europa till Västafrika.',
+                    '⛓️ Etapp 2 dokumenterad! <strong>Förslavade</strong> människor förs under fruktansvärda villkor till Amerika.',
+                    '🔺 Triangeln sluten! <strong>Socker</strong>, <strong>bomull</strong> och tobak ger enorma vinster i Europa.'
+                ],
+                doneSummary: 'Triangelhandeln gick i tre etapper: 1) <strong>tyger</strong> och <strong>vapen</strong> till Afrika, 2) <strong>förslavade</strong> människor till Amerika, 3) <strong>socker</strong>, <strong>bomull</strong> och tobak till Europa.',
+                keywordsHint: 'vapen, tyger, förslavade, socker, bomull'
+            },
+            180: {
+                mode: 'parliament_vote',
+                accent: '#eab308',
+                badge: '🌾 BRIDGETOWN • SOCKERPLANTAGERNA I VÄSTINDIEN',
+                scene: 'barbados',
+                compareOldTitle: '🍬 Europas växande sockersug',
+                compareOld: ['Sockerrör kräver brännande sol', 'Öar som Barbados blir jätteplantager', 'Ständig import av nya förslavade'],
+                compareNewTitle: '⚠️ Extrem dödlighet på plantagerna',
+                compareNew: ['Extremt hårt arbete & farliga kvarnar', 'Undernäring & tropiska sjukdomar', 'Mycket kort medellivslängd'],
+                step1Prompt: '<strong>Steg 1/3 – Varför blev Barbados fullt av sockerplantager?</strong><br>Välj den historiska drivkraften bakom 1600–1700-talets <strong>sockerplantager</strong> i Västindien.',
+                step1OldBtn: '❄️ Sockerodling gav lätt och ofarligt arbete',
+                step1OldMsg: '❌ Tvärtom! Att hugga sockerrör och arbeta vid sockerkvarnarna var extremt farligt och utmattande.',
+                step1NewBtn: '🍬 Européernas sockersug krävde storskaliga plantager',
+                step1NewMsg: '✅ Rätt! Efterfrågan på <strong>socker</strong> i Europa gjorde öar som Barbados till brutala <strong>plantager</strong>.',
+                step2Prompt: '<strong>Steg 2/3 – Kartlägg orsakerna till den höga dödligheten:</strong><br>Styr forskarpennan och samla 4 dokumenterade faktorer bakom den extrema <strong>dödligheten</strong> – undvik myter!',
+                goodItems: ['🔥 Hårt arbete i hettan', '⚙️ Farliga sockerkvarnar', '🦟 Tropiska sjukdomar', '🥣 Svår undernäring'],
+                badItems: ['🏖️ Korta arbetsdagar', '🏥 God sjukvård', '💰 Höga löner'],
+                step3Prompt: '<strong>Steg 3/3 – Slutför källrapporten om Barbados:</strong><br>Klicka när visaren är i det <strong>gröna fältet</strong> för att låsa fast slutsatsen!',
+                step3Btn: '📜 Dokumentera plantagernas verklighet!',
+                doneSummary: 'På Västindiens <strong>socker</strong>-<strong>plantager</strong> orsakade extremt <strong>hårt arbete</strong>, farliga kvarnar, undernäring och tropiska <strong>sjukdomar</strong> en mycket hög <strong>dödlighet</strong>.',
+                keywordsHint: 'socker, plantager, hårt arbete, sjukdomar, dödlighet'
+            },
+            181: {
+                mode: 'parliament_vote',
+                accent: '#eab308',
+                badge: '☁️ CHARLESTON 1793–1860 • BOMULLENS KUNGARIKE',
+                scene: 'charleston',
+                compareOldTitle: '🤲 Före 1793: Långsam handrensning',
+                compareOld: ['En hel dag för att rensa 0,5 kg bomull', 'Bomullsodling i Sydstaterna var olönsam', 'Få trodde slaveriet skulle expandera'],
+                compareNewTitle: '⚙️ Efter 1793: Eli Whitneys Cotton Gin',
+                compareNew: ['Rensmaskin gör bomull enormt lönsamt', 'Brittiska textilfabriker skriker efter råvara', 'Efterfrågan på slavar exploderar'],
+                step1Prompt: '<strong>Steg 1/3 – Vändpunkten i bomullsekonomin 1793:</strong><br>Jämför den gamla handrensningen med <strong>Eli Whitneys</strong> uppfinning!',
+                step1OldBtn: '🤲 Fortsätt plocka bomullsfrön för hand',
+                step1OldMsg: '❌ Med bara ett halvt kilo om dagen per person var bomullsodling inte lönsam i stor skala.',
+                step1NewBtn: '⚙️ Ta i bruk rensmaskinen "Cotton Gin" (1793)!',
+                step1NewMsg: '✅ <strong>Eli Whitneys</strong> <strong>cotton gin</strong> multiplicerade tempot – och fick <strong>bomull</strong>splantagerna att växa explosionsartat!',
+                step2Prompt: '<strong>Steg 2/3 – Fånga drivkrafterna bakom bomullsboomen:</strong><br>Samla 4 historiska pusselbitar kring <strong>Charleston</strong> och USA:s sydstater – undvik felspår!',
+                goodItems: ['⚙️ Eli Whitneys Cotton Gin', '☁️ Råbomull i Sydstaterna', '🏭 Brittiska textilfabriker', '🌾 Stora plantager'],
+                badItems: ['❄️ Nordpolsklimat', '📉 Minskad slavhandel', '🚫 Stängda fabriker'],
+                step3Prompt: '<strong>Steg 3/3 – Lås analysen av bomullens kungarike:</strong><br>Klicka när visaren står i det <strong>gröna fältet</strong>!',
+                step3Btn: '☁️ Dokumentera bomullsboomen!',
+                doneSummary: 'När <strong>Eli Whitney</strong> uppfann maskinen <strong>cotton gin</strong> och brittiska <strong>textilfabriker</strong> krävde råvara blev <strong>bomull</strong> på stora <strong>plantager</strong> guldgruvor som ökade behovet av slavar kraftigt.',
+                keywordsHint: 'bomull, cotton gin, eli whitney, plantager, textilfabriker'
+            },
+            182: {
+                mode: 'siege_aim',
+                accent: '#ef4444',
+                badge: '✊ HARPERS FERRY 1859 • ABOLITIONISMEN',
+                scene: 'harpers',
+                compareOldTitle: '📰 Abolitionisternas kamp',
+                compareOld: ['Ville helt avskaffa slaveriet i USA', 'Arbetade med tidningar & flyktvägar', 'Spänningen mellan nord & syd steg'],
+                compareNewTitle: '⚡ John Browns räd 1859',
+                compareNew: ['Militante abolitionisten John Brown', 'Stormar statligt vapenförråd i Harpers Ferry', 'Vill beväpna förslavade till slavuppror'],
+                prompt: '<strong>Vapenförrådet i Harpers Ferry 1859:</strong><br>Sikta mot de <strong>4 historiska etapperna</strong> kring <strong>abolitionister</strong>na och <strong>John Browns</strong> räd mot det statliga <strong>vapenförråd</strong>et!',
+                fireBtn: '🎯 Markera historisk etapp i Harpers Ferry!',
+                targetLabels: ['📰 Abolitionister mot slaveri', '⚡ John Brown anländer', '🔫 Statligt vapenförråd', '✊ Mål: Utlösa slavuppror'],
+                hitMessages: [
+                    '📰 <strong>Abolitionister</strong> kämpade med tidningar, tal och flyktvägar för att <strong>avskaffa slaveriet</strong>.',
+                    '⚡ Den militante abolitionisten <strong>John Brown</strong> trodde att bara väpnad kamp kunde krossa systemet.',
+                    '🔫 År 1859 stormade han det statliga <strong>vapenförråd</strong>et i Harpers Ferry!',
+                    '✊ Syftet var att dela ut vapen och utlösa ett stort <strong>slavuppror</strong> – vilket skakade hela USA!'
+                ],
+                doneSummary: '<strong>Abolitionister</strong> ville <strong>avskaffa slaveriet</strong>; 1859 stormade <strong>John Brown</strong> ett <strong>vapenförråd</strong> i Harpers Ferry för att utlösa ett stort <strong>slavuppror</strong>.',
+                keywordsHint: 'abolitionister, avskaffa slaveriet, john brown, vapenförråd, slavuppror'
+            },
+            183: {
+                mode: 'tactical_battle',
+                accent: '#3b82f6',
+                badge: '🦅 GETTYSBURG 1861–1863 • INBÖRDESKRIGET',
+                scene: 'gettysburg',
+                compareOldTitle: '⚔️ Sydstaternas utbrytning 1861',
+                compareOld: ['Abraham Lincoln väljs till president', 'Sydstaterna bryter sig ur för slaveriet', 'Invasion norrut mot Pennsylvania 1863'],
+                compareNewTitle: '🇺🇸 Vändpunkten vid Gettysburg',
+                compareNew: ['Nordstaterna håller höjden i juli 1863', 'Krigets stora vändpunkt i norr', 'Lincolns tal om folkstyre & demokrati'],
+                stepPrompts: [
+                    '<strong>Fas 1/3 – Krisen 1861:</strong><br><strong>Abraham Lincoln</strong> väljs och <strong>sydstaterna</strong> bryter sig ur för att försvara <strong>slaveriet</strong> – mobilisera <strong>nordstaterna</strong>!',
+                    '<strong>Fas 2/3 – Vändpunkten juli 1863:</strong><br>Håll höjden vid Gettysburg när sydstatsarmén anfaller och skapa krigets <strong>vändpunkt</strong>!',
+                    '<strong>Fas 3/3 – Gettysburg Address:</strong><br>Låt Abraham Lincoln hålla sitt berömda tal om att en styrelse av folket och för folket inte får gå under!'
+                ],
+                stepBtns: ['🇺🇸 Mobilisera nordstaterna!', '🛡️ Vänd kriget vid Gettysburg!', '📜 Håll Lincolns demokratital!'],
+                stepMsgs: [
+                    '⚔️ Inbördeskriget bryter ut mellan <strong>nordstaterna</strong> och <strong>sydstaterna</strong> om <strong>slaveriet</strong>!',
+                    '🏆 Seger vid Gettysburg! Det blir krigets stora <strong>vändpunkt</strong> till nordstaternas fördel!',
+                    '📜 <strong>Abraham Lincoln</strong> håller sitt tal om demokrati av folket och för folket!'
+                ],
+                doneSummary: 'Efter att <strong>Abraham Lincoln</strong> valts bröt sig <strong>sydstaterna</strong> ur för att försvara <strong>slaveriet</strong>; vid Gettysburg vann <strong>nordstaterna</strong> krigets stora <strong>vändpunkt</strong>.',
+                keywordsHint: 'abraham lincoln, sydstaterna, nordstaterna, slaveriet, vändpunkt'
+            },
+            184: {
+                mode: 'scroll_and_crown',
+                accent: '#4ade80',
+                badge: '🕊️ APPOMATTOX APRIL 1865 • 13:E TILLÄGGET',
+                scene: 'appomattox',
+                compareOldTitle: '⚔️ Sydstatsarmén inringad',
+                compareOld: ['Våren 1865: Utsvulten sydstatsarmé', 'General Robert E. Lee stängs in i Virginia', '4 långa år av inbördeskrig'],
+                compareNewTitle: '📜 Unionen räddad & Slaveriet avskaffat',
+                compareNew: ['Kapitulation i Appomattox april 1865', 'USA förblir enat (unionen räddas)', '13:e tillägget avskaffar slaveriet'],
+                phase1Prompt: '<strong>Steg 1/2 – Konsekvenserna av Appomattox 1865:</strong><br>Fånga <strong>4 sanna följder</strong> av Robert E. Lees <strong>kapitulation</strong> och undvik falska påståenden!',
+                goodClauses: ['🏳️ Lees kapitulation 1865', '🇺🇸 Unionen räddades', '📜 13:e tillägget', '⛓️ Slaveriet avskaffades'],
+                badClauses: ['💔 USA delades för alltid', '👑 Monarki infördes', '⛓️ Slaveriet utökades'],
+                phase2Prompt: '<strong>Steg 2/2 – Skriv in det 13:e tillägget i USA:s grundlag:</strong><br>Klicka precis i det <strong>gröna fältet</strong> för att slutgiltigt avskaffa slaveriet i hela landet!',
+                phase2Btn: '⚖️ Anta 13:e författningstillägget!',
+                doneSummary: 'Efter Lees <strong>kapitulation</strong> vid Appomattox tog <strong>inbördeskriget</strong> slut, <strong>unionen</strong> räddades och slaveriet <strong>avskaffades</strong> i hela USA genom det <strong>13:e tillägget</strong>.',
+                keywordsHint: 'kapitulation, 13:e tillägget, avskaffades, unionen, inbördeskriget'
+            },
+            185: {
+                mode: 'parliament_vote',
+                accent: '#f59e0b',
+                badge: '🏛️ WESTMINSTER 1807 • WILBERFORCE & EQUIANO',
+                scene: 'westminster',
+                compareOldTitle: '💰 Ekonomiska intressen',
+                compareOld: ['Rederier & plantageägare tjänade miljarder', 'Motstånd i det brittiska parlamentet', 'Tusentals skepp i slavhandeln'],
+                compareNewTitle: '⚖️ Folklig kampanj & Lag 1807',
+                compareNew: ['Bojkotter & namninsamlingar i hela landet', 'Vittnesmål av Olaudah Equiano', 'William Wilberforce driver igenom förbudet'],
+                step1Prompt: '<strong>Steg 1/3 – Hur bröts motståndet i Storbritannien?</strong><br>Välj den kombination av gräsrotsrörelse och parlamentariskt arbete som ledde till 1807 års förbud mot <strong>slavhandel</strong>.',
+                step1OldBtn: '🤐 Vänta passivt på att redarna slutar själva',
+                step1OldMsg: '❌ Utan folkligt tryck och lagstiftning fortsatte slavhandeln obehindrat.',
+                step1NewBtn: '📢 Folklig kampanj + Equianos bok + Wilberforce i parlamentet!',
+                step1NewMsg: '✅ Rätt! Kombinationen av bojkotter, <strong>Equiano</strong>s vittnesmål och <strong>Wilberforce</strong> lagförslag byggde opinion!',
+                step2Prompt: '<strong>Steg 2/3 – Samla stöd i Westminster:</strong><br>Styr parlamentets lagrulle och fånga 4 gröna kampanjpelare för förbudet 1807 – undvik lobbyistmotstånd!',
+                goodItems: ['📖 Olaudah Equianos vittnesmål', '🗣️ William Wilberforces tal', '✍️ Namninsamling & bojkott', '⚖️ Lagförslag i parlamentet'],
+                badItems: ['💰 Plantagelobbyn', '🚫 Avslaget lagförslag', '⛓️ Fortsatt slavhandel'],
+                step3Prompt: '<strong>Steg 3/3 – Omröstning i parlamentet 1807:</strong><br>Klicka när visaren står i det <strong>gröna fältet</strong> för att förbjuda brittisk <strong>slavhandel</strong>!',
+                step3Btn: '📜 Klubba förbudet mot slavhandel 1807!',
+                doneSummary: 'Genom bred <strong>kampanj</strong>, vittnesmål av tidigare förslavade som <strong>Equiano</strong> och <strong>Wilberforce</strong> arbete i <strong>parlamentet</strong> förbjöds brittisk <strong>slavhandel</strong> 1807.',
+                keywordsHint: 'wilberforce, equiano, parlamentet, kampanj, slavhandel'
+            },
+            186: {
+                mode: 'tactical_battle',
+                accent: '#ef4444',
+                badge: '🏺 TENOCHTITLÁN 1519–1521 • CORTÉS & AZTEKERNA',
+                scene: 'tenochtitlan',
+                compareOldTitle: '🦅 Det mäktiga Aztekriket',
+                compareOld: ['Miljonstad i Mexiko', 'Endast några hundra spanjorer under Cortés', 'Många grannfolk hatar aztekernas skatter'],
+                compareNewTitle: '⚔️ Varför föll riket 1521?',
+                compareNew: ['Allianser med aztekernas fiender', 'Stålsvärd, hästar & skjutvapen', 'Dödliga epidemier av smittkoppor'],
+                stepPrompts: [
+                    '<strong>Fas 1/3 – Lokala allierade:</strong><br><strong>Cortés</strong> drar nytta av att grannfolken hatar aztekernas skatter & människooffer och knyter <strong>allierade</strong>!',
+                    '<strong>Fas 2/3 – Militär teknik:</strong><br>Ställ spanjorernas stålsvärd, hästar och <strong>skjutvapen</strong> mot <strong>aztekerna</strong>s försvar!',
+                    '<strong>Fas 3/3 – Den osynliga katastrofen:</strong><br>Dokumentera hur europeiska sjukdomar som <strong>smittkoppor</strong> krossade motståndet i Tenochtitlán 1521!'
+                ],
+                stepBtns: ['🤝 Knyt allierade bland grannfolk!', '🔫 Spanska stål- & skjutvapen', '🦠 Smittkoppor bryter motståndet'],
+                stepMsgs: [
+                    '🤝 Tusentals <strong>allierade</strong> ur missnöjda grannfolk sluter upp bakom <strong>Cortés</strong>!',
+                    '⚔️ Hästar, rustningar och <strong>skjutvapen</strong> ger ett övertag i striderna mot <strong>aztekerna</strong>.',
+                    '🦠 Epidemier av <strong>smittkoppor</strong> slår hårt mot befolkningen och Tenochtitlán faller 1521.'
+                ],
+                doneSummary: 'Hernán <strong>Cortés</strong> besegrade <strong>aztekerna</strong> genom lokala <strong>allierade</strong>, stål- och <strong>skjutvapen</strong> samt dödliga europeiska sjukdomar som <strong>smittkoppor</strong>.',
+                keywordsHint: 'cortés, aztekerna, smittkoppor, allierade, skjutvapen'
+            },
+            187: {
+                mode: 'tactical_battle',
+                accent: '#f59e0b',
+                badge: '⛰️ CUSCO 1532–1533 • PIZARRO & INKARIKET',
+                scene: 'cusco',
+                compareOldTitle: '🦙 Det försvagade Inkariket',
+                compareOld: ['Väldigt imperium i Anderna', 'Nyligen härjat av europeiska sjukdomar', 'Blodigt inbördeskrig om kejsartronen'],
+                compareNewTitle: '⚔️ Francisco Pizarros erövring',
+                compareNew: ['Utnyttjar splittringen med liten styrka', 'Lockar kejsar Atahualpa i bakhåll', 'Tar kontroll över hela imperiet'],
+                stepPrompts: [
+                    '<strong>Fas 1/3 – Splittrat imperium:</strong><br>Kartlägg hur <strong>inkariket</strong> redan försvagats av <strong>sjukdomar</strong> och ett förödande <strong>inbördeskrig</strong>!',
+                    '<strong>Fas 2/3 – Mötet i Cajamarca:</strong><br><strong>Pizarro</strong> marscherar in i Anderna med en liten styrka conquistadorer och lockar fram <strong>Atahualpa</strong>!',
+                    '<strong>Fas 3/3 – Tillfångatagandet:</strong><br>Tajma ögonblicket då Atahualpa grips och Spanien tar kontroll över Cusco!'
+                ],
+                stepBtns: ['📉 Inkariket försvagat av inbördeskrig', '⛰️ Pizarros marsch in i Anderna', '⛓️ Grip kejsar Atahualpa!'],
+                stepMsgs: [
+                    '🦠 <strong>Inkariket</strong> var redan hårt drabbat av <strong>sjukdomar</strong> och ett splittrande <strong>inbördeskrig</strong>.',
+                    '⛰️ <strong>Pizarro</strong> utnyttjar splittringen för att tränga djupt in i riket.',
+                    '👑 Inkahärskaren <strong>Atahualpa</strong> tas till fånga och spanjorerna tar makten i Cusco!'
+                ],
+                doneSummary: 'Francisco <strong>Pizarro</strong> erövrade <strong>Inkariket</strong> genom att utnyttja dess <strong>inbördeskrig</strong> och försvagning av <strong>sjukdomar</strong> samt ta kejsar <strong>Atahualpa</strong> till fånga.',
+                keywordsHint: 'pizarro, inkariket, atahualpa, inbördeskrig, sjukdomar'
+            },
+            188: {
+                mode: 'balance_constitution',
+                accent: '#94a3b8',
+                badge: '⛏️ POTOSÍ 1545–1700-TALET • CERRO RICO',
+                scene: 'potosi',
+                compareOldTitle: '🪙 Världens rikaste silverberg',
+                compareOld: ['Enorma silverfynd i Cerro Rico, Bolivia', 'Silver skeppas i tonvis till Spanien', 'Skapar prisstegring (inflation) i Europa'],
+                compareNewTitle: '⛓️ Mita-systemets mänskliga pris',
+                compareNew: ['Tvångsarbete för ursprungsbefolkningen', 'Giftigt kvicksilver vid utvinningen', 'Hundratusentals människor dör i gruvorna'],
+                prompt: '<strong>Potosís globala ekvation:</strong><br>Placera alla <strong>4 historiska konsekvenser</strong> av <strong>silver</strong>gruvorna i Potosí för <strong>Spanien</strong>, Europa och <strong>ursprungsbefolkningen</strong>!',
+                items: [
+                    { id: 'silver', label: '🪙 Tonvis av silver till Spanien', side: 'left', msg: '🪙 Enorma mängder <strong>silver</strong> gör <strong>Spanien</strong> till Europas rikaste stat.' },
+                    { id: 'infl', label: '📈 Inflation i Europa', side: 'left', msg: '📈 Överflödet av ädelmetall driver upp priserna (<strong>inflation</strong>) i Europa.' },
+                    { id: 'mita', label: '⛏️ Brutalt tvångsarbete (mita)', side: 'right', msg: '⛏️ Ursprungsbefolkningen tvingas ner i gruvorna genom <strong>tvångsarbete</strong>.' },
+                    { id: 'mercury', label: '☠️ Kvicksilver & massdöd', side: 'right', msg: '☠️ Hundratusentals ur <strong>ursprungsbefolkning</strong>en dör av olyckor och giftigt kvicksilver.' }
+                ],
+                sealBtn: '📜 Slutför analysen av Potosí!',
+                doneSummary: '<strong>Silver</strong> från Potosí gjorde <strong>Spanien</strong> rikt men skapade <strong>inflation</strong> i Europa, medan hundratusentals ur <strong>ursprungsbefolkning</strong>en dog av <strong>tvångsarbete</strong> och kvicksilver.',
+                keywordsHint: 'silver, spanien, tvångsarbete, ursprungsbefolkning, inflation'
+            },
+            189: {
+                mode: 'balance_constitution',
+                accent: '#f59e0b',
+                badge: '🗺️ TORDESILLAS 1494 • VÄRLDSDELNINGEN',
+                scene: 'tordesillas',
+                compareOldTitle: '⚔️ Rivalitet på världshaven',
+                compareOld: ['Spanien & Portugal tävlar om nya länder', 'Risk för öppet krig mellan sjömakterna', 'Katolska länder vänder sig till Rom'],
+                compareNewTitle: '📏 Demarkationslinjen 1494',
+                compareNew: ['Påven medlar fram Tordesillasfördraget', 'Linje rakt genom Atlanten', 'Öster (Brasilien) till Portugal • Väster till Spanien'],
+                prompt: '<strong>Påvens atlas i Tordesillas 1494:</strong><br>Placera alla <strong>4 delar av fördraget</strong> på världens vågskål för att se hur <strong>påven</strong> delade världen mellan <strong>Portugal</strong> och <strong>Spanien</strong>!',
+                items: [
+                    { id: 'pope', label: '⛪ Påven medlar fredsavtal', side: 'left', msg: '⛪ <strong>Påven</strong> medlar så att de två katolska makterna undviker krig.' },
+                    { id: 'line', label: '📏 Nord-sydlig demarkationslinje', side: 'right', msg: '📏 En <strong>demarkationslinje</strong> dras rakt genom Atlanten.' },
+                    { id: 'port', label: '🇧🇷 Öster om linjen → Portugal (Brasilien)', side: 'right', msg: '🇧🇷 Allt öster om linjen, inklusive <strong>Brasilien</strong>, tillfaller <strong>Portugal</strong>.' },
+                    { id: 'span', label: '🇪🇸 Väster om linjen → Spanien', side: 'left', msg: '🇪🇸 Allt väster om linjen i Amerika tillfaller <strong>Spanien</strong>.' }
+                ],
+                sealBtn: '📜 Besegla Tordesillasfördraget 1494!',
+                doneSummary: 'Med hjälp av <strong>påven</strong> drogs en <strong>demarkationslinje</strong> genom Atlanten: <strong>Portugal</strong> fick öster om linjen (bl.a. <strong>Brasilien</strong>) och <strong>Spanien</strong> fick väster om den.',
+                keywordsHint: 'påven, portugal, spanien, demarkationslinje, brasilien'
+            },
+            190: {
+                mode: 'journey_survival',
+                accent: '#3b82f6',
+                badge: '⛵ SAN SALVADOR 1492 • COLUMBUS RESA',
+                scene: 'columbus',
+                compareOldTitle: '🧭 Sökte västlig väg till Indien',
+                compareOld: ['Ville slippa mellanhänder i kryddhandeln', 'Räknade fel på jordens omkrets', 'Seglade rakt västerut 1492'],
+                compareNewTitle: '🌎 Amerika & Columbianska utbytet',
+                compareNew: ['Landstiger på Bahamas (Amerika) 12 okt', 'Utbyte av växter, djur & sjukdomar', 'Startar Europas kolonisering av Amerika'],
+                prompt: '<strong>Över Atlanten med Columbus 1492:</strong><br>Styr karavellen västerut (mus, finger eller knapparna), samla <strong>4 historiska händelser</strong> från sökandet efter <strong>sjövägen till Indien</strong> till det <strong>columbianska utbytet</strong> – undvik navigeringsfel!',
+                goodItems: ['🧭 Söker sjövägen till Indien', '🏝️ Landar i Amerika 1492', '🥔🐎 Columbianska utbytet', '🏰 Start för kolonisering'],
+                badItems: ['📐 Felberäknad omkrets', '🌪️ Atlantstorm', '🚫 Stängd landväg'],
+                doneSummary: '<strong>Columbus</strong> sökte en västlig <strong>sjöväg till Indien</strong> men nådde <strong>Amerika</strong> 1492 – vilket startade det <strong>columbianska utbytet</strong> och Europas <strong>kolonisering</strong>.',
+                keywordsHint: 'columbus, sjövägen till indien, amerika, columbianska utbytet, kolonisering'
+            },
+            191: {
+                mode: 'journey_survival',
+                accent: '#10b981',
+                badge: '🌶️ CALICUT 1498 • VASCO DA GAMA',
+                scene: 'calicut',
+                compareOldTitle: '🐪 Dyr landväg via Mellanöstern',
+                compareOld: ['Peppar & kanel fraktades över land', 'Mellanhänder i Mellanöstern & Venedig', 'Priset steg kraftigt för varje steg'],
+                compareNewTitle: '⚓ Direkt sjöväg runt Afrika 1498',
+                compareNew: ['Portugisen Vasco da Gama rundar Afrika', 'Direkt handel med Indien utan mellanhänder', 'Enorma vinster för Portugal'],
+                prompt: '<strong>Runt Afrika till Indien 1498:</strong><br>Styr <strong>Vasco da Gamas</strong> fartyg förbi Godahoppsudden mot Calicut, samla <strong>4 framgångar</strong> för Portugals nya <strong>sjöväg</strong> och <strong>kryddor</strong> – undvik dyra mellanhänder!',
+                goodItems: ['⛵ Vasco da Gama 1498', '🧭 Direkt sjöväg till Indien', '🌶️ Köp peppar & kryddor direkt', '💰 Enorm vinst för Portugal'],
+                badItems: ['🏜️ Mellanhänder i Mellanöstern', '🪙 Venedigs höga tullar', '🌊 Storm vid Godahoppsudden'],
+                doneSummary: 'Genom att finna en direkt <strong>sjöväg</strong> runt Afrika till Indien slapp <strong>Portugal</strong> dyra mellanhänder, och <strong>Vasco da Gama</strong> gjorde <strong>handel</strong>n med <strong>kryddor</strong> enormt lönsam.',
+                keywordsHint: 'vasco da gama, kryddor, sjöväg, portugal, handel'
+            },
+            192: {
+                mode: 'balance_constitution',
+                accent: '#ec4899',
+                badge: '🏮 MACAO 1557 • PORTUGALS HANDELSSTATION',
+                scene: 'macao',
+                compareOldTitle: '🚫 Kinesiskt handelsförbud',
+                compareOld: ['Kejsaren förbjöd direkt handel Kina–Japan', 'Europeiska fartyg behövde fast bas', 'Hög efterfrågan på kinesiska lyxvaror'],
+                compareNewTitle: '🏺 Macao som silver- & silkesnav',
+                compareNew: ['Portugal arrenderar Macao 1557', 'Förmedlar japanskt & amerikanskt silver', 'Köper kinesiskt silke & porslin'],
+                prompt: '<strong>Macao-hamnens handelsvåg 1557:</strong><br>Placera de <strong>4 varorna & avtalen</strong> i rätt balans för att visa hur <strong>Portugal</strong> byggde sin <strong>handelsstation</strong> i Kina!',
+                items: [
+                    { id: 'port', label: '⚓ Arrenderad handelsstation i Macao', side: 'left', msg: '⚓ År 1557 får <strong>Portugal</strong> en fast <strong>handelsstation</strong> i hamnen Macao.' },
+                    { id: 'silver', label: '🪙 Japanskt & amerikanskt silver', side: 'left', msg: '🪙 Portugiserna betalar kinesiska köpmän med eftertraktat <strong>silver</strong>.' },
+                    { id: 'silk', label: '🧵 Kinesiskt silke', side: 'right', msg: '🧵 Fint kinesiskt <strong>silke</strong> skeppas vidare till Japan och Europa.' },
+                    { id: 'porc', label: '🏺 Kinesiskt porslin', side: 'right', msg: '🏺 Exklusivt blåvitt <strong>porslin</strong> blir en global storsäljare.' }
+                ],
+                sealBtn: '📜 Lås Portugals Asienhandel!',
+                doneSummary: '<strong>Portugal</strong> arrenderade en fast <strong>handelsstation</strong> i Macao 1557 och förmedlade <strong>silver</strong> i utbyte mot kinesiskt <strong>silke</strong> och <strong>porslin</strong>.',
+                keywordsHint: 'handelsstation, silver, silke, porslin, portugal'
+            },
+            193: {
+                mode: 'siege_aim',
+                accent: '#f97316',
+                badge: '🌿 BATAVIA 1602 • HOLLÄNDSKA OSTINDISKA KOMPANIET',
+                scene: 'batavia',
+                compareOldTitle: '🇵🇹 Portugals tidiga övertag',
+                compareOld: ['Holländska köpmän ville ta kryddhandeln', 'Slog ihop kapital i ett jättekompani', 'Mål: Kryddöarna i Sydostasien'],
+                compareNewTitle: '⚔️ VOC:s våldsamma monopol',
+                compareNew: ['Egna krigsfartyg, armé & fördragsrätt', 'Erövrar Kryddöarna med våld', 'Strikt monopol på muskot & kryddnejlika'],
+                prompt: '<strong>Kryddöarna & VOC (Nederländerna):</strong><br>Sikta på de <strong>4 historiska etapperna</strong> som visar hur handelskompaniet <strong>VOC</strong> tog kontroll över <strong>Kryddöarna</strong> med krigsfartyg och <strong>monopol</strong>!',
+                fireBtn: '⚓ Kartlägg VOC:s makt över Kryddöarna!',
+                targetLabels: ['🏢 Handelskompaniet VOC 1602', '🇳🇱 Nederländernas krigsfartyg', '🏝️ Kontroll över Kryddöarna', '🔒 Monopol på muskot & nejlika'],
+                hitMessages: [
+                    '🏢 Holländska köpmän slog ihop kapital i det mäktiga handels<strong>kompani</strong>et <strong>VOC</strong>.',
+                    '⚔️ <strong>Nederländerna</strong> gav VOC egen armé, krigsfartyg och rätt att sluta fördrag.',
+                    '🏝️ Med våld tog kompaniet kontroll över <strong>Kryddöarna</strong> i nuvarande Indonesien.',
+                    '🔒 VOC skapade ett strikt <strong>monopol</strong> på muskot och kryddnejlika!'
+                ],
+                doneSummary: '<strong>Nederländerna</strong> tog kontroll genom det väpnade handels<strong>kompani</strong>et <strong>VOC</strong>, som med våld skapade ett strikt <strong>monopol</strong> på muskot och nejlika på <strong>Kryddöarna</strong>.',
+                keywordsHint: 'voc, nederländerna, kryddöarna, monopol, kompani'
+            },
+            194: {
+                mode: 'scroll_and_crown',
+                accent: '#eab308',
+                badge: '🌿 JAMESTOWN 1607 • VIRGINIA & TOBAK',
+                scene: 'jamestown',
+                compareOldTitle: '🌾 Svält & förgäves guldjakt',
+                compareOld: ['Englands första permanenta koloni 1607', 'Träskmarker i Virginia utan guld', 'Nybyggarna höll på att svälta ihjäl'],
+                compareNewTitle: '🍂 Tobaksexport räddar kolonin',
+                compareNew: ['Mild tobakssort odlas & exporteras', 'Virginia blir ekonomiskt lönsamt', 'Lägger grunden för stora plantager'],
+                phase1Prompt: '<strong>Steg 1/2 – Vad räddade Jamestown 1607?</strong><br>Fånga <strong>4 sanna fakta</strong> om Englands första permanenta koloni och undvik falska guldmyter!',
+                goodClauses: ['🇬🇧 Englands koloni 1607', '🍂 Mild tobak räddar kolonin', '📍 Virginia blomstrar', '🌾 Grund för plantager'],
+                badClauses: ['🪙 Enorma guldgruvor', '❄️ Pälshandel vid Arktis', '🍬 Sockerkvarnar'],
+                phase2Prompt: '<strong>Steg 2/2 – Skeppa tobaksskörden till England:</strong><br>Klicka precis i det <strong>gröna fältet</strong> för att befästa kolonin Virginias ekonomi!',
+                phase2Btn: '⛵ Skeppa tobak från Virginia till England!',
+                doneSummary: '<strong>England</strong>s första permanenta <strong>koloni</strong> i <strong>Virginia</strong> räddades ekonomiskt av odling och export av <strong>tobak</strong>, vilket lade grunden för stora <strong>plantager</strong>.',
+                keywordsHint: 'tobak, virginia, koloni, plantager, england'
+            },
+            195: {
+                mode: 'journey_survival',
+                accent: '#06b6d4',
+                badge: '⛵ PLYMOUTH 1620 • MAYFLOWER & PILGRIMSFÄDERNA',
+                scene: 'plymouth',
+                compareOldTitle: '⛪ Förföljelse i England',
+                compareOld: ['Stränga protestanter (puritaner)', 'Förföljdes av kungamakt & statskyrka', 'Ville bryta upp från hemlandet'],
+                compareNewTitle: '🕊️ Mayflower & Religionsfrihet',
+                compareNew: ['Seglar västerut 1620 på skeppet Mayflower', 'Landstiger i New England', 'Grundar nybyggarsamhälle med religionsfrihet'],
+                prompt: '<strong>Resan med Mayflower 1620:</strong><br>Styr skeppet <strong>Mayflower</strong> över Nordatlanten (mus, finger eller knapparna), samla <strong>4 historiska milstolpar</strong> från <strong>puritaner</strong>nas flykt till <strong>religionsfrihet</strong> i <strong>New England</strong> – undvik stormar!',
+                goodItems: ['⛪ Puritaner flyr förföljelse', '⛵ Skeppet Mayflower 1620', '🌲 Nybyggare i New England', '🕊️ Fri tro & religionsfrihet'],
+                badItems: ['👑 Statskyrkans tvång', '🌊 Nordatlantisk storm', '🪙 Guldjakt för kung'],
+                doneSummary: 'Pilgrimsfäderna var <strong>puritaner</strong> som 1620 seglade med <strong>Mayflower</strong> för att som <strong>nybyggare</strong> i <strong>New England</strong> få utöva sin tro i <strong>religionsfrihet</strong>.',
+                keywordsHint: 'religionsfrihet, puritaner, mayflower, nybyggare, new england'
+            },
+            196: {
+                mode: 'journey_survival',
+                accent: '#14b8a6',
+                badge: '🦫 QUÉBEC 1608–1763 • NYA FRANKRIKE',
+                scene: 'quebec',
+                compareOldTitle: '❄️ Kallt klimat i Kanada',
+                compareOld: ['För kallt för socker- & tobaksplantager', 'St. Lawrencefloden som transportled', 'Franska handelsmän söker ny inkomst'],
+                compareNewTitle: '🦫 Pälshandel & Samarbete',
+                compareNew: ['Byter verktyg & tyger mot bäverpälsar', 'Samarbete med ursprungsbefolkningen', 'Värmande bäverpäls säljs i Europa'],
+                prompt: '<strong>Kanoten på St. Lawrencefloden:</strong><br>Styr längs floden (mus, finger eller knapparna) och samla <strong>4 hörnstenar</strong> i Nya <strong>Frankrike</strong>s <strong>pälshandel</strong> med <strong>ursprungsbefolkning</strong>en och <strong>bäver</strong>pälsar!',
+                goodItems: ['🌊 St. Lawrencefloden', '🤝 Ursprungsbefolkningen', '🦫 Varma bäverpälsar', '🇫🇷 Frankrikes pälshandel'],
+                badItems: ['🍬 Sockerplantage', '🌴 Tropisk hetta', '🧊 Isblockad'],
+                doneSummary: 'I det kalla klimatet kring <strong>St. Lawrence</strong>floden byggde <strong>Frankrike</strong> sin ekonomi på <strong>pälshandel</strong> med <strong>bäver</strong>pälsar i samarbete med <strong>ursprungsbefolkning</strong>en.',
+                keywordsHint: 'pälshandel, bäver, ursprungsbefolkning, frankrike, st lawrence'
+            },
+            197: {
+                mode: 'siege_aim',
+                accent: '#10b981',
+                badge: '🥬 KAPSTADEN 1652 • PROVIANTSTATION & BOERNA',
+                scene: 'capetown',
+                compareOldTitle: '⛵ Halvvägs till Ostindien',
+                compareOld: ['Lång sjöresa Europa–Asien', 'Besättningar dog av skörbjugg', 'Behov av vatten, kött & grönsaker'],
+                compareNewTitle: '🏡 Proviantstation & Boer',
+                compareNew: ['Anläggs av holländare 1652', 'Holländska jordbrukare (boer) flyttar dit', 'Tränger undan khoisanfolket'],
+                prompt: '<strong>Taffelbukten i Kapstaden 1652:</strong><br>Pricka in de <strong>4 historiska etapperna</strong> som förklarar varför holländarna anlade en <strong>proviant</strong>station på vägen till <strong>Ostindien</strong> och vilka <strong>boer</strong>na var!',
+                fireBtn: '⚓ Docka proviantbåt i Kapstaden!',
+                targetLabels: ['💧 Färskvatten & grönsaker (proviant)', '🧭 Halvvägs till Ostindien', '🚜 Holländska nybyggare (boer)', '⚠️ Tränger undan i Sydafrika'],
+                hitMessages: [
+                    '🥬 Färskvatten, kött och grönsaker (<strong>proviant</strong>) räddade sjömän från skörbjugg!',
+                    '⛵ Kapstaden låg perfekt halvvägs på holländarnas sjöväg till <strong>Ostindien</strong>.',
+                    '🏡 Dit flyttade holländska <strong>nybyggare</strong> – kallade <strong>boer</strong> – som bredde ut sina gårdar.',
+                    '⚠️ I <strong>Sydafrika</strong> trängde boerna snart undan det inhemska khoisanfolket från deras mark.'
+                ],
+                doneSummary: 'Kapstaden grundades 1652 som <strong>proviant</strong>station för skepp mot <strong>Ostindien</strong>; holländska <strong>nybyggare</strong> (<strong>boer</strong>) bosatte sig i <strong>Sydafrika</strong> och trängde undan khoisanfolket.',
+                keywordsHint: 'proviant, ostindien, boer, nybyggare, sydafrika'
+            },
+            198: {
+                mode: 'parliament_vote',
+                accent: '#f97316',
+                badge: '⚓ BOTANY BAY 1788 • STRAFFKOLONIN AUSTRALIEN',
+                scene: 'botanybay',
+                compareOldTitle: '🗺️ James Cook & Förlusten av USA',
+                compareOld: ['James Cook kartlade östkusten 1770', 'Storbritannien förlorar sina USA-kolonier', 'Brittiska fängelser blir överfulla'],
+                compareNewTitle: '⛓️ Straffkoloni 1788 & Aboriginerna',
+                compareNew: ['Dömda straffångar skeppas till Australien', 'Aboriginerna drivs bort från sin mark', 'Drabbas svårt av europeiska sjukdomar'],
+                step1Prompt: '<strong>Steg 1/3 – Varför började Storbritannien skicka straffångar till Australien 1788?</strong><br>Välj den korrekta historiska bakgrunden efter <strong>James Cooks</strong> resa 1770.',
+                step1OldBtn: '🪙 För att gräva silver åt Spanien',
+                step1OldMsg: '❌ Nej! Det handlade om Storbritannien efter förlusten av de amerikanska kolonierna.',
+                step1NewBtn: '⛓️ USA-kolonierna förlorades → ny straffkoloni behövdes!',
+                step1NewMsg: '✅ Rätt! Efter att ha förlorat USA skeppade Storbritannien <strong>straffångar</strong> till det område <strong>James Cook</strong> kartlagt.',
+                step2Prompt: '<strong>Steg 2/3 – Kartlägg följderna 1788:</strong><br>Styr loggboken i Botany Bay och samla 4 sanna fakta om <strong>straffångar</strong> och hur <strong>aboriginerna</strong> drabbades!',
+                goodItems: ['🧭 James Cook 1770', '⛓️ Fartyg med straffångar', '🏞️ Aboriginer mister sin mark', '🦠 Europeiska sjukdomar'],
+                badItems: ['🤝 Fritt markavtal', '🕌 Sidenvägshandel', '🏰 Medeltida borg'],
+                step3Prompt: '<strong>Steg 3/3 – Avsluta den historiska rapporten om Botany Bay:</strong><br>Klicka när visaren står i det <strong>gröna fältet</strong>!',
+                step3Btn: '📜 Dokumentera 1788 års kolonisering!',
+                doneSummary: 'Efter <strong>James Cook</strong>s kartläggning skickade Storbritannien <strong>straffångar</strong> 1788; <strong>aboriginer</strong>na drevs bort från sin <strong>mark</strong> och drabbades av europeiska <strong>sjukdomar</strong>.',
+                keywordsHint: 'straffångar, james cook, aboriginer, sjukdomar, mark'
+            },
+            199: {
+                mode: 'scroll_and_crown',
+                accent: '#3b82f6',
+                badge: '🇸🇪 SAINT-BARTHÉLEMY 1784–1878 • GUSTAVIA',
+                scene: 'stbart',
+                compareOldTitle: '👑 Gustav III:s kolonialdröm 1784',
+                compareOld: ['Sverige förvärvar ön från Frankrike 1784', 'Vill ta del av den rika Karibienhandeln', 'Grundar huvudorten Gustavia'],
+                compareNewTitle: '⚓ Frihamn & Svensk slavhandel',
+                compareNew: ['Gustavia görs till tullfri frihamn', 'Skepp från olika länder möts där', 'Sverige bedriver & beskattar slavhandel'],
+                phase1Prompt: '<strong>Steg 1/2 – Sveriges karibiska koloni (1784–1878):</strong><br>Fånga <strong>4 historiska fakta</strong> om <strong>Gustav III</strong>, <strong>Gustavia</strong>, <strong>frihamn</strong> och svensk <strong>slavhandel</strong>!',
+                goodClauses: ['👑 Gustav III förvärvar ön', '🏘️ Hamnen Gustavia', '⚓ Tullfri frihamn', '⛓️ Beskattad slavhandel'],
+                badClauses: ['❄️ Arktisk pälshandel', '🚫 Förbjudna hamnar', '⛏️ Silvergruvor'],
+                phase2Prompt: '<strong>Steg 2/2 – Dokumentera Saint-Barthélemys historia:</strong><br>Klicka när visaren står i det <strong>gröna fältet</strong>!',
+                phase2Btn: '📜 Lås historiken om Saint-Barthélemy!',
+                doneSummary: 'Kung <strong>Gustav III</strong> förvärvade ön åt <strong>Sverige</strong>; <strong>Gustavia</strong> blev en tullfri <strong>frihamn</strong> där handel med förslavade människor (<strong>slavhandel</strong>) bedrevs och beskattades.',
+                keywordsHint: 'gustav iii, frihamn, slavhandel, sverige, gustavia'
+            },
+            200: {
+                mode: 'siege_aim',
+                accent: '#eab308',
+                badge: '🏰 CABO CORSO 1650-TALET • CAROLUSBORG',
+                scene: 'cabocorso',
+                compareOldTitle: '🇸🇪 Svenska Afrikakompaniet',
+                compareOld: ['Grundas under Sveriges stormaktstid', 'Bygger fortet Carolusborg vid Guldkusten', 'Konkurrens mellan europeiska makter'],
+                compareNewTitle: '🪙 Guld, Elfenben & Slavhandel',
+                compareNew: ['Handel med guld & elfenben', 'Även handel med förslavade människor', 'Fortet tas senare över av rivaler'],
+                prompt: '<strong>Handelsfortet Carolusborg (1650-talet):</strong><br>Sikta in <strong>4 historiska fakta</strong> om <strong>Sverige</strong>s fort <strong>Carolusborg</strong> vid <strong>Guldkusten</strong> – från <strong>guld</strong> och elfenben till <strong>slavhandel</strong>!',
+                fireBtn: '🏰 Logga faktum vid Carolusborg!',
+                targetLabels: ['🇸🇪 Svenska Afrikakompaniet', '🏰 Fortet Carolusborg', '🪙 Guld & elfenben', '⛓️ Handel med förslavade'],
+                hitMessages: [
+                    '🇸🇪 Under stormaktstiden på 1650-talet grundade <strong>Sverige</strong> det Svenska Afrikakompaniet.',
+                    '🏰 De byggde handelsfortet <strong>Carolusborg</strong> vid Västafrikas kust (<strong>Guldkusten</strong>).',
+                    '🪙 Från fortet bedrev svenskarna handel med främst <strong>guld</strong> och elfenben.',
+                    '⛓️ De deltog också i <strong>slavhandel</strong> med ett antal förslavade innan konkurrenter tog över fortet!'
+                ],
+                doneSummary: '<strong>Sverige</strong> byggde handelsfortet <strong>Carolusborg</strong> vid <strong>Guldkusten</strong> på 1650-talet för att handla med <strong>guld</strong>, elfenben och även bedriva <strong>slavhandel</strong>.',
+                keywordsHint: 'carolusborg, guld, slavhandel, sverige, guldkusten'
+            },
+
+            // =================================================================
+            // 201–225: IMPERIALISM
+            // =================================================================
+            201: {
+                mode: 'balance_constitution',
+                accent: '#84cc16',
+                badge: '🗺️ BERLIN 1884–1885 • BERLINKONFERENSEN',
+                scene: 'berlin_conf',
+                compareOldTitle: '🏁 Kapplöpningen om Afrika',
+                compareOld: ['Jakt på råvaror & nationell prestige', 'Risk för krig mellan Europas stormakter', 'Rikskansler Otto von Bismarck kallar till möte'],
+                compareNewTitle: '📏 Effektiv ockupation & Raka gränser',
+                compareNew: ['Spelregel: "effektiv ockupation" krävs', 'Raka koloniala gränser ritas på kartan', 'Inte en enda afrikan var inbjuden'],
+                prompt: '<strong>Berlinkonferensen 1884–1885:</strong><br>Placera de <strong>4 historiska besluten</strong> på vågen för att se hur <strong>Otto von Bismarck</strong> och stormakterna delade upp Afrika under <strong>kapplöpningen om Afrika</strong>!',
+                items: [
+                    { id: 'bismarck', label: '🇩🇪 Otto von Bismarck leder mötet', side: 'left', msg: '🇩🇪 Tysklands rikskansler <strong>Otto von Bismarck</strong> ledde konferensen 1884–1885.' },
+                    { id: 'borders', label: '📏 Raka gränser för nya kolonier', side: 'left', msg: '📏 Stormakterna ritade raka gränser tvärs över Afrika för sina <strong>kolonier</strong>.' },
+                    { id: 'occ', label: '🚩 Regeln om effektiv ockupation', side: 'right', msg: '🚩 För att få en koloni krävdes <strong>effektiv ockupation</strong> på plats – inte bara anspråk på papper.' },
+                    { id: 'noafr', label: '⚠️ Inga afrikanska ombud deltog', side: 'right', msg: '⚠️ Afrikanernas egna riken och gränser ignorerades helt – ingen afrikan bjöds in.' }
+                ],
+                sealBtn: '🗺️ Fastställ Berlinkonferensens beslut!',
+                doneSummary: 'Under <strong>Otto von Bismarck</strong>s ledning slog stormakterna fast regeln om <strong>effektiv ockupation</strong> och drog upp <strong>gränser</strong> för sina <strong>kolonier</strong> under <strong>kapplöpningen om Afrika</strong> – utan afrikanskt deltagande.',
+                keywordsHint: 'kapplöpningen om afrika, otto von bismarck, gränser, kolonier, effektiv ockupation'
+            },
+            202: {
+                mode: 'parliament_vote',
+                accent: '#ef4444',
+                badge: '🛞 BOMA (KONGO) 1885–1908 • LEOPOLD II',
+                scene: 'kongo',
+                compareOldTitle: '👑 Kongofristaten som privategendom',
+                compareOld: ['Belgiens kung Leopold II äger Kongo privat', 'Bil- & cykelindustri skriker efter gummi', 'Ingen insyn från parlament eller omvärld'],
+                compareNewTitle: '⛓️ Tvångsarbete & Brutal terror',
+                compareNew: ['Brutalt tvångsarbete i regnskogen', 'Gisslantagning, bybränning & stympning', 'Miljontals kongoleser dör'],
+                step1Prompt: '<strong>Steg 1/3 – Hur styrdes Kongofristaten efter Berlinkonferensen?</strong><br>Välj den sanna historiska förklaringen kring <strong>Leopold II</strong>.',
+                step1OldBtn: '🤝 Kongo styrdes som en fri & självständig stat',
+                step1OldMsg: '❌ Fel! Trots namnet "Kongofristaten" var området ingen fri stat för kongoleserna.',
+                step1NewBtn: '👑 Kung Leopold II gjorde Kongo till sin privategendom!',
+                step1NewMsg: '✅ Rätt! Belgiens kung <strong>Leopold II</strong> ägde Kongo privat och utnyttjade det hänsynslöst.',
+                step2Prompt: '<strong>Steg 2/3 – Dokumentera övergreppen i Kongo:</strong><br>Styr rapportpennan och samla 4 sanna fakta om <strong>gummi</strong>, <strong>tvångsarbete</strong> och <strong>stympning</strong> – undvik förskönande propaganda!',
+                goodItems: ['🛞 Naturgummi till hjul', '⛓️ Brutalt tvångsarbete', '⚠️ Terror & stympning', '💔 Miljontals offer'],
+                badItems: ['💰 Rättvisa dagslöner', '🏫 Fria folkskolor', '🕊️ Fredligt samstyre'],
+                step3Prompt: '<strong>Steg 3/3 – Avslöja skräckväldet i Kongofristaten:</strong><br>Klicka när visaren är i det <strong>gröna fältet</strong>!',
+                step3Btn: '📜 Lås rapporten om Kongofristaten!',
+                doneSummary: 'Belgiens kung <strong>Leopold II</strong> ägde Kongo privat och tvingade befolkningen att samla <strong>gummi</strong> under fruktansvärt <strong>tvångsarbete</strong> med <strong>stympning</strong> och terror där <strong>miljoner</strong> kongoleser dog.',
+                keywordsHint: 'leopold ii, gummi, tvångsarbete, stympning, miljoner'
+            },
+            203: {
+                mode: 'tactical_battle',
+                accent: '#84cc16',
+                badge: '🚂 FASHODA 1898 • KAP–KAIRO MÖTER VÄST–ÖST',
+                scene: 'fashoda',
+                compareOldTitle: '⚔️ Två expansionslinjer korsas',
+                compareOld: ['Storbritannien siktar på linjen Kap–Kairo', 'Frankrike siktar på Västafrika–Röda havet', 'Styrkorna möts vid Nilen i Sudan 1898'],
+                compareNewTitle: '🕊️ Spänd kris & Diplomatisk lösning',
+                compareNew: ['Öga mot öga nära stormaktskrig', 'Frankrike drar sig tillbaka', 'Krisen löses diplomatiskt utan krig'],
+                stepPrompts: [
+                    '<strong>Etapp 1/3 – Storbritanniens nord–syd-linje:</strong><br>Tajma klicket i det gröna fältet för att rita ut britternas dröm om <strong>Kap–Kairo</strong>!',
+                    '<strong>Etapp 2/3 – Frankrikes väst–öst-linje vid Nilen:</strong><br>Styrkor från <strong>Frankrike</strong> och <strong>Storbritannien</strong> möts vid Fashoda vid <strong>Nilen</strong>!',
+                    '<strong>Etapp 3/3 – Diplomatisk lösning istället för krig:</strong><br>Avvärj den akuta stormakts-<strong>konflikt</strong>en i det gröna fältet!'
+                ],
+                stepBtns: ['🇬🇧 Etapp 1: Brittiska Kap–Kairo-linjen!', '🇫🇷 Etapp 2: Möte vid Nilen i Fashoda!', '🕊️ Etapp 3: Lös krisen diplomatiskt!'],
+                stepMsgs: [
+                    '🇬🇧 Etapp 1 klar! <strong>Storbritannien</strong> ville binda ihop Afrika från Kapstaden till Kairo.',
+                    '🇫🇷 Etapp 2 klar! Vid <strong>Nilen</strong> i Fashoda korsades planen med <strong>Frankrike</strong>s väst–östliga linje.',
+                    '🕊️ Krisen löst! Trots spänd <strong>konflikt</strong> nära krig backade Frankrike och saken löstes diplomatiskt.'
+                ],
+                doneSummary: 'Vid <strong>Nilen</strong> i Fashoda 1898 möttes <strong>Storbritannien</strong> (linjen <strong>Kap–Kairo</strong>) och <strong>Frankrike</strong> i en spänd <strong>konflikt</strong> nära krig som löstes diplomatiskt.',
+                keywordsHint: 'storbritannien, frankrike, nilen, kap-kairo, konflikt'
+            },
+            204: {
+                mode: 'tactical_battle',
+                accent: '#10b981',
+                badge: '🇪🇹 ADWA 1896 • ETIOPIENS SEGER ÖVER ITALIEN',
+                scene: 'adwa',
+                compareOldTitle: '🇮🇹 Italiens invasionsplan 1896',
+                compareOld: ['Nyénade Italien vill ha koloni i Östafrika', 'Räknar med lätt seger över Etiopien', 'Tågar in i bergslandet kring Adwa'],
+                compareNewTitle: '🛡️ Menelik II & Självständigt Etiopien',
+                compareNew: ['Kejsar Menelik II skaffar moderna gevär & artilleri', 'Förkrossande etiopisk seger vid Adwa', 'Etiopien förblir självständigt'],
+                stepPrompts: [
+                    '<strong>Fas 1/3 – Italien invaderar Östafrika:</strong><br>Tajma försvarets förberedelse när visaren når det gröna fältet!',
+                    '<strong>Fas 2/3 – Kejsar Menelik II:s moderna armé:</strong><br>Samordna <strong>Etiopien</strong>s moderna gevär och artilleri mot <strong>Italien</strong>!',
+                    '<strong>Fas 3/3 – Seger & bevarad självständighet:</strong><br>Klicka i det gröna fältet för att slå tillbaka invasionen vid Adwa!'
+                ],
+                stepBtns: ['🇮🇹 Fas 1: Italiens invasion möts!', '🔫 Fas 2: Menelik II:s moderna eldkraft!', '🏆 Fas 3: Etiopiens seger & självständighet!'],
+                stepMsgs: [
+                    '🚩 Fas 1 klar! <strong>Italien</strong> försökte erövra <strong>Etiopien</strong> under kapplöpningen om Afrika.',
+                    '🔫 Fas 2 klar! Kejsar <strong>Menelik II</strong> hade rustat sin armé med moderna europeiska gevär och artilleri.',
+                    '🇪🇹 Unik <strong>seger</strong>! Vid Adwa 1896 besegrades Italien och Etiopien förblev <strong>självständigt</strong>!'
+                ],
+                doneSummary: 'I slaget vid Adwa 1896 besegrade kejsar <strong>Menelik II</strong>s väpnade armé kolonialmakten <strong>Italien</strong>, en unik <strong>seger</strong> som säkrade att <strong>Etiopien</strong> förblev <strong>självständigt</strong>.',
+                keywordsHint: 'etiopien, italien, menelik ii, självständigt, seger'
+            },
+            205: {
+                mode: 'siege_aim',
+                accent: '#f97316',
+                badge: '⚙️ OMDURMAN 1898 • MAXIMKULSPRUTAN',
+                scene: 'omdurman',
+                compareOldTitle: '⚔️ Anfall över öppet fält',
+                compareOld: ['Tiotusentals modiga sudanesiska mahdistkrigare', 'Traditionella anfall utan modernt skydd', 'Förlitade sig på mod och antal'],
+                compareNewTitle: '💥 Industriländernas vapenteknik',
+                compareNew: ['Brittisk-egyptisk armé med modernt artilleri', 'Automatiska Maximkulsprutor mejar ner anfallen', 'Visar industrimakternas överlägsenhet'],
+                prompt: '<strong>Slaget vid Omdurman 1898:</strong><br>Pricka in de <strong>4 nyckelfakta</strong> som förklarar hur <strong>Maximkulsprutan</strong> och modern <strong>vapenteknik</strong> gav <strong>Storbritannien</strong> avgörande <strong>överlägsenhet</strong>!',
+                fireBtn: '⚙️ Analysera vapentekniken vid Omdurman!',
+                targetLabels: ['🇸🇩 Mahdistkrigarnas anfall', '💥 Modernt artilleri', '⚙️ Automatiska Maximkulsprutan', '🇬🇧 Teknologisk överlägsenhet'],
+                hitMessages: [
+                    '🇸🇩 Tiotusentals modiga <strong>mahdi</strong>stkrigare anföll över öppet fält vid Omdurman.',
+                    '💥 Den brittisk-egyptiska armén svarade med tungt och snabbskjutande modernt artilleri.',
+                    '⚙️ Framför allt avgjordes striden på få timmar av de automatiska <strong>Maximkulsprutor</strong>na.',
+                    '🇬🇧 Slaget blev en brutal uppvisning i <strong>Storbritannien</strong>s och industriländernas <strong>vapenteknik</strong> och <strong>överlägsenhet</strong>!'
+                ],
+                doneSummary: 'Vid Omdurman 1898 visade <strong>Storbritannien</strong>s armé industriländernas militära <strong>överlägsenhet</strong>: modernt artilleri och <strong>Maximkulsprutan</strong> slog ner tiotusentals <strong>mahdi</strong>stkrigare på några timmar.',
+                keywordsHint: 'maximkulsprutan, vapenteknik, mahdi, storbritannien, överlägsenhet'
+            },
+            206: {
+                mode: 'parliament_vote',
+                accent: '#eab308',
+                badge: '💎 PRETORIA / JOHANNESBURG 1899–1902 • BOERKRIGET',
+                scene: 'boerwar',
+                compareOldTitle: '🏡 Självständiga boerrepubliker',
+                compareOld: ['Transvaal & Oranjefristaten styr sig själva', 'Enorma fyndigheter av guld & diamanter hittas', 'Brittiska imperiet vill ha rikedomarna'],
+                compareNewTitle: '🏕️ Blodigt krig & Koncentrationsläger',
+                compareNew: ['Storbritannien sätter in hundratusentals soldater', 'Bränner boergårdar i gerillakriget', 'Spärrar in civila i koncentrationsläger'],
+                step1Prompt: '<strong>Steg 1/3 – Varför utbröt Boerkriget 1899?</strong><br>Välj den verkliga drivkraften bakom <strong>Storbritanniens</strong> krig mot Transvaal och Oranjefristaten.',
+                step1OldBtn: '❄️ Brittiska trupper sökte nya hamnar mot Arktis',
+                step1OldMsg: '❌ Fel! Orsaken låg mitt i södra Afrikas inland.',
+                step1NewBtn: '💎 Enorma fyndigheter av guld och diamanter lockade!',
+                step1NewMsg: '✅ Rätt! Upptäckten av <strong>guld</strong> och <strong>diamanter</strong> fick <strong>Storbritannien</strong> att vilja ta kontroll!',
+                step2Prompt: '<strong>Steg 2/3 – Kartlägg Boerkrigets medel och mål:</strong><br>Fånga 4 sanna kort om <strong>Boerkriget</strong>, <strong>guld</strong> och <strong>koncentrationsläger</strong> – undvik felspår!',
+                goodItems: ['🪙 Guld i Transvaal', '💎 Rika diamantfält', '🔥 Brända boergårdar', '🏕️ Koncentrationsläger'],
+                badItems: ['🌶️ Kryddöarna', '🚂 Bagdadbanan', '⛵ Suezkanalen'],
+                step3Prompt: '<strong>Steg 3/3 – Dokumentera utgången av Boerkriget 1902:</strong><br>Klicka när visaren står i det <strong>gröna fältet</strong>!',
+                step3Btn: '📜 Dokumentera Boerkrigets historia!',
+                doneSummary: '<strong>Boerkriget</strong> bröt ut då <strong>Storbritannien</strong> ville ta kontroll över nya fyndigheter av <strong>guld</strong> och <strong>diamanter</strong>; britterna vann efter att ha bränt gårdar och spärrat in civila i <strong>koncentrationsläger</strong>.',
+                keywordsHint: 'guld, diamanter, boerkriget, koncentrationsläger, storbritannien'
+            },
+            207: {
+                mode: 'tactical_battle',
+                accent: '#f97316',
+                badge: '🛡️ ULUNDI 1879 • ANGLO-ZULUKRIGET',
+                scene: 'ulundi',
+                compareOldTitle: '🛡️ Det välorganiserade Zuluriket',
+                compareOld: ['Självständigt & militärt starkt rike', 'Zulukrigarna vinner vid Isandlwana 1879', 'Chockar hela det brittiska imperiet'],
+                compareNewTitle: '🔫 Eldkraft & Brittisk annektering',
+                compareNew: ['Britterna samlar artilleri & moderna gevär', 'Avgörande strid vid Ulundi', 'Zuluriket besegras & annekteras'],
+                stepPrompts: [
+                    '<strong>Fas 1/3 – Segern vid Isandlwana 1879:</strong><br>Klicka i det gröna fältet för att markera <strong>Zulu</strong>krigarnas sensationella seger!',
+                    '<strong>Fas 2/3 – Brittisk motoffensiv vid Ulundi:</strong><br><strong>Storbritannien</strong> för fram överlägsna skjut<strong>vapen</strong> och artilleri!',
+                    '<strong>Fas 3/3 – Södra Afrika enas under brittisk flagg:</strong><br>Markera Zulurikets <strong>annektering</strong> när visaren är grön!'
+                ],
+                stepBtns: ['🛡️ Fas 1: Zulus seger vid Isandlwana!', '💥 Fas 2: Brittiskt artilleri vid Ulundi!', '🇬🇧 Fas 3: Zulurikets annektering!'],
+                stepMsgs: [
+                    '🛡️ Fas 1 klar! Vid <strong>Isandlwana</strong> tillfogade <strong>zulu</strong>krigarna britterna ett sensationellt nederlag.',
+                    '💥 Fas 2 klar! Vid Ulundi avgjorde Storbritanniens överlägsna eldkraft i <strong>vapen</strong> och artilleri.',
+                    '🇬🇧 Kriget slut! Zuluriket krossades och blev föremål för brittisk <strong>annektering</strong>.'
+                ],
+                doneSummary: 'Trots zulukrigarnas sensationella seger vid <strong>Isandlwana</strong> 1879 krossade <strong>Storbritannien</strong> till slut <strong>Zulu</strong>riket med överlägsna <strong>vapen</strong> vid Ulundi, följt av <strong>annektering</strong>.',
+                keywordsHint: 'zulu, isandlwana, storbritannien, vapen, annektering'
+            },
+            208: {
+                mode: 'scroll_and_crown',
+                accent: '#3b82f6',
+                badge: '⛵ ALGER 1830 • BOSÄTTARKOLONIN ALGERIET',
+                scene: 'alger',
+                compareOldTitle: '📋 Vanlig förvaltningskoloni',
+                compareOld: ['Styrs av ett fåtal europeiska tjänstemän', 'Fokus på råvaror eller handelsstationer', 'Liten europeisk bofast befolkning'],
+                compareNewTitle: '🏡 Bosättarkolonin Algeriet 1830',
+                compareNew: ['Frankrike invaderar över Medelhavet 1830', 'Hundratusentals européer flyttar dit', 'Tar bördigaste jorden → självständighetskrig'],
+                phase1Prompt: '<strong>Steg 1/2 – Varför skilde sig Algeriet från andra kolonier?</strong><br>Fånga <strong>4 fakta</strong> om <strong>Frankrike</strong>s invasion <strong>1830</strong> och utvecklingen till <strong>bosättarkoloni</strong>!',
+                goodClauses: ['⛵ Över Medelhavet 1830', '🏡 Stor bosättarkoloni', '🌾 Bördigaste jorden tas', '⚔️ Grund för självständighetskrig'],
+                badClauses: ['📋 Bara få tjänstemän', '🌶️ Kryddö i Asien', '❄️ Tysk pälshandel'],
+                phase2Prompt: '<strong>Steg 2/2 – Lås historiken om Algeriet 1830:</strong><br>Klicka när visaren står i det <strong>gröna fältet</strong>!',
+                phase2Btn: '📜 Dokumentera bosättarkolonin Algeriet!',
+                doneSummary: '<strong>Frankrike</strong> invaderade Algeriet tvärs över <strong>Medelhavet</strong> redan <strong>1830</strong> och gjorde det till en <strong>bosättarkoloni</strong> dit hundratusentals européer flyttade, vilket lade grunden för ett blodigt <strong>självständighetskrig</strong>.',
+                keywordsHint: 'bosättarkoloni, frankrike, 1830, medelhavet, självständighetskrig'
+            },
+            209: {
+                mode: 'parliament_vote',
+                accent: '#f97316',
+                badge: '🇮🇳 MEERUT / DELHI 1857 • SEPOYUPPRORET',
+                scene: 'sepoy',
+                compareOldTitle: '🏢 Före 1857: Ostindiska kompaniet',
+                compareOld: ['Handelskompani styrde stora delar av Indien', 'Indiska soldater (sepoys) i brittisk tjänst', 'Patroner med ko- & grisfett väckte vrede'],
+                compareNewTitle: '👑 Efter 1857: Kronkoloni under staten',
+                compareNew: ['Stora upproret slås ner blodigt', 'Ostindiska kompaniet mister makten', 'Indien blir kronkoloni direkt under drottning Victoria'],
+                step1Prompt: '<strong>Steg 1/3 – Gnistan som utlöste Sepoyupproret 1857:</strong><br>Vad kränkte både hinduer och muslimer bland de <strong>indiska soldaterna (sepoys)</strong>?',
+                step1OldBtn: '📜 Ett krav på att betala lön i pappersmynt',
+                step1OldMsg: '❌ Nej! Det var ryktet om fettet på de nya gevärspatronerna som utlöste revolten.',
+                step1NewBtn: '🔫 Gevärspatroner insmorda med ko- och grisfett!',
+                step1NewMsg: '✅ Rätt! Ryktet om ko- och grisfett på patronerna kränkte både hinduers och muslimers tro och utlöste <strong>sepoy</strong>upproret!',
+                step2Prompt: '<strong>Steg 2/3 – Följderna av upproret 1857:</strong><br>Samla 4 nyckelfakta om <strong>indiska soldater</strong>, <strong>Ostindiska kompaniet</strong> och <strong>drottning Victoria</strong>!',
+                goodItems: ['🇮🇳 Indiska soldater (sepoys)', '🏢 Ostindiska kompaniet bort', '👑 Blir brittisk kronkoloni', '🇬🇧 Under drottning Victoria'],
+                badItems: ['🇫🇷 Franska Indokina', '🇨🇳 Kinesiska kejsaren', '🐪 Arabiska köpmän'],
+                step3Prompt: '<strong>Steg 3/3 – Brittiska staten tar direkt kontroll:</strong><br>Klicka när visaren är i det <strong>gröna fältet</strong>!',
+                step3Btn: '👑 Gör Indien till brittisk kronkoloni!',
+                doneSummary: 'Upproret bland <strong>indiska soldater</strong> (<strong>sepoy</strong>s) mot skatter och patronfett slogs ner, varefter brittiska staten tog styret från <strong>Ostindiska kompaniet</strong> och gjorde Indien till <strong>kronkoloni</strong> under <strong>drottning Victoria</strong>.',
+                keywordsHint: 'sepoy, indiska soldater, ostindiska kompaniet, kronkoloni, drottning victoria'
+            },
+            210: {
+                mode: 'balance_constitution',
+                accent: '#eab308',
+                badge: '💎 KOLKATA (CALCUTTA) • IMPERIETS KRONJUVEL',
+                scene: 'kolkata',
+                compareOldTitle: '🌿 Råvaror & Skatteintäkter',
+                compareOld: ['Hundratals miljoner invånare i Indien', 'Enorma skatteintäkter till imperiet', 'Råvaror som bomull, te & opium'],
+                compareNewTitle: '🏭 Jättemarknad & Kronjuvelen',
+                compareNew: ['Köpte brittiska fabrikers industrivaror', 'Största & mest vinstgivande kolonin', 'Kallades imperiets "kronjuvel"'],
+                prompt: '<strong>Imperiets "Kronjuvel" i balans:</strong><br>Placera alla <strong>4 ekonomiska hörnstenarna</strong> som visar varför Indien kallades Storbritanniens <strong>kronjuvel</strong>!',
+                items: [
+                    { id: 'raw', label: '🌿 Råvaror: bomull & te', side: 'left', msg: '🌿 Indien levererade billiga <strong>råvaror</strong> som <strong>bomull</strong> och <strong>te</strong> till Storbritannien.' },
+                    { id: 'tax', label: '💰 Enorma skatteintäkter', side: 'left', msg: '💰 Skatter från hundratals miljoner invånare finansierade imperiet.' },
+                    { id: 'mkt', label: '🏭 Jättemarknad för industrivaror', side: 'right', msg: '🏭 Samtidigt fungerade Indien som en jätte-<strong>marknad</strong> för brittiska fabriksvaror.' },
+                    { id: 'jewel', label: '💎 Imperiets "Kronjuvel"', side: 'right', msg: '💎 Kombinationen gjorde Indien till Storbritanniens rikaste <strong>kronjuvel</strong>!' }
+                ],
+                sealBtn: '💎 Lås Indiens roll som Kronjuvelen!',
+                doneSummary: 'Indien kallades det brittiska imperiets <strong>kronjuvel</strong> eftersom landet gav stora skatter, försåg fabriker med <strong>råvaror</strong> som <strong>bomull</strong> och <strong>te</strong> samt var en enorm <strong>marknad</strong> för brittiska varor.',
+                keywordsHint: 'kronjuvel, råvaror, bomull, te, marknad'
+            },
+            211: {
+                mode: 'balance_constitution',
+                accent: '#ef4444',
+                badge: '🔥 KANTON 1839–1842 • FÖRSTA OPIUMKRIGET',
+                scene: 'kanton',
+                compareOldTitle: '🪙 Silverbrist i handeln med Kina',
+                compareOld: ['Britterna köpte stora mängder te & silke', 'Kina ville inte ha europeiska varor tillbaka', 'Brittiskt silver strömmade ut till Kina'],
+                compareNewTitle: '🧪 Opiumsmuggling & Krig 1839',
+                compareNew: ['Britter smugglar opium från Indien', 'Lin Zexu beslagtar & förstör opiumlasten', 'Storbritannien anfaller i frihandelns namn'],
+                prompt: '<strong>Handelskonflikten i Kanton 1839:</strong><br>Placera de <strong>4 historiska orsakerna</strong> för att förstå varför <strong>Storbritannien</strong> startade opiumkriget mot Kina!',
+                items: [
+                    { id: 'silv', label: '🪙 Silver flödar ut för te & silke', side: 'left', msg: '🪙 Britternas jakt på te och silke tömde kassan på <strong>silver</strong> till Kina.' },
+                    { id: 'opm', label: '🧪 Brittisk smuggling av opium', side: 'left', msg: '🧪 För att vända handeln smugglade britterna beroendeframkallande <strong>opium</strong> från Indien.' },
+                    { id: 'lin', label: '🔥 Lin Zexu förstör opium i Kanton', side: 'right', msg: '🔥 Ämbetsmannen <strong>Lin Zexu</strong> beslagtog och förstörde opiumlasten i Kanton 1839.' },
+                    { id: 'war', label: '⚔️ Brittiskt anfall i frihandelns namn', side: 'right', msg: '⚔️ <strong>Storbritannien</strong> svarade med krig i den så kallade <strong>frihandel</strong>ns namn!' }
+                ],
+                sealBtn: '🔥 Lås orsaken till Opiumkriget!',
+                doneSummary: 'När <strong>silver</strong> strömmade ut för te och silke smugglade <strong>Storbritannien</strong> in <strong>opium</strong> till Kina; då <strong>Lin Zexu</strong> förstörde lasten anföll britterna i <strong>frihandel</strong>ns namn.',
+                keywordsHint: 'opium, silver, frihandel, lin zexu, storbritannien'
+            },
+            212: {
+                mode: 'scroll_and_crown',
+                accent: '#3b82f6',
+                badge: '📜 HONGKONG 1842 • NANKINGFÖRDRAGET',
+                scene: 'hongkong',
+                compareOldTitle: '⛵ Kanonbåtar mot föråldrad flotta',
+                compareOld: ['Brittiska bepansrade ångkanonbåtar', 'Kinas flotta besegras snabbt', 'Kina tvingas till fredsförhandling'],
+                compareNewTitle: '📜 Det första "ojämlika fördraget"',
+                compareNew: ['Ön Hongkong avträds till Storbritannien', 'Fem hamnar öppnas (fördragshamnar)', 'Tungt krigsskadestånd betalas'],
+                phase1Prompt: '<strong>Steg 1/2 – Vad stod i Nankingfördraget 1842?</strong><br>Fånga <strong>4 äkta punkter</strong> om <strong>Hongkong</strong>, <strong>fördragshamnar</strong> och det <strong>ojämlika fördraget</strong>!',
+                goodClauses: ['🏝️ Avträda ön Hongkong', '⚓ Fem fördragshamnar öppnas', '💰 Tungt krigsskadestånd', '📜 Första ojämlika fördraget'],
+                badClauses: ['🤝 Jämlika tullar för båda', '🚫 Totalt handelsstopp', '🇬🇧 Britter lämnar Asien'],
+                phase2Prompt: '<strong>Steg 2/2 – Dokumentera Nankingfördraget 1842:</strong><br>Klicka när visaren är inne i det <strong>gröna fältet</strong>!',
+                phase2Btn: '📜 Signera analysen av Nankingfördraget!',
+                doneSummary: 'I <strong>Nanking</strong>fördraget 1842 – Kinas första <strong>ojämlika fördrag</strong> – tvingades landet avträda <strong>Hongkong</strong>, öppna fem <strong>fördragshamnar</strong> och betala stort <strong>skadestånd</strong>.',
+                keywordsHint: 'hongkong, fördragshamnar, ojämlika fördrag, nanking, skadestånd'
+            },
+            213: {
+                mode: 'siege_aim',
+                accent: '#ef4444',
+                badge: '🏯 PEKING 1900 • BOXARUPPRORET',
+                scene: 'peking',
+                compareOldTitle: '😠 Vrede mot utländsk dominans',
+                compareOld: ['Utländska makter tar hamnar & järnvägar', 'Tullrättigheter & kristna missionärer', 'Hemliga kamporganisationen "Boxarna"'],
+                compareNewTitle: '⚔️ Belägring & Åttanationsallians',
+                compareNew: ['Kejsarinnan stöder boxarna år 1900', 'Ambassadkvarteren i Peking belägras', 'Slås ner av åttanationsalliansen'],
+                prompt: '<strong>Boxarupproret i Peking 1900:</strong><br>Sikta på de <strong>4 nyckelelementen</strong> bakom <strong>boxarupproret</strong>, motståndet mot <strong>utländskt inflytande</strong> och <strong>åttanationsalliansen</strong>!',
+                fireBtn: '🏯 Markera händelse i Peking 1900!',
+                targetLabels: ['😠 Utländskt inflytande', '⛪ Missionärer & järnvägar', '👑 Kejsarinnans stöd 1900', '⚔️ Åttanationsalliansen slår ner'],
+                hitMessages: [
+                    '😠 Vreden riktades mot <strong>utländskt inflytande</strong> över Kinas hamnar, tullar och järnvägar.',
+                    '⛪ Boxarna vände sig särskilt mot utländska makter och kristna <strong>missionärer</strong>.',
+                    '👑 Med stöd av <strong>kejsarinnan</strong> belägrade upprorsmännen ambassadkvarteren i Peking år 1900.',
+                    '⚔️ Till slut slogs <strong>boxarupproret</strong> ner av en gemensam armé från <strong>åttanationsalliansen</strong>!'
+                ],
+                doneSummary: '<strong>Boxarupproret</strong> 1900 var en kinesisk rörelse mot <strong>utländskt inflytande</strong> och <strong>missionärer</strong>; med <strong>kejsarinnan</strong>s stöd belägrades Peking tills <strong>åttanationsalliansen</strong> slog ner revolten.',
+                keywordsHint: 'boxarupproret, utländskt inflytande, missionärer, åttanationsalliansen, kejsarinnan'
+            },
+            214: {
+                mode: 'journey_survival',
+                accent: '#10b981',
+                badge: '🌳 SAIGON 1887 • FRANSKA INDOKINA',
+                scene: 'saigon',
+                compareOldTitle: '🇫🇷 Fransk expansion i Sydostasien',
+                compareOld: ['Stegvisa erövringar på halvön', 'Söker plantagemark & råvaror', 'Bildar union år 1887'],
+                compareNewTitle: '🇻🇳🇱🇦🇰🇭 Vietnam, Laos & Kambodja',
+                compareNew: ['Sammanslås till Franska Indokina', 'Plantager för gummi, kol & ris', 'Huvudort Saigon i söder'],
+                prompt: '<strong>Mekongfloden i Franska Indokina 1887:</strong><br>Styr flodbåten (mus, finger eller knapparna) och samla de <strong>4 byggstenarna</strong> som bildade <strong>Frankrike</strong>s koloni – undvik fel länder!',
+                goodItems: ['🇻🇳 Vietnam i unionen', '🇱🇦 Laos i unionen', '🇰🇭 Kambodja i unionen', '🌳 Gummi- & risplantager'],
+                badItems: ['🇿🇦 Sydafrika', '🇦🇺 Australien', '🇧🇷 Brasilien'],
+                doneSummary: 'År 1887 slog <strong>Frankrike</strong> samman <strong>Vietnam</strong>, <strong>Laos</strong> och <strong>Kambodja</strong> till Franska Indokina, där stora plantager exporterade bland annat <strong>gummi</strong> och ris.',
+                keywordsHint: 'vietnam, laos, kambodja, frankrike, gummi'
+            },
+            215: {
+                mode: 'tactical_battle',
+                accent: '#3b82f6',
+                badge: '⚓ MANILA 1898 • SPANSK-AMERIKANSKA KRIGET',
+                scene: 'manila',
+                compareOldTitle: '🇪🇸 Försvagat Spanskt imperium',
+                compareOld: ['Spanien håller kvar Kuba & Filippinerna', 'Självständighetskrig rasar på Kuba', 'USA hamnar i krig med Spanien 1898'],
+                compareNewTitle: '🇺🇸 USA blir ny kolonialmakt',
+                compareNew: ['Amerikansk sjöseger vid Manila', 'Tar Filippinerna, Puerto Rico & Guam', 'Starkt inflytande över Kuba'],
+                stepPrompts: [
+                    '<strong>Fas 1/3 – Krig mellan USA och Spanien 1898:</strong><br>Klicka i det gröna fältet när krisen på <strong>Kuba</strong> utlöser krig mellan <strong>USA</strong> och <strong>Spanien</strong>!',
+                    '<strong>Fas 2/3 – Sjöslaget i Manilabukten:</strong><br>USA besegrar den spanska stillahavsflottan vid <strong>Filippinerna</strong>!',
+                    '<strong>Fas 3/3 – Kolonialt maktskifte i två hav:</strong><br>USA tar över <strong>Filippinerna</strong>, <strong>Puerto Rico</strong>, Guam och kontroll över <strong>Kuba</strong>!'
+                ],
+                stepBtns: ['🇨🇺 Fas 1: Kriget bryter ut 1898!', '⚓ Fas 2: Amerikansk seger vid Manila!', '🇺🇸 Fas 3: USA tar över Spaniens kolonier!'],
+                stepMsgs: [
+                    '🇨🇺 Fas 1 klar! Under Kubas självständighetskrig gick <strong>USA</strong> i krig mot <strong>Spanien</strong>.',
+                    '⚓ Fas 2 klar! En avgörande seger i hamnen vid Manila bröt Spaniens makt i Stilla havet.',
+                    '🇺🇸 Ny kolonialmakt! USA tog <strong>Filippinerna</strong>, <strong>Puerto Rico</strong>, Guam och stort inflytande över <strong>Kuba</strong>!'
+                ],
+                doneSummary: 'I kriget mot <strong>Spanien</strong> 1898 tog <strong>USA</strong> över <strong>Filippinerna</strong>, <strong>Puerto Rico</strong> och Guam samt skaffade stort inflytande över <strong>Kuba</strong> – och blev därmed en kolonialmakt.',
+                keywordsHint: 'spanien, usa, filippinerna, kuba, puerto rico'
+            },
+            216: {
+                mode: 'journey_survival',
+                accent: '#64748b',
+                badge: '⬛ TOKYO 1853 • KOMMENDÖR PERRYS SVARTA SKEPP',
+                scene: 'tokyo_perry',
+                compareOldTitle: '🚪 Över 200 år av isolering',
+                compareOld: ['Japan stängde sina gränser för omvärlden', 'Nästan all utländsk handel var förbjuden', 'Få hamnar fick ta emot utländska skepp'],
+                compareNewTitle: '🚢 Svarta ångfartyg & Handelsavtal 1853',
+                compareNew: ['Kommendör Matthew Perry seglar in i bukten', 'Tungt beväpnade svarta ångfartyg (kanonbåtar)', 'Tvingar fram handelsavtal & öppnar Japan'],
+                prompt: '<strong>Edo-bukten (Tokyobukten) 1853:</strong><br>Styr <strong>Matthew Perrys</strong> ångskepp in i bukten och samla <strong>4 historiska fakta</strong> om <strong>kanonbåtar</strong>, <strong>handel</strong> och slutet på Japans <strong>isolering</strong>!',
+                goodItems: ['🇺🇸 Kommendör Matthew Perry', '🚢 Beväpnade kanonbåtar', '📜 Påtvingad handel', '🔓 Slut på 200 års isolering'],
+                badItems: ['🧱 Stängda gränser', '🏹 Medeltida bågar', '❄️ Arktisk is'],
+                doneSummary: 'Den amerikanske kommendören <strong>Matthew Perry</strong> (<strong>USA</strong>) seglade 1853 in i Tokyobukten med beväpnade <strong>kanonbåtar</strong> och tvingade fram <strong>handel</strong> som bröt Japans långa <strong>isolering</strong>.',
+                keywordsHint: 'matthew perry, usa, kanonbåtar, handel, isolering'
+            },
+            217: {
+                mode: 'siege_aim',
+                accent: '#ef4444',
+                badge: '⚓ PORT ARTHUR 1904–1905 • RYSK-JAPANSKA KRIGET',
+                scene: 'portarthur',
+                compareOldTitle: '⚔️ Rivalitet om Korea & Manchuriet',
+                compareOld: ['Nyindustrialiserade Japan möter Ryssland', 'Båda vill dominera i Östasien', 'Krig utbryter 1904–1905'],
+                compareNewTitle: '🌏 Asiatisk stormakt besegrar imperium',
+                compareNew: ['Japan intar fästningen Port Arthur', 'Förintar ryska flottan vid Tsushima', 'Första moderna asiatiska segern över Europa'],
+                prompt: '<strong>Rysk-japanska kriget 1904–1905:</strong><br>Sikta in de <strong>4 avgörande vändpunkterna</strong> som gjorde att <strong>Japan</strong> besegrade <strong>Ryssland</strong> och chockade världen vid <strong>Tsushima</strong>!',
+                fireBtn: '⚓ Dokumentera vändpunkten 1904–1905!',
+                targetLabels: ['⚔️ Strid om Korea & Manchuriet', '🏰 Port Arthur faller till Japan', '⚓ Sjösegern vid Tsushima', '🌏 Asiatisk stormakt vinner!'],
+                hitMessages: [
+                    '⚔️ <strong>Japan</strong> och kejsardömet <strong>Ryssland</strong> drabbade samman om inflytandet i Korea och Manchuriet.',
+                    '🏰 Japanska styrkor erövrade den starka ryska flottbasen och fästningen Port Arthur.',
+                    '⚓ Vid <strong>Tsushima</strong> 1905 förintades den ryska östersjöflottan efter sin långa seglats.',
+                    '🌏 En <strong>asiatisk stormakt</strong> hade för första gången i modern tid vunnit en avgörande <strong>seger</strong> över ett europeiskt imperium!'
+                ],
+                doneSummary: 'När <strong>Japan</strong> besegrade <strong>Ryssland</strong> vid Port Arthur och <strong>Tsushima</strong> 1905 blev det en världssensation: för första gången i modern tid vann en <strong>asiatisk stormakt</strong> en krigs-<strong>seger</strong> över ett europeiskt imperium.',
+                keywordsHint: 'japan, ryssland, asiatisk stormakt, seger, tsushima'
+            },
+            218: {
+                mode: 'balance_constitution',
+                accent: '#f59e0b',
+                badge: '♟️ TEHERAN 1907 • THE GREAT GAME I PERSIEN',
+                scene: 'teheran',
+                compareOldTitle: '⚔️ Stormaktsrivalitet i Centralasien',
+                compareOld: ['Tävlan mellan Ryssland & Storbritannien', 'Kallas maktspelet "The Great Game"', 'Strategisk väg mot Indien & olja'],
+                compareNewTitle: '🗺️ Två intressesfärer i Persien 1907',
+                compareNew: ['Avtal 1907 delar upp inflytandet', 'Rysk sfär i norr • Brittisk sfär i söder', 'Säkrar olja & vägen till Indien'],
+                prompt: '<strong>Persien (Iran) 1907 – The Great Game:</strong><br>Placera de <strong>4 geopolitiska brickorna</strong> på rätt sida för att återskapa hur <strong>Storbritannien</strong> och <strong>Ryssland</strong> delade in Persien i <strong>intressesfärer</strong>!',
+                items: [
+                    { id: 'rus', label: '🇷🇺 Rysk sfär i norra Persien', side: 'left', msg: '🇷🇺 <strong>Ryssland</strong> fick sin egen inflytandesfär i norra Persien.' },
+                    { id: 'game', label: '♟️ Maktspelet The Great Game', side: 'left', msg: '♟️ Uppgörelsen dämpade rivaliteten i det långa maktspelet <strong>The Great Game</strong>.' },
+                    { id: 'brit', label: '🇬🇧 Brittisk sfär i söder mot Indien', side: 'right', msg: '🇬🇧 <strong>Storbritannien</strong> tog södra delen som skydd längs sjövägen mot Indien.' },
+                    { id: 'oil', label: '🛢️ Kontroll över rika oljefyndigheter', side: 'right', msg: '🛢️ Stormakterna ville säkra kontrollen över regionens växande fyndigheter av <strong>olja</strong>.' }
+                ],
+                sealBtn: '♟️ Lås 1907 års avtal om intressesfärer!',
+                doneSummary: 'Under maktspelet <strong>The Great Game</strong> slöt <strong>Storbritannien</strong> och <strong>Ryssland</strong> 1907 ett avtal som delade in Persien i skilda <strong>intressesfärer</strong> (rysk i norr, brittisk i söder) för att skydda vägen till Indien och kontrollera <strong>olja</strong>.',
+                keywordsHint: 'storbritannien, ryssland, intressesfärer, olja, the great game'
+            },
+            219: {
+                mode: 'journey_survival',
+                accent: '#84cc16',
+                badge: '🚂 BAGDAD 1903–1914 • BAGDADBANAN',
+                scene: 'bagdad',
+                compareOldTitle: '🇩🇪 Tysk-osmanskt järnvägsprojekt',
+                compareOld: ['Tyskland söker inflytande i Mellanöstern', 'Finansierar järnväg genom Osmanska riket', 'Från Konstantinopel mot Bagdad'],
+                compareNewTitle: '⚠️ Brittisk oro vid Persiska viken',
+                compareNew: ['Skulle nå ända ner till Persiska viken', 'Hotar brittiska sjövägen till Indien', 'Ökar spänningen före 1914'],
+                prompt: '<strong>Loket på Bagdadbanan (1903–1914):</strong><br>Styr tåget österut och samla <strong>4 historiska orsaker</strong> kring <strong>Tyskland</strong>, <strong>Osmanska riket</strong>, <strong>Persiska viken</strong> och hotet mot <strong>Indien</strong>!',
+                goodItems: ['🇩🇪 Tysk järnvägsfinansiering', '🌙 Genom Osmanska riket', '⚓ Till Persiska viken', '🇬🇧 Hot mot vägen till Indien'],
+                badItems: ['🇫🇷 Franska Indokina', '🇨🇦 Päls i Kanada', '❄️ Polarfarare'],
+                doneSummary: '<strong>Tyskland</strong>s bygge av en <strong>järnväg</strong> (Bagdadbanan) genom det allierade <strong>Osmanska riket</strong> ner till <strong>Persiska viken</strong> oroade Storbritannien eftersom den hotade sjövägen och ställningen i <strong>Indien</strong>.',
+                keywordsHint: 'tyskland, osmanska riket, persiska viken, indien, järnväg'
+            },
+            220: {
+                mode: 'parliament_vote',
+                accent: '#eab308',
+                badge: '🚢 KAIRO 1882 • SUEZKANALEN & EGYPTEN',
+                scene: 'kairo',
+                compareOldTitle: '💸 Skuldsatt Egypten & Kanalaktier',
+                compareOld: ['Bygget av Suezkanalen skuldsatte Egypten', 'Härskarfamiljen tvingades sälja kanalaktier', 'Nationalistisk revolt mot Europa 1882'],
+                compareNewTitle: '🛡️ Brittiskt protektorat vid kanalen',
+                compareNew: ['Storbritannien ockuperar Egypten militärt', 'Gör Egypten till brittiskt protektorat', 'Säkrar snabbaste vägen till Indien'],
+                step1Prompt: '<strong>Steg 1/3 – Varför ockuperade Storbritannien Egypten 1882?</strong><br>Välj den verkliga strategiska orsaken trots att Egypten formellt tillhörde Osmanska riket.',
+                step1OldBtn: '🏜️ För att leta efter naturgummi i Sahara',
+                step1OldMsg: '❌ Fel! Det var vattenvägen mellan Medelhavet och Röda havet som var avgörande.',
+                step1NewBtn: '🚢 För att kontrollera Suezkanalen och vägen till Indien!',
+                step1NewMsg: '✅ Rätt! Efter revolten 1882 ville <strong>Storbritannien</strong> skydda europeiska lån och säkra <strong>Suezkanalen</strong> – den snabbaste <strong>vägen till Indien</strong>!',
+                step2Prompt: '<strong>Steg 2/3 – Samla nyckelfakta om Kairo 1882:</strong><br>Fånga 4 sanna kort om <strong>Suezkanalen</strong>, <strong>skulder</strong> och <strong>protektorat</strong>!',
+                goodItems: ['🚢 Livsviktiga Suezkanalen', '💸 Tunga kanalskulder', '🇮🇳 Vägen till Indien', '🛡️ Brittiskt protektorat'],
+                badItems: ['❄️ Nordpolsexpedition', '⛰️ Silver i Potosí', '🌶️ Kryddöarna'],
+                step3Prompt: '<strong>Steg 3/3 – Säkra farleden genom Suezkanalen:</strong><br>Klicka när visaren är i det <strong>gröna fältet</strong>!',
+                step3Btn: '🚢 Lås analysen av Egypten 1882!',
+                doneSummary: 'Efter Egyptens <strong>skulder</strong> och revolten 1882 ockuperade <strong>Storbritannien</strong> landet som ett <strong>protektorat</strong> för att kontrollera <strong>Suezkanalen</strong> och säkra den livsviktiga <strong>vägen till Indien</strong>.',
+                keywordsHint: 'suezkanalen, skulder, vägen till indien, protektorat, storbritannien'
+            },
+            221: {
+                mode: 'parliament_vote',
+                accent: '#ef4444',
+                badge: '☁️ DAR ES-SALAAM 1905–1907 • MAJI-MAJI-UPPRORET',
+                scene: 'majimaji',
+                compareOldTitle: '☁️ Tysk tvångsodling i Östafrika',
+                compareOld: ['Tyskland styr kolonin Tyska Östafrika', 'Bönder tvingas odla bomull för export', 'Matgrödor försummas & ilskan växer'],
+                compareNewTitle: '🔥 Maji-Maji-upproret & Svält',
+                compareNew: ['Tiotusentals reser sig 1905–1907', 'Tyskland bränner byar & skördar', 'Utlöser förödande svältkatastrof'],
+                step1Prompt: '<strong>Steg 1/3 – Varför bröt Maji-Maji-upproret ut 1905?</strong><br>Välj vad kolonialmakten <strong>Tyskland</strong> tvingade de lokala bönderna att göra.',
+                step1OldBtn: '🎣 Bönderna förbjöds att bygga järnväg',
+                step1OldMsg: '❌ Nej! Konflikten handlade om att bönderna tvingades bort från matodling.',
+                step1NewBtn: '☁️ Bönderna tvingades odla exportbomull istället för mat!',
+                step1NewMsg: '✅ Rätt! Tysk <strong>tvångsodling</strong> av <strong>bomull</strong> istället för egna matgrödor drev fram ett stort <strong>uppror</strong>!',
+                step2Prompt: '<strong>Steg 2/3 – Följderna i Tyska Östafrika:</strong><br>Fånga 4 sanna fakta om <strong>Tyskland</strong>, <strong>bomull</strong>, <strong>uppror</strong> och <strong>svält</strong>!',
+                goodItems: ['🇩🇪 Kolonialmakten Tyskland', '☁️ Tvångsodling av bomull', '✊ Maji-Maji-upproret 1905', '🥣 Brända fält & svält'],
+                badItems: ['🤝 Frivilligt markbyte', '💎 Guldgruvor i Kairo', '🚢 Kanalaktier'],
+                step3Prompt: '<strong>Steg 3/3 – Dokumentera Maji-Maji-upproret 1905–1907:</strong><br>Klicka när visaren är i det <strong>gröna fältet</strong>!',
+                step3Btn: '📜 Lås historiken om Tyska Östafrika!',
+                doneSummary: 'I Tyska Östafrika tvingade <strong>Tyskland</strong> bönderna till <strong>tvångsodling</strong> av <strong>bomull</strong> istället för mat; när befolkningen reste sig i <strong>uppror</strong> slog tyskarna ner det genom att bränna byar och skördar vilket skapade svår <strong>svält</strong>.',
+                keywordsHint: 'tyskland, bomull, tvångsodling, uppror, svält'
+            },
+            222: {
+                mode: 'scroll_and_crown',
+                accent: '#ef4444',
+                badge: '🏜️ WINDHOEK 1904–1908 • HERERO & NAMA',
+                scene: 'windhoek',
+                compareOldTitle: '🐂 Stulen mark & Uppror 1904',
+                compareOld: ['Tyska nybyggare tar betesmark & boskap', 'Herero- och namafolken gör uppror 1904', 'General Lothar von Trotha tar befäl'],
+                compareNewTitle: '⚠️ 1900-talets första folkmord',
+                compareNew: ['Förintelseorder utfärdas mot folken', 'Drivs ut i vattenlösa Omahekeöknen', 'Överlevande spärras in i läger'],
+                phase1Prompt: '<strong>Steg 1/2 – Tyska Sydvästafrika 1904–1908:</strong><br>Fånga <strong>4 dokumenterade fakta</strong> om <strong>herero</strong>, <strong>nama</strong>, <strong>Tyskland</strong>, <strong>öknen</strong> och <strong>folkmord</strong>!',
+                goodClauses: ['✊ Herero & nama gör uppror', '🇩🇪 Tysk förintelseorder', '🏜️ Drivs ut i öknen', '⚠️ 1900-talets första folkmord'],
+                badClauses: ['🤝 Fredlig markdelning', '🌿 Kryddhandel i Asien', '⚓ Sjöslag vid Manila'],
+                phase2Prompt: '<strong>Steg 2/2 – Dokumentera 1900-talets första folkmord:</strong><br>Klicka när visaren står i det <strong>gröna fältet</strong>!',
+                phase2Btn: '📜 Lås dokumentationen om Windhoek 1904–1908!',
+                doneSummary: 'När <strong>herero</strong>- och <strong>nama</strong>folken reste sig mot <strong>Tyskland</strong> 1904 drev tyska trupper ut tiotusentals människor i <strong>öknen</strong> och spärrade in överlevande i läger – känt som 1900-talets första <strong>folkmord</strong>.',
+                keywordsHint: 'herero, nama, tyskland, folkmord, öknen'
+            },
+            223: {
+                mode: 'journey_survival',
+                accent: '#3b82f6',
+                badge: '✍️ HAVANNA 1895–1898 • JOSÉ MARTÍ & KUBA',
+                scene: 'havanna',
+                compareOldTitle: '🇪🇸 En av Spaniens sista kolonier',
+                compareOld: ['Kuba styrs fortfarande av Spanien på 1890-talet', 'Exilkubaner & rebeller splittrade', 'Behov av en gemensam frihetsröst'],
+                compareNewTitle: '🇨🇺 José Martí & USA:s ingripande 1898',
+                compareNew: ['Poeten José Martí enar frihetskampen', 'Stupar tidigt men kampen fortsätter', 'USA ingriper 1898 → Kuba blir beroende av USA'],
+                prompt: '<strong>Kubas frihetskamp 1895–1898:</strong><br>Styr frihetsfacklan och samla <strong>4 historiska steg</strong> kring <strong>José Martí</strong>, <strong>Kuba</strong>s <strong>frihetskamp</strong> mot <strong>Spanien</strong> och <strong>USA</strong>:s ingripande!',
+                goodItems: ['✍️ Poeten José Martí', '🇪🇸 Kamp mot Spanien', '✊ Kubas enade frihetskamp', '🇺🇸 USA ingriper 1898'],
+                badItems: ['🇩🇪 Bagdadbanan', '👑 Kung Leopold II', '⚙️ Maximkulsprutan'],
+                doneSummary: 'Poeten <strong>José Martí</strong> samlade och ledde <strong>Kuba</strong>s <strong>frihetskamp</strong> mot kolonialmakten <strong>Spanien</strong> innan han stupade; år 1898 ingrep <strong>USA</strong> och gjorde ön beroende av USA.',
+                keywordsHint: 'josé martí, kuba, spanien, usa, frihetskamp'
+            },
+            224: {
+                mode: 'parliament_vote',
+                accent: '#06b6d4',
+                badge: '🌺 HONOLULU 1893–1898 • ANNEKTERING AV HAWAII',
+                scene: 'honolulu',
+                compareOldTitle: '👑 Det självständiga kungariket Hawaii',
+                compareOld: ['Styrs av drottning Liliʻuokalani', 'Amerikanska sockerplantager vill slippa tullar', 'USA:s flotta vill ha bas i Pearl Harbor'],
+                compareNewTitle: '🇺🇸 Statskupp 1893 & Annektering 1898',
+                compareNew: ['Plantageägare + marinsoldater störtar drottningen', 'Provisorisk regering tar makten 1893', 'USA annekterar Hawaii 1898'],
+                step1Prompt: '<strong>Steg 1/3 – Hur tog USA över öriket Hawaii?</strong><br>Välj vad som hände med <strong>drottning Liliʻuokalani</strong> år 1893.',
+                step1OldBtn: '📜 Hawaii sålde frivilligt sina öar vid en auktion',
+                step1OldMsg: '❌ Fel! Drottningen störtades mot sin vilja med stöd av amerikansk militär.',
+                step1NewBtn: '⚓ Sockerplantageägare & militär störtade drottning Liliʻuokalani!',
+                step1NewMsg: '✅ Rätt! Amerikanska ägare av <strong>sockerplantager</strong> störtade <strong>drottning Liliʻuokalani</strong> med stöd av amerikanska marinsoldater!',
+                step2Prompt: '<strong>Steg 2/3 – Drivkrafterna bakom annekteringen 1898:</strong><br>Fånga 4 sanna fakta om <strong>sockerplantager</strong>, <strong>flottbas</strong>, <strong>USA</strong> och <strong>annektering</strong>!',
+                goodItems: ['👑 Drottning Liliʻuokalani störtas', '🍬 Sockerplantager utan tullar', '⚓ Flottbas i Pearl Harbor', '🇺🇸 USA:s annektering 1898'],
+                badItems: ['🇵🇹 Portugals Macao', '🐪 The Great Game', '🛡️ Slaget vid Adwa'],
+                step3Prompt: '<strong>Steg 3/3 – Dokumentera annekteringen 1898:</strong><br>Klicka när visaren är i det <strong>gröna fältet</strong>!',
+                step3Btn: '🌺 Lås historiken om Hawaii 1893–1898!',
+                doneSummary: 'Amerikanska ägare av <strong>sockerplantager</strong> störtade <strong>drottning Liliʻuokalani</strong> med militär hjälp för att slippa tullar och ge <strong>USA</strong> en strategisk <strong>flottbas</strong>, vilket ledde till <strong>annektering</strong> 1898.',
+                keywordsHint: 'drottning liliuokalani, sockerplantager, usa, annektering, flottbas'
+            },
+            225: {
+                mode: 'balance_constitution',
+                accent: '#84cc16',
+                badge: '🌿 WAITANGI 1840 • WAITANGIFÖRDRAGET & MAORIERNA',
+                scene: 'waitangi',
+                compareOldTitle: '🇬🇧 Brittisk suveränitet 1840',
+                compareOld: ['Växande inflytande av européer', 'Brittiska kronan & maorihövdingar möts', 'Avtal undertecknas i Waitangi 1840'],
+                compareNewTitle: '🌿 Löften om mark som snart bröts',
+                compareNew: ['Maorierna lovas behålla sin mark', 'Allt fler europeiska nybyggare anländer', 'Marklöftena bryts i praktiken'],
+                prompt: '<strong>Waitangifördraget 1840 på vågskålen:</strong><br>Placera alla <strong>4 punkterna</strong> för att jämföra vad <strong>Storbritannien</strong> och <strong>maori</strong> lovade varandra i <strong>fördrag</strong>et – och vad som hände när <strong>nybyggare</strong> strömmade in!',
+                items: [
+                    { id: 'sov', label: '🇬🇧 Brittiska kronan får suveränitet', side: 'left', msg: '🇬🇧 <strong>Storbritannien</strong> fick suveränitet och styre över Nya Zeeland i fördraget.' },
+                    { id: 'set', label: '⛵ Allt fler europeiska nybyggare', side: 'left', msg: '⛵ När fler <strong>nybyggare</strong> strömmade in ökade trycket på maoriernas jord.' },
+                    { id: 'land', label: '🌿 Maori lovas behålla sin mark', side: 'right', msg: '🌿 I <strong>fördrag</strong>et lovades ursprungsbefolkningen <strong>maori</strong> att få behålla äganderätten till sin <strong>mark</strong>.' },
+                    { id: 'brk', label: '⚠️ Marklöften bryts i praktiken', side: 'right', msg: '⚠️ Löftena bröts snart när nybyggarna krävde allt mer mark och konflikter bröt ut!' }
+                ],
+                sealBtn: '📜 Dokumentera Waitangifördraget 1840!',
+                doneSummary: 'I Waitangi-<strong>fördrag</strong>et 1840 gavs <strong>Storbritannien</strong> suveränitet i utbyte mot att <strong>maori</strong> lovades rätt till sin <strong>mark</strong> – ett löfte som ofta bröts när europeiska <strong>nybyggare</strong> strömmade in.',
+                keywordsHint: 'maori, storbritannien, mark, fördrag, nybyggare'
             }
         };
 
@@ -23845,10 +24801,90 @@
                 ctx.fillStyle = 'rgba(241, 245, 249, 0.65)';
                 ctx.beginPath(); ctx.moveTo(310, 62); ctx.lineTo(282, 92); ctx.lineTo(336, 92); ctx.closePath(); ctx.fill();
                 ctx.beginPath(); ctx.moveTo(535, 82); ctx.lineTo(510, 108); ctx.lineTo(558, 108); ctx.closePath(); ctx.fill();
-            } else if (cfg.scene === 'notredame' || cfg.scene === 'versailles' || cfg.scene === 'eidsvoll' || cfg.scene === 'vienna' || cfg.scene === 'stockholm') {
+            } else if (cfg.scene === 'notredame' || cfg.scene === 'versailles' || cfg.scene === 'eidsvoll' || cfg.scene === 'vienna' || cfg.scene === 'stockholm' || cfg.scene === 'westminster') {
                 ctx.strokeStyle = 'rgba(251, 191, 36, 0.16)';
                 ctx.lineWidth = 2;
                 for (let px = 55; px <= 545; px += 98) ctx.strokeRect(px, 38, 22, 150);
+            } else if (cfg.scene === 'goree' || cfg.scene === 'cabocorso') {
+                ctx.fillStyle = 'rgba(120, 53, 15, 0.5)';
+                ctx.fillRect(420, 74, 150, 118);
+                ctx.fillStyle = '#0c192c';
+                ctx.beginPath(); ctx.arc(495, 192, 26, Math.PI, 0); ctx.fill();
+            } else if (cfg.scene === 'liverpool_tri' || cfg.scene === 'columbus' || cfg.scene === 'calicut' || cfg.scene === 'plymouth' || cfg.scene === 'botanybay' || cfg.scene === 'stbart' || cfg.scene === 'capetown') {
+                ctx.fillStyle = 'rgba(14, 116, 144, 0.35)';
+                ctx.beginPath(); ctx.moveTo(0, 178);
+                for (let wx = 0; wx <= W; wx += 30) ctx.lineTo(wx, 178 + Math.sin(wx * 0.04 + t * 2.5) * 5);
+                ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+            } else if (cfg.scene === 'barbados' || cfg.scene === 'charleston' || cfg.scene === 'jamestown') {
+                ctx.fillStyle = 'rgba(21, 128, 61, 0.35)';
+                ctx.fillRect(0, 168, W, 52);
+                for (let cx = 40; cx < W; cx += 48) {
+                    ctx.fillStyle = 'rgba(248, 250, 252, 0.28)';
+                    ctx.beginPath(); ctx.arc(cx, 166, 9, 0, Math.PI * 2); ctx.fill();
+                }
+            } else if (cfg.scene === 'harpers' || cfg.scene === 'gettysburg' || cfg.scene === 'appomattox') {
+                ctx.fillStyle = 'rgba(51, 65, 85, 0.6)';
+                ctx.beginPath(); ctx.moveTo(0, 192); ctx.lineTo(180, 138); ctx.lineTo(390, 156); ctx.lineTo(600, 192); ctx.lineTo(600, 220); ctx.lineTo(0, 220); ctx.closePath(); ctx.fill();
+            } else if (cfg.scene === 'tenochtitlan' || cfg.scene === 'cusco' || cfg.scene === 'potosi') {
+                ctx.fillStyle = 'rgba(120, 53, 15, 0.45)';
+                ctx.beginPath(); ctx.moveTo(410, 192); ctx.lineTo(450, 96); ctx.lineTo(525, 96); ctx.lineTo(565, 192); ctx.closePath(); ctx.fill();
+            } else if (cfg.scene === 'tordesillas') {
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath(); ctx.moveTo(W / 2, 24); ctx.lineTo(W / 2, 196); ctx.stroke();
+                ctx.setLineDash([]);
+            } else if (cfg.scene === 'macao' || cfg.scene === 'batavia') {
+                ctx.fillStyle = 'rgba(190, 24, 93, 0.25)';
+                ctx.fillRect(455, 88, 92, 92);
+                ctx.beginPath(); ctx.moveTo(440, 88); ctx.lineTo(501, 56); ctx.lineTo(562, 88); ctx.closePath(); ctx.fill();
+            } else if (cfg.scene === 'quebec') {
+                ctx.fillStyle = 'rgba(14, 116, 144, 0.35)';
+                ctx.fillRect(0, 165, W, 55);
+                ctx.fillStyle = 'rgba(20, 83, 45, 0.45)';
+                for (let tx = 30; tx < W; tx += 65) {
+                    ctx.beginPath(); ctx.moveTo(tx, 165); ctx.lineTo(tx + 16, 118); ctx.lineTo(tx + 32, 165); ctx.closePath(); ctx.fill();
+                }
+            } else if (cfg.scene === 'berlin_conf' || cfg.scene === 'teheran' || cfg.scene === 'waitangi') {
+                ctx.strokeStyle = 'rgba(132, 204, 22, 0.25)';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([7, 5]);
+                ctx.beginPath(); ctx.moveTo(W / 2, 26); ctx.lineTo(W / 2, 196); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(50, H / 2); ctx.lineTo(W - 50, H / 2); ctx.stroke();
+                ctx.setLineDash([]);
+            } else if (cfg.scene === 'kongo' || cfg.scene === 'saigon' || cfg.scene === 'majimaji') {
+                ctx.fillStyle = 'rgba(22, 101, 52, 0.4)';
+                ctx.fillRect(0, 162, W, 58);
+                for (let tx = 40; tx < W; tx += 74) {
+                    ctx.beginPath(); ctx.arc(tx, 148, 22, 0, Math.PI * 2); ctx.fill();
+                }
+            } else if (cfg.scene === 'fashoda' || cfg.scene === 'kairo') {
+                ctx.fillStyle = 'rgba(14, 116, 144, 0.4)';
+                ctx.fillRect(0, 168, W, 52);
+                ctx.fillStyle = 'rgba(234, 179, 8, 0.28)';
+                ctx.beginPath(); ctx.moveTo(430, 168); ctx.lineTo(485, 92); ctx.lineTo(540, 168); ctx.closePath(); ctx.fill();
+            } else if (cfg.scene === 'adwa' || cfg.scene === 'omdurman' || cfg.scene === 'boerwar' || cfg.scene === 'ulundi' || cfg.scene === 'windhoek') {
+                ctx.fillStyle = 'rgba(180, 83, 9, 0.28)';
+                ctx.beginPath(); ctx.moveTo(0, 192); ctx.lineTo(150, 142); ctx.lineTo(340, 165); ctx.lineTo(500, 128); ctx.lineTo(600, 192); ctx.lineTo(600, 220); ctx.lineTo(0, 220); ctx.closePath(); ctx.fill();
+            } else if (cfg.scene === 'alger' || cfg.scene === 'hongkong' || cfg.scene === 'manila' || cfg.scene === 'tokyo_perry' || cfg.scene === 'portarthur' || cfg.scene === 'havanna' || cfg.scene === 'honolulu') {
+                ctx.fillStyle = 'rgba(14, 116, 144, 0.36)';
+                ctx.beginPath(); ctx.moveTo(0, 176);
+                for (let wx = 0; wx <= W; wx += 30) ctx.lineTo(wx, 176 + Math.sin(wx * 0.04 + t * 2.5) * 5);
+                ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+            } else if (cfg.scene === 'sepoy' || cfg.scene === 'kolkata') {
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+                ctx.fillRect(445, 102, 110, 90);
+                ctx.beginPath(); ctx.arc(500, 102, 36, Math.PI, 0); ctx.fill();
+            } else if (cfg.scene === 'kanton' || cfg.scene === 'peking') {
+                ctx.fillStyle = 'rgba(220, 38, 38, 0.24)';
+                ctx.fillRect(450, 92, 100, 96);
+                ctx.beginPath(); ctx.moveTo(432, 92); ctx.lineTo(500, 56); ctx.lineTo(568, 92); ctx.closePath(); ctx.fill();
+            } else if (cfg.scene === 'bagdad') {
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.38)';
+                ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(20, 186); ctx.lineTo(W - 20, 186); ctx.stroke();
+                for (let rx = 30; rx < W - 20; rx += 26) {
+                    ctx.beginPath(); ctx.moveTo(rx, 179); ctx.lineTo(rx, 193); ctx.stroke();
+                }
             }
         }
 
@@ -23964,7 +25000,7 @@
                 ctx.fillStyle = '#f59e0b';
                 ctx.beginPath(); ctx.arc(aimX, 175, 13, 0, Math.PI * 2); ctx.fill();
                 ctx.fillStyle = '#fff'; ctx.font = '14px sans-serif';
-                ctx.fillText(cfg.scene === 'dolores' ? '🔔' : (cfg.scene === 'boston' ? '🍵' : '💣'), aimX, 180);
+                ctx.fillText(cfg.scene === 'dolores' ? '🔔' : (cfg.scene === 'boston' ? '🍵' : (cfg.scene === 'capetown' ? '🥬' : (cfg.scene === 'batavia' ? '🌿' : (cfg.scene === 'cabocorso' ? '🏰' : (cfg.scene === 'omdurman' ? '⚙️' : (cfg.scene === 'peking' ? '🏯' : (cfg.scene === 'portarthur' ? '⚓' : '💣'))))))), aimX, 180);
 
                 // Träff-progress
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
@@ -24006,7 +25042,7 @@
                 drawRevTimingMeter(ctx, W, H, revGameState.needle, cfg.stepBtns[phase - 1], 158);
             } else if (cfg.mode === 'journey_survival') {
                 const py = 34 + revGameState.playerY * 144;
-                const heroIcon = cfg.scene === 'varennes' ? '🔦' : (cfg.scene === 'moscow' ? '🥾' : (cfg.scene === 'lexington' ? '🐎' : (cfg.scene === 'andes' ? '⛰️' : '🚩')));
+                const heroIcon = cfg.scene === 'varennes' ? '🔦' : (cfg.scene === 'moscow' ? '🥾' : (cfg.scene === 'lexington' ? '🐎' : (cfg.scene === 'andes' ? '⛰️' : (cfg.scene === 'columbus' || cfg.scene === 'calicut' || cfg.scene === 'plymouth' || cfg.scene === 'saigon' ? '⛵' : (cfg.scene === 'tokyo_perry' ? '🚢' : (cfg.scene === 'bagdad' ? '🚂' : (cfg.scene === 'quebec' ? '🛶' : (cfg.scene === 'goree' || cfg.scene === 'havanna' ? '🕯️' : '🚩'))))))));
                 ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
                 ctx.beginPath(); ctx.arc(105, py, 24, 0, Math.PI * 2); ctx.fill();
                 ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
@@ -24076,7 +25112,7 @@
                     ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'left';
                     ctx.fillText(`Äkta principer: ${revGameState.score}/4  •  Fel: ${revGameState.misses}/3`, 22, 23);
                 } else {
-                    const icon = cfg.scene === 'notredame' ? '👑' : (cfg.scene === 'philadelphia' ? '🔔' : '🪶');
+                    const icon = cfg.scene === 'notredame' ? '👑' : (cfg.scene === 'philadelphia' ? '🔔' : (cfg.scene === 'jamestown' ? '🍂' : (cfg.scene === 'stbart' ? '⚓' : (cfg.scene === 'alger' ? '⛵' : (cfg.scene === 'hongkong' ? '🏝️' : (cfg.scene === 'windhoek' ? '🏜️' : '🪶'))))));
                     ctx.font = '40px sans-serif'; ctx.textAlign = 'center';
                     ctx.fillText(icon, W / 2, 82 + Math.sin(t * 3) * 5);
                     drawRevTimingMeter(ctx, W, H, revGameState.needle, cfg.phase2Btn, 134);
@@ -24309,7 +25345,7 @@
                             ${cfg.compareOld.map(li => `<li>• ${li}</li>`).join('')}
                         </ul>
                     </div>
-                    <div class="g31-compare-card new" style="border-left-color:${cfg.accent};background:rgba(239,68,68,0.11);">
+                    <div class="g31-compare-card new" style="border-left-color:${cfg.accent};background:${cfg.accent}1f;">
                         <span class="g31-compare-title">${cfg.compareNewTitle}</span>
                         <ul class="g31-compare-list">
                             ${cfg.compareNew.map(li => `<li>${isDone ? '✅' : '🧭'} ${li}</li>`).join('')}
@@ -24412,7 +25448,7 @@
 
             container.innerHTML = `
                 <div class="g27-header">
-                    <span class="g27-badge" style="color:#fca5a5;">${cfg.badge}</span>
+                    <span class="g27-badge" style="color:${cfg.accent};">${cfg.badge}</span>
                     <span class="g27-coin-pill">${bonusEarned ? '✅ Bonus +20 🪙 hämtad' : '🎁 Klara minispelet: +20 🪙'}</span>
                 </div>
                 ${compareHtml}
@@ -24551,10 +25587,12 @@
             renderModalBackgroundText(city);
             document.getElementById('toggle-bg-visibility').textContent = '🙈 Dölj (Utmaningsläge)';
 
-            // Visa minispel för epoken Revolutionerna (126–151)
+            // Visa minispel för epokerna Revolutionerna (126–151), Slaveri & kolonialism (178–200) samt Imperialism (201–225)
             const revBox = document.getElementById('rev-game-container');
             stopRevGameTimer();
-            if (city.id >= 126 && city.id <= 151 && REV_GAMES[city.id] && revBox) {
+            if (REV_GAMES[city.id] && revBox) {
+                const cfgAccent = REV_GAMES[city.id].accent || '#ef4444';
+                revBox.style.borderLeftColor = cfgAccent;
                 revBox.style.display = 'block';
                 resetRevGameForCity(city.id);
                 renderRevGame();
