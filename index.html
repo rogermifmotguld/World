@@ -240,41 +240,6 @@
             color: #f8fafc;
         }
 
-        #region-box {
-            background: rgba(15, 23, 42, 0.88);
-            border: 1px solid rgba(251, 191, 36, 0.25);
-            border-radius: 12px;
-            padding: 7px 11px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            backdrop-filter: blur(8px);
-        }
-
-        .region-left {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .region-texts {
-            display: flex;
-            flex-direction: column;
-        }
-
-        #region-title {
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: #fbbf24;
-        }
-
-        #region-sub {
-            font-size: 0.71rem;
-            color: #cbd5e1;
-            line-height: 1.35;
-        }
-
         .era-info-btn {
             flex-shrink: 0;
             background: rgba(251, 191, 36, 0.18);
@@ -595,10 +560,6 @@
                 flex-shrink: 0;
                 padding: 4px 8px;
                 font-size: 0.68rem;
-            }
-
-            #region-box {
-                display: none;
             }
 
             .right-tools {
@@ -3396,16 +3357,6 @@
                 <button class="quick-ancient-btn" id="jump-flod-btn">🏺 Flodkulturer (1–35)</button>
                 <button class="quick-ancient-btn" id="jump-antiken-btn">🏛️ Antiken (36–75)</button>
             </div>
-            <div id="region-box">
-                <div class="region-left">
-                    <span id="region-flag">🌍</span>
-                    <div class="region-texts">
-                        <span id="region-title">Världskartan – 300 Frågespecifika Underlag</span>
-                        <span id="region-sub">Klicka på valfri stad för att läsa den frågespecifika bakgrunden och besvara uppgiften</span>
-                    </div>
-                </div>
-                <button class="era-info-btn" id="open-era-overview-btn">📖 Epokens översikt</button>
-            </div>
         </div>
 
         <div class="right-tools">
@@ -3553,24 +3504,6 @@
                 <button class="action-btn" id="show-facit-btn">📖 Visa facit</button>
             </div>
             <div id="feedback-area"></div>
-        </div>
-    </div>
-
-    <!-- Epoköversikt Modal -->
-    <div class="modal-backdrop" id="era-modal">
-        <div class="modal-box">
-            <div class="modal-header">
-                <div>
-                    <div class="nearby-meta" id="era-modal-span">TIDSEPOK</div>
-                    <h2 class="nearby-title" id="era-modal-title" style="text-align:left;font-size:1.2rem;">Epokens bakgrund</h2>
-                </div>
-                <button class="close-modal" id="close-era-modal">✕</button>
-            </div>
-            <div class="bg-story-card">
-                <div class="bg-story-label" style="margin-bottom:6px;">🌍 Historisk översikt & sammanhang</div>
-                <p class="bg-story-text" id="era-modal-text"></p>
-            </div>
-            <div class="question-box" id="era-modal-concepts"></div>
         </div>
     </div>
 
@@ -23437,19 +23370,6 @@
                 <div class="kw-chips">${currentModalCity.keywords.map(k => `<span class="kw-chip found">${k}</span>`).join('')}</div>`;
         });
 
-        // Epoköversikt-modal
-        document.getElementById('open-era-overview-btn').addEventListener('click', () => {
-            const era = ERAS.find(e => e.id === state.activeEra) || ERAS[0];
-            document.getElementById('era-modal-span').textContent = `TIDSEPOK • ${era.span}`;
-            document.getElementById('era-modal-title').textContent = era.label;
-            document.getElementById('era-modal-text').textContent = era.summary;
-            document.getElementById('era-modal-concepts').innerHTML = `<span class="question-label">🔑 Centrala historiska begrepp i epoken</span>${era.concepts}`;
-            document.getElementById('era-modal').classList.add('open');
-        });
-        document.getElementById('close-era-modal').addEventListener('click', () => {
-            document.getElementById('era-modal').classList.remove('open');
-        });
-
         // Historieboken (Codex)
         function renderCodex(filter = '') {
             const listEl = document.getElementById('codex-list');
@@ -23587,9 +23507,6 @@
                 pill.classList.toggle('active', pill.dataset.era === eraId);
             });
 
-            const era = ERAS.find(e => e.id === eraId) || ERAS[0];
-            document.getElementById('region-title').textContent = `${era.label} (${era.span})`;
-            document.getElementById('region-sub').textContent = era.summary;
             populateCityDropdown();
             activeNearbyCity = null;
             updateNearbyCard();
