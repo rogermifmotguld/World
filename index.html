@@ -7292,15 +7292,27 @@
             const icons = pickSceneIcons(city, revCfg, indCfg, archetype);
             const motif = inferFilmVisualMotif(city, scene, archetype);
 
-            const act1Heading = (revCfg && revCfg.compareOldTitle) || (indCfg && indCfg.oldTitle) || `📍 ${city.city} (${city.year})`;
-            const act2Heading = (revCfg && revCfg.compareNewTitle) || (indCfg && indCfg.newTitle) || `⚡ ${city.title}`;
+            const act1Heading = city.id === 2
+                ? '🌙 Bördiga halvmånen • Jägare & samlare'
+                : (revCfg && revCfg.compareOldTitle) || (indCfg && indCfg.oldTitle) || `📍 ${city.city} (${city.year})`;
+            const act2Heading = city.id === 2
+                ? '🌾 Tämja djur & odla vete och korn'
+                : (revCfg && revCfg.compareNewTitle) || (indCfg && indCfg.newTitle) || `⚡ ${city.title}`;
             const act3Heading = city.id === 1
                 ? `✨ Följd & slutsats i bakgrunden`
-                : `❓ Koppling mellan bakgrund & fråga`;
+                : city.id === 2
+                    ? '🧱 Oasen Jeriko – bofast stad & stenmur'
+                    : `❓ Koppling mellan bakgrund & fråga`;
 
-            const act1Cap = sents[0];
-            const act2Cap = sents[1] || summaryText || `${city.title} (${city.year}) i ${city.country}.`;
-            const act3Cap = sents[2] || summaryText || sents[0];
+            const act1Cap = city.id === 2
+                ? 'I den bördiga halvmånen i Mellanöstern levde människor först som kringvandrande jägare och samlare.'
+                : sents[0];
+            const act2Cap = city.id === 2
+                ? 'Under den neolitiska revolutionen övergick människor till att tämja djur och odla vete och korn.'
+                : (sents[1] || summaryText || `${city.title} (${city.year}) i ${city.country}.`);
+            const act3Cap = city.id === 2
+                ? 'I oasen Jeriko uppstod en av världens allra äldsta bofasta städer skyddad av en massiv stenmur och ett vakttorn.'
+                : (sents[2] || summaryText || sents[0]);
 
             const srcOld = (revCfg && Array.isArray(revCfg.compareOld) && revCfg.compareOld)
                 || (indCfg && Array.isArray(indCfg.compareOld) && indCfg.compareOld)
@@ -7321,9 +7333,9 @@
                 act1Facts: srcOld.slice(0, 3),
                 act2Facts: srcNew.slice(0, 3),
                 acts: [
-                    { label: 'Akt 1/3 • Bakgrunden', heading: act1Heading, caption: act1Cap },
-                    { label: city.id === 1 ? 'Akt 2/3 • Händelsen' : 'Akt 2/3 • Orsak & vändpunkt', heading: act2Heading, caption: act2Cap },
-                    { label: city.id === 1 ? 'Akt 3/3 • Sista meningen' : 'Akt 3/3 • Svarar på frågan', heading: act3Heading, caption: act3Cap }
+                    { label: city.id === 2 ? 'Akt 1/3 • Före revolutionen' : 'Akt 1/3 • Bakgrunden', heading: act1Heading, caption: act1Cap },
+                    { label: city.id === 1 ? 'Akt 2/3 • Händelsen' : city.id === 2 ? 'Akt 2/3 • Neolitiska revolutionen' : 'Akt 2/3 • Orsak & vändpunkt', heading: act2Heading, caption: act2Cap },
+                    { label: city.id === 1 ? 'Akt 3/3 • Sista meningen' : city.id === 2 ? 'Akt 3/3 • Oasen Jeriko' : 'Akt 3/3 • Svarar på frågan', heading: act3Heading, caption: act3Cap }
                 ]
             };
         }
@@ -7489,6 +7501,209 @@
                     if (appear <= 0) return;
                     ctx.globalAlpha = appear;
                     drawFilmPillChip(ctx, sx + idx * gap, 147, kw.toUpperCase(), '#fbbf24', '#fef08a');
+                });
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        function drawCustomJerikoFilm(ctx, W, H, bp, actIdx, actProg, t) {
+            const ease = actProg < 0.5 ? 2 * actProg * actProg : 1 - Math.pow(-2 * actProg + 2, 2) / 2;
+
+            // Anpassad himmel per akt
+            const sky = ctx.createLinearGradient(0, 0, 0, H);
+            if (actIdx === 0) {
+                sky.addColorStop(0, '#0f172a');
+                sky.addColorStop(0.6, '#1e293b');
+                sky.addColorStop(1, '#451a03');
+            } else if (actIdx === 1) {
+                sky.addColorStop(0, '#0f292e');
+                sky.addColorStop(0.55, '#1e3a2f');
+                sky.addColorStop(1, '#365314');
+            } else {
+                sky.addColorStop(0, '#0c1e2e');
+                sky.addColorStop(0.55, '#164e3f');
+                sky.addColorStop(1, '#14532d');
+            }
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, W, H);
+
+            // Stjärnor i Akt 1
+            if (actIdx === 0) {
+                ctx.fillStyle = 'rgba(254, 240, 138, 0.45)';
+                for (let s = 0; s < 14; s++) {
+                    ctx.beginPath();
+                    ctx.arc((s * 71 + 24) % W, 30 + ((s * 23) % 58), 1.2 + (s % 2) * 0.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Bördiga halvmånens gyllene skära i bakgrunden
+            ctx.save();
+            ctx.strokeStyle = actIdx === 0 ? 'rgba(251, 191, 36, 0.32)' : 'rgba(132, 204, 22, 0.24)';
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.arc(W * 0.52, 134, 180, Math.PI * 1.12, Math.PI * 1.88);
+            ctx.stroke();
+            ctx.restore();
+
+            if (actIdx === 0) {
+                // Akt 1: Bördiga halvmånen i Mellanöstern – kringvandrande jägare och samlare
+                ctx.fillStyle = 'rgba(146, 64, 14, 0.42)';
+                ctx.beginPath();
+                ctx.moveTo(0, 135);
+                ctx.quadraticCurveTo(150, 102, 310, 128);
+                ctx.quadraticCurveTo(450, 96, W, 130);
+                ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+
+                // Flyttspår över stäppen
+                ctx.strokeStyle = 'rgba(253, 230, 138, 0.38)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(80, 126);
+                ctx.quadraticCurveTo(280, 104, 490, 124);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                const walkX = 115 + ease * 245;
+                const deerX = 220 + ease * 235;
+                const bob = Math.abs(Math.sin(t * 6.5)) * 3.5;
+
+                ctx.font = '21px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('⛺', 68, 128);
+                ctx.fillText('🏹', walkX, 122 - bob);
+                ctx.fillText('🧺', walkX - 30, 125 - bob * 0.7);
+                ctx.fillText('🦌', deerX, 118 - Math.abs(Math.cos(t * 7)) * 4);
+                ctx.fillText('🦌', deerX + 34, 122 - Math.abs(Math.sin(t * 7)) * 3);
+
+                drawFilmPillChip(ctx, 118, 42, '🌙 Bördiga halvmånen', 'rgba(251, 191, 36, 0.65)', '#fef08a', 178);
+                drawFilmPillChip(ctx, 305, 42, '🏹 Kringvandrande jägare & samlare', 'rgba(251, 191, 36, 0.65)', '#fff', 216);
+                drawFilmPillChip(ctx, 492, 42, '🦌 Följer vilda djur', 'rgba(248, 113, 113, 0.55)', '#fecaca', 148);
+                drawFilmPillChip(ctx, W / 2, 149, 'Mellanöstern ca 9500–9000 f.Kr. • Före fast jordbruk', '#fbbf24', '#fff', 360);
+            } else if (actIdx === 1) {
+                // Akt 2: Neolitiska revolutionen – tämja djur och odla vete och korn
+                ctx.fillStyle = 'rgba(22, 101, 52, 0.55)';
+                ctx.fillRect(0, 118, W, 60);
+
+                // Oaskälla till vänster som ger vatten till åkrarna
+                ctx.fillStyle = 'rgba(14, 165, 233, 0.62)';
+                ctx.beginPath();
+                ctx.ellipse(82, 126, 46, 16, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(186, 230, 253, 0.75)';
+                ctx.lineWidth = 1.6;
+                ctx.stroke();
+
+                // Vetefält och korn som spirar upp (växer med ease)
+                const grow = 0.35 + ease * 0.65;
+                for (let fx = 148; fx <= 300; fx += 25) {
+                    const sway = Math.sin(t * 3.2 + fx * 0.1) * 2.5;
+                    ctx.strokeStyle = '#a3e635';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.moveTo(fx, 134);
+                    ctx.lineTo(fx + sway, 134 - 30 * grow);
+                    ctx.stroke();
+                    if (grow > 0.55) {
+                        ctx.font = `${Math.round(14 + grow * 6)}px sans-serif`;
+                        ctx.textAlign = 'center';
+                        ctx.fillText('🌾', fx + sway, 128 - 22 * grow);
+                    }
+                }
+
+                // Träinhägnad till höger med tämjda djur (getter & får)
+                ctx.strokeStyle = '#b45309';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(352, 96, 184, 38);
+                ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('🧑‍🌾', 332, 124);
+                ctx.fillText('🐐', 392 + Math.sin(t * 2.2) * 5, 122);
+                ctx.fillText('🐑', 446 + Math.cos(t * 2) * 4, 123);
+                ctx.fillText('🐐', 502 + Math.sin(t * 2.5) * 4, 121);
+
+                drawFilmPillChip(ctx, 114, 42, '⚡ Neolitiska revolutionen', '#84cc16', '#ecfccb', 184);
+                drawFilmPillChip(ctx, 298, 42, '🌾 Odlar vete och korn', '#fbbf24', '#fef08a', 176);
+                drawFilmPillChip(ctx, 474, 42, '🐐 Tämjer djur (boskap)', '#4ade80', '#dcfce7', 176);
+                drawFilmPillChip(ctx, W / 2, 149, '🏹 ➔ 🌾 Stabilt matöverskott skapar bofasta byar', '#84cc16', '#fff', 370);
+            } else {
+                // Akt 3: Oasen Jeriko – bofast stad skyddad av massiv stenmur & vakttorn
+                // Oas & gröna fält till vänster
+                ctx.fillStyle = 'rgba(21, 128, 61, 0.52)';
+                ctx.fillRect(0, 102, W, 62);
+                ctx.fillStyle = 'rgba(14, 165, 233, 0.65)';
+                ctx.beginPath();
+                ctx.ellipse(66, 108, 34, 11, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Bofasta hus & odling inne i oasen Jeriko
+                ctx.globalAlpha = Math.min(1, 0.35 + ease * 0.7);
+                ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('🌴', 36, 98);
+                ctx.fillText('🏡', 112, 102);
+                ctx.fillText('🏡', 160, 104);
+                ctx.fillText('🌾', 204, 105);
+                ctx.globalAlpha = 1;
+
+                // Massiv stenmur (byggs sten för sten längs Jerikos gräns)
+                const wallCourses = Math.max(1, Math.ceil(ease * 3));
+                const wallX = 242, wallW = 196, wallBottom = 110;
+                for (let row = 0; row < wallCourses; row++) {
+                    const ry = wallBottom - (row + 1) * 11;
+                    for (let bx = 0; bx < 7; bx++) {
+                        const sx = wallX + bx * 28 + (row % 2 ? 6 : 0);
+                        ctx.fillStyle = (bx + row) % 2 === 0 ? '#a8a29e' : '#78716c';
+                        ctx.strokeStyle = '#44403c';
+                        ctx.lineWidth = 1.2;
+                        ctx.fillRect(sx, ry, 26, 10);
+                        ctx.strokeRect(sx, ry, 26, 10);
+                    }
+                }
+
+                // Jerikos runda vakttorn till höger om muren
+                const towerH = 26 + ease * 40;
+                const tx = 456, ty = wallBottom - towerH;
+                ctx.fillStyle = '#d6d3d1';
+                ctx.strokeStyle = '#57534e';
+                ctx.lineWidth = 1.8;
+                ctx.fillRect(tx, ty, 34, towerH);
+                ctx.strokeRect(tx, ty, 34, towerH);
+                // Krön / tinnar på vakttornet
+                ctx.fillStyle = '#a8a29e';
+                ctx.fillRect(tx - 3, ty - 7, 10, 7);
+                ctx.fillRect(tx + 12, ty - 7, 10, 7);
+                ctx.fillRect(tx + 27, ty - 7, 10, 7);
+                if (ease > 0.55) {
+                    ctx.fillStyle = `rgba(251, 191, 36, ${0.28 + Math.sin(t * 5) * 0.12})`;
+                    ctx.beginPath();
+                    ctx.arc(tx + 17, ty - 14, 16, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.font = '15px sans-serif';
+                    ctx.fillText('🔥', tx + 17, ty - 10);
+                }
+
+                drawFilmPillChip(ctx, 134, 40, '💧 Oasen Jeriko • Bofast stad', '#4ade80', '#dcfce7', 216);
+                drawFilmPillChip(ctx, 366, 40, '🧱 Massiv stenmur & vakttorn', '#fbbf24', '#fef08a', 228);
+
+                // De 5 nyckelbegreppen i två balanserade rader utan överlapp
+                const kws = (bp.city.keywords || []).slice(0, 5);
+                const rows = kws.length > 3 ? [kws.slice(0, 3), kws.slice(3)] : [kws];
+                rows.forEach((row, rIdx) => {
+                    ctx.font = 'bold 9.2px Inter, sans-serif';
+                    const widths = row.map(kw => Math.min(210, ctx.measureText(kw.toUpperCase()).width + 18));
+                    const gap = 8;
+                    const totalW = widths.reduce((a, b) => a + b, 0) + gap * (row.length - 1);
+                    let curX = (W - totalW) / 2;
+                    const rowY = rIdx === 0 ? 125 : 149;
+                    row.forEach((kw, cIdx) => {
+                        const globalIdx = rIdx * 3 + cIdx;
+                        const appear = Math.max(0, Math.min(1, (actProg * 1.65) - globalIdx * 0.12));
+                        const pw = widths[cIdx];
+                        if (appear > 0) {
+                            ctx.globalAlpha = appear;
+                            drawFilmPillChip(ctx, curX + pw / 2, rowY + (1 - appear) * 5, kw.toUpperCase(), '#fbbf24', '#fef08a', pw);
+                        }
+                        curX += pw + gap;
+                    });
                 });
                 ctx.globalAlpha = 1;
             }
@@ -7843,24 +8058,28 @@
             ctx.scale(camZoom, camZoom);
             ctx.translate(-W / 2, -H / 2);
 
-            drawRevSceneBackdrop(ctx, W, H, { scene: bp.scene, accent: bp.accent }, t);
-            drawIndExtraBackdrop(ctx, W, H, bp.scene, t);
-
-            if (actIdx === 0) {
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
-                ctx.fillRect(0, 0, W, H);
-            } else if (actIdx === 1) {
-                ctx.fillStyle = 'rgba(245, 158, 11, 0.08)';
-                ctx.fillRect(0, 0, W, H);
+            if (bp.id === 2) {
+                drawCustomJerikoFilm(ctx, W, H, bp, actIdx, actProg, t);
             } else {
-                ctx.fillStyle = 'rgba(250, 204, 21, 0.09)';
-                ctx.fillRect(0, 0, W, H);
-            }
+                drawRevSceneBackdrop(ctx, W, H, { scene: bp.scene, accent: bp.accent }, t);
+                drawIndExtraBackdrop(ctx, W, H, bp.scene, t);
 
-            if (bp.id === 1) {
-                drawCustomGobekliFilm(ctx, W, H, bp, actIdx, actProg, t);
-            } else {
-                drawQuestionConnectedFilm(ctx, W, H, bp, actIdx, actProg, t);
+                if (actIdx === 0) {
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+                    ctx.fillRect(0, 0, W, H);
+                } else if (actIdx === 1) {
+                    ctx.fillStyle = 'rgba(245, 158, 11, 0.08)';
+                    ctx.fillRect(0, 0, W, H);
+                } else {
+                    ctx.fillStyle = 'rgba(250, 204, 21, 0.09)';
+                    ctx.fillRect(0, 0, W, H);
+                }
+
+                if (bp.id === 1) {
+                    drawCustomGobekliFilm(ctx, W, H, bp, actIdx, actProg, t);
+                } else {
+                    drawQuestionConnectedFilm(ctx, W, H, bp, actIdx, actProg, t);
+                }
             }
 
             // Ambienta filmpartiklar
@@ -27924,23 +28143,16 @@
                 keywordsHint: 'tempel, jägare och samlare, stenpelare, samarbete, bofasta'
             },
             2: {
-                mode: 'balance_constitution',
+                mode: 'jeriko_oasis_builder',
                 accent: '#84cc16',
-                badge: '🌾 JERIKO CA 9000–8000 F.KR. • NEOLITISKA REVOLUTIONEN',
+                badge: '🌾 JERIKO CA 9000–8000 F.KR. • OASENS BYGGARE',
                 scene: 'jeriko',
                 compareOldTitle: '🏹 Kringvandrande jägare och samlare',
-                compareOld: ['Följer vilda hjordar efter årstiderna', 'Tillfälliga lägerplatser och små grupper', 'Mat från vilda växter och jakt'],
-                compareNewTitle: '🌾 Bofasta jordbrukare & murar',
-                compareNew: ['Odlar vete och korn i bördiga halvmånen', 'Tämjer getter och får nära oasen', 'Bygger stenmur och vakttorn kring staden'],
-                prompt: '<strong>Bygg den neolitiska revolutionen i Jeriko:</strong><br>Placera ut de 4 historiska stegen från kringvandrande liv till befäst jordbruksstad!',
-                items: [
-                    { id: 'halvmanen', label: '🌙 Bördiga halvmånen', side: 'left', msg: '✅ I den bördiga halvmånen i Mellanöstern fanns vilt vete, korn och djur som gick att tämja!' },
-                    { id: 'jordbruk', label: '🌾 Jordbruk & boskap', side: 'right', msg: '✅ När människor gick från jägare och samlare till jordbruk uppstod ett stabilt matöverskott!' },
-                    { id: 'bofasta', label: '🏘️ Bofasta i oasen', side: 'left', msg: '✅ Odlingen gjorde att människor blev bofasta i byar och städer som Jeriko!' },
-                    { id: 'stenmur', label: '🧱 Stenmur & vakttorn', side: 'right', msg: '✅ För att skydda förråd och åkrar byggde Jeriko en massiv stenmur och vakttorn!' }
-                ],
-                sealBtn: '🌾 Fullborda neolitiska revolutionen!',
-                doneSummary: 'Under den neolitiska revolutionen i <strong>bördiga halvmånen</strong> övergick <strong>jägare och samlare</strong> till <strong>jordbruk</strong> och blev <strong>bofasta</strong> i städer som <strong>Jeriko</strong> bakom en <strong>stenmur</strong>.',
+                compareOld: ['Följer vilda hjordar i bördiga halvmånen', 'Tillfälliga läger utan murar eller förråd', 'Mat enbart från vilda växter och jakt'],
+                compareNewTitle: '🌾 Bofast stad i oasen Jeriko',
+                compareNew: ['Odlar vete & korn och tämjer djur', 'Bofasta hus växer fram vid oasen Jeriko', 'Skyddas av en massiv stenmur och vakttorn'],
+                prompt: '<strong>Bygg oasen Jeriko (Minecraft &amp; Civilization-utmaning):</strong><br>Styr med mus/finger eller piltangenter! Samla <strong>vete &amp; korn</strong>, <strong>tämj djur</strong>, bygg <strong>bofasta hus</strong> samt <strong>stenmur &amp; vakttorn</strong> – och undvik ökenstormar &amp; rovdjur för att behålla din <strong>Streak</strong>!',
+                doneSummary: 'Under den neolitiska revolutionen i <strong>bördiga halvmånen</strong> övergick <strong>jägare och samlare</strong> till <strong>jordbruk</strong> och blev <strong>bofasta</strong> i oasen <strong>Jeriko</strong> bakom en massiv <strong>stenmur</strong> och vakttorn.',
                 keywordsHint: 'jordbruk, bofasta, jägare och samlare, stenmur, bördiga halvmånen'
             },
             3: {
@@ -28002,7 +28214,7 @@
                 keywordsHint: 'hammurabi, öga för öga, skriven lag, samhällsklasser, stenpelare'
             },
             6: {
-                mode: 'siege_aim',
+                mode: 'tactical_battle',
                 accent: '#3b82f6',
                 badge: '🚪 BABYLON 500-TALET F.KR. • NEBUKADNESSAR II',
                 scene: 'ishtarporten',
@@ -28010,14 +28222,16 @@
                 compareOld: ['Tidiga lertempel och enklare murar', 'Regional makt vid Eufrat', 'Före nybabylonisk storhetstid'],
                 compareNewTitle: '💙 Nybabyloniska världsstaden',
                 compareNew: ['Blåglaserad Ishtarport med drakar & tjurar', 'Babylons hängande trädgårdar (underverk)', 'Jerusalem intas – babyloniska fångenskapen'],
-                prompt: '<strong>Utforska Nebukadnessar II:s praktfulla Babylon:</strong><br>Sikta mot de 4 berömda byggnadsverken och händelserna från 500-talet f.Kr.!',
-                fireBtn: '✨ Utforska Babylons skatt!',
-                targetLabels: ['🚪 Blåa Ishtarporten', '🌿 Hängande trädgårdarna', '👑 Kung Nebukadnessar II', '⛓️ Babyloniska fångenskapen'],
-                hitMessages: [
-                    '✅ Träff! Den blåglaserade Ishtarporten pryddes av heliga drakar och tjurar!',
-                    '✅ Träff! De terrasserade hängande trädgårdarna räknades till antikens sju underverk!',
-                    '✅ Träff! Under kung Nebukadnessar II omgavs Babylon av väldiga dubbla stadsmurar!',
-                    '✅ Träff! Nebukadnessar erövrade Jerusalem och förde judarna till den babyloniska fångenskapen!'
+                stepPrompts: [
+                    '<strong>Fas 1/3 – Nebukadnessar II & den blå Ishtarporten:</strong><br>Försvara de tre stadslederna till Babylon och slå tillbaka hoten medan den blåglaserade <strong>Ishtarporten</strong> reses!',
+                    '<strong>Fas 2/3 – Babylons hängande trädgårdar (antikens underverk):</strong><br>Skydda bevattningsterrasserna för <strong>hängande trädgårdarna</strong> längs de tre spåren!',
+                    '<strong>Fas 3/3 – Babyloniska fångenskapen:</strong><br>Håll imperiets tre flanker i <strong>Nebukadnessar II</strong>:s fälttåg mot Jerusalem som leder till den <strong>babyloniska fångenskapen</strong>!'
+                ],
+                stepBtns: ['🚪 Säkra Ishtarporten!', '🌿 Skydda Hängande trädgårdarna!', '👑 Fullborda Nybabyloniska riket!'],
+                stepMsgs: [
+                    '🚪 Fas 1 klar! Den blåglaserade <strong>Ishtarporten</strong> med heliga drakar och tjurar vaktar Babylons dubbla stadsmurar!',
+                    '🌿 Fas 2 klar! De terrasserade <strong>hängande trädgårdarna</strong> blir ett av antikens sju <strong>underverk</strong>!',
+                    '⛓️ Babylon fullbordat! Under kung <strong>Nebukadnessar</strong> II intas Jerusalem och judarna förs till den <strong>babyloniska fångenskapen</strong>!'
                 ],
                 doneSummary: 'Under kung <strong>Nebukadnessar</strong> II byggdes den blå <strong>Ishtarporten</strong> och de <strong>hängande trädgårdarna</strong> (ett av antikens <strong>underverk</strong>), samtidigt som judarna fördes i den <strong>babyloniska fångenskapen</strong>.',
                 keywordsHint: 'nebukadnessar, hängande trädgårdarna, ishtarporten, babyloniska fångenskapen, underverk'
@@ -30343,8 +30557,312 @@
             feedbackMsg: '',
             balancePlaced: [],
             balanceTilt: 0,
-            scenePhase: 0
+            scenePhase: 0,
+            jeriko: null,
+            arcade: null
         };
+
+        const JERIKO_PHASES = [
+            {
+                title: 'Fas 1/3: Bördiga halvmånen – Tämj djur & odla',
+                goals: [
+                    { id: 'wheat', icon: '🌾', label: 'Odla vete', msg: '🌾 Vete sått vid oasen i bördiga halvmånen!' },
+                    { id: 'barley', icon: '🌿', label: 'Odla korn', msg: '🌾 Korn skördat – stabilt matöverskott!' },
+                    { id: 'goat', icon: '🐐', label: 'Tämj djur', msg: '🐐 Getter & får tämjda! Slut på ständigt jagande!' }
+                ]
+            },
+            {
+                title: 'Fas 2/3: Oasen Jeriko – Bofast stad & stenmur',
+                goals: [
+                    { id: 'house', icon: '🏡', label: 'Bofasta hus', msg: '🏡 Bofasta hus byggda i oasen Jeriko!' },
+                    { id: 'wall1', icon: '🧱', label: 'Stenmur (syd)', msg: '🧱 Första delen av Jerikos massiva stenmur rest!' },
+                    { id: 'wall2', icon: '🧱', label: 'Stenmur (nord)', msg: '🧱 Hela stenmuren sluter sig runt oasen!' }
+                ]
+            },
+            {
+                title: 'Fas 3/3: Skydda Jeriko – Vakttornet',
+                goals: [
+                    { id: 'tower_base', icon: '🪨', label: 'Tornets grund', msg: '🪨 Fundamentet till Jerikos vakttorn lagt!' },
+                    { id: 'tower_top', icon: '🗼', label: 'Vakttornets topp', msg: '🗼 Vakttornet färdigt! Världens äldsta befästa stad står stark!' }
+                ]
+            }
+        ];
+
+        function createFreshJerikoState(prevBestStreak = 0, prevBestTime = null) {
+            return {
+                px: 118,
+                py: 122,
+                tx: null,
+                ty: null,
+                keys: { up: false, down: false, left: false, right: false },
+                hearts: 3,
+                invuln: 0,
+                phase: 0,
+                goalIdx: 0,
+                collected: [],
+                streak: 0,
+                bestStreak: prevBestStreak || 0,
+                elapsedRun: 0,
+                bestTime: prevBestTime ?? null,
+                gameOver: false,
+                pickup: null,
+                hazards: [],
+                popups: []
+            };
+        }
+
+        function spawnJerikoPickup(j) {
+            const phaseObj = JERIKO_PHASES[j.phase];
+            if (!phaseObj || j.goalIdx >= phaseObj.goals.length) return;
+            const g = phaseObj.goals[j.goalIdx];
+            // Placera resurser längre ut mot ökenkanten i fas 2–3 för "risk kontra belöning"
+            const minX = j.phase === 0 ? 175 : 230;
+            const maxX = 546;
+            let sx = minX + Math.random() * (maxX - minX);
+            let sy = 48 + Math.random() * 136;
+            if (Math.hypot(sx - j.px, sy - j.py) < 95) {
+                sx = j.px < 320 ? 480 : 195;
+                sy = j.py < 115 ? 166 : 62;
+            }
+            j.pickup = { ...g, x: sx, y: sy };
+        }
+
+        function syncJerikoHazards(j) {
+            const targetCount = j.phase === 0 ? 2 : (j.phase === 1 ? 3 : 4);
+            const speedBase = j.phase === 0 ? 74 : (j.phase === 1 ? 94 : 112);
+            const icons = j.phase === 0 ? ['🐺', '🌪️'] : (j.phase === 1 ? ['🌪️', '⚔️', '🐺'] : ['🌪️', '⚔️', '🔥', '🌪️']);
+            while (j.hazards.length < targetCount) {
+                const idx = j.hazards.length;
+                const ang = (idx * 1.9) + 0.6;
+                const hx = 280 + ((idx * 95) % 260);
+                const hy = 52 + ((idx * 47) % 128);
+                j.hazards.push({
+                    x: hx,
+                    y: hy,
+                    vx: Math.cos(ang) * speedBase,
+                    vy: Math.sin(ang) * speedBase,
+                    icon: icons[idx % icons.length]
+                });
+            }
+        }
+
+        function initJerikoRound(keepRecords = true) {
+            const prev = revGameState.jeriko;
+            const bestS = keepRecords && prev ? prev.bestStreak : 0;
+            const bestT = keepRecords && prev ? prev.bestTime : null;
+            const j = createFreshJerikoState(bestS, bestT);
+            spawnJerikoPickup(j);
+            syncJerikoHazards(j);
+            revGameState.jeriko = j;
+        }
+
+        function trimCanvasText(ctx, text, maxW) {
+            let s = String(text || '');
+            if (ctx.measureText(s).width <= maxW) return s;
+            while (s.length > 4 && ctx.measureText(s + '…').width > maxW) {
+                s = s.slice(0, -1);
+            }
+            return s + '…';
+        }
+
+        function wrapCanvasText2(ctx, text, maxW) {
+            const words = String(text || '').split(/\s+/).filter(Boolean);
+            if (!words.length) return [''];
+            let line1 = '';
+            let idx = 0;
+            while (idx < words.length) {
+                const next = line1 ? line1 + ' ' + words[idx] : words[idx];
+                if (ctx.measureText(next).width <= maxW || !line1) {
+                    line1 = next;
+                    idx++;
+                } else {
+                    break;
+                }
+            }
+            if (idx >= words.length) {
+                return [trimCanvasText(ctx, line1, maxW)];
+            }
+            const rest = words.slice(idx).join(' ');
+            return [trimCanvasText(ctx, line1, maxW), trimCanvasText(ctx, rest, maxW)];
+        }
+
+        function buildCipherRoundCards(cfg, round) {
+            const good = Array.isArray(cfg.goodClauses) && cfg.goodClauses.length ? cfg.goodClauses : ['📜 Historisk källa', '⚖️ Rättsprincip', '🏛️ Samhällsreform', '✨ Kulturarv'];
+            const fallbackBad = ['⛓️ Feodalt godtycke', '🚫 Blind tryckcensur', '🌋 Bortglömd legend', '⚔️ Oorganiserat kaos'];
+            const badPool = [...(Array.isArray(cfg.badClauses) ? cfg.badClauses : []), ...fallbackBad]
+                .filter((v, i, arr) => v && arr.indexOf(v) === i);
+
+            let entries = [];
+            if (round === 1) {
+                entries = [
+                    { label: good[0], good: true },
+                    { label: good[1 % good.length], good: true },
+                    { label: badPool[0], good: false },
+                    { label: badPool[1 % badPool.length], good: false }
+                ];
+            } else if (round === 2) {
+                entries = [
+                    { label: good[2 % good.length], good: true },
+                    { label: good[3 % good.length], good: true },
+                    { label: badPool[1 % badPool.length], good: false },
+                    { label: badPool[2 % badPool.length], good: false }
+                ];
+            } else {
+                const trueSeal = cfg.phase2Btn || '🏆 Bekräfta historisk milstolpe!';
+                entries = [
+                    { label: trueSeal, good: true },
+                    { label: badPool[0], good: false },
+                    { label: badPool[1 % badPool.length], good: false },
+                    { label: badPool[2 % badPool.length], good: false }
+                ];
+            }
+            // Deterministisk men varierad blandning per runda + cityId
+            const seed = (revGameState.cityId || 1) * 7 + round * 13;
+            for (let i = entries.length - 1; i > 0; i--) {
+                const j = (seed + i * 5) % (i + 1);
+                [entries[i], entries[j]] = [entries[j], entries[i]];
+            }
+            return entries.map((e, idx) => ({ ...e, idx, status: 'idle' }));
+        }
+
+        function createFreshArcadeState(cfg, prevBestStreak = 0) {
+            const a = {
+                hearts: 3,
+                invuln: 0,
+                streak: 0,
+                bestStreak: prevBestStreak || 0,
+                elapsedRun: 0,
+                gameOver: false,
+                gameOverMsg: '',
+                popups: [],
+                shake: 0,
+                tetris: null,
+                runner: null,
+                cipher: null,
+                network: null,
+                aim: null,
+                clash: null
+            };
+            if (!cfg) return a;
+            if (cfg.mode === 'balance_constitution') {
+                a.tetris = {
+                    col: 1,
+                    blocks: [],
+                    spawnTimer: 0.35,
+                    placedIds: [],
+                    sealSpawned: false,
+                    decoyIdx: 0
+                };
+            } else if (cfg.mode === 'journey_survival') {
+                a.runner = {
+                    lane: 1,
+                    heroY: 118,
+                    items: [],
+                    spawnTimer: 0.25,
+                    collected: 0,
+                    targetCount: 6,
+                    nextGoodIdx: 0,
+                    dashTimer: 0,
+                    scrollX: 0
+                };
+            } else if (cfg.mode === 'scroll_and_crown') {
+                a.cipher = {
+                    round: 1,
+                    cards: buildCipherRoundCards(cfg, 1),
+                    foundInRound: 0,
+                    totalFound: 0,
+                    roundLockTimer: 0,
+                    fuse: 1.0,
+                    maxFuse: 18
+                };
+            } else if (cfg.mode === 'parliament_vote') {
+                const g = Array.isArray(cfg.goodItems) && cfg.goodItems.length ? cfg.goodItems : ['🏛️ Reform 1', '📜 Reform 2', '⚖️ Reform 3', '🤝 Reform 4'];
+                const positions = [
+                    { x: 256, y: 74 },
+                    { x: 516, y: 74 },
+                    { x: 256, y: 174 },
+                    { x: 516, y: 174 }
+                ];
+                a.network = {
+                    nodes: [0, 1, 2, 3].map(idx => ({
+                        idx,
+                        x: positions[idx].x,
+                        y: positions[idx].y,
+                        label: g[idx % g.length],
+                        captured: false
+                    })),
+                    hubUnlocked: false,
+                    hubCaptured: false,
+                    hubLabel: cfg.step3Btn || '🏛️ Förankra genombrott!',
+                    crisis: null,
+                    crisisTimer: 2.2,
+                    crisisIdx: 0
+                };
+            } else if (cfg.mode === 'siege_aim') {
+                a.aim = {
+                    x: 388,
+                    y: 78,
+                    keys: { up: false, down: false, left: false, right: false },
+                    shots: [],
+                    cooldown: 0
+                };
+            } else if (cfg.mode === 'tactical_battle') {
+                a.clash = {
+                    phaseHits: 0,
+                    energy: 3,
+                    maxEnergy: 3,
+                    allies: [],
+                    enemies: [],
+                    spawnTimer: 0.35,
+                    cooldown: 0
+                };
+            }
+            return a;
+        }
+
+        function initArcadeForCity(cityId, keepRecords = true) {
+            const cfg = REV_GAMES[cityId];
+            if (!cfg || cfg.mode === 'jeriko_oasis_builder') {
+                revGameState.arcade = null;
+                return;
+            }
+            const prevBest = keepRecords && revGameState.arcade && revGameState.cityId === cityId
+                ? revGameState.arcade.bestStreak
+                : 0;
+            revGameState.arcade = createFreshArcadeState(cfg, prevBest);
+        }
+
+        function hurtArcade(a, x, y, msg, gameOverMsg) {
+            if (!a || a.gameOver) return;
+            a.hearts = Math.max(0, a.hearts - 1);
+            a.streak = 0;
+            a.invuln = 0.85;
+            a.shake = 0.25;
+            spawnRevParticles(x, y, '#ef4444', 16);
+            a.popups.push({ x, y: Math.max(46, y - 12), text: '💔 -1 liv!', color: '#fca5a5', life: 0.95 });
+            if (a.hearts <= 0) {
+                a.gameOver = true;
+                a.gameOverMsg = gameOverMsg || 'Försök igen – du fixar det på nästa runda!';
+                revGameState.feedbackType = 'info';
+                revGameState.feedbackMsg = `💥 <strong>${a.gameOverMsg}</strong> Tryck <em>"⚡ Kör igen direkt!"</em> eller klicka på spelplanen!`;
+                updateRevFeedbackDom('info', revGameState.feedbackMsg);
+                renderRevGame();
+                startRevGameLoop();
+            } else if (msg) {
+                revGameState.feedbackType = 'info';
+                revGameState.feedbackMsg = `💔 <strong>${msg} (${a.hearts} ❤️ kvar)</strong>`;
+                updateRevFeedbackDom('info', revGameState.feedbackMsg);
+            }
+        }
+
+        function rewardArcade(a, x, y, shortLabel, color = '#84cc16') {
+            if (!a) return;
+            a.streak += 1;
+            if (a.streak > a.bestStreak) a.bestStreak = a.streak;
+            spawnRevParticles(x, y, color, 16);
+            const txt = a.streak >= 5 ? `🔥 OSTOPPBAR! x${a.streak}` : (a.streak >= 3 ? `✨ SWEET! x${a.streak}` : `+1 ${shortLabel || 'Rätt!'}`);
+            a.popups.push({ x, y: Math.max(46, y - 10), text: txt, color: '#bef264', life: 0.95 });
+        }
 
         function stopRevGameTimer() {
             if (revGameState.rafId !== null) {
@@ -30354,6 +30872,12 @@
             if (revGameState.transitionTimer !== null) {
                 clearTimeout(revGameState.transitionTimer);
                 revGameState.transitionTimer = null;
+            }
+            if (revGameState.jeriko) {
+                revGameState.jeriko.keys = { up: false, down: false, left: false, right: false };
+            }
+            if (revGameState.arcade && revGameState.arcade.aim) {
+                revGameState.arcade.aim.keys = { up: false, down: false, left: false, right: false };
             }
         }
 
@@ -30378,6 +30902,13 @@
             revGameState.balancePlaced = [];
             revGameState.balanceTilt = 0;
             revGameState.scenePhase = 0;
+            if (cityId === 2) {
+                initJerikoRound(true);
+                revGameState.arcade = null;
+            } else {
+                revGameState.jeriko = null;
+                initArcadeForCity(cityId, false);
+            }
         }
 
         function spawnRevParticles(x, y, color, count = 14) {
@@ -30421,6 +30952,229 @@
                 el.innerHTML = html;
             }
         }
+
+        function drawRevArcadeHud(ctx, W, leftLabel, a) {
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.roundRect(10, 8, W - 20, 24, 8); ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = '#fde68a';
+            ctx.font = 'bold 10.5px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(trimCanvasText(ctx, leftLabel, W - 180), 18, 24);
+
+            const hearts = a ? ('❤️'.repeat(a.hearts) + '🖤'.repeat(Math.max(0, 3 - a.hearts))) : '❤️❤️❤️';
+            const streakTxt = a && a.streak >= 2 ? `🔥 x${a.streak}  •  ` : '';
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#ecfccb';
+            ctx.fillText(`${streakTxt}${hearts}`, W - 18, 24);
+        }
+
+        function drawRevPopups(ctx, a) {
+            if (!a || !a.popups) return;
+            for (const pop of a.popups) {
+                ctx.globalAlpha = Math.max(0, Math.min(1, pop.life / 0.85));
+                ctx.fillStyle = pop.color || '#fde68a';
+                ctx.font = 'bold 11.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(pop.text, pop.x, pop.y);
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        function drawRevGameOverOverlay(ctx, W, H, title, a) {
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+            ctx.fillRect(0, 0, W, H);
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#fca5a5';
+            ctx.font = 'bold 17px Cinzel, serif';
+            ctx.fillText(title || '💥 RUNDAN AVBRÖTS!', W / 2, 78);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '600 11.5px Inter, sans-serif';
+            ctx.fillText(trimCanvasText(ctx, `${a.gameOverMsg || 'Försök igen!'} • 🔥 Bästa streak: ${a.bestStreak || 0}`, W - 50), W / 2, 105);
+            ctx.fillStyle = '#84cc16';
+            ctx.beginPath(); ctx.roundRect(W / 2 - 122, 124, 244, 34, 999); ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.fillText('⚡ KLICKA FÖR NY RUNDA DIREKT!', W / 2, 145);
+        }
+
+        function drawRevLivingMonument(ctx, cfg, progress, total, t, tilt = 0, compact = false) {
+            const bx = 10;
+            const by = 38;
+            const bw = compact ? 74 : 168;
+            const bh = 168;
+            const pct = total > 0 ? Math.max(0, Math.min(1, progress / total)) : 0;
+            const cx = bx + bw / 2;
+
+            ctx.save();
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.34)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 10); ctx.fill(); ctx.stroke();
+
+            if (!compact) {
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = 'bold 9.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`BYGGE: ${Math.min(progress, total)}/${total}`, cx, by + 16);
+                ctx.fillStyle = 'rgba(51, 65, 85, 0.9)';
+                ctx.beginPath(); ctx.roundRect(bx + 18, by + 21, bw - 36, 6, 999); ctx.fill();
+                ctx.fillStyle = cfg.accent || '#fbbf24';
+                ctx.beginPath(); ctx.roundRect(bx + 18, by + 21, Math.max(4, (bw - 36) * pct), 6, 999); ctx.fill();
+            }
+
+            if (pct >= 1) {
+                ctx.fillStyle = `rgba(251, 191, 36, ${0.18 + Math.sin(t * 4) * 0.08})`;
+                ctx.beginPath(); ctx.arc(cx, by + 104, compact ? 28 : 54, 0, Math.PI * 2); ctx.fill();
+            }
+
+            const s = cfg.scene;
+            const baseY = by + bh - 18;
+            if (s === 'gobekli_tepe') {
+                // Kulle + stensättning + T-pelare med djurreliefer
+                ctx.fillStyle = 'rgba(120, 80, 40, 0.6)';
+                ctx.beginPath(); ctx.ellipse(cx, baseY + 2, 68, 18, 0, Math.PI, 0); ctx.fill();
+                if (progress >= 1) {
+                    ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.ellipse(cx, baseY - 12, 56, 20, 0, 0, Math.PI * 2); ctx.stroke();
+                }
+                const pillars = Math.min(4, progress);
+                const pxList = [cx - 38, cx + 38, cx - 14, cx + 14];
+                for (let i = 0; i < pillars; i++) {
+                    const h = i >= 2 ? 64 : 44;
+                    const px = pxList[i];
+                    ctx.fillStyle = '#d6c7a9'; ctx.strokeStyle = '#78694e'; ctx.lineWidth = 1.3;
+                    ctx.fillRect(px - 6, baseY - h, 12, h - 4);
+                    ctx.fillRect(px - 12, baseY - h - 8, 24, 10);
+                    ctx.strokeRect(px - 12, baseY - h - 8, 24, 10);
+                    if (progress >= 3) {
+                        ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillText(i % 2 === 0 ? '🦊' : '🐂', px, baseY - h / 2);
+                    }
+                }
+                if (progress >= 5) {
+                    ctx.font = '15px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('☀️', cx, by + 48);
+                    ctx.fillText('🏡', cx - 50, baseY - 8);
+                }
+            } else if (s === 'uruk' || s === 'nineve' || s === 'anyang' || s === 'rosetta' || s === 'susa') {
+                // Lertavla / bibliotek / orakelben / Rosettastenen
+                ctx.fillStyle = s === 'rosetta' ? '#334155' : (s === 'anyang' ? '#e7dcc5' : '#b45309');
+                ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.roundRect(cx - 42, by + 40, 84, 102, 10); ctx.fill(); ctx.stroke();
+                const lines = Math.min(5, progress);
+                for (let i = 0; i < lines; i++) {
+                    ctx.strokeStyle = s === 'rosetta' && i >= 3 ? '#93c5fd' : '#fde68a';
+                    ctx.lineWidth = 2;
+                    const ly = by + 58 + i * 16;
+                    ctx.beginPath(); ctx.moveTo(cx - 28, ly); ctx.lineTo(cx + 28, ly); ctx.stroke();
+                }
+                ctx.font = '18px sans-serif'; ctx.textAlign = 'center';
+                const badge = s === 'nineve' ? '📚' : (s === 'anyang' ? '🐢' : (s === 'rosetta' ? '🪨' : '✍️'));
+                if (progress >= 1) ctx.fillText(badge, cx, baseY - 4);
+            } else if (s === 'ur_zikkurat' || s === 'giza' || s === 'teotihuacan' || s === 'meroe' || s === 'caral') {
+                // Zikkurat / Pyramid som byggs nivå för nivå
+                const tiers = Math.max(1, Math.min(4, progress));
+                for (let i = 0; i < tiers; i++) {
+                    const tw = 112 - i * 24;
+                    const ty = baseY - (i + 1) * 24;
+                    ctx.fillStyle = i % 2 === 0 ? '#d97706' : '#f59e0b';
+                    ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.2;
+                    ctx.fillRect(cx - tw / 2, ty, tw, 22);
+                    ctx.strokeRect(cx - tw / 2, ty, tw, 22);
+                }
+                if (progress >= 4) {
+                    ctx.font = '18px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(s === 'giza' ? '🔺' : '🏛️', cx, baseY - 102);
+                }
+            } else if (s === 'babylon_lag' || cfg.mode === 'balance_constitution') {
+                // Basaltstele / grundlag + levande vågskål!
+                const h = 24 + pct * 82;
+                ctx.fillStyle = s === 'babylon_lag' ? '#1e293b' : '#334155';
+                ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.roundRect(cx - 22, baseY - h, 44, h, [16, 16, 4, 4]); ctx.fill(); ctx.stroke();
+                for (let i = 0; i < Math.min(4, progress); i++) {
+                    ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.8;
+                    ctx.beginPath(); ctx.moveTo(cx - 12, baseY - 18 - i * 16); ctx.lineTo(cx + 12, baseY - 18 - i * 16); ctx.stroke();
+                }
+                // Liten vågskål ovanpå
+                ctx.save();
+                ctx.translate(cx, by + 56);
+                ctx.rotate(Math.max(-0.28, Math.min(0.28, tilt * 0.25)));
+                ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.moveTo(-42, 0); ctx.lineTo(42, 0); ctx.stroke();
+                ctx.fillStyle = '#fde68a'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('⚖️', 0, -6);
+                ctx.restore();
+            } else if (s === 'ishtarporten') {
+                // Blå Ishtarport + hängande trädgårdar
+                const sx = compact ? cx : cx;
+                ctx.fillStyle = '#1d4ed8';
+                ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.6;
+                const w = compact ? 52 : 96;
+                if (progress >= 1) {
+                    ctx.fillRect(sx - w / 2, baseY - 70, w, 70);
+                    ctx.strokeRect(sx - w / 2, baseY - 70, w, 70);
+                    ctx.fillStyle = '#0f172a';
+                    ctx.beginPath(); ctx.arc(sx, baseY, compact ? 12 : 20, Math.PI, 0); ctx.fill();
+                }
+                if (progress >= 2) {
+                    ctx.fillStyle = '#15803d';
+                    ctx.fillRect(sx - w / 2 + 6, baseY - 88, w - 12, 18);
+                    ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('🌿🌺🌿', sx, baseY - 76);
+                }
+                if (progress >= 3) {
+                    ctx.font = '15px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('👑', sx, baseY - 98);
+                }
+            } else if (s === 'konungarnas_dal' || s === 'karnak' || s === 'abu_simbel' || s === 'amarna') {
+                ctx.fillStyle = 'rgba(180, 83, 9, 0.55)';
+                ctx.beginPath(); ctx.moveTo(cx - 56, baseY); ctx.lineTo(cx - 32, by + 56); ctx.lineTo(cx + 32, by + 56); ctx.lineTo(cx + 56, baseY); ctx.closePath(); ctx.fill();
+                if (progress >= 1) {
+                    ctx.fillStyle = '#0f172a';
+                    ctx.fillRect(cx - 18, baseY - 54, 36, 54);
+                }
+                if (progress >= 3) {
+                    ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(s === 'amarna' ? '🌞' : '🏺', cx, baseY - 20);
+                }
+                if (progress >= 4) {
+                    ctx.font = '20px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('👑', cx, by + 54);
+                }
+            } else if (s === 'rymdkapplopning') {
+                ctx.fillStyle = '#cbd5e1';
+                ctx.beginPath(); ctx.arc(cx, by + 54, 18, 0, Math.PI * 2); ctx.fill();
+                const ry = baseY - pct * 82;
+                ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(progress >= 3 ? '🚀' : '🛰️', cx, ry);
+            } else {
+                // Generisk stegvis arkitektonisk uppbyggnad (kolonner / mur / fackla)
+                const cols = compact ? 2 : 4;
+                const built = Math.round(pct * cols);
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(cx - (compact ? 26 : 56), baseY - 12, compact ? 52 : 112, 12);
+                for (let i = 0; i < built; i++) {
+                    const px = cx - (compact ? 16 : 42) + i * (compact ? 24 : 24);
+                    ctx.fillStyle = cfg.accent || '#fbbf24';
+                    ctx.fillRect(px, baseY - 76, 12, 64);
+                }
+                if (pct >= 0.75) {
+                    ctx.fillStyle = '#fde68a';
+                    ctx.beginPath();
+                    ctx.moveTo(cx - (compact ? 26 : 54), baseY - 76);
+                    ctx.lineTo(cx, baseY - 104);
+                    ctx.lineTo(cx + (compact ? 26 : 54), baseY - 76);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+        }
+
 
         function drawRevSceneBackdrop(ctx, W, H, cfg, t) {
             // Anpassad himmel & historisk siluett per fråga
@@ -30994,230 +31748,421 @@
             const W = canvas.width, H = canvas.height;
             const cfg = REV_GAMES[revGameState.cityId];
             if (!cfg) return;
+            const a = revGameState.arcade;
 
             ctx.save();
+            if (a && a.shake > 0) {
+                ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
+            }
             drawRevSceneBackdrop(ctx, W, H, cfg, t);
 
-            // Om spelet är klart: visa festlig historisk slutanimation
+            if (cfg.mode === 'jeriko_oasis_builder') {
+                drawJerikoMiniGameCanvas(ctx, W, H, t, revGameState.completed);
+                for (const p of revGameState.particles) {
+                    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+                ctx.restore();
+                return;
+            }
+
             if (revGameState.completed) {
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
-                ctx.fillRect(0, 0, W, H);
-                ctx.fillStyle = '#fde68a';
-                ctx.font = 'bold 17px Cinzel, serif';
+                drawRevLivingMonument(ctx, cfg, 5, 5, t, 0, false);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+                ctx.strokeStyle = cfg.accent || '#84cc16';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.roundRect(188, 24, W - 202, 180, 12); ctx.fill(); ctx.stroke();
+
+                const cxR = 188 + (W - 202) / 2;
                 ctx.textAlign = 'center';
-                ctx.fillText(`🏆 ${cfg.badge}`, W / 2, 74);
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 13.5px Cinzel, serif';
+                ctx.fillText(trimCanvasText(ctx, `🏆 ${cfg.badge}`, W - 224), cxR, 56);
 
                 ctx.fillStyle = '#4ade80';
-                ctx.font = 'bold 13.5px Inter, sans-serif';
-                ctx.fillText('✅ Historisk utmaning slutförd! (+20 🪙)', W / 2, 104);
+                ctx.font = 'bold 11.5px Inter, sans-serif';
+                const timeTxt = a && a.elapsedRun > 0 ? ` • Tid: ${a.elapsedRun.toFixed(1)}s` : '';
+                const streakTxt = a && a.bestStreak > 0 ? ` • 🔥 Bästa streak: ${a.bestStreak}` : '';
+                ctx.fillText(`✅ Uppdrag slutfört! (+20 🪙)${timeTxt}${streakTxt}`, cxR, 80);
 
-                const tags = cfg.keywordsHint.split(',').map(s => s.trim()).filter(Boolean).slice(0, 5);
-                const startX = W / 2 - ((tags.length - 1) * 105) / 2;
-                tags.forEach((tag, idx) => {
-                    const bx = startX + idx * 105;
-                    const by = 148 + Math.sin(t * 2.4 + idx) * 4;
-                    ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
-                    ctx.strokeStyle = '#fbbf24';
-                    ctx.lineWidth = 1.4;
-                    ctx.beginPath();
-                    ctx.roundRect(bx - 48, by - 14, 96, 28, 999);
-                    ctx.fill();
-                    ctx.stroke();
-                    ctx.fillStyle = '#fff';
-                    ctx.font = 'bold 10px Inter, sans-serif';
-                    ctx.fillText(tag.toUpperCase(), bx, by + 4);
+                const tags = cfg.keywordsHint.split(',').map(s => s.trim().toUpperCase()).filter(Boolean).slice(0, 5);
+                const rows = [tags.slice(0, 3), tags.slice(3)];
+                rows.forEach((row, rIdx) => {
+                    ctx.font = 'bold 9.5px Inter, sans-serif';
+                    const widths = row.map(k => ctx.measureText(k).width + 18);
+                    const totalW = widths.reduce((sum, w) => sum + w, 0) + 8 * Math.max(0, row.length - 1);
+                    let sx = cxR - totalW / 2;
+                    const ry = rIdx === 0 ? 118 : 152;
+                    row.forEach((k, cIdx) => {
+                        const pw = widths[cIdx];
+                        const by = ry + Math.sin(t * 2.4 + cIdx + rIdx) * 2.5;
+                        ctx.fillStyle = 'rgba(251, 191, 36, 0.2)';
+                        ctx.strokeStyle = '#fbbf24';
+                        ctx.lineWidth = 1.3;
+                        ctx.beginPath(); ctx.roundRect(sx, by - 12, pw, 24, 999); ctx.fill(); ctx.stroke();
+                        ctx.fillStyle = '#fef08a';
+                        ctx.fillText(k, sx + pw / 2, by + 3.5);
+                        sx += pw + 8;
+                    });
                 });
-            } else if (cfg.mode === 'parliament_vote') {
-                if (revGameState.step === 1) {
-                    // Visa röstbalans / ställning i församlingen
-                    ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
-                    ctx.lineWidth = 1.5;
-                    ctx.beginPath(); ctx.roundRect(38, 36, W - 76, 148, 14); ctx.fill(); ctx.stroke();
+            } else if (cfg.mode === 'balance_constitution' && a && a.tetris) {
+                // TETRIS MONUMENT & LAW STACKER
+                const tet = a.tetris;
+                const progress = tet.placedIds.length + (revGameState.completed ? 1 : 0);
+                drawRevLivingMonument(ctx, cfg, progress, 5, t, revGameState.balanceTilt, false);
 
-                    ctx.fillStyle = '#fde68a';
-                    ctx.font = 'bold 13px Inter, sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.fillText(cfg.compareOldTitle + '  ⚡  ' + cfg.compareNewTitle, W / 2, 66);
+                // Högra 4-kolumns Tetris-brunn
+                const wellX = 190, wellY = 38, wellW = 398, wellH = 168;
+                const colW = wellW / 4;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.roundRect(wellX, wellY, wellW, wellH, 10); ctx.fill(); ctx.stroke();
 
-                    // Rita delegatfigurer i halvcirkel
-                    for (let i = 0; i < 15; i++) {
-                        const ang = Math.PI + (i / 14) * Math.PI;
-                        const dx = W / 2 + Math.cos(ang) * 175;
-                        const dy = 160 + Math.sin(ang) * 64;
-                        ctx.fillStyle = i < 4 ? '#f59e0b' : (i < 7 ? '#a78bfa' : '#ef4444');
-                        ctx.beginPath(); ctx.arc(dx, dy, 8, 0, Math.PI * 2); ctx.fill();
+                for (let c = 0; c < 4; c++) {
+                    const cx = wellX + c * colW;
+                    if (c > 0) {
+                        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+                        ctx.beginPath(); ctx.moveTo(cx, wellY + 4); ctx.lineTo(cx, wellY + wellH - 4); ctx.stroke();
                     }
-                    ctx.fillStyle = '#cbd5e1';
-                    ctx.font = '600 11.5px Inter, sans-serif';
-                    ctx.fillText('Välj rätt historiskt beslut nedan för att driva utvecklingen vidare!', W / 2, 168);
-                } else if (revGameState.step === 2) {
-                    const py = 32 + revGameState.playerY * 144;
-                    ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
-                    ctx.beginPath(); ctx.arc(105, py, 24, 0, Math.PI * 2); ctx.fill();
-                    ctx.fillStyle = '#fde68a';
-                    ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText('🪶', 105, py + 8);
-
-                    for (const it of revGameState.items) {
-                        const iy = 32 + it.yNorm * 144;
-                        ctx.fillStyle = it.good ? 'rgba(22, 163, 74, 0.92)' : 'rgba(185, 28, 28, 0.92)';
-                        ctx.strokeStyle = it.good ? '#86efac' : '#fca5a5';
-                        ctx.lineWidth = 1.5;
-                        ctx.beginPath(); ctx.roundRect(it.x - 68, iy - 13, 136, 26, 999); ctx.fill(); ctx.stroke();
-                        ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Inter, sans-serif';
-                        ctx.fillText(it.label, it.x, iy + 4);
+                    if (c === tet.col) {
+                        ctx.fillStyle = 'rgba(251, 191, 36, 0.08)';
+                        ctx.fillRect(cx + 2, wellY + 2, colW - 4, wellH - 4);
                     }
-                    ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
-                    ctx.beginPath(); ctx.roundRect(14, 8, 240, 22, 6); ctx.fill();
-                    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'left';
-                    ctx.fillText(`Insamlade principer: ${revGameState.score}/4  •  Fel: ${revGameState.misses}/3`, 22, 23);
-                } else {
-                    drawRevTimingMeter(ctx, W, H, revGameState.needle, cfg.step3Btn);
                 }
-            } else if (cfg.mode === 'siege_aim') {
-                // Rita siktmätare + aktiva mål på duken
-                const targetX = 110 + (Math.sin(t * 2.1 + revGameState.score) * 0.5 + 0.5) * 380;
-                const aimX = 110 + revGameState.aimPos * 380;
 
-                // Målzon
-                ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
-                ctx.strokeStyle = '#fbbf24';
+                // Fallande block
+                for (const b of tet.blocks) {
+                    const bx = wellX + b.col * colW + 5;
+                    const bw = colW - 10;
+                    ctx.fillStyle = b.seal ? 'rgba(245, 158, 11, 0.95)' : (b.good ? 'rgba(22, 163, 74, 0.92)' : 'rgba(185, 28, 28, 0.92)');
+                    ctx.strokeStyle = b.seal ? '#fef08a' : (b.good ? '#86efac' : '#fca5a5');
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.roundRect(bx, b.y, bw, 28, 7); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 9.5px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(trimCanvasText(ctx, b.label, bw - 10), bx + bw / 2, b.y + 18);
+                }
+
+                // Spelarens plattform längst ner i aktiv kolumn
+                const px = wellX + tet.col * colW + 6;
+                ctx.fillStyle = '#f59e0b';
+                ctx.strokeStyle = '#fef08a';
                 ctx.lineWidth = 2;
-                ctx.beginPath(); ctx.roundRect(targetX - 56, 48, 112, 46, 10); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#fff'; ctx.font = 'bold 10.5px Inter, sans-serif'; ctx.textAlign = 'center';
-                const tLabel = cfg.targetLabels[Math.min(revGameState.score, cfg.targetLabels.length - 1)];
-                ctx.fillText(tLabel, targetX, 75);
+                ctx.beginPath(); ctx.roundRect(px, 188, colW - 12, 12, 6); ctx.fill(); ctx.stroke();
 
-                // Sikte / spårlinje
-                ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
-                ctx.setLineDash([5, 4]);
-                ctx.beginPath(); ctx.moveTo(aimX, 172); ctx.lineTo(aimX, 68); ctx.stroke();
+                drawRevArcadeHud(ctx, W, `🧱 Tetris-staplare: ${tet.placedIds.length}/4 byggstenar${tet.placedIds.length >= 4 ? ' • Fånga 🏆!' : ''}`, a);
+            } else if (cfg.mode === 'journey_survival' && a && a.runner) {
+                // SUBWAY SURFERS / FLAPPY 3-SPÅRS RUNNER
+                const r = a.runner;
+                const laneYs = [74, 122, 170];
+
+                // Rörliga spårlinjer
+                for (let l = 0; l < 3; l++) {
+                    const ly = laneYs[l];
+                    ctx.fillStyle = l === r.lane ? 'rgba(251, 191, 36, 0.1)' : 'rgba(15, 23, 42, 0.35)';
+                    ctx.fillRect(14, ly - 20, W - 28, 40);
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                    ctx.setLineDash([16, 14]);
+                    ctx.lineDashOffset = r.scrollX;
+                    ctx.beginPath(); ctx.moveTo(16, ly + 20); ctx.lineTo(W - 16, ly + 20); ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Rutt-progress uppe under HUD
+                const pct = r.collected / r.targetCount;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+                ctx.beginPath(); ctx.roundRect(14, 36, W - 28, 12, 999); ctx.fill();
+                ctx.fillStyle = cfg.accent || '#38bdf8';
+                ctx.beginPath(); ctx.roundRect(16, 38, Math.max(10, (W - 32) * pct), 8, 999); ctx.fill();
+                ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('🚩', 24, 45);
+                ctx.fillText('🏁', W - 24, 45);
+
+                const heroIcons = { venedig_lagun: '⛵', sagres_karavell: '⛵', magellan_victoria: '🧭', timbuktu_karavan: '🐪', trier_aldre: '📜', messina_pest: '🩺', lubeck_hansa: '⛵', bergen_resor: '⛵', pella_alexander: '🐎', karthago_hannibal: '🐘', kristendom_rom: '🕯️', dunhuang_sidenvagen: '🐪', birka: '⛵', kiev_osterled: '🛶', vinland: '⛵', aksum: '⛵', memfis_nilen: '🌾', knossos: '⛵', byblos: '⛵', ugarit: '⛵', catalhoyuk: '🪜', olduvai: '🦴', tanum: '🛶', varennes: '🔦', moscow: '🥾', liege: '🥾', lexington: '🐎', andes: '⛰️', caporetto: '⛰️', columbus: '⛵', calicut: '⛵', plymouth: '⛵', saigon: '⛵', gallipoli: '⛵', tokyo_perry: '🚢', bagdad: '🚂', quebec: '🛶', aqaba: '🐪', wallstreet: '📉', goree: '🕯️', havanna: '🕯️', karelen: '⛷️', dunkerque: '🚤', leningrad: '🧊', amsterdam_frank: '📔', budapest_wallenberg: '📄', oresund_1943: '⛵', oslo_quisling: '📻', berlin_luftbro: '✈️', gdansk_solidaritet: '🛠️' };
+                const heroIcon = heroIcons[cfg.scene] || '🧭';
+                const blink = a.invuln > 0 && Math.floor(t * 14) % 2 === 0;
+                if (!blink) {
+                    if (r.dashTimer > 0) {
+                        ctx.fillStyle = 'rgba(251, 191, 36, 0.35)';
+                        ctx.beginPath(); ctx.arc(76, r.heroY, 24, 0, Math.PI * 2); ctx.fill();
+                    }
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.24)';
+                    ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.arc(88, r.heroY, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.font = '21px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(heroIcon, 88, r.heroY + 7);
+                }
+
+                for (const it of r.items) {
+                    const iy = laneYs[it.lane];
+                    ctx.fillStyle = it.good ? 'rgba(22, 163, 74, 0.94)' : 'rgba(185, 28, 28, 0.94)';
+                    ctx.strokeStyle = it.good ? '#86efac' : '#fca5a5';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.roundRect(it.x - 74, iy - 14, 148, 28, 999); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(trimCanvasText(ctx, it.label, 134), it.x, iy + 4);
+                }
+
+                const phaseNum = r.collected < 2 ? 1 : (r.collected < 4 ? 2 : 3);
+                drawRevArcadeHud(ctx, W, `🏃 Etapp ${phaseNum}/3 • Insamlade: ${r.collected}/${r.targetCount}`, a);
+            } else if (cfg.mode === 'scroll_and_crown' && a && a.cipher) {
+                // WORDLE / GEOGUESSR CIPHER & ARCHIVE DETECTIVE
+                const cp = a.cipher;
+                drawRevLivingMonument(ctx, cfg, cp.totalFound, 5, t, 0, false);
+
+                // Övre chiffer-ledtråd & tidskompensation (positiv bonusmätare)
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)'; ctx.lineWidth = 1.3;
+                ctx.beginPath(); ctx.roundRect(190, 38, 398, 34, 8); ctx.fill(); ctx.stroke();
+
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                const clueTitle = cp.round === 3
+                    ? `🔑 SLUTCHIFFER: Välj rätt sammanfattning (${cfg.keywordsHint.split(',').slice(0, 3).join(' • ')})`
+                    : `🔍 Runda ${cp.round}/3: Hitta de 2 sanna källkorten (${cp.foundInRound}/2)`;
+                ctx.fillText(trimCanvasText(ctx, clueTitle, 380), 200, 54);
+
+                ctx.fillStyle = 'rgba(51, 65, 85, 0.85)';
+                ctx.fillRect(200, 62, 378, 5);
+                ctx.fillStyle = cp.fuse > 0.3 ? '#84cc16' : '#f59e0b';
+                ctx.fillRect(200, 62, 378 * Math.max(0, cp.fuse), 5);
+
+                // 2x2 interaktiva kort på duken
+                cp.cards.forEach((c, idx) => {
+                    const col = idx % 2;
+                    const row = Math.floor(idx / 2);
+                    const cx = 190 + col * 202;
+                    const cy = 78 + row * 66;
+                    const cw = 196;
+                    const ch = 58;
+
+                    let fill = 'rgba(30, 41, 59, 0.92)';
+                    let stroke = 'rgba(251, 191, 36, 0.45)';
+                    if (c.status === 'ok') { fill = 'rgba(22, 163, 74, 0.92)'; stroke = '#86efac'; }
+                    else if (c.status === 'bad') { fill = 'rgba(185, 28, 28, 0.88)'; stroke = '#fca5a5'; }
+
+                    ctx.fillStyle = fill;
+                    ctx.strokeStyle = stroke;
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 10); ctx.fill(); ctx.stroke();
+
+                    // [1]..[4] bricka
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                    ctx.beginPath(); ctx.roundRect(cx + 6, cy + 6, 18, 16, 5); ctx.fill();
+                    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 9.5px Inter, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(String(idx + 1), cx + 15, cy + 17.5);
+
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.font = 'bold 10px Inter, sans-serif';
+                    const lines = wrapCanvasText2(ctx, c.label, cw - 34);
+                    if (lines.length === 1) {
+                        ctx.fillText(lines[0], cx + cw / 2 + 6, cy + 33);
+                    } else {
+                        ctx.fillText(lines[0], cx + cw / 2 + 6, cy + 26);
+                        ctx.fillText(lines[1], cx + cw / 2 + 6, cy + 41);
+                    }
+                });
+
+                drawRevArcadeHud(ctx, W, `🔎 Arkivchiffer • Runda ${cp.round}/3 • Källor: ${cp.totalFound}/5`, a);
+            } else if (cfg.mode === 'parliament_vote' && a && a.network) {
+                // PLAGUE INC. / CIVILIZATION NETWORK SPREAD
+                const net = a.network;
+                const progress = (revGameState.step >= 2 ? 1 : 0) + net.nodes.filter(n => n.captured).length + (net.hubCaptured ? 1 : 0);
+                drawRevLivingMonument(ctx, cfg, progress, 6, t, 0, false);
+
+                if (revGameState.step === 1) {
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)'; ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.roundRect(190, 44, 398, 156, 12); ctx.fill(); ctx.stroke();
+                    const cxR = 389;
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 12px Cinzel, serif';
+                    ctx.fillText('⚡ VÄGVAL I HISTORISKA NÄTVERKET', cxR, 74);
+                    ctx.fillStyle = '#fca5a5'; ctx.font = '600 10.5px Inter, sans-serif';
+                    ctx.fillText(trimCanvasText(ctx, cfg.compareOldTitle, 360), cxR, 104);
+                    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11px Inter, sans-serif';
+                    ctx.fillText('VS', cxR, 124);
+                    ctx.fillStyle = '#86efac'; ctx.font = 'bold 11px Inter, sans-serif';
+                    ctx.fillText(trimCanvasText(ctx, cfg.compareNewTitle, 360), cxR, 144);
+                    ctx.fillStyle = '#cbd5e1'; ctx.font = '600 10px Inter, sans-serif';
+                    ctx.fillText('Välj rätt historisk riktning nedan för att sprida genombrottet!', cxR, 176);
+                    drawRevArcadeHud(ctx, W, '🌐 Fas 1/2: Historiskt vägval', a);
+                } else {
+                    const hubX = 386, hubY = 124;
+                    // Nätverkslänkar + energipulser
+                    for (const n of net.nodes) {
+                        ctx.strokeStyle = n.captured ? '#fbbf24' : 'rgba(148, 163, 184, 0.35)';
+                        ctx.lineWidth = n.captured ? 3 : 1.5;
+                        ctx.beginPath(); ctx.moveTo(hubX, hubY); ctx.lineTo(n.x, n.y); ctx.stroke();
+                        if (n.captured) {
+                            const pulse = (t * 0.9 + n.idx * 0.25) % 1;
+                            const px = hubX + (n.x - hubX) * pulse;
+                            const py = hubY + (n.y - hubY) * pulse;
+                            ctx.fillStyle = '#fef08a';
+                            ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
+                        }
+                    }
+                    // Länk från monument till hub
+                    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.moveTo(178, 124); ctx.lineTo(hubX, hubY); ctx.stroke();
+
+                    // Yttre noder 1..4
+                    for (const n of net.nodes) {
+                        ctx.fillStyle = n.captured ? 'rgba(22, 163, 74, 0.94)' : 'rgba(15, 23, 42, 0.92)';
+                        ctx.strokeStyle = n.captured ? '#86efac' : '#84cc16';
+                        ctx.lineWidth = n.captured ? 2 : (2 + Math.sin(t * 6 + n.idx) * 0.7);
+                        ctx.beginPath(); ctx.roundRect(n.x - 66, n.y - 20, 132, 40, 999); ctx.fill(); ctx.stroke();
+                        ctx.fillStyle = '#fff'; ctx.font = 'bold 9.5px Inter, sans-serif'; ctx.textAlign = 'center';
+                        const prefix = n.captured ? '✅ ' : `[${n.idx + 1}] `;
+                        ctx.fillText(trimCanvasText(ctx, prefix + n.label, 120), n.x, n.y + 4);
+                    }
+
+                    // Central Hub-nod [5]
+                    const hubReady = net.hubUnlocked && !net.hubCaptured;
+                    ctx.fillStyle = net.hubCaptured ? '#84cc16' : (hubReady ? 'rgba(245, 158, 11, 0.96)' : 'rgba(30, 41, 59, 0.92)');
+                    ctx.strokeStyle = hubReady ? '#fef08a' : 'rgba(148, 163, 184, 0.5)';
+                    ctx.lineWidth = hubReady ? 2.6 : 1.5;
+                    ctx.beginPath(); ctx.roundRect(hubX - 70, hubY - 21, 140, 42, 999); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = hubReady ? '#0f172a' : '#e2e8f0';
+                    ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(hubReady ? '[5] ✨ SLUTFÖR NÄTVERK!' : (net.hubCaptured ? '🏆 KLAR!' : '🔒 KOPPLA 4 NODER'), hubX, hubY + 4);
+
+                    // Röd fälla/krisnod (undvik klicka!)
+                    if (net.crisis) {
+                        const c = net.crisis;
+                        ctx.fillStyle = 'rgba(185, 28, 28, 0.94)';
+                        ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 2;
+                        ctx.beginPath(); ctx.roundRect(c.x - 64, c.y - 15, 128, 30, 999); ctx.fill(); ctx.stroke();
+                        ctx.fillStyle = '#fff'; ctx.font = 'bold 9.5px Inter, sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillText(trimCanvasText(ctx, '🚫 ' + c.label, 116), c.x, c.y + 4);
+                    }
+
+                    const capCount = net.nodes.filter(n => n.captured).length;
+                    drawRevArcadeHud(ctx, W, `🌐 Spridning: ${capCount}/4 noder${net.hubUnlocked ? ' • Klicka [5]!' : ' • Undvik röda fällor!'}`, a);
+                }
+            } else if (cfg.mode === 'siege_aim' && a && a.aim) {
+                // AKTIVT 2D-SIKTE & BYGGSKOTT
+                const aim = a.aim;
+                drawRevLivingMonument(ctx, cfg, revGameState.score, 4, t, 0, false);
+
+                // Högra 2D-arenan
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.28)'; ctx.lineWidth = 1.2;
+                ctx.beginPath(); ctx.roundRect(188, 38, 400, 170, 10); ctx.fill(); ctx.stroke();
+
+                const targetX = 388 + Math.sin(t * (1.65 + revGameState.score * 0.35)) * 130;
+                const targetY = 74 + Math.cos(t * 2.1) * 16;
+
+                // Målmedaljong
+                ctx.fillStyle = 'rgba(22, 163, 74, 0.88)';
+                ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.roundRect(targetX - 62, targetY - 19, 124, 38, 10); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
+                const tLabel = cfg.targetLabels[Math.min(revGameState.score, cfg.targetLabels.length - 1)];
+                ctx.fillText(trimCanvasText(ctx, tLabel, 112), targetX, targetY + 4);
+
+                // Röda sköldblockerare
+                const blockerCount = revGameState.score >= 2 ? 2 : 1;
+                for (let i = 0; i < blockerCount; i++) {
+                    const bx = 388 + Math.cos(t * 2.0 + i * Math.PI) * 135;
+                    const by = 128;
+                    ctx.fillStyle = 'rgba(185, 28, 28, 0.9)';
+                    ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.arc(bx, by, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.font = '15px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('🛡️', bx, by + 5);
+                }
+
+                // Projektiler
+                for (const s of aim.shots) {
+                    ctx.fillStyle = '#fde68a';
+                    ctx.beginPath(); ctx.arc(s.x, s.y, 6, 0, Math.PI * 2); ctx.fill();
+                }
+
+                // Kanon / katapult längst ner
+                const siegeIcons = { mainz_gutenberg: '🖨️', copernicus_sol: '☀️', newton_gravitation: '🍎', kalmar_borg: '🏰', koln_skran: '⚒️', magdeburg_plog: '🌾', olympia: '🔥', alexandria: '🗼', pompeji: '🌋', hadrianus_mur: '🧱', xian_terrakotta: '🛡️', meroe: '🔺', teotihuacan: '☀️', nazca: '🦅', ur_zikkurat: '🏛️', ishtarporten: '🚪', giza: '🔺', rosetta: '🪨', troja: '🐎', stonehenge: '☀️', olmekerna: '🗿', dolores: '🔔', boston: '🍵', capetown: '🥬', batavia: '🌿', cabocorso: '🏰', omdurman: '⚙️', peking: '🏯', portarthur: '⚓', lusitania: '🚢', compiegne: '🚂', guernica: '✈️', london_blitz: '📡', pearl_harbor: '⚓', dresden: '🕯️', hiroshima: '🕯️', bletchley: '🔐', lidice: '🕯️', oradour: '🕯️', katyn: '🕯️', nanjing: '🕯️', rymdkapplopning: '🚀', srebrenica_1995: '🕯️' };
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath(); ctx.arc(388, 196, 13, 0, Math.PI * 2); ctx.fill();
+                ctx.font = '15px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(siegeIcons[cfg.scene] || '🎯', 388, 201);
+
+                // Spelarens 2D-sikte
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath(); ctx.moveTo(388, 196); ctx.lineTo(aim.x, aim.y); ctx.stroke();
                 ctx.setLineDash([]);
 
-                // Avfyringspunkt längst ner
-                ctx.fillStyle = '#f59e0b';
-                ctx.beginPath(); ctx.arc(aimX, 175, 13, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#fff'; ctx.font = '14px sans-serif';
-                const siegeIcons = { mainz_gutenberg: '🖨️', copernicus_sol: '☀️', newton_gravitation: '🍎', kalmar_borg: '🏰', koln_skran: '⚒️', magdeburg_plog: '🌾', olympia: '🔥', alexandria: '🗼', pompeji: '🌋', hadrianus_mur: '🧱', xian_terrakotta: '🛡️', meroe: '🔺', teotihuacan: '☀️', nazca: '🦅', ur_zikkurat: '🏛️', ishtarporten: '🚪', giza: '🔺', rosetta: '🪨', troja: '🐎', stonehenge: '☀️', olmekerna: '🗿', dolores: '🔔', boston: '🍵', capetown: '🥬', batavia: '🌿', cabocorso: '🏰', omdurman: '⚙️', peking: '🏯', portarthur: '⚓', lusitania: '🚢', compiegne: '🚂', guernica: '✈️', london_blitz: '📡', pearl_harbor: '⚓', dresden: '🕯️', hiroshima: '🕯️', bletchley: '🔐', lidice: '🕯️', oradour: '🕯️', katyn: '🕯️', nanjing: '🕯️', rymdkapplopning: '🚀', srebrenica_1995: '🕯️' };
-                ctx.fillText(siegeIcons[cfg.scene] || '💣', aimX, 180);
+                ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(aim.x, aim.y, 14, 0, Math.PI * 2); ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(aim.x - 19, aim.y); ctx.lineTo(aim.x + 19, aim.y);
+                ctx.moveTo(aim.x, aim.y - 19); ctx.lineTo(aim.x, aim.y + 19);
+                ctx.stroke();
 
-                // Träff-progress
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-                ctx.beginPath(); ctx.roundRect(14, 10, 230, 22, 6); ctx.fill();
-                ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'left';
-                ctx.fillText(`Historiska träffar: ${revGameState.score}/4`, 22, 25);
-            } else if (cfg.mode === 'tactical_battle') {
-                // Rita taktisk slagfältskarta med 3 faser + siktfält
-                const phase = revGameState.step;
-                ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
-                ctx.lineWidth = 1;
-                for (let gx = 40; gx < W; gx += 60) {
-                    ctx.beginPath(); ctx.moveTo(gx, 16); ctx.lineTo(gx, 146); ctx.stroke();
+                drawRevArcadeHud(ctx, W, `🎯 2D-sikte: ${revGameState.score}/4 milstolpar • Klicka/Space för skott`, a);
+            } else if (cfg.mode === 'tactical_battle' && a && a.clash) {
+                // CLASH ROYALE 3-SPÅRS TAKTISK ARENA
+                const cl = a.clash;
+                const progress = (revGameState.step - 1) + (cl.phaseHits / 3);
+                drawRevLivingMonument(ctx, cfg, Math.round(progress), 3, t, 0, true);
+
+                const laneYs = [72, 120, 168];
+                for (let l = 0; l < 3; l++) {
+                    const ly = laneYs[l];
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.62)';
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)'; ctx.lineWidth = 1.2;
+                    ctx.beginPath(); ctx.roundRect(92, ly - 19, 496, 38, 8); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.85)';
+                    ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'left';
+                    ctx.fillText(`[${l + 1}]`, 98, ly + 4);
                 }
-                for (let gy = 26; gy <= 146; gy += 40) {
-                    ctx.beginPath(); ctx.moveTo(26, gy); ctx.lineTo(W - 26, gy); ctx.stroke();
+
+                // Försvarslinje (vänster) och målzon (höger)
+                ctx.strokeStyle = 'rgba(59, 130, 246, 0.65)'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(96, 48); ctx.lineTo(96, 196); ctx.stroke();
+                ctx.font = '18px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('🚩', 572, 78);
+                ctx.fillText('🏯', 572, 126);
+                ctx.fillText('🚩', 572, 174);
+
+                for (const al of cl.allies) {
+                    const ly = laneYs[al.lane];
+                    ctx.fillStyle = 'rgba(37, 99, 235, 0.94)';
+                    ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.roundRect(al.x - 16, ly - 13, 32, 26, 8); ctx.fill(); ctx.stroke();
+                    ctx.font = '15px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(al.icon, al.x, ly + 5);
                 }
 
-                // Truppenheter som rör sig efter fas
-                const prog = (phase - 1) / 2;
-                const blueX = 115 + prog * 140 + Math.sin(t * 2) * 8;
-                const redX = 465 - prog * 95 + Math.cos(t * 2) * 6;
-
-                ctx.fillStyle = 'rgba(59, 130, 246, 0.88)';
-                ctx.strokeStyle = '#93c5fd';
-                ctx.beginPath(); ctx.roundRect(blueX - 42, 48, 84, 24, 6); ctx.fill(); ctx.stroke();
-                ctx.beginPath(); ctx.roundRect(blueX - 30, 92, 84, 24, 6); ctx.fill(); ctx.stroke();
-
-                ctx.fillStyle = 'rgba(239, 68, 68, 0.88)';
-                ctx.strokeStyle = '#fca5a5';
-                ctx.beginPath(); ctx.roundRect(redX - 42, 68, 84, 28, 6); ctx.fill(); ctx.stroke();
-
-                ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText('ALLIERAD / FÖRSTA', blueX, 64);
-                ctx.fillText('FLANK / KOLONN', blueX + 12, 108);
-                ctx.fillText('MOTSTÅNDARE', redX, 86);
-
-                // Timing-mätare längst ner på slagfältet
-                drawRevTimingMeter(ctx, W, H, revGameState.needle, cfg.stepBtns[phase - 1], 158);
-            } else if (cfg.mode === 'journey_survival') {
-                const py = 34 + revGameState.playerY * 144;
-                const heroIcons = { venedig_lagun: '⛵', sagres_karavell: '⛵', magellan_victoria: '🧭', timbuktu_karavan: '🐪', trier_aldre: '📜', messina_pest: '🩺', lubeck_hansa: '⛵', bergen_resor: '⛵', pella_alexander: '🐎', karthago_hannibal: '🐘', kristendom_rom: '🕯️', dunhuang_sidenvagen: '🐪', birka: '⛵', kiev_osterled: '🛶', vinland: '⛵', aksum: '⛵', memfis_nilen: '🌾', knossos: '⛵', byblos: '⛵', ugarit: '⛵', catalhoyuk: '🪜', olduvai: '🦴', tanum: '🛶', varennes: '🔦', moscow: '🥾', liege: '🥾', lexington: '🐎', andes: '⛰️', caporetto: '⛰️', columbus: '⛵', calicut: '⛵', plymouth: '⛵', saigon: '⛵', gallipoli: '⛵', tokyo_perry: '🚢', bagdad: '🚂', quebec: '🛶', aqaba: '🐪', wallstreet: '📉', goree: '🕯️', havanna: '🕯️', karelen: '⛷️', dunkerque: '🚤', leningrad: '🧊', amsterdam_frank: '📔', budapest_wallenberg: '📄', oresund_1943: '⛵', oslo_quisling: '📻', berlin_luftbro: '✈️', gdansk_solidaritet: '🛠️' };
-                const heroIcon = heroIcons[cfg.scene] || '🚩';
-                ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
-                ctx.beginPath(); ctx.arc(105, py, 24, 0, Math.PI * 2); ctx.fill();
-                ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText(heroIcon, 105, py + 8);
-
-                for (const it of revGameState.items) {
-                    const iy = 34 + it.yNorm * 144;
-                    ctx.fillStyle = it.good ? 'rgba(22, 163, 74, 0.92)' : 'rgba(185, 28, 28, 0.92)';
-                    ctx.strokeStyle = it.good ? '#86efac' : '#fca5a5';
-                    ctx.lineWidth = 1.5;
-                    ctx.beginPath(); ctx.roundRect(it.x - 72, iy - 13, 144, 26, 999); ctx.fill(); ctx.stroke();
-                    ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Inter, sans-serif';
-                    ctx.fillText(it.label, it.x, iy + 4);
+                for (const en of cl.enemies) {
+                    const ly = laneYs[en.lane];
+                    ctx.fillStyle = 'rgba(185, 28, 28, 0.94)';
+                    ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.roundRect(en.x - 16, ly - 13, 32, 26, 8); ctx.fill(); ctx.stroke();
+                    ctx.font = '15px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(en.icon, en.x, ly + 5);
                 }
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
-                ctx.beginPath(); ctx.roundRect(14, 8, 255, 22, 6); ctx.fill();
-                ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'left';
-                ctx.fillText(`Delmål klarade: ${revGameState.score}/4  •  Hinder: ${revGameState.misses}/3`, 22, 23);
-            } else if (cfg.mode === 'balance_constitution') {
-                // Rita vågskålen / maktdelningspelarna
-                const cx = W / 2, cy = 104;
-                ctx.fillStyle = '#94a3b8';
-                ctx.beginPath(); ctx.moveTo(cx - 24, 188); ctx.lineTo(cx, 108); ctx.lineTo(cx + 24, 188); ctx.closePath(); ctx.fill();
 
-                ctx.save();
-                ctx.translate(cx, cy);
-                ctx.rotate(revGameState.balanceTilt * 0.22);
-                ctx.strokeStyle = '#fbbf24';
-                ctx.lineWidth = 5;
-                ctx.beginPath(); ctx.moveTo(-165, 0); ctx.lineTo(165, 0); ctx.stroke();
+                // Kommandoenergi-indikator nere till vänster
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                ctx.beginPath(); ctx.roundRect(94, 191, 148, 16, 999); ctx.fill();
+                for (let e = 0; e < cl.maxEnergy; e++) {
+                    ctx.fillStyle = e < Math.floor(cl.energy) ? '#38bdf8' : 'rgba(71, 85, 105, 0.7)';
+                    ctx.beginPath(); ctx.roundRect(102 + e * 44, 194, 38, 10, 999); ctx.fill();
+                }
 
-                // Vänster och höger skål
-                [-165, 165].forEach((px, idx) => {
-                    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
-                    ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px - 24, 42); ctx.moveTo(px, 0); ctx.lineTo(px + 24, 42); ctx.stroke();
-                    ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
-                    ctx.strokeStyle = '#fbbf24';
-                    ctx.beginPath(); ctx.roundRect(px - 44, 42, 88, 20, 8); ctx.fill(); ctx.stroke();
-                    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText(idx === 0 ? 'MAKT / LAG' : 'BALANS / FRIHET', px, 56);
-                });
-                ctx.restore();
+                drawRevArcadeHud(ctx, W, `⚔️ Fas ${revGameState.step}/3 • Framgång: ${cl.phaseHits}/3 • Klicka spår 1–3`, a);
+            }
 
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-                ctx.beginPath(); ctx.roundRect(14, 10, 260, 22, 6); ctx.fill();
-                ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'left';
-                ctx.fillText(`Placerade grundstenar: ${revGameState.balancePlaced.length}/4`, 22, 25);
-            } else if (cfg.mode === 'scroll_and_crown') {
-                if (revGameState.step === 1) {
-                    const py = 34 + revGameState.playerY * 144;
-                    ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
-                    ctx.beginPath(); ctx.arc(105, py, 24, 0, Math.PI * 2); ctx.fill();
-                    ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText('📜', 105, py + 8);
-
-                    for (const it of revGameState.items) {
-                        const iy = 34 + it.yNorm * 144;
-                        ctx.fillStyle = it.good ? 'rgba(22, 163, 74, 0.92)' : 'rgba(185, 28, 28, 0.92)';
-                        ctx.strokeStyle = it.good ? '#86efac' : '#fca5a5';
-                        ctx.lineWidth = 1.5;
-                        ctx.beginPath(); ctx.roundRect(it.x - 74, iy - 13, 148, 26, 999); ctx.fill(); ctx.stroke();
-                        ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Inter, sans-serif';
-                        ctx.fillText(it.label, it.x, iy + 4);
-                    }
-                    ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
-                    ctx.beginPath(); ctx.roundRect(14, 8, 255, 22, 6); ctx.fill();
-                    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'left';
-                    ctx.fillText(`Äkta principer: ${revGameState.score}/4  •  Fel: ${revGameState.misses}/3`, 22, 23);
-                } else {
-                    const scrollIcons = { florens_renassans: '🎨', galilei_kikare: '🔭', uppsala_linne: '🌿', stora_zimbabwe: '🧱', agra_tajmahal: '🕌', bologna_uni: '🎓', visby_priv: '👑', cluny_kloster: '🕯️', montecassino: '📜', basel_tryck: '🖨️', aten_filosofi: '🏛️', delfi_oraklet: '🔮', nicaea_konstantin: '✝️', bodh_gaya: '🪷', tikal_maya: '🌌', bagdad_visdom: '📖', uruk: '📜', nineve: '📚', konungarnas_dal: '🏺', anyang: '🐢', lascaux: '🦬', susa: '🏺', notredame: '👑', philadelphia: '🔔', jamestown: '🍂', stbart: '⚓', alger: '⛵', hongkong: '🏝️', windhoek: '🏜️', anatolien: '🕯️', washington14: '🗽', rom_1922: '🪖', nurnberg_1935: '📜', wien_1938: '🔗', narvik_1940: '⚓', singapore: '🏝️', auschwitz: '🕯️', los_alamos: '⚛️', nagasaki: '🕊️', dachau: '⛓️', berlin_muren: '🧱', peking_1949: '🚩', ghana_1957: '🌍', robben_island: '✊' };
-                    const icon = scrollIcons[cfg.scene] || '🪶';
-                    ctx.font = '40px sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText(icon, W / 2, 82 + Math.sin(t * 3) * 5);
-                    drawRevTimingMeter(ctx, W, H, revGameState.needle, cfg.phase2Btn, 134);
+            if (a) {
+                drawRevPopups(ctx, a);
+                if (a.gameOver && !revGameState.completed) {
+                    drawRevGameOverOverlay(ctx, W, H, '💥 FÖRSÖKET BRÖTS!', a);
                 }
             }
 
@@ -31240,7 +32185,6 @@
             ctx.lineWidth = 1.5;
             ctx.beginPath(); ctx.roundRect(bx, barY, bw, bh, 12); ctx.fill(); ctx.stroke();
 
-            // Grön målzon i mitten (0.36..0.64)
             const gx = bx + bw * 0.36;
             const gw = bw * 0.28;
             ctx.fillStyle = 'rgba(34, 197, 94, 0.42)';
@@ -31269,86 +32213,647 @@
                 return p.life > 0;
             });
 
-            if (revGameState.completed) return;
+            if (cfg.mode === 'jeriko_oasis_builder') {
+                updateJerikoMiniGame(dt);
+                return;
+            }
 
-            // Svepande visare / sikte
-            const spd = 1.05 + revGameState.score * 0.14;
-            revGameState.needle += revGameState.needleDir * spd * dt;
-            if (revGameState.needle >= 0.96) { revGameState.needle = 0.96; revGameState.needleDir = -1; }
-            else if (revGameState.needle <= 0.04) { revGameState.needle = 0.04; revGameState.needleDir = 1; }
+            const a = revGameState.arcade;
+            if (!a || revGameState.completed || a.gameOver) return;
 
-            revGameState.aimPos += revGameState.aimDir * (0.85 + revGameState.score * 0.12) * dt;
-            if (revGameState.aimPos >= 0.96) { revGameState.aimPos = 0.96; revGameState.aimDir = -1; }
-            else if (revGameState.aimPos <= 0.04) { revGameState.aimPos = 0.04; revGameState.aimDir = 1; }
+            a.elapsedRun += dt;
+            if (a.invuln > 0) a.invuln = Math.max(0, a.invuln - dt);
+            if (a.shake > 0) a.shake = Math.max(0, a.shake - dt);
+            a.popups = a.popups.filter(p => {
+                p.y -= 26 * dt;
+                p.life -= dt;
+                return p.life > 0;
+            });
 
-            // Side-scrolling fångst i journey_survival, parliament_vote (step 2) och scroll_and_crown (step 1)
-            const isCatchPhase =
-                cfg.mode === 'journey_survival' ||
-                (cfg.mode === 'parliament_vote' && revGameState.step === 2) ||
-                (cfg.mode === 'scroll_and_crown' && revGameState.step === 1);
-
-            if (isCatchPhase && !revGameState.transitionTimer) {
-                revGameState.spawnTimer -= dt;
-                if (revGameState.spawnTimer <= 0 && revGameState.items.length < 4) {
-                    revGameState.spawnTimer = 0.98;
-                    const isGood = Math.random() < 0.66;
-                    const goodList = cfg.goodItems || cfg.goodClauses || [];
-                    const badList = cfg.badItems || cfg.badClauses || [];
-                    revGameState.items.push({
-                        x: 590,
-                        yNorm: 0.14 + Math.random() * 0.72,
-                        vx: -(128 + revGameState.score * 10),
-                        good: isGood,
-                        label: isGood
-                            ? goodList[Math.floor(Math.random() * goodList.length)]
-                            : badList[Math.floor(Math.random() * badList.length)]
-                    });
+            if (cfg.mode === 'balance_constitution' && a.tetris) {
+                const tet = a.tetris;
+                const wellX = 190, colW = 398 / 4;
+                tet.spawnTimer -= dt;
+                if (tet.spawnTimer <= 0 && tet.blocks.length < 3) {
+                    tet.spawnTimer = 1.18;
+                    const remaining = (cfg.items || []).filter(it => !tet.placedIds.includes(it.id) && !tet.blocks.some(b => b.id === it.id));
+                    const occupiedTop = tet.blocks.filter(b => b.y < 85).map(b => b.col);
+                    const freeCols = [0, 1, 2, 3].filter(c => !occupiedTop.includes(c));
+                    if (freeCols.length) {
+                        const col = freeCols[Math.floor(Math.random() * freeCols.length)];
+                        if (tet.placedIds.length >= 4 && !tet.blocks.some(b => b.seal)) {
+                            tet.blocks.push({ col, y: 40, vy: 82, good: true, seal: true, id: '__seal__', label: '🏆 Stadfäst!' });
+                        } else if (remaining.length > 0 && (Math.random() < 0.66 || !tet.blocks.some(b => b.good))) {
+                            const item = remaining[0];
+                            tet.blocks.push({ col, y: 40, vy: 66 + tet.placedIds.length * 8, good: true, seal: false, id: item.id, label: item.label, item });
+                        } else {
+                            const decoys = ['❌ Godtycke', '❌ Orättvisa', '❌ Förfall', '❌ Kaos'];
+                            const lbl = decoys[tet.decoyIdx % decoys.length];
+                            tet.decoyIdx++;
+                            tet.blocks.push({ col, y: 40, vy: 76 + tet.placedIds.length * 7, good: false, seal: false, id: '__bad__', label: lbl });
+                        }
+                    }
                 }
 
-                const py = 34 + revGameState.playerY * 144;
-                const nextItems = [];
-                for (const it of revGameState.items) {
-                    it.x += it.vx * dt;
-                    const iy = 34 + it.yNorm * 144;
-                    if (it.x <= 154 && it.x >= 72 && Math.abs(iy - py) < 26) {
-                        if (it.good) {
-                            revGameState.score++;
-                            spawnRevParticles(112, py, '#4ade80', 14);
+                const nextBlocks = [];
+                for (const b of tet.blocks) {
+                    b.y += b.vy * dt;
+                    const bx = wellX + b.col * colW + colW / 2;
+                    if (b.y + 28 >= 186 && b.y <= 204 && b.col === tet.col) {
+                        if (b.seal) {
+                            revGameState.balanceTilt = 0;
+                            rewardArcade(a, bx, 180, 'Stadfäst!', '#4ade80');
+                            completeRevGame();
+                            return;
+                        } else if (b.good && b.item) {
+                            if (!tet.placedIds.includes(b.item.id)) {
+                                tet.placedIds.push(b.item.id);
+                                revGameState.balancePlaced = [...tet.placedIds];
+                                const leftCount = tet.placedIds.filter((pid, i) => {
+                                    const found = cfg.items.find(it => it.id === pid);
+                                    return found && (found.side ? found.side === 'left' : (typeof found.tilt === 'number' ? found.tilt < 0 : i % 2 === 0));
+                                }).length;
+                                const rightCount = tet.placedIds.length - leftCount;
+                                revGameState.balanceTilt = (rightCount - leftCount) * 0.45;
+                            }
+                            rewardArcade(a, bx, 180, b.label, '#84cc16');
                             revGameState.feedbackType = 'ok';
-                            revGameState.feedbackMsg = `✅ <strong>${it.label}</strong> insamlad (${revGameState.score}/4)!`;
-                            updateRevFeedbackDom(revGameState.feedbackType, revGameState.feedbackMsg);
-                            if (revGameState.score >= 4) {
-                                revGameState.items = [];
-                                if (cfg.mode === 'journey_survival') {
-                                    completeRevGame();
-                                    return;
-                                } else {
-                                    revGameState.step = cfg.mode === 'parliament_vote' ? 3 : 2;
-                                    revGameState.feedbackMsg = '🎉 Alla 4 principer säkrade! Gå vidare till slutsteget!';
-                                    renderRevGame();
-                                    startRevGameLoop();
-                                    return;
-                                }
-                            }
+                            revGameState.feedbackMsg = `${b.item.msg} ${a.streak >= 2 ? `(🔥 x${a.streak})` : ''}`;
+                            updateRevFeedbackDom('ok', revGameState.feedbackMsg);
+                            renderRevGame();
+                            startRevGameLoop();
+                            return;
                         } else {
-                            revGameState.misses++;
-                            spawnRevParticles(112, py, '#ef4444', 14);
-                            revGameState.feedbackType = 'info';
-                            if (revGameState.misses >= 3) {
-                                revGameState.score = 0;
-                                revGameState.misses = 0;
-                                revGameState.items = [];
-                                revGameState.feedbackMsg = '⚠️ 3 felträffar! Fånga de gröna historiska korten och undvik de röda!';
-                            } else {
-                                revGameState.feedbackMsg = `⚠️ <strong>Fel kort (${revGameState.misses}/3)!</strong> Sikta bara på de gröna brickorna!`;
-                            }
-                            updateRevFeedbackDom(revGameState.feedbackType, revGameState.feedbackMsg);
+                            hurtArcade(a, bx, 180, 'Fångade fel bricka! Undvik röda block!', 'För många felbrickor föll ner!');
+                            if (a.gameOver) return;
                         }
                         continue;
                     }
-                    if (it.x > -80) nextItems.push(it);
+                    if (b.y < 208) nextBlocks.push(b);
                 }
-                revGameState.items = nextItems;
+                tet.blocks = nextBlocks;
+            } else if (cfg.mode === 'journey_survival' && a.runner) {
+                const r = a.runner;
+                const laneYs = [74, 122, 170];
+                const targetY = laneYs[r.lane];
+                r.heroY += (targetY - r.heroY) * Math.min(1, 16 * dt);
+                const boost = r.dashTimer > 0 ? 1.55 : 1.0;
+                if (r.dashTimer > 0) r.dashTimer = Math.max(0, r.dashTimer - dt);
+                r.scrollX += (160 + r.collected * 18) * boost * dt;
+
+                r.spawnTimer -= dt * boost;
+                if (r.spawnTimer <= 0 && r.items.length < 4) {
+                    r.spawnTimer = 0.85;
+                    const lane = Math.floor(Math.random() * 3);
+                    const isGood = Math.random() < 0.62;
+                    const goodList = cfg.goodItems || [];
+                    const badList = cfg.badItems || [];
+                    let label = '';
+                    if (isGood && goodList.length) {
+                        label = goodList[r.nextGoodIdx % goodList.length];
+                        r.nextGoodIdx++;
+                    } else {
+                        label = badList[Math.floor(Math.random() * badList.length)] || '⚠️ Hinder';
+                    }
+                    r.items.push({
+                        x: 615,
+                        lane,
+                        vx: -(145 + r.collected * 16) * boost,
+                        good: isGood,
+                        label
+                    });
+                }
+
+                const nextItems = [];
+                for (const it of r.items) {
+                    it.x += it.vx * dt;
+                    const iy = laneYs[it.lane];
+                    if (it.x <= 132 && it.x >= 52 && Math.abs(iy - r.heroY) < 24) {
+                        if (it.good) {
+                            r.collected += 1;
+                            revGameState.score = r.collected;
+                            rewardArcade(a, 100, r.heroY, it.label, '#4ade80');
+                            revGameState.feedbackType = 'ok';
+                            revGameState.feedbackMsg = `✅ <strong>${it.label}</strong> (${r.collected}/${r.targetCount})!`;
+                            updateRevFeedbackDom('ok', revGameState.feedbackMsg);
+                            if (r.collected >= r.targetCount) {
+                                r.items = [];
+                                completeRevGame();
+                                return;
+                            }
+                        } else if (a.invuln <= 0) {
+                            hurtArcade(a, 92, r.heroY, `Krockade med ${it.label}!`, 'Expeditionen körde fast i hinder!');
+                            if (a.gameOver) return;
+                        }
+                        continue;
+                    }
+                    if (it.x > -90) nextItems.push(it);
+                }
+                r.items = nextItems;
+            } else if (cfg.mode === 'scroll_and_crown' && a.cipher) {
+                const cp = a.cipher;
+                if (cp.roundLockTimer > 0) {
+                    cp.roundLockTimer -= dt;
+                    if (cp.roundLockTimer <= 0) {
+                        cp.round += 1;
+                        cp.foundInRound = 0;
+                        cp.fuse = 1.0;
+                        cp.cards = buildCipherRoundCards(cfg, cp.round);
+                        renderRevGame();
+                        startRevGameLoop();
+                        return;
+                    }
+                } else {
+                    cp.fuse = Math.max(0, cp.fuse - dt / cp.maxFuse);
+                }
+            } else if (cfg.mode === 'parliament_vote' && a.network && revGameState.step === 2) {
+                const net = a.network;
+                if (net.crisis) {
+                    net.crisis.life -= dt;
+                    if (net.crisis.life <= 0) net.crisis = null;
+                } else {
+                    net.crisisTimer -= dt;
+                    if (net.crisisTimer <= 0 && !net.hubUnlocked) {
+                        net.crisisTimer = 3.2;
+                        const badList = cfg.badItems || ['🚫 Sabotage'];
+                        const lbl = badList[net.crisisIdx % badList.length];
+                        net.crisisIdx++;
+                        net.crisis = {
+                            x: 386,
+                            y: net.crisisIdx % 2 === 0 ? 64 : 184,
+                            label: lbl,
+                            life: 3.0
+                        };
+                    }
+                }
+            } else if (cfg.mode === 'siege_aim' && a.aim) {
+                const aim = a.aim;
+                if (aim.cooldown > 0) aim.cooldown = Math.max(0, aim.cooldown - dt);
+                const dx = (aim.keys.right ? 1 : 0) - (aim.keys.left ? 1 : 0);
+                const dy = (aim.keys.down ? 1 : 0) - (aim.keys.up ? 1 : 0);
+                if (dx !== 0 || dy !== 0) {
+                    const len = Math.hypot(dx, dy);
+                    aim.x = Math.max(204, Math.min(574, aim.x + (dx / len) * 240 * dt));
+                    aim.y = Math.max(50, Math.min(188, aim.y + (dy / len) * 240 * dt));
+                }
+
+                const tNow = performance.now() / 1000;
+                const targetX = 388 + Math.sin(tNow * (1.65 + revGameState.score * 0.35)) * 130;
+                const targetY = 74 + Math.cos(tNow * 2.1) * 16;
+                const blockerCount = revGameState.score >= 2 ? 2 : 1;
+
+                const nextShots = [];
+                for (const s of aim.shots) {
+                    s.x += s.vx * dt;
+                    s.y += s.vy * dt;
+                    let hit = false;
+                    for (let i = 0; i < blockerCount; i++) {
+                        const bx = 388 + Math.cos(tNow * 2.0 + i * Math.PI) * 135;
+                        const by = 128;
+                        if (Math.hypot(s.x - bx, s.y - by) < 22) {
+                            hit = true;
+                            hurtArcade(a, bx, by, 'Skottet blockerades av skölden!', 'Sköldarna stoppade belägringen!');
+                            if (a.gameOver) return;
+                            break;
+                        }
+                    }
+                    if (hit) continue;
+                    if (Math.abs(s.x - targetX) <= 64 && Math.abs(s.y - targetY) <= 24) {
+                        const msg = cfg.hitMessages[Math.min(revGameState.score, cfg.hitMessages.length - 1)];
+                        revGameState.score += 1;
+                        rewardArcade(a, targetX, targetY, 'Träff!', '#fbbf24');
+                        revGameState.feedbackType = 'ok';
+                        revGameState.feedbackMsg = msg;
+                        updateRevFeedbackDom('ok', msg);
+                        if (revGameState.score >= 4) {
+                            completeRevGame();
+                            return;
+                        }
+                        continue;
+                    }
+                    if (s.y > 32 && s.x > 180 && s.x < 596) nextShots.push(s);
+                }
+                aim.shots = nextShots;
+            } else if (cfg.mode === 'tactical_battle' && a.clash) {
+                const cl = a.clash;
+                if (cl.cooldown > 0) cl.cooldown = Math.max(0, cl.cooldown - dt);
+                cl.energy = Math.min(cl.maxEnergy, cl.energy + 2.1 * dt);
+                cl.spawnTimer -= dt;
+                if (cl.spawnTimer <= 0 && cl.enemies.length < 4) {
+                    cl.spawnTimer = Math.max(0.75, 1.45 - revGameState.step * 0.18);
+                    const lane = Math.floor(Math.random() * 3);
+                    const enemyIcons = ['⚔️', '🔥', '🛡️'];
+                    cl.enemies.push({
+                        lane,
+                        x: 568,
+                        vx: -(62 + revGameState.step * 12),
+                        icon: enemyIcons[Math.floor(Math.random() * enemyIcons.length)]
+                    });
+                }
+
+                for (const al of cl.allies) al.x += al.vx * dt;
+                for (const en of cl.enemies) en.x += en.vx * dt;
+
+                // Kollisioner mellan allierade och fiender i samma spår
+                const aliveAllies = [];
+                for (const al of cl.allies) {
+                    const hitIdx = cl.enemies.findIndex(en => en.lane === al.lane && Math.abs(en.x - al.x) < 26);
+                    if (hitIdx !== -1) {
+                        const en = cl.enemies[hitIdx];
+                        cl.enemies.splice(hitIdx, 1);
+                        cl.phaseHits += 1;
+                        const ly = [72, 120, 168][al.lane];
+                        rewardArcade(a, al.x, ly, `Fas ${revGameState.step}`, '#4ade80');
+                        if (cl.phaseHits >= 3) {
+                            const msg = cfg.stepMsgs[revGameState.step - 1] || '✅ Taktisk fas klar!';
+                            revGameState.feedbackType = 'ok';
+                            revGameState.feedbackMsg = msg;
+                            if (revGameState.step >= 3) {
+                                completeRevGame();
+                                return;
+                            } else {
+                                revGameState.step += 1;
+                                cl.phaseHits = 0;
+                                cl.enemies = [];
+                                cl.allies = [];
+                                renderRevGame();
+                                startRevGameLoop();
+                                return;
+                            }
+                        }
+                        continue;
+                    }
+                    if (al.x < 578) aliveAllies.push(al);
+                }
+                cl.allies = aliveAllies;
+
+                const aliveEnemies = [];
+                for (const en of cl.enemies) {
+                    if (en.x < 98) {
+                        const ly = [72, 120, 168][en.lane];
+                        hurtArcade(a, 98, ly, 'Fienden nådde försvarslinjen!', 'Försvarslinjen bröts!');
+                        if (a.gameOver) return;
+                        continue;
+                    }
+                    aliveEnemies.push(en);
+                }
+                cl.enemies = aliveEnemies;
+            }
+        }
+
+        function drawJerikoMiniGameCanvas(ctx, W, H, t, isVictory) {
+            const j = revGameState.jeriko || createFreshJerikoState();
+            const has = (id) => isVictory || j.collected.includes(id);
+
+            // Bakgrund: Bördiga halvmånen (grön oas till vänster, guldbrun öken till höger)
+            const bg = ctx.createLinearGradient(0, 0, W, H);
+            bg.addColorStop(0, '#0f2922');
+            bg.addColorStop(0.35, '#143b2a');
+            bg.addColorStop(1, '#2d1e12');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, W, H);
+
+            // Subtil gyllene halvmåne-båge i bakgrunden
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.16)';
+            ctx.lineWidth = 14;
+            ctx.beginPath();
+            ctx.arc(W * 0.45, 160, 210, Math.PI * 1.15, Math.PI * 1.85);
+            ctx.stroke();
+
+            // Grön oas-mark runt Jeriko (vänster)
+            ctx.fillStyle = 'rgba(22, 101, 52, 0.52)';
+            ctx.beginPath();
+            ctx.ellipse(96, 126, 94, 82, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Oaskällan i Jeriko
+            ctx.fillStyle = 'rgba(14, 165, 233, 0.72)';
+            ctx.beginPath();
+            ctx.ellipse(58, 124, 24, 15, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(186, 230, 253, 0.75)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('🌴', 38, 104);
+
+            // Utveckling som syns direkt på kartan allt eftersom du bygger (Civilization/Minecraft!)
+            if (has('wheat')) {
+                ctx.font = '16px sans-serif';
+                ctx.fillText('🌾', 44, 160);
+                ctx.fillText('🌾', 66, 166);
+            }
+            if (has('barley')) {
+                ctx.font = '16px sans-serif';
+                ctx.fillText('🌾', 90, 162);
+                ctx.fillText('🌿', 112, 168);
+            }
+            if (has('goat')) {
+                ctx.strokeStyle = 'rgba(180, 83, 9, 0.85)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(28, 56, 52, 32);
+                ctx.font = '15px sans-serif';
+                ctx.fillText('🐐', 44, 78);
+                ctx.fillText('🐑', 66, 78);
+            }
+            if (has('house')) {
+                ctx.font = '20px sans-serif';
+                ctx.fillText('🏡', 102, 104);
+                ctx.fillText('🏡', 124, 138);
+            }
+
+            // Massiv stenmur längs oasens östra gräns (byggs i etapper)
+            if (has('wall1')) {
+                for (let wy = 114; wy <= 178; wy += 16) {
+                    ctx.fillStyle = '#a8a29e';
+                    ctx.strokeStyle = '#44403c';
+                    ctx.lineWidth = 1.4;
+                    ctx.fillRect(156, wy, 14, 14);
+                    ctx.strokeRect(156, wy, 14, 14);
+                }
+            }
+            if (has('wall2')) {
+                for (let wy = 44; wy <= 108; wy += 16) {
+                    ctx.fillStyle = '#a8a29e';
+                    ctx.strokeStyle = '#44403c';
+                    ctx.lineWidth = 1.4;
+                    ctx.fillRect(156, wy, 14, 14);
+                    ctx.strokeRect(156, wy, 14, 14);
+                }
+            }
+
+            // Jerikos runda vakttorn
+            if (has('tower_base')) {
+                ctx.fillStyle = '#d6d3d1';
+                ctx.strokeStyle = '#57534e';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.arc(163, 110, 15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+            if (has('tower_top')) {
+                ctx.fillStyle = `rgba(251, 191, 36, ${0.32 + Math.sin(t * 5) * 0.14})`;
+                ctx.beginPath();
+                ctx.arc(163, 110, 24, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = '18px sans-serif';
+                ctx.fillText('🗼', 163, 116);
+            }
+
+            if (isVictory) {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.56)';
+                ctx.fillRect(184, 28, W - 202, 168);
+                ctx.strokeStyle = '#84cc16';
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(184, 28, W - 202, 168);
+
+                ctx.textAlign = 'center';
+                const cxRight = 184 + (W - 202) / 2;
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 15px Cinzel, serif';
+                ctx.fillText('🏆 OASEN JERIKO BEFÄST!', cxRight, 58);
+
+                ctx.fillStyle = '#4ade80';
+                ctx.font = 'bold 11.5px Inter, sans-serif';
+                const timeTxt = j.elapsedRun > 0 ? ` • Tid: ${j.elapsedRun.toFixed(1)}s` : '';
+                const streakTxt = j.bestStreak > 0 ? ` • 🔥 Bästa streak: ${j.bestStreak}` : '';
+                ctx.fillText(`✅ Jordbruk, bofasta & stenmur klar! (+20 🪙)${timeTxt}${streakTxt}`, cxRight, 80);
+
+                const kwList = ['JORDBRUK', 'BOFASTA', 'JÄGARE & SAMLARE', 'STENMUR', 'BÖRDIGA HALVMÅNEN'];
+                const rows = [kwList.slice(0, 3), kwList.slice(3)];
+                rows.forEach((row, rIdx) => {
+                    ctx.font = 'bold 9.5px Inter, sans-serif';
+                    const widths = row.map(k => ctx.measureText(k).width + 18);
+                    const totalW = widths.reduce((a, b) => a + b, 0) + 8 * (row.length - 1);
+                    let sx = cxRight - totalW / 2;
+                    const ry = rIdx === 0 ? 116 : 148;
+                    row.forEach((k, cIdx) => {
+                        const pw = widths[cIdx];
+                        const by = ry + Math.sin(t * 2.4 + cIdx + rIdx) * 2.5;
+                        ctx.fillStyle = 'rgba(132, 204, 22, 0.22)';
+                        ctx.strokeStyle = '#fbbf24';
+                        ctx.lineWidth = 1.3;
+                        ctx.beginPath();
+                        ctx.roundRect(sx, by - 12, pw, 24, 999);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = '#fef08a';
+                        ctx.fillText(k, sx + pw / 2, by + 3.5);
+                        sx += pw + 8;
+                    });
+                });
+                return;
+            }
+
+            // Mål-cirkel om spelaren tryckt på ett mål på duken
+            if (j.tx !== null && j.ty !== null && !j.gameOver) {
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(j.tx, j.ty, 9 + Math.sin(t * 7) * 2, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Resurs att samla in (med lysande ring & etikett)
+            if (j.pickup) {
+                const bob = Math.sin(t * 5) * 3;
+                ctx.fillStyle = 'rgba(132, 204, 22, 0.28)';
+                ctx.strokeStyle = '#a3e635';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(j.pickup.x, j.pickup.y + bob, 19 + Math.sin(t * 6) * 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '21px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(j.pickup.icon, j.pickup.x, j.pickup.y + 7 + bob);
+
+                ctx.font = 'bold 9.5px Inter, sans-serif';
+                const lblW = ctx.measureText(j.pickup.label).width + 12;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                ctx.beginPath();
+                ctx.roundRect(j.pickup.x - lblW / 2, j.pickup.y + 21 + bob, lblW, 16, 999);
+                ctx.fill();
+                ctx.fillStyle = '#ecfccb';
+                ctx.fillText(j.pickup.label, j.pickup.x, j.pickup.y + 32 + bob);
+            }
+
+            // Faror (ökenstorm / rovdjur / räder)
+            for (const hz of j.hazards) {
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+                ctx.strokeStyle = 'rgba(248, 113, 113, 0.75)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(hz.x, hz.y, 15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.font = '18px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(hz.icon, hz.x, hz.y + 6);
+            }
+
+            // Spelaren (utvecklas från jägare -> bonde -> stadsbyggare!)
+            const playerIcon = j.phase === 0 ? '🏹' : (j.phase === 1 ? '🧑‍🌾' : '🛡️');
+            const blink = j.invuln > 0 && Math.floor(t * 14) % 2 === 0;
+            if (!blink) {
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.28)';
+                ctx.strokeStyle = '#fde68a';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(j.px, j.py, 17, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.font = '20px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(playerIcon, j.px, j.py + 7);
+            }
+
+            // Flytande Candy-Crush/Subway-Surfers-feedback
+            for (const pop of j.popups) {
+                ctx.globalAlpha = Math.max(0, Math.min(1, pop.life / 0.9));
+                ctx.fillStyle = pop.color || '#fde68a';
+                ctx.font = 'bold 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(pop.text, pop.x, pop.y);
+            }
+            ctx.globalAlpha = 1;
+
+            // Övre HUD-rad inne på duken: Fas, framsteg, streak & hjärtan
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+            ctx.beginPath(); ctx.roundRect(10, 8, W - 20, 24, 8); ctx.fill();
+
+            const phaseObj = JERIKO_PHASES[j.phase] || JERIKO_PHASES[2];
+            ctx.fillStyle = '#fde68a';
+            ctx.font = 'bold 10.5px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(`${phaseObj.title} (${j.collected.length}/8)`, 18, 24);
+
+            const heartsStr = '❤️'.repeat(j.hearts) + '🖤'.repeat(Math.max(0, 3 - j.hearts));
+            const streakStr = j.streak >= 2 ? `🔥 x${j.streak}  •  ` : '';
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#ecfccb';
+            ctx.fillText(`${streakStr}${heartsStr}`, W - 18, 24);
+
+            // Game Over-overlay med 0ms direkt omstart!
+            if (j.gameOver) {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+                ctx.fillRect(0, 0, W, H);
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fca5a5';
+                ctx.font = 'bold 17px Cinzel, serif';
+                ctx.fillText('🌪️ OASEN ÖVERRUMPLAD!', W / 2, 82);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(`Du nådde ${j.collected.length}/8 byggstenar • Bästa streak: ${j.bestStreak}`, W / 2, 108);
+                ctx.fillStyle = '#84cc16';
+                ctx.beginPath(); ctx.roundRect(W / 2 - 115, 126, 230, 34, 999); ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 12px Inter, sans-serif';
+                ctx.fillText('⚡ KLICKA FÖR NY RUNDA DIREKT!', W / 2, 147);
+            }
+        }
+
+        function updateJerikoMiniGame(dt) {
+            const j = revGameState.jeriko;
+            if (!j || j.gameOver || revGameState.completed) return;
+
+            j.elapsedRun += dt;
+            if (j.invuln > 0) j.invuln = Math.max(0, j.invuln - dt);
+
+            j.popups = j.popups.filter(p => {
+                p.y -= 28 * dt;
+                p.life -= dt;
+                return p.life > 0;
+            });
+
+            // Styrning: tangentbord eller klick/pek-mål
+            let dx = (j.keys.right ? 1 : 0) - (j.keys.left ? 1 : 0);
+            let dy = (j.keys.down ? 1 : 0) - (j.keys.up ? 1 : 0);
+            const speed = 235;
+            if (dx !== 0 || dy !== 0) {
+                j.tx = null;
+                j.ty = null;
+                const len = Math.hypot(dx, dy);
+                j.px += (dx / len) * speed * dt;
+                j.py += (dy / len) * speed * dt;
+            } else if (j.tx !== null && j.ty !== null) {
+                const vx = j.tx - j.px;
+                const vy = j.ty - j.py;
+                const d = Math.hypot(vx, vy);
+                if (d <= 6) {
+                    j.tx = null;
+                    j.ty = null;
+                } else {
+                    const step = Math.min(d, speed * dt);
+                    j.px += (vx / d) * step;
+                    j.py += (vy / d) * step;
+                }
+            }
+            j.px = Math.max(26, Math.min(574, j.px));
+            j.py = Math.max(44, Math.min(198, j.py));
+
+            // Flytta patrullerande faror
+            for (const hz of j.hazards) {
+                hz.x += hz.vx * dt;
+                hz.y += hz.vy * dt;
+                if (hz.x < 178) { hz.x = 178; hz.vx = Math.abs(hz.vx); }
+                else if (hz.x > 574) { hz.x = 574; hz.vx = -Math.abs(hz.vx); }
+                if (hz.y < 46) { hz.y = 46; hz.vy = Math.abs(hz.vy); }
+                else if (hz.y > 198) { hz.y = 198; hz.vy = -Math.abs(hz.vy); }
+
+                if (j.invuln <= 0 && Math.hypot(hz.x - j.px, hz.y - j.py) < 25) {
+                    j.hearts -= 1;
+                    j.streak = 0;
+                    j.invuln = 1.25;
+                    spawnRevParticles(j.px, j.py, '#ef4444', 16);
+                    j.popups.push({ x: j.px, y: j.py - 14, text: '💔 -1 liv!', color: '#fca5a5', life: 0.9 });
+                    if (j.hearts <= 0) {
+                        j.gameOver = true;
+                        revGameState.feedbackType = 'info';
+                        revGameState.feedbackMsg = '🌪️ <strong>Oasen träffades!</strong> Tryck på <em>"⚡ Kör igen direkt!"</em> eller klicka på spelplanen för en ny runda på 1 ms!';
+                        updateRevFeedbackDom('info', revGameState.feedbackMsg);
+                        renderRevGame();
+                        return;
+                    } else {
+                        revGameState.feedbackType = 'info';
+                        revGameState.feedbackMsg = `💔 <strong>Träffad (${j.hearts} ❤️ kvar)!</strong> Undvik ${hz.icon} och fortsätt bygga Jeriko!`;
+                        updateRevFeedbackDom('info', revGameState.feedbackMsg);
+                    }
+                }
+            }
+
+            // Samla resurs/byggsten
+            if (j.pickup && Math.hypot(j.pickup.x - j.px, j.pickup.y - j.py) < 28) {
+                const picked = j.pickup;
+                j.collected.push(picked.id);
+                j.streak += 1;
+                if (j.streak > j.bestStreak) j.bestStreak = j.streak;
+                spawnRevParticles(picked.x, picked.y, '#84cc16', 18);
+
+                const praise = j.streak >= 5 ? '🔥 OSTOPPBAR!' : (j.streak >= 3 ? `✨ SWEET! x${j.streak}` : `+1 ${picked.label}`);
+                j.popups.push({ x: picked.x, y: picked.y - 14, text: praise, color: '#bef264', life: 0.95 });
+
+                revGameState.feedbackType = 'ok';
+                revGameState.feedbackMsg = `✅ <strong>${picked.msg}</strong> ${j.streak >= 2 ? `(🔥 Streak x${j.streak})` : ''}`;
+                updateRevFeedbackDom('ok', revGameState.feedbackMsg);
+
+                j.goalIdx += 1;
+                const phaseObj = JERIKO_PHASES[j.phase];
+                if (j.goalIdx >= phaseObj.goals.length) {
+                    j.phase += 1;
+                    j.goalIdx = 0;
+                    if (j.phase >= JERIKO_PHASES.length) {
+                        j.pickup = null;
+                        if (j.bestTime === null || j.elapsedRun < j.bestTime) {
+                            j.bestTime = j.elapsedRun;
+                        }
+                        spawnRevParticles(163, 110, '#fbbf24', 28);
+                        completeRevGame();
+                        return;
+                    }
+                    syncJerikoHazards(j);
+                    j.popups.push({ x: 300, y: 70, text: `🚀 ${JERIKO_PHASES[j.phase].title}!`, color: '#fde68a', life: 1.1 });
+                }
+                spawnJerikoPickup(j);
             }
         }
 
@@ -31370,65 +32875,143 @@
             revGameState.rafId = requestAnimationFrame(tick);
         }
 
+        function restartArcadeRound() {
+            const cfg = REV_GAMES[revGameState.cityId];
+            if (!cfg) return;
+            revGameState.completed = false;
+            revGameState.step = 1;
+            revGameState.score = 0;
+            revGameState.misses = 0;
+            revGameState.items = [];
+            revGameState.balancePlaced = [];
+            revGameState.balanceTilt = 0;
+            revGameState.feedbackType = 'info';
+            revGameState.feedbackMsg = '⚡ Ny runda startad direkt! Lycka till!';
+            if (cfg.mode === 'jeriko_oasis_builder') {
+                initJerikoRound(true);
+            } else {
+                initArcadeForCity(revGameState.cityId, true);
+            }
+            renderRevGame();
+            startRevGameLoop();
+        }
+
+        function triggerCipherChoice(cardIdx) {
+            const cfg = REV_GAMES[revGameState.cityId];
+            const a = revGameState.arcade;
+            if (!cfg || !a || !a.cipher || revGameState.completed || a.gameOver) return;
+            const cp = a.cipher;
+            if (cp.roundLockTimer > 0) return;
+            const card = cp.cards[cardIdx];
+            if (!card || card.status !== 'idle') return;
+
+            const col = cardIdx % 2;
+            const row = Math.floor(cardIdx / 2);
+            const cx = 190 + col * 202 + 98;
+            const cy = 78 + row * 66 + 29;
+
+            if (card.good) {
+                card.status = 'ok';
+                cp.foundInRound += 1;
+                cp.totalFound += 1;
+                rewardArcade(a, cx, cy, 'Källa!', '#4ade80');
+                revGameState.feedbackType = 'ok';
+                revGameState.feedbackMsg = `✅ <strong>${card.label}</strong> låst! ${a.streak >= 2 ? `(🔥 Streak x${a.streak})` : ''}`;
+                updateRevFeedbackDom('ok', revGameState.feedbackMsg);
+
+                const needed = cp.round === 3 ? 1 : 2;
+                if (cp.foundInRound >= needed) {
+                    if (cp.fuse > 0.25) {
+                        a.popups.push({ x: 388, y: 66, text: '⚡ SNABB DETEKTIV!', color: '#fde68a', life: 0.9 });
+                    }
+                    if (cp.round >= 3) {
+                        completeRevGame();
+                        return;
+                    }
+                    cp.roundLockTimer = 0.42;
+                }
+            } else {
+                card.status = 'bad';
+                hurtArcade(a, cx, cy, 'Fel spår! Välj bara de historiskt sanna korten.', 'Arkivet låstes efter för många felspår!');
+                if (a.gameOver) return;
+            }
+            renderRevGame();
+            startRevGameLoop();
+        }
+
+        function triggerNetworkNode(nodeIdx) {
+            const cfg = REV_GAMES[revGameState.cityId];
+            const a = revGameState.arcade;
+            if (!cfg || !a || !a.network || revGameState.completed || a.gameOver || revGameState.step !== 2) return;
+            const net = a.network;
+            if (nodeIdx === 4) {
+                if (!net.hubUnlocked || net.hubCaptured) return;
+                net.hubCaptured = true;
+                rewardArcade(a, 386, 124, 'Nätverk klart!', '#fbbf24');
+                completeRevGame();
+                return;
+            }
+            const node = net.nodes[nodeIdx];
+            if (!node || node.captured) return;
+            node.captured = true;
+            rewardArcade(a, node.x, node.y, 'Kopplad!', '#84cc16');
+            revGameState.feedbackType = 'ok';
+            revGameState.feedbackMsg = `🌐 <strong>${node.label}</strong> kopplad till nätverket!`;
+            if (net.nodes.every(n => n.captured)) {
+                net.hubUnlocked = true;
+                revGameState.feedbackMsg = '✨ Alla 4 noder länkade! Klicka på den gyllene centralhubben <strong>[5]</strong>!';
+            }
+            updateRevFeedbackDom('ok', revGameState.feedbackMsg);
+            renderRevGame();
+            startRevGameLoop();
+        }
+
+        function fireSiegeAimShot() {
+            const cfg = REV_GAMES[revGameState.cityId];
+            const a = revGameState.arcade;
+            if (!cfg || !a || !a.aim || revGameState.completed || a.gameOver) return;
+            const aim = a.aim;
+            if (aim.cooldown > 0) return;
+            aim.cooldown = 0.24;
+            const dx = aim.x - 388;
+            const dy = aim.y - 196;
+            const d = Math.max(1, Math.hypot(dx, dy));
+            const spd = 560;
+            aim.shots.push({ x: 388, y: 196, vx: (dx / d) * spd, vy: (dy / d) * spd });
+        }
+
+        function deployClashLane(laneIdx) {
+            const cfg = REV_GAMES[revGameState.cityId];
+            const a = revGameState.arcade;
+            if (!cfg || !a || !a.clash || revGameState.completed || a.gameOver) return;
+            const cl = a.clash;
+            if (cl.cooldown > 0 || cl.energy < 1) return;
+            cl.energy -= 1;
+            cl.cooldown = 0.18;
+            const icons = ['🛡️', '⚔️', '⛵'];
+            cl.allies.push({
+                lane: laneIdx,
+                x: 106,
+                vx: 195,
+                icon: icons[(revGameState.step - 1) % icons.length]
+            });
+        }
+
         function handleRevPrimaryAction() {
             const cfg = REV_GAMES[revGameState.cityId];
             if (!cfg || revGameState.completed) return;
-
             if (cfg.mode === 'siege_aim') {
-                const tNow = performance.now() / 1000;
-                const targetX = 110 + (Math.sin(tNow * 2.1 + revGameState.score) * 0.5 + 0.5) * 380;
-                const aimX = 110 + revGameState.aimPos * 380;
-                if (Math.abs(aimX - targetX) <= 68) {
-                    const msg = cfg.hitMessages[Math.min(revGameState.score, cfg.hitMessages.length - 1)];
-                    revGameState.score++;
-                    spawnRevParticles(targetX, 70, '#fbbf24', 18);
-                    revGameState.feedbackType = 'ok';
-                    revGameState.feedbackMsg = msg;
-                    updateRevFeedbackDom('ok', msg);
-                    if (revGameState.score >= 4) {
-                        completeRevGame();
-                    }
+                fireSiegeAimShot();
+            } else if (cfg.mode === 'tactical_battle') {
+                const a = revGameState.arcade;
+                if (a && a.clash && a.clash.enemies.length) {
+                    const nearest = [...a.clash.enemies].sort((e1, e2) => e1.x - e2.x)[0];
+                    deployClashLane(nearest.lane);
                 } else {
-                    spawnRevParticles(aimX, 70, '#ef4444', 10);
-                    revGameState.feedbackType = 'info';
-                    revGameState.feedbackMsg = '🎯 Nära! Tryck precis när siktlinjen skär igenom målrutan!';
-                    updateRevFeedbackDom('info', revGameState.feedbackMsg);
+                    deployClashLane(1);
                 }
-                return;
-            }
-
-            if (cfg.mode === 'tactical_battle') {
-                if (revGameState.needle >= 0.34 && revGameState.needle <= 0.66) {
-                    const idx = revGameState.step - 1;
-                    spawnRevParticles(300, 90, '#4ade80', 18);
-                    revGameState.feedbackType = 'ok';
-                    revGameState.feedbackMsg = cfg.stepMsgs[idx] || '✅ Taktisk manöver lyckad!';
-                    if (revGameState.step >= 3) {
-                        completeRevGame();
-                    } else {
-                        revGameState.step++;
-                        renderRevGame();
-                        startRevGameLoop();
-                    }
-                } else {
-                    spawnRevParticles(300, 160, '#ef4444', 10);
-                    revGameState.feedbackType = 'info';
-                    revGameState.feedbackMsg = '⏱️ Tajma klicket när visaren står i det <strong>gröna fältet</strong>!';
-                    updateRevFeedbackDom('info', revGameState.feedbackMsg);
-                }
-                return;
-            }
-
-            if ((cfg.mode === 'parliament_vote' && revGameState.step === 3) ||
-                (cfg.mode === 'scroll_and_crown' && revGameState.step === 2)) {
-                if (revGameState.needle >= 0.34 && revGameState.needle <= 0.66) {
-                    spawnRevParticles(300, 90, '#fde68a', 22);
-                    completeRevGame();
-                } else {
-                    revGameState.feedbackType = 'info';
-                    revGameState.feedbackMsg = '⏱️ Klicka när visaren är inne i det <strong>gröna fältet</strong>!';
-                    updateRevFeedbackDom('info', revGameState.feedbackMsg);
-                }
+            } else if (cfg.mode === 'parliament_vote' && revGameState.step === 2) {
+                triggerNetworkNode(4);
             }
         }
 
@@ -31436,6 +33019,7 @@
             const container = document.getElementById('rev-game-container');
             const cfg = REV_GAMES[revGameState.cityId];
             if (!container || !cfg) return;
+            const a = revGameState.arcade;
 
             const isDone = revGameState.completed;
             const bonusEarned = Boolean(state.revGamesDone && state.revGamesDone[revGameState.cityId]);
@@ -31465,82 +33049,99 @@
                         <button type="button" class="rev-btn gold" id="rev-replay-btn">🔄 Spela om minispelet</button>
                     </div>
                 `;
-            } else if (cfg.mode === 'parliament_vote') {
+            } else if (cfg.mode === 'jeriko_oasis_builder') {
+                const j = revGameState.jeriko || createFreshJerikoState();
+                promptHtml = cfg.prompt;
+                controlsHtml = `
+                    <div class="rev-controls-row" style="gap:6px;">
+                        <button type="button" class="rev-btn" data-jeriko-dir="left" title="Vänster (A / ←)">⬅️</button>
+                        <button type="button" class="rev-btn" data-jeriko-dir="up" title="Upp (W / ↑)">⬆️</button>
+                        <button type="button" class="rev-btn" data-jeriko-dir="down" title="Ner (S / ↓)">⬇️</button>
+                        <button type="button" class="rev-btn" data-jeriko-dir="right" title="Höger (D / →)">➡️</button>
+                        <button type="button" class="rev-btn ${j.gameOver ? 'primary' : 'gold'}" id="jeriko-instant-restart">⚡ ${j.gameOver ? 'Kör igen direkt! (0 ms)' : 'Starta om runda'}</button>
+                    </div>
+                `;
+            } else if (cfg.mode === 'balance_constitution' && a && a.tetris) {
+                const tet = a.tetris;
+                promptHtml = `<strong>Tetris-staplare:</strong> ${cfg.prompt} <br><small style="color:#cbd5e1;">Styr plattformen (mus/finger, ⬅️ ➡️ eller 1–4) och fånga gröna lag-/byggstenar medan bygget växer till vänster. Undvik röda block!</small>`;
+                controlsHtml = `
+                    <div class="rev-controls-row" style="gap:5px;margin-bottom:6px;">
+                        ${(cfg.items || []).map(it => {
+                            const done = tet.placedIds.includes(it.id);
+                            return `<span class="rev-choice-pill ${done ? 'done' : ''}" style="cursor:default;">${done ? '✅ ' : '⬜ '}${it.label}</span>`;
+                        }).join('')}
+                    </div>
+                    <div class="rev-controls-row" style="gap:6px;">
+                        <button type="button" class="rev-btn" id="rev-tet-left">⬅️</button>
+                        <button type="button" class="rev-btn" data-rev-tet-col="0">1</button>
+                        <button type="button" class="rev-btn" data-rev-tet-col="1">2</button>
+                        <button type="button" class="rev-btn" data-rev-tet-col="2">3</button>
+                        <button type="button" class="rev-btn" data-rev-tet-col="3">4</button>
+                        <button type="button" class="rev-btn" id="rev-tet-right">➡️</button>
+                        <button type="button" class="rev-btn primary" id="rev-tet-drop">⬇️ Släpp</button>
+                        <button type="button" class="rev-btn ${a.gameOver ? 'primary' : 'gold'}" id="rev-instant-restart">⚡ ${a.gameOver ? 'Kör igen direkt! (0 ms)' : 'Starta om'}</button>
+                    </div>
+                `;
+            } else if (cfg.mode === 'journey_survival' && a && a.runner) {
+                promptHtml = `<strong>3-spårs expedition:</strong> ${cfg.prompt} <br><small style="color:#cbd5e1;">Byt spår (klicka spår, ⬆️ ⬇️ / W S) och samla 6 gröna delmål medan du väjer för röda hinder!</small>`;
+                controlsHtml = `
+                    <div class="rev-controls-row" style="gap:6px;">
+                        <button type="button" class="rev-btn" id="rev-run-up">⬆️ Spår upp</button>
+                        <button type="button" class="rev-btn" id="rev-run-down">⬇️ Spår ner</button>
+                        <button type="button" class="rev-btn primary" id="rev-run-dash">⚡ Boost (Space)</button>
+                        <button type="button" class="rev-btn ${a.gameOver ? 'primary' : 'gold'}" id="rev-instant-restart">⚡ ${a.gameOver ? 'Kör igen direkt! (0 ms)' : 'Starta om'}</button>
+                    </div>
+                `;
+            } else if (cfg.mode === 'scroll_and_crown' && a && a.cipher) {
+                const cp = a.cipher;
+                promptHtml = cp.round === 3
+                    ? `${cfg.phase2Prompt} <br><small style="color:#cbd5e1;">Välj det rätta slutkortet direkt på spelplanen eller via knapparna 1–4!</small>`
+                    : `${cfg.phase1Prompt} <br><small style="color:#cbd5e1;">Runda ${cp.round}/3: Klicka direkt på de 2 sanna ledtrådarna på spelplanen eller tryck 1–4!</small>`;
+                controlsHtml = `
+                    <div class="rev-controls-row" style="gap:6px;">
+                        ${cp.cards.map((c, idx) => `<button type="button" class="rev-choice-pill ${c.status === 'ok' ? 'done' : ''}" data-rev-cipher="${idx}" ${c.status !== 'idle' ? 'disabled' : ''}>[${idx + 1}] ${c.label}</button>`).join('')}
+                        <button type="button" class="rev-btn ${a.gameOver ? 'primary' : 'gold'}" id="rev-instant-restart">⚡ ${a.gameOver ? 'Kör igen direkt! (0 ms)' : 'Starta om'}</button>
+                    </div>
+                `;
+            } else if (cfg.mode === 'parliament_vote' && a && a.network) {
                 if (revGameState.step === 1) {
                     promptHtml = cfg.step1Prompt;
                     controlsHtml = `
-                        <div class="rev-controls-row">
+                        <div class="rev-controls-row" style="gap:6px;">
                             <button type="button" class="rev-btn" id="rev-p-old">${cfg.step1OldBtn}</button>
                             <button type="button" class="rev-btn primary" id="rev-p-new">${cfg.step1NewBtn}</button>
-                        </div>
-                    `;
-                } else if (revGameState.step === 2) {
-                    promptHtml = cfg.step2Prompt;
-                    controlsHtml = `
-                        <div class="rev-controls-row">
-                            <button type="button" class="rev-btn" id="rev-move-up">⬆️ Upp</button>
-                            <button type="button" class="rev-btn" id="rev-move-down">⬇️ Ner</button>
+                            ${a.gameOver ? '<button type="button" class="rev-btn primary" id="rev-instant-restart">⚡ Kör igen direkt! (0 ms)</button>' : ''}
                         </div>
                     `;
                 } else {
-                    promptHtml = cfg.step3Prompt;
+                    const net = a.network;
+                    promptHtml = `${cfg.step2Prompt} <br><small style="color:#cbd5e1;">Klicka på de 4 gröna noderna på nätverkskartan (eller 1–4) för att sprida idén – undvik röda fällor!</small>`;
                     controlsHtml = `
-                        <div class="rev-controls-row">
-                            <button type="button" class="rev-btn primary" id="rev-action-btn">${cfg.step3Btn}</button>
+                        <div class="rev-controls-row" style="gap:6px;">
+                            ${net.nodes.map(n => `<button type="button" class="rev-choice-pill ${n.captured ? 'done' : ''}" data-rev-net="${n.idx}" ${n.captured ? 'disabled' : ''}>${n.captured ? '✅ ' : `[${n.idx + 1}] `}${n.label}</button>`).join('')}
+                            ${net.hubUnlocked ? `<button type="button" class="rev-btn primary" data-rev-net="4">[5] ${net.hubLabel}</button>` : ''}
+                            <button type="button" class="rev-btn ${a.gameOver ? 'primary' : 'gold'}" id="rev-instant-restart">⚡ ${a.gameOver ? 'Kör igen direkt! (0 ms)' : 'Starta om'}</button>
                         </div>
                     `;
                 }
-            } else if (cfg.mode === 'siege_aim') {
-                promptHtml = cfg.prompt;
+            } else if (cfg.mode === 'siege_aim' && a && a.aim) {
+                promptHtml = `${cfg.prompt} <br><small style="color:#cbd5e1;">Sikta med mus/finger eller WASD/piltangenter och skjut mot det rörliga gröna målet – undvik röda sköldar!</small>`;
                 controlsHtml = `
-                    <div class="rev-controls-row">
-                        <button type="button" class="rev-btn primary" id="rev-action-btn">${cfg.fireBtn}</button>
+                    <div class="rev-controls-row" style="gap:6px;">
+                        <button type="button" class="rev-btn primary" id="rev-action-btn">${cfg.fireBtn} (Space)</button>
+                        <button type="button" class="rev-btn ${a.gameOver ? 'primary' : 'gold'}" id="rev-instant-restart">⚡ ${a.gameOver ? 'Kör igen direkt! (0 ms)' : 'Starta om'}</button>
                     </div>
                 `;
-            } else if (cfg.mode === 'tactical_battle') {
-                promptHtml = cfg.stepPrompts[revGameState.step - 1];
+            } else if (cfg.mode === 'tactical_battle' && a && a.clash) {
+                promptHtml = `${cfg.stepPrompts[revGameState.step - 1]} <br><small style="color:#cbd5e1;">Klicka på ett spår (1, 2 eller 3) på arenan eller använd knapparna för att skicka trupper mot röda vågor!</small>`;
                 controlsHtml = `
-                    <div class="rev-controls-row">
-                        <button type="button" class="rev-btn primary" id="rev-action-btn">${cfg.stepBtns[revGameState.step - 1]}</button>
+                    <div class="rev-controls-row" style="gap:6px;">
+                        <button type="button" class="rev-btn primary" data-rev-clash="0">⚔️ Spår 1</button>
+                        <button type="button" class="rev-btn primary" data-rev-clash="1">🛡️ Spår 2</button>
+                        <button type="button" class="rev-btn primary" data-rev-clash="2">🚩 Spår 3</button>
+                        <button type="button" class="rev-btn ${a.gameOver ? 'primary' : 'gold'}" id="rev-instant-restart">⚡ ${a.gameOver ? 'Kör igen direkt! (0 ms)' : 'Starta om'}</button>
                     </div>
                 `;
-            } else if (cfg.mode === 'journey_survival') {
-                promptHtml = cfg.prompt;
-                controlsHtml = `
-                    <div class="rev-controls-row">
-                        <button type="button" class="rev-btn" id="rev-move-up">⬆️ Styr upp</button>
-                        <button type="button" class="rev-btn" id="rev-move-down">⬇️ Styr ner</button>
-                    </div>
-                `;
-            } else if (cfg.mode === 'balance_constitution') {
-                promptHtml = cfg.prompt;
-                const allPlaced = revGameState.balancePlaced.length >= cfg.items.length;
-                controlsHtml = `
-                    <div class="rev-controls-row">
-                        ${cfg.items.map(it => {
-                            const placed = revGameState.balancePlaced.includes(it.id);
-                            return `<button type="button" class="rev-choice-pill ${placed ? 'done' : ''}" data-rev-bal="${it.id}" ${placed ? 'disabled' : ''}>${placed ? '✅ ' : ''}${it.label}</button>`;
-                        }).join('')}
-                    </div>
-                    ${allPlaced ? `<div class="rev-controls-row" style="margin-top:8px;"><button type="button" class="rev-btn gold" id="rev-bal-seal">${cfg.sealBtn}</button></div>` : ''}
-                `;
-            } else if (cfg.mode === 'scroll_and_crown') {
-                if (revGameState.step === 1) {
-                    promptHtml = cfg.phase1Prompt;
-                    controlsHtml = `
-                        <div class="rev-controls-row">
-                            <button type="button" class="rev-btn" id="rev-move-up">⬆️ Styr upp</button>
-                            <button type="button" class="rev-btn" id="rev-move-down">⬇️ Styr ner</button>
-                        </div>
-                    `;
-                } else {
-                    promptHtml = cfg.phase2Prompt;
-                    controlsHtml = `
-                        <div class="rev-controls-row">
-                            <button type="button" class="rev-btn gold" id="rev-action-btn">${cfg.phase2Btn}</button>
-                        </div>
-                    `;
-                }
             }
 
             const fbClass = isDone ? 'ok' : (revGameState.feedbackType || 'info');
@@ -31570,43 +33171,174 @@
             const container = document.getElementById('rev-game-container');
             const cfg = REV_GAMES[revGameState.cityId];
             if (!container || !cfg) return;
+            const a = revGameState.arcade;
 
             const canvas = document.getElementById('rev-canvas');
             if (canvas) {
-                const moveSteer = (clientY) => {
-                    const rect = canvas.getBoundingClientRect();
-                    if (!rect.height) return;
-                    const relY = ((clientY - rect.top) / rect.height) * 220;
-                    revGameState.playerY = Math.max(0.08, Math.min(0.92, (relY - 34) / 144));
-                };
-                canvas.addEventListener('pointermove', (e) => moveSteer(e.clientY));
-                canvas.addEventListener('pointerdown', (e) => {
-                    if (revGameState.completed) return;
-                    moveSteer(e.clientY);
-                    if (cfg.mode === 'siege_aim' || cfg.mode === 'tactical_battle' ||
-                        (cfg.mode === 'parliament_vote' && revGameState.step === 3) ||
-                        (cfg.mode === 'scroll_and_crown' && revGameState.step === 2)) {
-                        handleRevPrimaryAction();
-                    }
+                if (cfg.mode === 'jeriko_oasis_builder') {
+                    const setJerikoTarget = (clientX, clientY) => {
+                        const j = revGameState.jeriko;
+                        if (!j || j.gameOver || revGameState.completed) return;
+                        const rect = canvas.getBoundingClientRect();
+                        if (!rect.width || !rect.height) return;
+                        j.tx = Math.max(26, Math.min(574, ((clientX - rect.left) / rect.width) * 600));
+                        j.ty = Math.max(44, Math.min(198, ((clientY - rect.top) / rect.height) * 220));
+                    };
+                    let jerikoPointerDown = false;
+                    canvas.addEventListener('pointerdown', (e) => {
+                        const j = revGameState.jeriko;
+                        if (!j || revGameState.completed) return;
+                        if (j.gameOver) {
+                            initJerikoRound(true);
+                            revGameState.feedbackType = 'info';
+                            revGameState.feedbackMsg = '⚡ Ny runda startad direkt! Samla resurserna i oasen!';
+                            renderRevGame();
+                            startRevGameLoop();
+                            return;
+                        }
+                        jerikoPointerDown = true;
+                        setJerikoTarget(e.clientX, e.clientY);
+                    });
+                    canvas.addEventListener('pointermove', (e) => {
+                        if (jerikoPointerDown) setJerikoTarget(e.clientX, e.clientY);
+                    });
+                    canvas.addEventListener('pointerup', () => { jerikoPointerDown = false; });
+                    canvas.addEventListener('pointercancel', () => { jerikoPointerDown = false; });
+                    canvas.addEventListener('pointerleave', () => { jerikoPointerDown = false; });
+                } else {
+                    const toCanvasCoords = (clientX, clientY) => {
+                        const rect = canvas.getBoundingClientRect();
+                        if (!rect.width || !rect.height) return { x: 300, y: 110 };
+                        return {
+                            x: ((clientX - rect.left) / rect.width) * 600,
+                            y: ((clientY - rect.top) / rect.height) * 220
+                        };
+                    };
+
+                    canvas.addEventListener('pointermove', (e) => {
+                        if (revGameState.completed || !a || a.gameOver) return;
+                        const { x, y } = toCanvasCoords(e.clientX, e.clientY);
+                        if (cfg.mode === 'balance_constitution' && a.tetris) {
+                            if (x >= 190 && x <= 588) {
+                                a.tetris.col = Math.max(0, Math.min(3, Math.floor((x - 190) / (398 / 4))));
+                            }
+                        } else if (cfg.mode === 'journey_survival' && a.runner) {
+                            a.runner.lane = y < 98 ? 0 : (y < 146 ? 1 : 2);
+                        } else if (cfg.mode === 'siege_aim' && a.aim) {
+                            a.aim.x = Math.max(204, Math.min(574, x));
+                            a.aim.y = Math.max(50, Math.min(188, y));
+                        }
+                    });
+
+                    canvas.addEventListener('pointerdown', (e) => {
+                        if (revGameState.completed || !a) return;
+                        if (a.gameOver) {
+                            restartArcadeRound();
+                            return;
+                        }
+                        const { x, y } = toCanvasCoords(e.clientX, e.clientY);
+                        if (cfg.mode === 'balance_constitution' && a.tetris) {
+                            if (x >= 190 && x <= 588) {
+                                const clickedCol = Math.max(0, Math.min(3, Math.floor((x - 190) / (398 / 4))));
+                                if (a.tetris.col === clickedCol) {
+                                    a.tetris.blocks.filter(b => b.col === clickedCol).forEach(b => { b.vy = Math.max(b.vy, 340); });
+                                } else {
+                                    a.tetris.col = clickedCol;
+                                }
+                            }
+                        } else if (cfg.mode === 'journey_survival' && a.runner) {
+                            a.runner.lane = y < 98 ? 0 : (y < 146 ? 1 : 2);
+                        } else if (cfg.mode === 'scroll_and_crown' && a.cipher) {
+                            for (let idx = 0; idx < 4; idx++) {
+                                const col = idx % 2;
+                                const row = Math.floor(idx / 2);
+                                const cx = 190 + col * 202;
+                                const cy = 78 + row * 66;
+                                if (x >= cx && x <= cx + 196 && y >= cy && y <= cy + 58) {
+                                    triggerCipherChoice(idx);
+                                    break;
+                                }
+                            }
+                        } else if (cfg.mode === 'parliament_vote' && a.network && revGameState.step === 2) {
+                            const net = a.network;
+                            if (net.crisis && Math.abs(x - net.crisis.x) <= 66 && Math.abs(y - net.crisis.y) <= 18) {
+                                hurtArcade(a, net.crisis.x, net.crisis.y, 'Klickade på en röd fälla!', 'Nätverket saboteras av för många fällor!');
+                                return;
+                            }
+                            for (const n of net.nodes) {
+                                if (Math.abs(x - n.x) <= 68 && Math.abs(y - n.y) <= 22) {
+                                    triggerNetworkNode(n.idx);
+                                    return;
+                                }
+                            }
+                            if (net.hubUnlocked && Math.abs(x - 386) <= 72 && Math.abs(y - 124) <= 23) {
+                                triggerNetworkNode(4);
+                            }
+                        } else if (cfg.mode === 'siege_aim' && a.aim) {
+                            a.aim.x = Math.max(204, Math.min(574, x));
+                            a.aim.y = Math.max(50, Math.min(188, y));
+                            fireSiegeAimShot();
+                        } else if (cfg.mode === 'tactical_battle' && a.clash) {
+                            const lane = y < 96 ? 0 : (y < 144 ? 1 : 2);
+                            deployClashLane(lane);
+                        }
+                    });
+                }
+            }
+
+            if (cfg.mode === 'jeriko_oasis_builder') {
+                container.querySelectorAll('[data-jeriko-dir]').forEach(btn => {
+                    const dir = btn.getAttribute('data-jeriko-dir');
+                    const setDir = (val) => {
+                        if (revGameState.jeriko) revGameState.jeriko.keys[dir] = val;
+                    };
+                    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); setDir(true); });
+                    btn.addEventListener('pointerup', () => setDir(false));
+                    btn.addEventListener('pointerleave', () => setDir(false));
+                    btn.addEventListener('pointercancel', () => setDir(false));
+                    btn.addEventListener('click', (e) => {
+                        if (e.detail > 0) return;
+                        const j = revGameState.jeriko;
+                        if (!j || j.gameOver || revGameState.completed) return;
+                        const step = 28;
+                        if (dir === 'left') j.px = Math.max(26, j.px - step);
+                        if (dir === 'right') j.px = Math.min(574, j.px + step);
+                        if (dir === 'up') j.py = Math.max(44, j.py - step);
+                        if (dir === 'down') j.py = Math.min(198, j.py + step);
+                    });
                 });
+
+                const instantRestart = document.getElementById('jeriko-instant-restart');
+                if (instantRestart) {
+                    instantRestart.addEventListener('click', () => {
+                        initJerikoRound(true);
+                        revGameState.feedbackType = 'info';
+                        revGameState.feedbackMsg = '⚡ Ny runda! Samla vete, korn, djur, bofasta hus och bygg Jerikos stenmur!';
+                        renderRevGame();
+                        startRevGameLoop();
+                    });
+                }
             }
 
             const pOld = document.getElementById('rev-p-old');
             if (pOld) {
                 pOld.addEventListener('click', () => {
+                    if (a && !a.gameOver) {
+                        hurtArcade(a, 388, 120, 'Fel historiskt vägval!', 'Vägvalet misslyckades – starta om direkt!');
+                        if (a.gameOver) return;
+                    }
                     revGameState.feedbackType = 'info';
-                    revGameState.feedbackMsg = cfg.step1OldMsg;
-                    updateRevFeedbackDom('info', cfg.step1OldMsg);
+                    revGameState.feedbackMsg = `${cfg.step1OldMsg} ${a ? `(${a.hearts} ❤️ kvar)` : ''}`;
+                    updateRevFeedbackDom('info', revGameState.feedbackMsg);
                 });
             }
 
             const pNew = document.getElementById('rev-p-new');
             if (pNew) {
                 pNew.addEventListener('click', () => {
+                    if (a && a.gameOver) return;
                     revGameState.step = 2;
-                    revGameState.score = 0;
-                    revGameState.misses = 0;
-                    revGameState.items = [];
+                    if (a) rewardArcade(a, 388, 120, 'Rätt val!', '#84cc16');
                     revGameState.feedbackType = 'ok';
                     revGameState.feedbackMsg = cfg.step1NewMsg;
                     renderRevGame();
@@ -31614,68 +33346,157 @@
                 });
             }
 
-            const moveUp = document.getElementById('rev-move-up');
-            if (moveUp) {
-                moveUp.addEventListener('click', () => {
-                    revGameState.playerY = Math.max(0.08, revGameState.playerY - 0.18);
+            // Tetris-knappar
+            const tetLeft = document.getElementById('rev-tet-left');
+            if (tetLeft && a && a.tetris) tetLeft.addEventListener('click', () => { a.tetris.col = Math.max(0, a.tetris.col - 1); });
+            const tetRight = document.getElementById('rev-tet-right');
+            if (tetRight && a && a.tetris) tetRight.addEventListener('click', () => { a.tetris.col = Math.min(3, a.tetris.col + 1); });
+            const tetDrop = document.getElementById('rev-tet-drop');
+            if (tetDrop && a && a.tetris) tetDrop.addEventListener('click', () => {
+                a.tetris.blocks.filter(b => b.col === a.tetris.col).forEach(b => { b.vy = Math.max(b.vy, 340); });
+            });
+            container.querySelectorAll('[data-rev-tet-col]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (a && a.tetris) a.tetris.col = Number(btn.getAttribute('data-rev-tet-col'));
                 });
-            }
+            });
 
-            const moveDown = document.getElementById('rev-move-down');
-            if (moveDown) {
-                moveDown.addEventListener('click', () => {
-                    revGameState.playerY = Math.min(0.92, revGameState.playerY + 0.18);
-                });
-            }
+            // Runner-knappar
+            const runUp = document.getElementById('rev-run-up');
+            if (runUp && a && a.runner) runUp.addEventListener('click', () => { a.runner.lane = Math.max(0, a.runner.lane - 1); });
+            const runDown = document.getElementById('rev-run-down');
+            if (runDown && a && a.runner) runDown.addEventListener('click', () => { a.runner.lane = Math.min(2, a.runner.lane + 1); });
+            const runDash = document.getElementById('rev-run-dash');
+            if (runDash && a && a.runner) runDash.addEventListener('click', () => { a.runner.dashTimer = 0.45; });
+
+            // Cipher-knappar
+            container.querySelectorAll('[data-rev-cipher]').forEach(btn => {
+                btn.addEventListener('click', () => triggerCipherChoice(Number(btn.getAttribute('data-rev-cipher'))));
+            });
+
+            // Network-knappar
+            container.querySelectorAll('[data-rev-net]').forEach(btn => {
+                btn.addEventListener('click', () => triggerNetworkNode(Number(btn.getAttribute('data-rev-net'))));
+            });
+
+            // Clash-knappar
+            container.querySelectorAll('[data-rev-clash]').forEach(btn => {
+                btn.addEventListener('click', () => deployClashLane(Number(btn.getAttribute('data-rev-clash'))));
+            });
 
             const actionBtn = document.getElementById('rev-action-btn');
             if (actionBtn) {
                 actionBtn.addEventListener('click', handleRevPrimaryAction);
             }
 
-            container.querySelectorAll('[data-rev-bal]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const id = btn.getAttribute('data-rev-bal');
-                    const item = (cfg.items || []).find(i => i.id === id);
-                    if (!item || revGameState.balancePlaced.includes(id)) return;
-                    revGameState.balancePlaced.push(id);
-                    const leftCount = revGameState.balancePlaced.filter(pid => cfg.items.find(i => i.id === pid)?.side === 'left').length;
-                    const rightCount = revGameState.balancePlaced.filter(pid => cfg.items.find(i => i.id === pid)?.side === 'right').length;
-                    revGameState.balanceTilt = (rightCount - leftCount) * 0.45;
-                    revGameState.feedbackType = 'ok';
-                    revGameState.feedbackMsg = item.msg;
-                    spawnRevParticles(300, 104, '#fbbf24', 12);
-                    renderRevGame();
-                    startRevGameLoop();
-                });
-            });
-
-            const balSeal = document.getElementById('rev-bal-seal');
-            if (balSeal) {
-                balSeal.addEventListener('click', () => {
-                    revGameState.balanceTilt = 0;
-                    spawnRevParticles(300, 104, '#4ade80', 22);
-                    completeRevGame();
-                });
+            const instantArcadeRestart = document.getElementById('rev-instant-restart');
+            if (instantArcadeRestart) {
+                instantArcadeRestart.addEventListener('click', restartArcadeRound);
             }
 
             const replayBtn = document.getElementById('rev-replay-btn');
             if (replayBtn) {
                 replayBtn.addEventListener('click', () => {
                     stopRevGameTimer();
-                    revGameState.completed = false;
-                    revGameState.step = 1;
-                    revGameState.score = 0;
-                    revGameState.misses = 0;
-                    revGameState.items = [];
-                    revGameState.balancePlaced = [];
-                    revGameState.balanceTilt = 0;
-                    revGameState.feedbackType = 'info';
-                    revGameState.feedbackMsg = '';
-                    renderRevGame();
-                    startRevGameLoop();
+                    restartArcadeRound();
                 });
             }
+        }
+
+        if (!window.__jerikoKeyHandlersBound) {
+            window.__jerikoKeyHandlersBound = true;
+            const mapKeyToDir = (key) => {
+                const k = String(key || '').toLowerCase();
+                if (k === 'arrowup' || k === 'w') return 'up';
+                if (k === 'arrowdown' || k === 's') return 'down';
+                if (k === 'arrowleft' || k === 'a') return 'left';
+                if (k === 'arrowright' || k === 'd') return 'right';
+                return null;
+            };
+            window.addEventListener('keydown', (e) => {
+                const activeEl = document.activeElement;
+                if (activeEl && (activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT')) return;
+                const box = document.getElementById('rev-game-container');
+                if (!box || box.style.display === 'none') return;
+                const key = String(e.key || '').toLowerCase();
+
+                if (revGameState.cityId === 2) {
+                    const j = revGameState.jeriko;
+                    if (!j) return;
+                    if (j.gameOver && key === 'r') {
+                        e.preventDefault();
+                        initJerikoRound(true);
+                        renderRevGame();
+                        startRevGameLoop();
+                        return;
+                    }
+                    const dir = mapKeyToDir(e.key);
+                    if (dir && !revGameState.completed && !j.gameOver) {
+                        e.preventDefault();
+                        j.keys[dir] = true;
+                    }
+                    return;
+                }
+
+                const cfg = REV_GAMES[revGameState.cityId];
+                const a = revGameState.arcade;
+                if (!cfg || !a || revGameState.completed) return;
+                if (a.gameOver && key === 'r') {
+                    e.preventDefault();
+                    restartArcadeRound();
+                    return;
+                }
+                if (a.gameOver) return;
+
+                if (cfg.mode === 'balance_constitution' && a.tetris) {
+                    if (key === 'arrowleft' || key === 'a') { e.preventDefault(); a.tetris.col = Math.max(0, a.tetris.col - 1); }
+                    else if (key === 'arrowright' || key === 'd') { e.preventDefault(); a.tetris.col = Math.min(3, a.tetris.col + 1); }
+                    else if (key === ' ' || key === 'arrowdown' || key === 's') {
+                        e.preventDefault();
+                        a.tetris.blocks.filter(b => b.col === a.tetris.col).forEach(b => { b.vy = Math.max(b.vy, 340); });
+                    } else if (['1', '2', '3', '4'].includes(key)) {
+                        e.preventDefault();
+                        a.tetris.col = Number(key) - 1;
+                    }
+                } else if (cfg.mode === 'journey_survival' && a.runner) {
+                    if (key === 'arrowup' || key === 'w') { e.preventDefault(); a.runner.lane = Math.max(0, a.runner.lane - 1); }
+                    else if (key === 'arrowdown' || key === 's') { e.preventDefault(); a.runner.lane = Math.min(2, a.runner.lane + 1); }
+                    else if (key === ' ') { e.preventDefault(); a.runner.dashTimer = 0.45; }
+                    else if (['1', '2', '3'].includes(key)) { e.preventDefault(); a.runner.lane = Number(key) - 1; }
+                } else if (cfg.mode === 'scroll_and_crown' && a.cipher) {
+                    if (['1', '2', '3', '4'].includes(key)) {
+                        e.preventDefault();
+                        triggerCipherChoice(Number(key) - 1);
+                    }
+                } else if (cfg.mode === 'parliament_vote' && a.network && revGameState.step === 2) {
+                    if (['1', '2', '3', '4', '5'].includes(key)) {
+                        e.preventDefault();
+                        triggerNetworkNode(Number(key) - 1);
+                    } else if (key === ' ' && a.network.hubUnlocked) {
+                        e.preventDefault();
+                        triggerNetworkNode(4);
+                    }
+                } else if (cfg.mode === 'siege_aim' && a.aim) {
+                    const dir = mapKeyToDir(e.key);
+                    if (dir) { e.preventDefault(); a.aim.keys[dir] = true; }
+                    else if (key === ' ' || key === 'enter') { e.preventDefault(); fireSiegeAimShot(); }
+                } else if (cfg.mode === 'tactical_battle' && a.clash) {
+                    if (['1', '2', '3'].includes(key)) {
+                        e.preventDefault();
+                        deployClashLane(Number(key) - 1);
+                    } else if (key === ' ') {
+                        e.preventDefault();
+                        handleRevPrimaryAction();
+                    }
+                }
+            });
+            window.addEventListener('keyup', (e) => {
+                const j = revGameState.jeriko;
+                const dir = mapKeyToDir(e.key);
+                if (dir && j && j.keys) j.keys[dir] = false;
+                const aim = revGameState.arcade && revGameState.arcade.aim;
+                if (dir && aim && aim.keys) aim.keys[dir] = false;
+            });
         }
 
         function openQuestionModal(city) {
