@@ -4130,6 +4130,13 @@
             </p>
 
             <div id="sp-chal-create-section">
+                <div id="sp-chal-dev-notice" style="display:none;margin-bottom:10px;padding:10px 12px;border-radius:10px;background:rgba(245,158,11,0.14);border:1px solid rgba(251,191,36,0.5);font-size:0.78rem;line-height:1.45;color:#fde68a;">
+                    <div style="font-weight:700;margin-bottom:4px;">🔒 Du är i förhandsgranskningen (ais-dev)</div>
+                    <div style="color:#fef3c7;">Den privata förhandsgranskningslänken fungerar bara för ditt eget inloggade konto. För att skicka en länk som en riktig vän kan öppna: dela appen i AI Studio och öppna den delade appen nedan (Fråga 37).</div>
+                    <div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap;">
+                        <a id="sp-chal-shared-app-link" href="#" target="_blank" rel="noopener" class="rev-btn gold" style="text-decoration:none;display:inline-flex;align-items:center;">🌐 Öppna delade appen (Fråga 37)</a>
+                    </div>
+                </div>
                 <div class="sp-chal-field">
                     <label for="sp-chal-my-name">Ditt namn (visas för motståndaren)</label>
                     <input type="text" id="sp-chal-my-name" class="sp-chal-input" placeholder="t.ex. Kung Leonidas" maxlength="40">
@@ -4163,6 +4170,7 @@
                     <div class="sp-chal-link-row">
                         <input type="text" id="sp-chal-url-input" class="sp-chal-input" readonly style="flex:1;min-width:200px;font-size:0.76rem;color:#bae6fd;">
                         <button type="button" class="rev-btn" id="sp-chal-copy-link-btn">📋 Kopiera länk</button>
+                        <a id="sp-chal-test-link" href="#" target="_blank" rel="noopener" class="rev-btn gold" style="text-decoration:none;display:none;align-items:center;">🧪 Testa i ny flik</a>
                     </div>
                 </div>
 
@@ -4173,13 +4181,19 @@
 
             <div id="sp-chal-join-section" style="display:none;">
                 <div id="sp-chal-incoming-info" style="padding:12px;border-radius:10px;background:rgba(127,29,29,0.28);border:1px solid rgba(251,191,36,0.45);margin-bottom:12px;font-size:0.86rem;line-height:1.5;"></div>
-                <div class="sp-chal-field">
-                    <label for="sp-chal-join-name">Ditt spelarnamn i striden</label>
-                    <input type="text" id="sp-chal-join-name" class="sp-chal-input" placeholder="t.ex. Fältherre Perikles" maxlength="40">
+                <div id="sp-chal-join-actions">
+                    <div class="sp-chal-field">
+                        <label for="sp-chal-join-name">Ditt spelarnamn i striden</label>
+                        <input type="text" id="sp-chal-join-name" class="sp-chal-input" placeholder="t.ex. Fältherre Perikles" maxlength="40">
+                    </div>
+                    <div class="sp-chal-btn-row">
+                        <button type="button" class="rev-btn primary" id="sp-chal-accept-btn" style="flex:1;min-width:210px;">⚔️ Acceptera utmaningen &amp; gå in i striden!</button>
+                        <button type="button" class="rev-btn gold" id="sp-chal-accept-ai-btn">🤖 Möta utmanarens AI-försvar direkt</button>
+                    </div>
                 </div>
-                <div class="sp-chal-btn-row">
-                    <button type="button" class="rev-btn primary" id="sp-chal-accept-btn" style="flex:1;min-width:210px;">⚔️ Acceptera utmaningen &amp; gå in i striden!</button>
-                    <button type="button" class="rev-btn gold" id="sp-chal-accept-ai-btn">🤖 Möta utmanarens AI-försvar direkt</button>
+                <div id="sp-chal-join-missing-actions" style="display:none;margin-top:10px;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="rev-btn primary" id="sp-chal-join-create-new-btn">⚔️ Skapa en ny 1v1-utmaning här</button>
+                    <a id="sp-chal-join-newtab-link" href="#" target="_blank" rel="noopener" class="rev-btn gold" style="text-decoration:none;display:none;align-items:center;">🔗 Öppna i ny flik</a>
                 </div>
                 <div id="sp-chal-join-status" class="sp-chal-status"></div>
             </div>
@@ -46877,7 +46891,7 @@
             spartaPvp.playerToken = playerToken;
             saveSpartaPvpToken(challengeId, role, playerToken);
 
-            const url = `/api/sparta/challenges/${encodeURIComponent(challengeId)}/stream?token=${encodeURIComponent(playerToken)}`;
+            const url = `./api/sparta/challenges/${encodeURIComponent(challengeId)}/stream?token=${encodeURIComponent(playerToken)}`;
             try {
                 const es = new EventSource(url);
                 spartaPvp.eventSource = es;
@@ -46896,7 +46910,7 @@
                 if (!spartaPvp.active) return;
                 if (spartaPvp.eventSource && spartaPvp.eventSource.readyState === 1) return;
                 try {
-                    const r = await fetch(`/api/sparta/challenges/${encodeURIComponent(challengeId)}/state?token=${encodeURIComponent(playerToken)}`, { cache: 'no-store' });
+                    const r = await fetch(`./api/sparta/challenges/${encodeURIComponent(challengeId)}/state?token=${encodeURIComponent(playerToken)}`, { credentials: 'same-origin', cache: 'no-store' });
                     if (r.ok) {
                         const d = await r.json();
                         if (d && d.state) applySpartaPvpSnapshot(d.state);
@@ -46906,8 +46920,9 @@
 
             spartaPvp.heartbeatTimer = setInterval(() => {
                 if (!spartaPvp.active) return;
-                fetch(`/api/sparta/challenges/${encodeURIComponent(challengeId)}/command`, {
+                fetch(`./api/sparta/challenges/${encodeURIComponent(challengeId)}/command`, {
                     method: 'POST',
+                    credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ playerToken, type: 'heartbeat' })
                 }).catch(() => {});
@@ -46917,8 +46932,9 @@
         async function sendSpartaPvpCommand(payload) {
             if (!spartaPvp.active || !spartaPvp.challengeId || !spartaPvp.playerToken) return null;
             try {
-                const resp = await fetch(`/api/sparta/challenges/${encodeURIComponent(spartaPvp.challengeId)}/command`, {
+                const resp = await fetch(`./api/sparta/challenges/${encodeURIComponent(spartaPvp.challengeId)}/command`, {
                     method: 'POST',
+                    credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ playerToken: spartaPvp.playerToken, ...payload })
                 });
@@ -46973,6 +46989,8 @@
                 const url = buildSpartaChallengeUrl(spartaPvp.challengeId);
                 const urlInput = document.getElementById('sp-chal-url-input');
                 if (urlInput) urlInput.value = url;
+                const testLink = document.getElementById('sp-chal-test-link');
+                if (testLink) { testLink.href = url; testLink.style.display = 'inline-flex'; }
                 return { challengeId: spartaPvp.challengeId, role: 'p1', playerToken: spartaPvp.playerToken, url };
             }
 
@@ -47015,6 +47033,8 @@
             const url = buildSpartaChallengeUrl(data.challengeId);
             const urlInput = document.getElementById('sp-chal-url-input');
             if (urlInput) urlInput.value = url;
+            const testLink = document.getElementById('sp-chal-test-link');
+            if (testLink) { testLink.href = url; testLink.style.display = 'inline-flex'; }
             connectSpartaPvpStream(data.challengeId, data.role, data.playerToken);
             if (data.state) applySpartaPvpSnapshot(data.state);
             return { challengeId: data.challengeId, role: data.role, playerToken: data.playerToken, url };
@@ -47036,6 +47056,9 @@
             const statusBox = document.getElementById('sp-chal-status');
             const joinStatus = document.getElementById('sp-chal-join-status');
             const lobbyPill = document.getElementById('sp-chal-lobby-pill');
+            const joinActions = document.getElementById('sp-chal-join-actions');
+            const joinMissingActions = document.getElementById('sp-chal-join-missing-actions');
+            const joinNewTabLink = document.getElementById('sp-chal-join-newtab-link');
             if (statusBox) { statusBox.className = 'sp-chal-status'; statusBox.innerHTML = ''; }
             if (joinStatus) { joinStatus.className = 'sp-chal-status'; joinStatus.innerHTML = ''; }
             if (fallbackBox) fallbackBox.style.display = 'none';
@@ -47044,6 +47067,8 @@
                 spartaPvp.modalChallengeId = incomingId;
                 if (createSec) createSec.style.display = 'none';
                 if (joinSec) joinSec.style.display = 'block';
+                if (joinActions) joinActions.style.display = 'none';
+                if (joinMissingActions) joinMissingActions.style.display = 'none';
                 document.getElementById('sp-chal-title').textContent = 'Du har blivit utmanad i Sparta!';
                 document.getElementById('sp-chal-sub').textContent = 'Klicka nedan för att ta befälet över motståndararmén i Fråga 37!';
                 const joinNameEl = document.getElementById('sp-chal-join-name');
@@ -47056,9 +47081,19 @@
                     const res = await spartaFetchJson(`./api/sparta/challenges/${encodeURIComponent(incomingId)}`, { method: 'GET' });
                     const data = res.data || {};
                     if (!res.ok || !data.ok) {
-                        if (infoEl) infoEl.innerHTML = `❌ ${escapeHtml(data.message || 'Utmaningslänken hittades inte eller har gått ut.')}`;
+                        const inIframe = (() => { try { return window.self !== window.top; } catch (_e) { return true; } })();
+                        const errDetail = res.isHtml || res.status === 401 || res.status === 403
+                            ? `Webbläsaren kunde inte verifiera anslutningen i den inbäddade vyn (HTTP ${res.status || '?'}).`
+                            : (data.message || 'Utmaningslänken hittades inte eller har gått ut (t.ex. om länken skapades i privata förhandsgranskningen ais-dev eller om servern startats om).');
+                        if (infoEl) infoEl.innerHTML = `❌ ${escapeHtml(errDetail)}`;
+                        if (joinMissingActions) joinMissingActions.style.display = 'flex';
+                        if (joinNewTabLink && inIframe) {
+                            joinNewTabLink.href = window.location.href;
+                            joinNewTabLink.style.display = 'inline-flex';
+                        }
                         return;
                     }
+                    if (joinActions) joinActions.style.display = 'block';
                     const p1State = data.p1Online
                         ? '<span style="color:#4ade80;font-weight:700;">🟢 Online i arenan just nu!</span>'
                         : '<span style="color:#fde68a;font-weight:700;">🟡 Inte inne just nu (du kan vänta eller spela direkt mot utmanarens AI-försvar)</span>';
@@ -47071,6 +47106,7 @@
                     }
                 } catch (_err) {
                     if (infoEl) infoEl.innerHTML = '❌ Kunde inte nå servern för att hämta utmaningen.';
+                    if (joinMissingActions) joinMissingActions.style.display = 'flex';
                 }
                 return;
             }
@@ -47079,6 +47115,18 @@
             if (joinSec) joinSec.style.display = 'none';
             document.getElementById('sp-chal-title').textContent = 'Utmana en riktig motståndare via mejl!';
             document.getElementById('sp-chal-sub').textContent = 'Skicka ett utmaningsmejl med en direktlänk. När din motståndare klickar på länken kommer personen rakt in i Sparta (Fråga 37) och möter dig 1v1 i realtid!';
+
+            const devNotice = document.getElementById('sp-chal-dev-notice');
+            const sharedLinkEl = document.getElementById('sp-chal-shared-app-link');
+            if (devNotice) {
+                const isDevPreview = window.location.hostname.startsWith('ais-dev-');
+                devNotice.style.display = isDevPreview ? 'block' : 'none';
+                if (isDevPreview && sharedLinkEl) {
+                    const sharedOrigin = window.location.origin.replace('://ais-dev-', '://ais-pre-');
+                    sharedLinkEl.href = `${sharedOrigin}/?openCity=37`;
+                }
+            }
+
             if (lobbyPill && !spartaPvp.active) {
                 lobbyPill.innerHTML = '<span>⏳ Skapar matchrum...</span>';
             }
@@ -55080,8 +55128,9 @@ ${safeEmbedded}
 
                     try {
                         const created = await ensureCreatedSpartaChallenge(false);
-                        const resp = await fetch(`/api/sparta/challenges/${encodeURIComponent(created.challengeId)}/invite`, {
+                        const resp = await fetch(`./api/sparta/challenges/${encodeURIComponent(created.challengeId)}/invite`, {
                             method: 'POST',
+                            credentials: 'same-origin',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
                                 toEmail,
@@ -55185,12 +55234,28 @@ ${safeEmbedded}
 
             if (acceptBtn) acceptBtn.addEventListener('click', () => acceptChallenge(false));
             if (acceptAiBtn) acceptAiBtn.addEventListener('click', () => acceptChallenge(true));
+            const joinCreateNewBtn = document.getElementById('sp-chal-join-create-new-btn');
+            if (joinCreateNewBtn) {
+                joinCreateNewBtn.addEventListener('click', () => openSpartaChallengeModal(null));
+            }
 
             const params = new URLSearchParams(window.location.search);
             const incomingChallenge = params.get('spartaChallenge');
+            const openCityId = Number(params.get('openCity') || params.get('city') || 0);
             if (incomingChallenge && /^sp-[a-z0-9]{4,24}$/i.test(incomingChallenge.trim())) {
                 setTimeout(() => {
                     handleIncomingSpartaChallengeFromUrl(incomingChallenge.trim());
+                }, 120);
+            } else if (openCityId > 0) {
+                setTimeout(() => {
+                    const targetCity = CITIES.find(c => c.id === openCityId);
+                    if (targetCity) {
+                        camera.x = targetCity.wx;
+                        camera.y = targetCity.wy;
+                        camera.targetX = null;
+                        camera.targetY = null;
+                        openQuestionModal(targetCity);
+                    }
                 }, 120);
             }
         })();
