@@ -7260,6 +7260,7 @@
             if (city.id === 34 || /sardes|lydien|kroisos/.test(txt)) return ['🪙', '⚖️', '👑', '📈'];
             if (city.id === 35 || /delphi \/ aten \(slutstationen\)/.test(txt)) return ['🌊', '📜', '⚖️', '🗳️'];
             if (city.id === 36 || /aten \(akropolis\)|direktdemokrati|pnyx/.test(txt)) return ['🏛️', '🗳️', '👨', '🚫'];
+            if (city.id === 37 || /sparta|agoge|heloter|krigarstat/.test(txt)) return ['🛡️', '⚔️', '👦', '🌾'];
             if (city.id === 50 || /pompeji|vesuvius/.test(txt)) return ['🏛️', '🌋', '🌫️', '🏺'];
             if (city.id === 80 || /digerdöden/.test(txt)) return ['⛵', '🦠', '🕯️', '⚖️'];
             if (city.id === 110 || /montesquieu/.test(txt)) return ['👑', '⚖️', '🏛️', '📜'];
@@ -7375,7 +7376,9 @@
                                                                                                             ? '🌊 3500 f.Kr. • Bevattningskanaler, hjulet & kilskriftstavlor'
                                                                                                             : city.id === 36
                                                                                                                 ? '⛰️ Aten 400-talet f.Kr. • Folkförsamlingen röstar direkt på Pnyx'
-                                                                                                                : (revCfg && revCfg.compareOldTitle) || (indCfg && indCfg.oldTitle) || `📍 ${city.city} (${city.year})`;
+                                                                                                                : city.id === 37
+                                                                                                                    ? '⚔️ Aten (demokrati & kultur) vs Sparta (krigarstat)'
+                                                                                                                    : (revCfg && revCfg.compareOldTitle) || (indCfg && indCfg.oldTitle) || `📍 ${city.city} (${city.year})`;
             const act2Heading = city.id === 2
                 ? '🌾 Tämja djur & odla vete och korn'
                 : city.id === 3
@@ -7428,7 +7431,9 @@
                                                                                                             ? '🏛️ 5 000 års arv • Lagar, alfabet & demokrati till vår värld'
                                                                                                             : city.id === 36
                                                                                                                 ? '🗳️ Vem fick rösta? Fria män ja – kvinnor, slavar & metoiker nej'
-                                                                                                                : (revCfg && revCfg.compareNewTitle) || (indCfg && indCfg.newTitle) || `⚡ ${city.title}`;
+                                                                                                                : city.id === 37
+                                                                                                                    ? '🛡️ Krigarskolan agoge (från 7 år) & kontroll över heloterna'
+                                                                                                                    : (revCfg && revCfg.compareNewTitle) || (indCfg && indCfg.newTitle) || `⚡ ${city.title}`;
             const act3Heading = city.id === 1
                 ? `✨ Följd & slutsats i bakgrunden`
                 : city.id === 2
@@ -7483,7 +7488,9 @@
                                                                                                                     ? '❓ Uppfinningar & idéer från forntiden som påverkar oss idag'
                                                                                                                     : city.id === 36
                                                                                                                         ? '❓ Hur Atens demokrati fungerade & vilka grupper som var utestängda'
-                                                                                                                        : `❓ Koppling mellan bakgrund & fråga`;
+                                                                                                                        : city.id === 37
+                                                                                                                            ? '❓ Hur samhällssystemet i Sparta skilde sig från det i Aten'
+                                                                                                                            : `❓ Koppling mellan bakgrund & fråga`;
 
             const act1Cap = city.id === 2
                 ? 'I den bördiga halvmånen i Mellanöstern levde människor först som kringvandrande jägare och samlare.'
@@ -7537,7 +7544,9 @@
                                                                                                                 ? 'Under mer än femtusen år växte samhällen fram från de första bevattningskanalerna och kilskriftstavlorna i Mesopotamien och Egypten.'
                                                                                                                 : city.id === 36
                                                                                                                     ? 'Under 400-talet f.Kr. utvecklade Aten världens första direktdemokrati där medborgarna samlades på kullen Pnyx för att rösta direkt om lagar, skatter och krig.'
-                                                                                                                    : sents[0];
+                                                                                                                    : city.id === 37
+                                                                                                                        ? 'Till skillnad från det kulturella och demokratiska Aten var stadsstaten Sparta en strängt militariserad krigarstat på Peloponnesos.'
+                                                                                                                        : sents[0];
             const act2Cap = city.id === 2
                 ? 'Under den neolitiska revolutionen övergick människor till att tämja djur och odla vete och korn.'
                 : city.id === 3
@@ -7590,7 +7599,9 @@
                                                                                                                 ? 'Via antikens lagar och direktdemokrati, upplysningens idéer och industrins maskiner formades dagens värld – där källkritik och orsak–verkan hjälper oss förstå nutiden.'
                                                                                                                 : city.id === 36
                                                                                                                     ? 'Medborgarskap och rösträtt gällde enbart fria vuxna män födda i Aten – kvinnor, slavar och inflyttade (metoiker) stod helt utanför folkförsamlingen.'
-                                                                                                                    : (sents[1] || summaryText || `${city.title} (${city.year}) i ${city.country}.`);
+                                                                                                                    : city.id === 37
+                                                                                                                        ? 'Från sju års ålder togs spartanska pojkar från sina familjer för att tränas i krigarskolan agoge till elitkrigare som höll nere de förslavade heloterna.'
+                                                                                                                        : (sents[1] || summaryText || `${city.title} (${city.year}) i ${city.country}.`);
             const act3Cap = city.id === 2
                 ? 'I oasen Jeriko uppstod en av världens allra äldsta bofasta städer skyddad av en massiv stenmur och ett vakttorn.'
                 : city.id === 3
@@ -7643,7 +7654,9 @@
                                                                                                                 ? 'Från flodkulturerna och antiken påverkas vi fortfarande av skriftspråket (kilskrift och alfabetet), skrivna lagar, hjulet, mynt och idén om demokrati.'
                                                                                                                 : city.id === 36
                                                                                                                     ? 'Aten hade direktdemokrati där medborgarna röstade direkt om lagar i folkförsamlingen på Pnyx, men endast fria män fick rösta – kvinnor, slavar och inflyttade stod utanför.'
-                                                                                                                    : (sents[2] || summaryText || sents[0]);
+                                                                                                                    : city.id === 37
+                                                                                                                        ? 'Sparta var en sträng krigarstat där pojkar från 7 års ålder uppfostrades militärt i agoge för att hålla de förslavade heloterna i schack – till skillnad från demokratiska Aten.'
+                                                                                                                        : (sents[2] || summaryText || sents[0]);
 
             const srcOld = (revCfg && Array.isArray(revCfg.compareOld) && revCfg.compareOld)
                 || (indCfg && Array.isArray(indCfg.compareOld) && indCfg.compareOld)
@@ -7664,9 +7677,9 @@
                 act1Facts: srcOld.slice(0, 3),
                 act2Facts: srcNew.slice(0, 3),
                 acts: [
-                    { label: city.id === 2 ? 'Akt 1/3 • Före revolutionen' : city.id === 3 ? 'Akt 1/3 • Tvåflodslandet' : city.id === 4 ? 'Akt 1/3 • Stadsstaten Ur' : city.id === 5 ? 'Akt 1/3 • Riket & stenpelaren' : city.id === 6 ? 'Akt 1/3 • Ishtarporten' : city.id === 7 ? 'Akt 1/3 • Fruktat krigarimperium' : city.id === 8 ? 'Akt 1/3 • Nilens sommarflod' : city.id === 9 ? 'Akt 1/3 • Grav & solguden Ra' : city.id === 10 ? 'Akt 1/3 • Mumifiering & dödsriket' : city.id === 11 ? 'Akt 1/3 • Amon-Ra, Osiris & farao' : city.id === 12 ? 'Akt 1/3 • Ramses II & Abu Simbel' : city.id === 13 ? 'Akt 1/3 • Solskivan Aton' : city.id === 14 ? 'Akt 1/3 • Hieroglyfer & papyrus' : city.id === 15 ? 'Akt 1/3 • Rutnät & tegel vid Indus' : city.id === 16 ? 'Akt 1/3 • Gula floden & brons' : city.id === 18 ? 'Akt 1/3 • Kreta vs Mykene' : city.id === 19 ? 'Akt 1/3 • Iliaden & 10 års belägring' : city.id === 20 ? 'Akt 1/3 • Purpurhandel till havs' : city.id === 28 ? 'Akt 1/3 • Peru ca 3000 f.Kr.' : city.id === 30 ? 'Akt 1/3 • Bronsålder ca 1800 f.Kr.' : city.id === 31 ? 'Akt 1/3 • Folkvandringstiden' : city.id === 32 ? 'Akt 1/3 • Elam & Perserriket' : city.id === 33 ? 'Akt 1/3 • Babylon 539 f.Kr.' : city.id === 34 ? 'Akt 1/3 • Före mynten (ca 600 f.Kr.)' : city.id === 35 ? 'Akt 1/3 • Flodkulturerna 3500 f.Kr.' : city.id === 36 ? 'Akt 1/3 • Folkförsamlingen på Pnyx' : 'Akt 1/3 • Bakgrunden', heading: act1Heading, caption: act1Cap },
-                    { label: city.id === 1 ? 'Akt 2/3 • Händelsen' : city.id === 2 ? 'Akt 2/3 • Neolitiska revolutionen' : city.id === 3 ? 'Akt 2/3 • Storstaden Uruk' : city.id === 4 ? 'Akt 2/3 • Kungagravar & klasser' : city.id === 5 ? 'Akt 2/3 • Öga för öga & klasser' : city.id === 6 ? 'Akt 2/3 • Underverk & fångenskap' : city.id === 7 ? 'Akt 2/3 • Erövring & Ashurbanipal' : city.id === 8 ? 'Akt 2/3 • Narmer & Sakkara' : city.id === 9 ? 'Akt 2/3 • 2 miljoner block' : city.id === 10 ? 'Akt 2/3 • Klippgrav & Carter 1922' : city.id === 11 ? 'Akt 2/3 • Karnak & prästernas makt' : city.id === 12 ? 'Akt 2/3 • Kadesh & fredsfördraget' : city.id === 13 ? 'Akt 2/3 • Amarna & monoteism' : city.id === 14 ? 'Akt 2/3 • Rosettastenen & Champollion' : city.id === 15 ? 'Akt 2/3 • Avlopp & Stora badet' : city.id === 16 ? 'Akt 2/3 • Orakelbenen & skrivtecken' : city.id === 18 ? 'Akt 2/3 • Borgar, Linear B & Troja' : city.id === 19 ? 'Akt 2/3 • Trojanska hästen & 1870' : city.id === 20 ? 'Akt 2/3 • 22 bokstäver → Grekerna' : city.id === 28 ? 'Akt 2/3 • Fredlig byteshandel' : city.id === 30 ? 'Akt 2/3 • Hällristningar i Bohuslän' : city.id === 31 ? 'Akt 2/3 • Ringborg & befäst by' : city.id === 32 ? 'Akt 2/3 • Krigsbyte & fynd 1901' : city.id === 33 ? 'Akt 2/3 • Tolerans & hemvändande' : city.id === 34 ? 'Akt 2/3 • Kroisos myntverk i Sardes' : city.id === 35 ? 'Akt 2/3 • 5 000 års idéhistoria' : city.id === 36 ? 'Akt 2/3 • Vilka fick rösta?' : 'Akt 2/3 • Orsak & vändpunkt', heading: act2Heading, caption: act2Cap },
-                    { label: city.id === 1 ? 'Akt 3/3 • Sista meningen' : city.id === 2 ? 'Akt 3/3 • Oasen Jeriko' : city.id === 3 ? 'Akt 3/3 • Kilskrift på lertavlor' : city.id === 4 ? 'Akt 3/3 • Svarar på frågan' : city.id === 5 ? 'Akt 3/3 • Svarar på frågan' : city.id === 6 ? 'Akt 3/3 • Svarar på frågan' : city.id === 7 ? 'Akt 3/3 • Svarar på frågan' : city.id === 8 ? 'Akt 3/3 • Svarar på frågan' : city.id === 9 ? 'Akt 3/3 • Svarar på frågan' : city.id === 10 ? 'Akt 3/3 • Svarar på frågan' : city.id === 11 ? 'Akt 3/3 • Svarar på frågan' : city.id === 12 ? 'Akt 3/3 • Svarar på frågan' : city.id === 13 ? 'Akt 3/3 • Svarar på frågan' : city.id === 14 ? 'Akt 3/3 • Svarar på frågan' : city.id === 15 ? 'Akt 3/3 • Svarar på frågan' : city.id === 16 ? 'Akt 3/3 • Svarar på frågan' : city.id === 18 ? 'Akt 3/3 • Svarar på frågan' : city.id === 19 ? 'Akt 3/3 • Svarar på frågan' : city.id === 20 ? 'Akt 3/3 • Svarar på frågan' : city.id === 28 ? 'Akt 3/3 • Svarar på frågan' : city.id === 30 ? 'Akt 3/3 • Svarar på frågan' : city.id === 31 ? 'Akt 3/3 • Svarar på frågan' : city.id === 32 ? 'Akt 3/3 • Svarar på frågan' : city.id === 33 ? 'Akt 3/3 • Svarar på frågan' : city.id === 34 ? 'Akt 3/3 • Svarar på frågan' : city.id === 35 ? 'Akt 3/3 • Svarar på frågan' : city.id === 36 ? 'Akt 3/3 • Svarar på frågan' : 'Akt 3/3 • Svarar på frågan', heading: act3Heading, caption: act3Cap }
+                    { label: city.id === 2 ? 'Akt 1/3 • Före revolutionen' : city.id === 3 ? 'Akt 1/3 • Tvåflodslandet' : city.id === 4 ? 'Akt 1/3 • Stadsstaten Ur' : city.id === 5 ? 'Akt 1/3 • Riket & stenpelaren' : city.id === 6 ? 'Akt 1/3 • Ishtarporten' : city.id === 7 ? 'Akt 1/3 • Fruktat krigarimperium' : city.id === 8 ? 'Akt 1/3 • Nilens sommarflod' : city.id === 9 ? 'Akt 1/3 • Grav & solguden Ra' : city.id === 10 ? 'Akt 1/3 • Mumifiering & dödsriket' : city.id === 11 ? 'Akt 1/3 • Amon-Ra, Osiris & farao' : city.id === 12 ? 'Akt 1/3 • Ramses II & Abu Simbel' : city.id === 13 ? 'Akt 1/3 • Solskivan Aton' : city.id === 14 ? 'Akt 1/3 • Hieroglyfer & papyrus' : city.id === 15 ? 'Akt 1/3 • Rutnät & tegel vid Indus' : city.id === 16 ? 'Akt 1/3 • Gula floden & brons' : city.id === 18 ? 'Akt 1/3 • Kreta vs Mykene' : city.id === 19 ? 'Akt 1/3 • Iliaden & 10 års belägring' : city.id === 20 ? 'Akt 1/3 • Purpurhandel till havs' : city.id === 28 ? 'Akt 1/3 • Peru ca 3000 f.Kr.' : city.id === 30 ? 'Akt 1/3 • Bronsålder ca 1800 f.Kr.' : city.id === 31 ? 'Akt 1/3 • Folkvandringstiden' : city.id === 32 ? 'Akt 1/3 • Elam & Perserriket' : city.id === 33 ? 'Akt 1/3 • Babylon 539 f.Kr.' : city.id === 34 ? 'Akt 1/3 • Före mynten (ca 600 f.Kr.)' : city.id === 35 ? 'Akt 1/3 • Flodkulturerna 3500 f.Kr.' : city.id === 36 ? 'Akt 1/3 • Folkförsamlingen på Pnyx' : city.id === 37 ? 'Akt 1/3 • Aten vs Sparta' : 'Akt 1/3 • Bakgrunden', heading: act1Heading, caption: act1Cap },
+                    { label: city.id === 1 ? 'Akt 2/3 • Händelsen' : city.id === 2 ? 'Akt 2/3 • Neolitiska revolutionen' : city.id === 3 ? 'Akt 2/3 • Storstaden Uruk' : city.id === 4 ? 'Akt 2/3 • Kungagravar & klasser' : city.id === 5 ? 'Akt 2/3 • Öga för öga & klasser' : city.id === 6 ? 'Akt 2/3 • Underverk & fångenskap' : city.id === 7 ? 'Akt 2/3 • Erövring & Ashurbanipal' : city.id === 8 ? 'Akt 2/3 • Narmer & Sakkara' : city.id === 9 ? 'Akt 2/3 • 2 miljoner block' : city.id === 10 ? 'Akt 2/3 • Klippgrav & Carter 1922' : city.id === 11 ? 'Akt 2/3 • Karnak & prästernas makt' : city.id === 12 ? 'Akt 2/3 • Kadesh & fredsfördraget' : city.id === 13 ? 'Akt 2/3 • Amarna & monoteism' : city.id === 14 ? 'Akt 2/3 • Rosettastenen & Champollion' : city.id === 15 ? 'Akt 2/3 • Avlopp & Stora badet' : city.id === 16 ? 'Akt 2/3 • Orakelbenen & skrivtecken' : city.id === 18 ? 'Akt 2/3 • Borgar, Linear B & Troja' : city.id === 19 ? 'Akt 2/3 • Trojanska hästen & 1870' : city.id === 20 ? 'Akt 2/3 • 22 bokstäver → Grekerna' : city.id === 28 ? 'Akt 2/3 • Fredlig byteshandel' : city.id === 30 ? 'Akt 2/3 • Hällristningar i Bohuslän' : city.id === 31 ? 'Akt 2/3 • Ringborg & befäst by' : city.id === 32 ? 'Akt 2/3 • Krigsbyte & fynd 1901' : city.id === 33 ? 'Akt 2/3 • Tolerans & hemvändande' : city.id === 34 ? 'Akt 2/3 • Kroisos myntverk i Sardes' : city.id === 35 ? 'Akt 2/3 • 5 000 års idéhistoria' : city.id === 36 ? 'Akt 2/3 • Vilka fick rösta?' : city.id === 37 ? 'Akt 2/3 • Agoge & heloterna' : 'Akt 2/3 • Orsak & vändpunkt', heading: act2Heading, caption: act2Cap },
+                    { label: city.id === 1 ? 'Akt 3/3 • Sista meningen' : city.id === 2 ? 'Akt 3/3 • Oasen Jeriko' : city.id === 3 ? 'Akt 3/3 • Kilskrift på lertavlor' : city.id === 4 ? 'Akt 3/3 • Svarar på frågan' : city.id === 5 ? 'Akt 3/3 • Svarar på frågan' : city.id === 6 ? 'Akt 3/3 • Svarar på frågan' : city.id === 7 ? 'Akt 3/3 • Svarar på frågan' : city.id === 8 ? 'Akt 3/3 • Svarar på frågan' : city.id === 9 ? 'Akt 3/3 • Svarar på frågan' : city.id === 10 ? 'Akt 3/3 • Svarar på frågan' : city.id === 11 ? 'Akt 3/3 • Svarar på frågan' : city.id === 12 ? 'Akt 3/3 • Svarar på frågan' : city.id === 13 ? 'Akt 3/3 • Svarar på frågan' : city.id === 14 ? 'Akt 3/3 • Svarar på frågan' : city.id === 15 ? 'Akt 3/3 • Svarar på frågan' : city.id === 16 ? 'Akt 3/3 • Svarar på frågan' : city.id === 18 ? 'Akt 3/3 • Svarar på frågan' : city.id === 19 ? 'Akt 3/3 • Svarar på frågan' : city.id === 20 ? 'Akt 3/3 • Svarar på frågan' : city.id === 28 ? 'Akt 3/3 • Svarar på frågan' : city.id === 30 ? 'Akt 3/3 • Svarar på frågan' : city.id === 31 ? 'Akt 3/3 • Svarar på frågan' : city.id === 32 ? 'Akt 3/3 • Svarar på frågan' : city.id === 33 ? 'Akt 3/3 • Svarar på frågan' : city.id === 34 ? 'Akt 3/3 • Svarar på frågan' : city.id === 35 ? 'Akt 3/3 • Svarar på frågan' : city.id === 36 ? 'Akt 3/3 • Svarar på frågan' : city.id === 37 ? 'Akt 3/3 • Svarar på frågan' : 'Akt 3/3 • Svarar på frågan', heading: act3Heading, caption: act3Cap }
                 ]
             };
         }
@@ -13502,6 +13515,193 @@
             }
         }
 
+        function drawCustomSpartaFilm(ctx, W, H, bp, actIdx, actProg, t) {
+            const ease = actProg < 0.5 ? 2 * actProg * actProg : 1 - Math.pow(-2 * actProg + 2, 2) / 2;
+            const sky = ctx.createLinearGradient(0, 0, 0, H);
+            sky.addColorStop(0, actIdx === 0 ? '#0f172a' : (actIdx === 1 ? '#2b0909' : '#1e1b2e'));
+            sky.addColorStop(0.58, actIdx === 0 ? '#3b0d14' : '#450a0a');
+            sky.addColorStop(1, '#1c1917');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, W, H);
+
+            // Peloponnesos bergskedja (Taygetos) i bakgrunden
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.72)';
+            ctx.beginPath();
+            ctx.moveTo(0, 162);
+            ctx.lineTo(84, 96);
+            ctx.lineTo(190, 128);
+            ctx.lineTo(308, 78);
+            ctx.lineTo(426, 122);
+            ctx.lineTo(522, 82);
+            ctx.lineTo(W, 126);
+            ctx.lineTo(W, 162);
+            ctx.closePath();
+            ctx.fill();
+
+            // Flygande gnistor & stridsdamm
+            for (let s = 0; s < 14; s++) {
+                const sx = ((s * 69 + t * 28) % (W - 20)) + 10;
+                const sy = 158 - ((t * (20 + (s % 4) * 7) + s * 19) % 126);
+                ctx.fillStyle = s % 2 === 0 ? 'rgba(248, 113, 113, 0.45)' : 'rgba(251, 191, 36, 0.4)';
+                ctx.beginPath();
+                ctx.arc(sx, sy, 1.3 + (s % 2) * 0.6, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            if (actIdx === 0) {
+                // AKT 1: Kontrast — Kulturella & demokratiska Aten vs Militära krigarstaten Sparta
+                ctx.fillStyle = 'rgba(12, 74, 110, 0.78)';
+                ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.roundRect(14, 30, 266, 126, 10); ctx.fill(); ctx.stroke();
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#93c5fd'; ctx.font = 'bold 8.8px Inter, sans-serif';
+                ctx.fillText('🏛️ ATEN • DEMOKRATI & KULTUR', 147, 46);
+
+                // Aten: Röstande medborgare, teater, filosofi & fredliga handelsskepp
+                const atenBoatX = 68 + Math.sin(t * 2.1) * 28;
+                ctx.font = '18px sans-serif';
+                ctx.fillText('🗳️', 52, 82 + Math.sin(t * 4) * 2);
+                ctx.fillText('🎭', 108, 80 + Math.cos(t * 3.5) * 2.5);
+                ctx.fillText('📜', 166, 82 + Math.sin(t * 3) * 2);
+                ctx.fillText('⛵', 228 + Math.sin(t * 1.8) * 16, 82 + Math.cos(t * 4) * 2);
+                ctx.fillText('🗣️', atenBoatX + 64, 112);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.76)';
+                ctx.beginPath(); ctx.roundRect(24, 122, 246, 26, 6); ctx.fill();
+                ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 8px Inter, sans-serif';
+                ctx.fillText('Folkförsamling • Teater • Filosofi • Sjöhandel', 147, 138);
+
+                // Pulserande VS i mitten
+                const vsScale = 1 + Math.sin(t * 6) * 0.08;
+                ctx.save();
+                ctx.translate(300, 93); ctx.scale(vsScale, vsScale);
+                ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fef08a'; ctx.font = 'bold 10px Cinzel, serif';
+                ctx.fillText('VS', 0, 3.8);
+                ctx.restore();
+
+                // Höger: Krigarstaten Sparta – marscherande bronsfalang
+                ctx.fillStyle = 'rgba(69, 10, 10, 0.88)';
+                ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.roundRect(320, 30, 266, 126, 10); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fecaca'; ctx.font = 'bold 8.8px Inter, sans-serif';
+                ctx.fillText('🛡️ SPARTA • STRÄNG KRIGARSTAT', 453, 46);
+
+                // Marscherande spartaner i takt med spjut & sköldar
+                for (let f = 0; f < 5; f++) {
+                    const fx = 344 + ((f * 46 + t * 44) % 218);
+                    const fy = 95 + Math.abs(Math.sin(t * 8 + f)) * -4;
+                    ctx.fillStyle = 'rgba(220, 38, 38, 0.75)';
+                    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.3;
+                    ctx.beginPath(); ctx.arc(fx, fy, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.font = '13px sans-serif';
+                    ctx.fillText('🛡️', fx, fy + 4.5);
+                    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.moveTo(fx + 6, fy + 6); ctx.lineTo(fx + 14, fy - 16); ctx.stroke();
+                }
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+                ctx.beginPath(); ctx.roundRect(330, 122, 246, 26, 6); ctx.fill();
+                ctx.fillStyle = '#fde68a'; ctx.font = 'bold 8px Inter, sans-serif';
+                ctx.fillText('Peloponnesos • Hela samhället byggt för krig!', 453, 138);
+            } else if (actIdx === 1) {
+                // AKT 2: Agoge från 7 års ålder + Kontroll över heloterna
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+                ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.roundRect(14, 30, 278, 126, 10); ctx.fill(); ctx.stroke();
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fde68a'; ctx.font = 'bold 8.8px Inter, sans-serif';
+                ctx.fillText('⚔️ AGOGE • TRÄNING FRÅN 7 ÅRS ÅLDER', 153, 46);
+
+                // Pojke lämnar hemmet (7 år) -> hård krigarskola -> elitkrigare
+                const trainP = (t * 0.42) % 1;
+                const runnerX = 48 + trainP * 208;
+                const jumpY = Math.abs(Math.sin(t * 7)) * 7;
+                ctx.font = '17px sans-serif';
+                ctx.fillText('🏡', 42, 92);
+                ctx.fillText('⛺', 150, 92);
+                ctx.fillText('🏰', 258, 92);
+
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)'; ctx.setLineDash([4, 4]);
+                ctx.beginPath(); ctx.moveTo(56, 98); ctx.lineTo(246, 98); ctx.stroke(); ctx.setLineDash([]);
+
+                ctx.font = '20px sans-serif';
+                ctx.fillText(trainP < 0.35 ? '👦' : (trainP < 0.72 ? '⚔️' : '🛡️'), runnerX, 92 - jumpY);
+                // Sparringgnistor i mitten
+                if (Math.sin(t * 10) > 0.35) {
+                    ctx.font = '12px sans-serif';
+                    ctx.fillText('💥', 154, 72);
+                }
+
+                drawFilmPillChip(ctx, 78, 136, '👦 7 år: Lämnar familjen', '#f59e0b', '#fef3c7', 118);
+                drawFilmPillChip(ctx, 214, 136, '⚔️ Hård elitutbildning', '#ef4444', '#fee2e2', 132);
+
+                // Höger: Förslavade heloter (majoriteten) övervakas av spartanerna
+                ctx.fillStyle = 'rgba(20, 83, 45, 0.36)';
+                ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.roundRect(304, 30, 282, 126, 10); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fecaca'; ctx.font = 'bold 8.8px Inter, sans-serif';
+                ctx.fillText('🌾 HELOTERNA • FÅ SPARTANER STYR MÅNGA', 445, 46);
+
+                // Heloter på åkern (vänster/mitt) + spartan som patrullerar över dem
+                ctx.font = '16px sans-serif';
+                [336, 376, 416, 456].forEach((hx, idx) => {
+                    ctx.fillText('🌾', hx, 108 + Math.sin(t * 3 + idx) * 2);
+                    ctx.fillText('🧑‍🌾', hx + 12, 92 + Math.cos(t * 4 + idx) * 2);
+                });
+                const patrolX = 350 + (Math.sin(t * 2.2) * 0.5 + 0.5) * 195;
+                ctx.fillStyle = 'rgba(220, 38, 38, 0.85)';
+                ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.arc(patrolX, 72, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.font = '14px sans-serif'; ctx.fillText('🛡️', patrolX, 77);
+                ctx.fillText('⚔️', patrolX + 18, 76);
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+                ctx.beginPath(); ctx.roundRect(316, 122, 258, 26, 6); ctx.fill();
+                ctx.fillStyle = '#fde68a'; ctx.font = 'bold 7.9px Inter, sans-serif';
+                ctx.fillText('Krigarskolan krävdes för att hålla heloterna i schack!', 445, 138);
+            } else {
+                // AKT 3: Svarar på frågan + alla 5 nyckelord
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.roundRect(14, 32, 140, 74, 10); ctx.fill(); ctx.stroke();
+                ctx.textAlign = 'center';
+                ctx.font = '22px sans-serif'; ctx.fillText('🛡️⚔️', 84, 66 + Math.sin(t * 3) * 2.5);
+                ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 8px Inter, sans-serif';
+                ctx.fillText('SPARTA • 500–400 F.KR.', 84, 92);
+
+                ctx.fillStyle = 'rgba(69, 10, 10, 0.88)';
+                ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.roundRect(162, 32, 424, 74, 10); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 9.1px Inter, sans-serif';
+                ctx.fillText('⚔️ Sträng MILITÄR KRIGARSTAT – till skillnad från demokratiska ATEN', 374, 57);
+                ctx.fillStyle = '#fecaca'; ctx.font = '600 8.6px Inter, sans-serif';
+                ctx.fillText('👦 Pojkar tränades från 7 år i AGOGE för att kontrollera förslavade HELOTER', 374, 80);
+
+                const kws = (bp.city.keywords || []).slice(0, 5);
+                const rows = kws.length > 3 ? [kws.slice(0, 3), kws.slice(3)] : [kws];
+                rows.forEach((row, rIdx) => {
+                    ctx.font = 'bold 9px Inter, sans-serif';
+                    const widths = row.map(kw => Math.min(220, ctx.measureText(kw.toUpperCase()).width + 18));
+                    const gap = 10;
+                    const totalW = widths.reduce((a, b) => a + b, 0) + gap * (row.length - 1);
+                    let curX = (W - totalW) / 2;
+                    const rowY = rIdx === 0 ? 123 : 148;
+                    row.forEach((kw, cIdx) => {
+                        const globalIdx = rIdx * 3 + cIdx;
+                        const appear = Math.max(0, Math.min(1, (actProg * 1.7) - globalIdx * 0.11));
+                        const bob = Math.sin(t * 3.2 + globalIdx) * 1.4;
+                        const pw = widths[cIdx];
+                        if (appear > 0) {
+                            ctx.globalAlpha = appear;
+                            drawFilmPillChip(ctx, curX + pw / 2, rowY + (1 - appear) * 5 + bob, kw.toUpperCase(), '#dc2626', '#fee2e2', pw);
+                        }
+                        curX += pw + gap;
+                    });
+                });
+                ctx.globalAlpha = 1;
+            }
+        }
+
         function drawFilmMotifStage(ctx, bp, actIdx, ease, t) {
             const cx = 132, cy = 92;
             const [iOld, iAct, iMid, iLeg] = bp.icons;
@@ -13903,6 +14103,8 @@
                 drawCustomDelphiArvetFilm(ctx, W, H, bp, actIdx, actProg, t);
             } else if (bp.id === 36) {
                 drawCustomAtenDemokratiFilm(ctx, W, H, bp, actIdx, actProg, t);
+            } else if (bp.id === 37) {
+                drawCustomSpartaFilm(ctx, W, H, bp, actIdx, actProg, t);
             } else {
                 drawRevSceneBackdrop(ctx, W, H, { scene: bp.scene, accent: bp.accent }, t);
                 drawIndExtraBackdrop(ctx, W, H, bp.scene, t);
@@ -34564,25 +34766,15 @@
                 keywordsHint: 'direktdemokrati, folkförsamlingen, kvinnor, slavar, fria män'
             },
             37: {
-                mode: 'tactical_battle',
+                mode: 'sparta_warcraft_battle',
                 accent: '#dc2626',
-                badge: '🛡️ SPARTA 500–400-TALET F.KR. • KRIGARSTATEN & AGOGE',
+                badge: '🛡️ SPARTA • WARCRAFT II RTS • KRIGARSTATEN & AGOGE',
                 scene: 'sparta_agoge',
                 compareOldTitle: '🎭 Aten – Demokrati, teater & filosofi',
                 compareOld: ['Fria män röstar på torget och i folkförsamlingen', 'Stor satsning på konst, handel och flotta', 'Öppen kulturstad'],
                 compareNewTitle: '⚔️ Sparta – Sträng militär krigarstat',
                 compareNew: ['Pojkar tas vid 7 års ålder till krigarskolan agoge', 'Hela livet formas till disciplinerade elitsoldater', 'Håller nere majoriteten av förslavade heloter'],
-                stepPrompts: [
-                    '<strong>Fas 1/3 – Uppfostran vid 7 års ålder:</strong> Stoppa visaren när de spartanska pojkarna inleder sin stenhårda träning i agoge!',
-                    '<strong>Fas 2/3 – Järnhård militär falang:</strong> Håll linjen i krigarstaten Sparta – till skillnad från det demokratiska Aten!',
-                    '<strong>Fas 3/3 – Kontroll över heloterna:</strong> Säkra Spartas grepp över de underkuvade lantarbetarna (heloterna)!'
-                ],
-                stepBtns: ['⚔️ Inled träningen i agoge!', '🛡️ Forma Spartas militärstat!', '🌾 Kontrollera heloterna!'],
-                stepMsgs: [
-                    '✅ Fas 1 klar! Från 7 års ålder uppfostrades spartanska pojkar i statens hårda krigarskola agoge!',
-                    '✅ Fas 2 klar! Till skillnad från Aten blev Sparta en strängt militariserad krigarstat!',
-                    '✅ Fas 3 klar! Spartas ständiga krigsberedskap krävdes för att hålla de många förslavade heloterna i schack!'
-                ],
+                prompt: '<strong>Sparta Warcraft II RTS (500–400 f.Kr.):</strong><br>Skörda <strong>guld &amp; trä</strong> med heloter, bygg <strong>Gård/Smedja/Vakttorn</strong>, dra selektionsruta för att välja soldater och högerklicka/klicka för att avancera genom krigets dimma. <strong>Varje stupad gubbe släpper ett nyckelord!</strong>',
                 doneSummary: 'Till skillnad från <strong>Aten</strong> var Sparta en sträng <strong>krigarstat</strong> med <strong>militär</strong> uppfostran (<strong>agoge</strong>) från 7 års ålder för att hålla de förslavade lantarbetarna (<strong>heloter</strong>) under kontroll.',
                 keywordsHint: 'krigarstat, militär, heloter, agoge, aten'
             },
@@ -36326,6 +36518,7 @@
             lydia: null,
             delphi: null,
             aten: null,
+            sparta: null,
             arcade: null
         };
 
@@ -36803,7 +36996,7 @@
 
         function initArcadeForCity(cityId, keepRecords = true) {
             const cfg = REV_GAMES[cityId];
-            if (!cfg || cfg.mode === 'jeriko_oasis_builder' || cfg.mode === 'uruk_cuneiform_city' || cfg.mode === 'babylon_hammurabi_code' || cfg.mode === 'nineve_castle_siege' || cfg.mode === 'tutankhamun_tomb_quest' || cfg.mode === 'karnak_temple_keeper' || cfg.mode === 'ramses_kadesh_arena' || cfg.mode === 'amarna_aton_dash' || cfg.mode === 'mohenjo_grid_rush' || cfg.mode === 'anyang_oracle_rhythm' || cfg.mode === 'mykene_warlords_rts' || cfg.mode === 'troja_horse_heist' || cfg.mode === 'byblos_trade_slice' || cfg.mode === 'caral_peace_trade' || cfg.mode === 'hattusa_iron_forge' || cfg.mode === 'ugarit_collapse_defense' || cfg.mode === 'eketorp_ring_defense' || cfg.mode === 'susa_double_history' || cfg.mode === 'cyrus_80s_maze' || cfg.mode === 'lydia_coin_trade' || cfg.mode === 'delphi_canal_builder' || cfg.mode === 'aten_pnyx_democracy') {
+            if (!cfg || cfg.mode === 'jeriko_oasis_builder' || cfg.mode === 'uruk_cuneiform_city' || cfg.mode === 'babylon_hammurabi_code' || cfg.mode === 'nineve_castle_siege' || cfg.mode === 'tutankhamun_tomb_quest' || cfg.mode === 'karnak_temple_keeper' || cfg.mode === 'ramses_kadesh_arena' || cfg.mode === 'amarna_aton_dash' || cfg.mode === 'mohenjo_grid_rush' || cfg.mode === 'anyang_oracle_rhythm' || cfg.mode === 'mykene_warlords_rts' || cfg.mode === 'troja_horse_heist' || cfg.mode === 'byblos_trade_slice' || cfg.mode === 'caral_peace_trade' || cfg.mode === 'hattusa_iron_forge' || cfg.mode === 'ugarit_collapse_defense' || cfg.mode === 'eketorp_ring_defense' || cfg.mode === 'susa_double_history' || cfg.mode === 'cyrus_80s_maze' || cfg.mode === 'lydia_coin_trade' || cfg.mode === 'delphi_canal_builder' || cfg.mode === 'aten_pnyx_democracy' || cfg.mode === 'sparta_warcraft_battle') {
                 revGameState.arcade = null;
                 return;
             }
@@ -36909,7 +37102,7 @@
             revGameState.scenePhase = 0;
 
             const clearAllExcept = (activeKey) => {
-                ['jeriko', 'uruk', 'babylon', 'nineve', 'tomb', 'karnak', 'kadesh', 'amarna', 'mohenjo', 'anyang', 'mykene', 'troja', 'byblos', 'caral', 'eketorp', 'susa', 'cyrus', 'lydia', 'delphi', 'aten', 'arcade'].forEach(k => {
+                ['jeriko', 'uruk', 'babylon', 'nineve', 'tomb', 'karnak', 'kadesh', 'amarna', 'mohenjo', 'anyang', 'mykene', 'troja', 'byblos', 'caral', 'eketorp', 'susa', 'cyrus', 'lydia', 'delphi', 'aten', 'sparta', 'arcade'].forEach(k => {
                     if (k !== activeKey) revGameState[k] = null;
                 });
             };
@@ -36934,6 +37127,7 @@
             else if (cityId === 34) { clearAllExcept('lydia'); initLydiaRound(true); }
             else if (cityId === 35) { clearAllExcept('delphi'); initDelphiRound(true); }
             else if (cityId === 36) { clearAllExcept('aten'); initAtenRound(true); }
+            else if (cityId === 37) { clearAllExcept('sparta'); initSpartaRound(true); }
             else {
                 clearAllExcept('arcade');
                 initArcadeForCity(cityId, false);
@@ -37003,13 +37197,31 @@
         function drawRevPopups(ctx, a) {
             if (!a || !a.popups) return;
             for (const pop of a.popups) {
+                ctx.save();
                 ctx.globalAlpha = Math.max(0, Math.min(1, pop.life / 0.85));
-                ctx.fillStyle = pop.color || '#fde68a';
                 ctx.font = 'bold 11.5px Inter, sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText(pop.text, pop.x, pop.y);
+                const txt = String(pop.text || '');
+                if (txt.startsWith('🔑')) {
+                    const tw = Math.min(250, ctx.measureText(txt).width + 16);
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                    ctx.strokeStyle = pop.color || '#fbbf24';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.roundRect(pop.x - tw / 2, pop.y - 13, tw, 19, 999);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = pop.color || '#fef08a';
+                    ctx.fillText(txt, pop.x, pop.y);
+                } else {
+                    ctx.lineWidth = 3;
+                    ctx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
+                    ctx.strokeText(txt, pop.x, pop.y);
+                    ctx.fillStyle = pop.color || '#fde68a';
+                    ctx.fillText(txt, pop.x, pop.y);
+                }
+                ctx.restore();
             }
-            ctx.globalAlpha = 1;
         }
 
         function drawRevGameOverOverlay(ctx, W, H, title, a) {
@@ -37936,7 +38148,8 @@
                 cyrus_80s_maze: { st: revGameState.cyrus, draw: drawCyrusMiniGameCanvas },
                 lydia_coin_trade: { st: revGameState.lydia, draw: drawLydiaMiniGameCanvas },
                 delphi_canal_builder: { st: revGameState.delphi, draw: drawDelphiMiniGameCanvas },
-                aten_pnyx_democracy: { st: revGameState.aten, draw: drawAtenMiniGameCanvas }
+                aten_pnyx_democracy: { st: revGameState.aten, draw: drawAtenMiniGameCanvas },
+                sparta_warcraft_battle: { st: revGameState.sparta, draw: drawSpartaMiniGameCanvas }
             };
             if (customHandlers[cfg.mode]) {
                 const ch = customHandlers[cfg.mode];
@@ -38502,6 +38715,7 @@
             if (cfg.mode === 'lydia_coin_trade') { updateLydiaMiniGame(dt); return; }
             if (cfg.mode === 'delphi_canal_builder') { updateDelphiMiniGame(dt); return; }
             if (cfg.mode === 'aten_pnyx_democracy') { updateAtenMiniGame(dt); return; }
+            if (cfg.mode === 'sparta_warcraft_battle') { updateSpartaMiniGame(dt); return; }
 
             const a = revGameState.arcade;
             if (!a || revGameState.completed || a.gameOver) return;
@@ -44113,11 +44327,11 @@
                 cx: 387,
                 cy: 123,
                 wallR: 46,
-                stone: 42,
+                stone: 32,
                 wave: 1,
                 maxWaves: 3,
-                toSpawn: 7,
-                spawnTimer: 0.4,
+                toSpawn: 9,
+                spawnTimer: 0.35,
                 enemies: [],
                 bolts: [],
                 towers: [
@@ -44128,6 +44342,7 @@
                 ],
                 shockTimer: 0,
                 shockCd: 0,
+                kwKillIdx: 0,
                 hearts: 3,
                 invuln: 0,
                 streak: 0,
@@ -44144,6 +44359,20 @@
         function initEketorpRound(keepBest = true) {
             const prev = revGameState.eketorp;
             revGameState.eketorp = createFreshEketorpState(keepBest && prev ? prev.bestStreak : 0);
+        }
+
+        function spawnEketorpEnemyDeathReward(ek, en, stoneGain = 7) {
+            ek.stone = Math.min(99, ek.stone + stoneGain);
+            ek.streak += 1;
+            if (ek.streak > ek.bestStreak) ek.bestStreak = ek.streak;
+            const kw = EKETORP_KWS[(ek.kwKillIdx || 0) % EKETORP_KWS.length];
+            ek.kwKillIdx = ((ek.kwKillIdx || 0) + 1) % EKETORP_KWS.length;
+            if (!ek.unlockedKws.includes(kw)) ek.unlockedKws.push(kw);
+            const popX = Math.max(248, Math.min(526, en.x));
+            const popY = Math.max(58, Math.min(182, en.y));
+            spawnRevParticles(en.x, en.y, '#fbbf24', 11);
+            ek.popups.push({ x: popX, y: popY - 10, text: `🔑 ${kw}`, color: '#fde047', life: 1.25 });
+            ek.popups.push({ x: popX, y: popY + 8, text: `+${stoneGain} 🪨`, color: '#bbf7d0', life: 0.78 });
         }
 
         function buildEketorpTower(slotIdx) {
@@ -44169,7 +44398,7 @@
             if (!ek.unlockedKws.includes('STENMUR')) ek.unlockedKws.push('STENMUR');
             if (tw.lvl >= 2 && !ek.unlockedKws.includes('SKYDD')) ek.unlockedKws.push('SKYDD');
             revGameState.feedbackType = 'ok';
-            revGameState.feedbackMsg = `🧱 <strong>${names[tw.lvl]} rest på Eketorps ringmur!</strong> (${ek.stone} 🪨 kvar)`;
+            revGameState.feedbackMsg = `🧱 <strong>${names[tw.lvl]} rest på Eketorps ringmur!</strong> (${Math.floor(ek.stone)} 🪨 kvar)`;
             updateRevFeedbackDom('ok', revGameState.feedbackMsg);
             renderRevGame();
         }
@@ -44186,23 +44415,20 @@
                 return;
             }
             ek.stone -= 25;
-            ek.shockCd = 4.5;
+            ek.shockCd = 5.0;
             ek.shockTimer = 0.75;
             if (ek.hearts < 3) ek.hearts += 1;
             spawnRevParticles(ek.cx, ek.cy, '#fde047', 22);
             ek.popups.push({ x: ek.cx, y: ek.cy - 26, text: '🧱 Kalkstensmuren stärkt!', color: '#fef08a', life: 1.0 });
             for (const en of ek.enemies) {
                 const ang = Math.atan2(en.y - ek.cy, en.x - ek.cx);
-                en.x += Math.cos(ang) * 42;
-                en.y += Math.sin(ang) * 42;
-                en.hp -= 1.4;
+                en.x += Math.cos(ang) * 38;
+                en.y += Math.sin(ang) * 38;
+                en.hp -= 1.2;
             }
             ek.enemies = ek.enemies.filter(en => {
                 if (en.hp <= 0) {
-                    ek.stone += 8;
-                    ek.streak += 1;
-                    if (ek.streak > ek.bestStreak) ek.bestStreak = ek.streak;
-                    spawnRevParticles(en.x, en.y, '#94a3b8', 10);
+                    spawnEketorpEnemyDeathReward(ek, en, 7);
                     return false;
                 }
                 return true;
@@ -44214,7 +44440,7 @@
             const ek = revGameState.eketorp;
             if (!ek || ek.gameOver || revGameState.completed) return;
             ek.elapsedRun += dt;
-            ek.stone = Math.min(99, ek.stone + 2.4 * dt);
+            ek.stone = Math.min(99, ek.stone + 1.9 * dt);
             if (ek.invuln > 0) ek.invuln = Math.max(0, ek.invuln - dt);
             if (ek.shake > 0) ek.shake = Math.max(0, ek.shake - dt);
             if (ek.shockCd > 0) ek.shockCd = Math.max(0, ek.shockCd - dt);
@@ -44225,21 +44451,22 @@
                 ek.spawnTimer -= dt;
                 if (ek.spawnTimer <= 0) {
                     ek.toSpawn -= 1;
-                    ek.spawnTimer = Math.max(0.75, 1.55 - ek.wave * 0.22);
+                    ek.spawnTimer = Math.max(0.56, 1.38 - ek.wave * 0.24);
                     const side = Math.floor(Math.random() * 4);
                     let sx = 192, sy = 46;
                     if (side === 0) { sx = 192 + Math.random() * 390; sy = 44; }
                     else if (side === 1) { sx = 584; sy = 46 + Math.random() * 154; }
                     else if (side === 2) { sx = 192 + Math.random() * 390; sy = 202; }
                     else { sx = 190; sy = 46 + Math.random() * 154; }
-                    const fast = ek.wave >= 2 && Math.random() < 0.35;
-                    const tank = ek.wave === 3 && Math.random() < 0.32;
+                    const tank = ek.wave >= 2 && Math.random() < (ek.wave === 3 ? 0.38 : 0.22);
+                    const fast = !tank && Math.random() < (ek.wave >= 2 ? 0.38 : 0.20);
+                    const baseHp = 2.6 + (ek.wave - 1) * 0.55;
                     ek.enemies.push({
                         x: sx,
                         y: sy,
-                        hp: tank ? 3.6 : (fast ? 1.5 : 2.1 + (ek.wave - 1) * 0.4),
-                        maxHp: tank ? 3.6 : (fast ? 1.5 : 2.1 + (ek.wave - 1) * 0.4),
-                        spd: fast ? 31 : (tank ? 18 : 22 + ek.wave * 2),
+                        hp: tank ? 4.8 : (fast ? 1.9 + (ek.wave - 1) * 0.25 : baseHp),
+                        maxHp: tank ? 4.8 : (fast ? 1.9 + (ek.wave - 1) * 0.25 : baseHp),
+                        spd: fast ? 37 : (tank ? 21 : 26 + ek.wave * 2.8),
                         icon: tank ? '🛡️' : (fast ? '🐎' : '⚔️')
                     });
                 }
@@ -44251,21 +44478,21 @@
                 tw.cd = Math.max(0, tw.cd - dt);
                 if (tw.cd > 0) continue;
                 const sl = EKETORP_SLOTS[tw.idx];
-                const range = tw.lvl === 1 ? 105 : (tw.lvl === 2 ? 135 : 168);
+                const range = tw.lvl === 1 ? 102 : (tw.lvl === 2 ? 132 : 165);
                 let best = null, bestD = 9999;
                 for (const en of ek.enemies) {
                     const d = Math.hypot(en.x - sl.x, en.y - sl.y);
                     if (d <= range && d < bestD) { best = en; bestD = d; }
                 }
                 if (best) {
-                    tw.cd = tw.lvl === 1 ? 0.92 : (tw.lvl === 2 ? 0.62 : 0.42);
+                    tw.cd = tw.lvl === 1 ? 0.96 : (tw.lvl === 2 ? 0.65 : 0.44);
                     const ang = Math.atan2(best.y - sl.y, best.x - sl.x);
                     const bSpd = tw.lvl === 3 ? 250 : 210;
                     ek.bolts.push({
                         x: sl.x, y: sl.y,
                         vx: Math.cos(ang) * bSpd,
                         vy: Math.sin(ang) * bSpd,
-                        dmg: tw.lvl === 1 ? 1.1 : (tw.lvl === 2 ? 1.5 : 2.1),
+                        dmg: tw.lvl === 1 ? 1.05 : (tw.lvl === 2 ? 1.45 : 2.0),
                         col: tw.lvl === 3 ? '#f97316' : (tw.lvl === 2 ? '#fde047' : '#bae6fd'),
                         life: 1.2
                     });
@@ -44296,11 +44523,7 @@
             const alive = [];
             for (const en of ek.enemies) {
                 if (en.hp <= 0) {
-                    ek.stone = Math.min(99, ek.stone + 9);
-                    ek.streak += 1;
-                    if (ek.streak > ek.bestStreak) ek.bestStreak = ek.streak;
-                    spawnRevParticles(en.x, en.y, '#fbbf24', 10);
-                    ek.popups.push({ x: en.x, y: en.y - 8, text: '+9 🪨', color: '#fde68a', life: 0.75 });
+                    spawnEketorpEnemyDeathReward(ek, en, 7);
                     continue;
                 }
                 const ang = Math.atan2(ek.cy - en.y, ek.cx - en.x);
@@ -44340,12 +44563,12 @@
                     return;
                 }
                 ek.wave += 1;
-                ek.toSpawn = 7 + ek.wave * 2;
-                ek.spawnTimer = 0.8;
-                ek.stone = Math.min(99, ek.stone + 16);
-                ek.popups.push({ x: ek.cx, y: 74, text: `🌊 Våg ${ek.wave}/3! +16 🪨`, color: '#86efac', life: 1.2 });
+                ek.toSpawn = 9 + ek.wave * 3;
+                ek.spawnTimer = 0.7;
+                ek.stone = Math.min(99, ek.stone + 14);
+                ek.popups.push({ x: ek.cx, y: 74, text: `🌊 Våg ${ek.wave}/3! +14 🪨`, color: '#86efac', life: 1.2 });
                 revGameState.feedbackType = 'ok';
-                revGameState.feedbackMsg = `🛡️ <strong>Våg ${ek.wave - 1} tillbakaslagen!</strong> Ny anfallsvåg närmar sig Ölands fornborg!`;
+                revGameState.feedbackMsg = `🛡️ <strong>Våg ${ek.wave - 1} tillbakaslagen!</strong> En starkare anfallsvåg närmar sig Ölands fornborg!`;
                 updateRevFeedbackDom('ok', revGameState.feedbackMsg);
             }
         }
@@ -44743,6 +44966,8 @@
             const nodes = [
                 { id: 'cyl1', c: 0, r: 0, type: 'cyl', icon: '📜', got: false },
                 { id: 'cyl2', c: 12, r: 6, type: 'cyl', icon: '📜', got: false },
+                { id: 'rel1', c: 3, r: 2, type: 'relic', icon: '🕊️', kw: 'TOLERANS', got: false },
+                { id: 'rel2', c: 9, r: 4, type: 'relic', icon: '🏺', kw: 'RELIGIONSFRIHET', got: false },
                 { id: 'ex1', c: 12, r: 0, type: 'exile', icon: '✡️', got: false },
                 { id: 'ex2', c: 0, r: 6, type: 'exile', icon: '✡️', got: false },
                 { id: 'ex3', c: 6, r: 0, type: 'exile', icon: '✡️', got: false }
@@ -44856,30 +45081,46 @@
                         n.got = true;
                         cy.streak += 1;
                         if (cy.streak > cy.bestStreak) cy.bestStreak = cy.streak;
-                        spawnRevParticles(px, py, n.type === 'cyl' ? '#fde047' : '#38bdf8', 16);
+                        const popX = Math.max(252, Math.min(522, px));
+                        const popY = Math.max(60, Math.min(182, py));
+                        spawnRevParticles(px, py, n.type === 'cyl' ? '#fde047' : (n.type === 'relic' ? '#c084fc' : '#38bdf8'), 16);
                         if (n.type === 'cyl') {
                             cy.powerTimer = 7.0;
                             cy.scorePts += 100;
+                            const cylCount = cy.nodes.filter(x => x.type === 'cyl' && x.got).length;
+                            const cylKw = cylCount === 1 ? 'KYROS-CYLINDERN' : 'TOLERANS';
                             if (!cy.unlockedKws.includes('KYROS-CYLINDERN')) cy.unlockedKws.push('KYROS-CYLINDERN');
                             if (!cy.unlockedKws.includes('TOLERANS')) cy.unlockedKws.push('TOLERANS');
-                            cy.popups.push({ x: px, y: py - 8, text: '📜 KYROS-KRAFT! Jaga spöken!', color: '#fef08a', life: 1.2 });
+                            cy.popups.push({ x: popX, y: popY - 12, text: `🔑 ${cylKw}`, color: '#fde047', life: 1.35 });
+                            cy.popups.push({ x: popX, y: popY + 6, text: '📜 KYROS-KRAFT! Jaga spöken!', color: '#fef08a', life: 1.05 });
                             revGameState.feedbackType = 'ok';
                             revGameState.feedbackMsg = '📜 <strong>Kyros-cylindern aktiverad!</strong> Förföljelsespoket blev sårbart blått – jaga det!';
+                            updateRevFeedbackDom('ok', revGameState.feedbackMsg);
+                        } else if (n.type === 'relic') {
+                            cy.scorePts += 120;
+                            if (n.kw && !cy.unlockedKws.includes(n.kw)) cy.unlockedKws.push(n.kw);
+                            cy.popups.push({ x: popX, y: popY - 12, text: `🔑 ${n.kw}`, color: '#fde047', life: 1.35 });
+                            cy.popups.push({ x: popX, y: popY + 6, text: `${n.icon} +120`, color: '#e9d5ff', life: 0.9 });
+                            revGameState.feedbackType = 'ok';
+                            revGameState.feedbackMsg = `${n.icon} <strong>Artefakt funnen!</strong> Nyckelord upplåst: <strong>${n.kw}</strong>!`;
                             updateRevFeedbackDom('ok', revGameState.feedbackMsg);
                         } else {
                             cy.scorePts += 150;
                             if (!cy.unlockedKws.includes('JUDARNA')) cy.unlockedKws.push('JUDARNA');
                             const freed = cy.nodes.filter(x => x.type === 'exile' && x.got).length;
+                            const exileKw = freed === 1 ? 'JUDARNA' : (freed === 2 ? 'RELIGIONSFRIHET' : 'ÅTERVÄNDA HEM');
+                            if (!cy.unlockedKws.includes(exileKw)) cy.unlockedKws.push(exileKw);
+                            cy.popups.push({ x: popX, y: popY - 12, text: `🔑 ${exileKw}`, color: '#fde047', life: 1.35 });
                             if (freed >= 3) {
                                 if (!cy.unlockedKws.includes('ÅTERVÄNDA HEM')) cy.unlockedKws.push('ÅTERVÄNDA HEM');
                                 if (!cy.unlockedKws.includes('RELIGIONSFRIHET')) cy.unlockedKws.push('RELIGIONSFRIHET');
                                 cy.templeOpen = true;
-                                cy.popups.push({ x: 192 + 6 * 30 + 15, y: 44 + 2 * 23, text: '🏛️ TEMPLET ÖPPET!', color: '#4ade80', life: 1.4 });
+                                cy.popups.push({ x: 192 + 6 * 30 + 15, y: 44 + 2 * 23 + 4, text: '🏛️ TEMPLET ÖPPET!', color: '#4ade80', life: 1.4 });
                                 revGameState.feedbackType = 'ok';
                                 revGameState.feedbackMsg = '✡️ <strong>Alla fördrivna befriade!</strong> Gå till <strong>🏛️ Templet i mitten</strong> för att återuppbygga det!';
                                 updateRevFeedbackDom('ok', revGameState.feedbackMsg);
                             } else {
-                                cy.popups.push({ x: px, y: py - 8, text: `✡️ Fri (${freed}/3)!`, color: '#bae6fd', life: 1.1 });
+                                cy.popups.push({ x: popX, y: popY + 6, text: `✡️ Fri (${freed}/3)!`, color: '#bae6fd', life: 1.05 });
                             }
                         }
                     }
@@ -44927,6 +45168,8 @@
                 if (g.c === cy.x && g.r === cy.y) {
                     const gx = 192 + g.c * 30 + 15;
                     const gy = 44 + g.r * 23 + 11.5;
+                    const gPopX = Math.max(252, Math.min(522, gx));
+                    const gPopY = Math.max(60, Math.min(182, gy));
                     if (cy.powerTimer > 0) {
                         g.resp = 2.6;
                         g.c = g.homeC; g.r = g.homeR;
@@ -44935,14 +45178,15 @@
                         if (cy.streak > cy.bestStreak) cy.bestStreak = cy.streak;
                         if (!cy.unlockedKws.includes('TOLERANS')) cy.unlockedKws.push('TOLERANS');
                         spawnRevParticles(gx, gy, '#60a5fa', 16);
-                        cy.popups.push({ x: gx, y: gy - 10, text: '+200 TOLERANS!', color: '#93c5fd', life: 1.0 });
+                        cy.popups.push({ x: gPopX, y: gPopY - 12, text: '🔑 TOLERANS', color: '#fde047', life: 1.25 });
+                        cy.popups.push({ x: gPopX, y: gPopY + 6, text: '+200 👻', color: '#93c5fd', life: 0.95 });
                     } else if (cy.invuln <= 0) {
                         cy.hearts = Math.max(0, cy.hearts - 1);
                         cy.streak = 0;
                         cy.invuln = 1.25;
                         cy.shake = 0.28;
                         spawnRevParticles(gx, gy, '#ef4444', 16);
-                        cy.popups.push({ x: gx, y: gy - 10, text: '👻 Tvångs-träff!', color: '#fca5a5', life: 1.0 });
+                        cy.popups.push({ x: gPopX, y: gPopY - 10, text: '👻 Tvångs-träff!', color: '#fca5a5', life: 1.0 });
                         if (cy.hearts <= 0) {
                             cy.gameOver = true;
                             cy.gameOverMsg = 'Förtryckarspökena hann ikapp dig! Ät 📜 Kyros-cylindern för att jaga dem!';
@@ -45030,13 +45274,13 @@
             ctx.beginPath(); ctx.arc(tx, ty, 10 + (cy.templeOpen ? Math.sin(t * 6) * 2 : 0), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.font = '13px sans-serif'; ctx.fillText(cy.templeOpen ? '🏛️' : '🧱', tx, ty + 4.5);
 
-            // Power pellets (Kyros-cylindrar) & exilnoder (Judarna)
+            // Power pellets (Kyros-cylindrar), artefakter (🕊️/🏺) & exilnoder (Judarna)
             for (const n of cy.nodes) {
                 if (n.got) continue;
                 const nx = gx0 + n.c * cw + cw / 2;
                 const ny = gy0 + n.r * ch + ch / 2;
-                const pulse = n.type === 'cyl' ? 8 + Math.sin(t * 7) * 2.2 : 9;
-                ctx.fillStyle = n.type === 'cyl' ? 'rgba(250, 204, 21, 0.32)' : 'rgba(56, 189, 248, 0.32)';
+                const pulse = n.type === 'cyl' ? 8 + Math.sin(t * 7) * 2.2 : (n.type === 'relic' ? 8.5 + Math.cos(t * 5) * 1.5 : 9);
+                ctx.fillStyle = n.type === 'cyl' ? 'rgba(250, 204, 21, 0.32)' : (n.type === 'relic' ? 'rgba(192, 132, 252, 0.32)' : 'rgba(56, 189, 248, 0.32)');
                 ctx.beginPath(); ctx.arc(nx, ny, pulse, 0, Math.PI * 2); ctx.fill();
                 ctx.font = '13px sans-serif'; ctx.fillText(n.icon, nx, ny + 4.5);
             }
@@ -45161,6 +45405,18 @@
             }
         }
 
+        function pushLydiaKwPopup(ly, x, y, kw, subText, subColor = '#fef08a') {
+            const popX = Math.max(255, Math.min(520, x));
+            const popY = Math.max(72, Math.min(182, y));
+            if (kw && !ly.unlockedKws.includes(kw)) ly.unlockedKws.push(kw);
+            if (kw) {
+                ly.popups.push({ x: popX, y: popY - 11, text: `🔑 ${kw}`, color: '#fde047', life: 1.35 });
+            }
+            if (subText) {
+                ly.popups.push({ x: popX, y: popY + 8, text: subText, color: subColor, life: 0.95 });
+            }
+        }
+
         function executeLydiaTrade(stationIdx) {
             const ly = revGameState.lydia;
             if (!ly || ly.gameOver || revGameState.completed) return;
@@ -45172,12 +45428,12 @@
 
             if (st.id === 'farm') {
                 if (ly.grain >= 4) {
-                    ly.popups.push({ x: st.x, y: st.y - 12, text: '🌾 Lagret fullt!', color: '#fde68a', life: 0.7 });
+                    ly.popups.push({ x: Math.max(255, Math.min(520, st.x)), y: st.y - 12, text: '🌾 Lagret fullt!', color: '#fde68a', life: 0.7 });
                     return;
                 }
                 ly.grain += 2;
                 spawnRevParticles(st.x, st.y, '#84cc16', 10);
-                ly.popups.push({ x: st.x, y: st.y - 14, text: '+2 🌾 Säd', color: '#bef264', life: 0.85 });
+                pushLydiaKwPopup(ly, st.x, st.y, 'BYTESHANDEL', '+2 🌾 Säd', '#bef264');
                 renderRevGame();
                 return;
             }
@@ -45188,11 +45444,10 @@
                 ly.prosperity = Math.min(100, ly.prosperity + 25);
                 ly.streak += 1;
                 if (ly.streak > ly.bestStreak) ly.bestStreak = ly.streak;
-                if (!ly.unlockedKws.includes('HANDEL')) ly.unlockedKws.push('HANDEL');
                 spawnRevParticles(st.x, st.y, '#facc15', 18);
-                ly.popups.push({ x: st.x, y: st.y - 16, text: '🪙 +25% Blixthandel!', color: '#fef08a', life: 1.05 });
+                pushLydiaKwPopup(ly, st.x, st.y, 'HANDEL', '🪙 +25% Blixthandel!', '#fef08a');
                 revGameState.feedbackType = 'ok';
-                revGameState.feedbackMsg = `🪙 <strong>Mynt-effekt!</strong> Du betalade direkt med 1 🪙 utan vägning! (+25% handel, nu ${ly.prosperity}%)`;
+                revGameState.feedbackMsg = `🪙 <strong>Mynt-effekt (HANDEL)!</strong> Du betalade direkt med 1 🪙 utan vägning! (+25% handel, nu ${ly.prosperity}%)`;
                 updateRevFeedbackDom('ok', revGameState.feedbackMsg);
                 if (ly.prosperity >= 100) {
                     LYDIA_KWS.forEach(k => { if (!ly.unlockedKws.includes(k)) ly.unlockedKws.push(k); });
@@ -45204,32 +45459,31 @@
             }
 
             if (st.id === 'potter') {
-                if (ly.grain < 1) { ly.popups.push({ x: st.x, y: st.y - 12, text: 'Saknar 🌾!', color: '#fca5a5', life: 0.75 }); return; }
+                if (ly.grain < 1) { ly.popups.push({ x: Math.max(255, Math.min(520, st.x)), y: st.y - 12, text: 'Saknar 🌾!', color: '#fca5a5', life: 0.75 }); return; }
                 ly.grain -= 1; ly.pots += 1;
                 ly.prosperity = Math.min(100, ly.prosperity + 8);
                 ly.weighTimer = delay; ly.weighLabel = '⏳ Väger byte...';
                 spawnRevParticles(st.x, st.y, '#f97316', 12);
-                ly.popups.push({ x: st.x, y: st.y - 14, text: '1 🌾 ➜ 1 🏺 (+8%)', color: '#fed7aa', life: 0.9 });
+                pushLydiaKwPopup(ly, st.x, st.y, 'BYTESHANDEL', '1 🌾 ➜ 1 🏺 (+8%)', '#fed7aa');
             } else if (st.id === 'weaver') {
-                if (ly.pots < 1) { ly.popups.push({ x: st.x, y: st.y - 12, text: 'Saknar 🏺!', color: '#fca5a5', life: 0.75 }); return; }
+                if (ly.pots < 1) { ly.popups.push({ x: Math.max(255, Math.min(520, st.x)), y: st.y - 12, text: 'Saknar 🏺!', color: '#fca5a5', life: 0.75 }); return; }
                 ly.pots -= 1; ly.wool += 1;
                 ly.prosperity = Math.min(100, ly.prosperity + 10);
                 ly.weighTimer = delay; ly.weighLabel = '⏳ Väger ull & kruka...';
                 spawnRevParticles(st.x, st.y, '#e2e8f0', 12);
-                ly.popups.push({ x: st.x, y: st.y - 14, text: '1 🏺 ➜ 1 🐑 (+10%)', color: '#f8fafc', life: 0.9 });
+                pushLydiaKwPopup(ly, st.x, st.y, 'BYTESHANDEL', '1 🏺 ➜ 1 🐑 (+10%)', '#f8fafc');
             } else if (st.id === 'gold') {
-                if (ly.wool < 1) { ly.popups.push({ x: st.x, y: st.y - 12, text: 'Saknar 🐑!', color: '#fca5a5', life: 0.75 }); return; }
+                if (ly.wool < 1) { ly.popups.push({ x: Math.max(255, Math.min(520, st.x)), y: st.y - 12, text: 'Saknar 🐑!', color: '#fca5a5', life: 0.75 }); return; }
                 ly.wool -= 1; ly.metal += 1;
                 ly.prosperity = Math.min(100, ly.prosperity + 12);
                 ly.weighTimer = ly.minted ? 0 : 1.25; ly.weighLabel = '⚖️ Väger råmetall...';
-                if (!ly.unlockedKws.includes('GULD OCH SILVER')) ly.unlockedKws.push('GULD OCH SILVER');
                 spawnRevParticles(st.x, st.y, '#fde047', 14);
-                ly.popups.push({ x: st.x, y: st.y - 14, text: '1 🐑 ➜ 1 ✨ Guld/Silver!', color: '#fef08a', life: 1.0 });
+                pushLydiaKwPopup(ly, st.x, st.y, 'GULD OCH SILVER', '1 🐑 ➜ 1 ✨ (+12%)', '#fef08a');
                 revGameState.feedbackType = 'info';
-                revGameState.feedbackMsg = '✨ <strong>Råmetall vägd!</strong> Gå till <strong>👑 Kroisos Myntverk [4]</strong> för att prägla mynt!';
+                revGameState.feedbackMsg = '✨ <strong>GULD OCH SILVER vägt!</strong> Gå till <strong>👑 Kroisos Myntverk [4]</strong> för att prägla mynt!';
                 updateRevFeedbackDom('info', revGameState.feedbackMsg);
             } else if (st.id === 'mint') {
-                if (ly.metal < 1) { ly.popups.push({ x: st.x, y: st.y - 12, text: 'Saknar ✨ guld!', color: '#fca5a5', life: 0.75 }); return; }
+                if (ly.metal < 1) { ly.popups.push({ x: Math.max(255, Math.min(520, st.x)), y: st.y - 12, text: 'Saknar ✨ guld!', color: '#fca5a5', life: 0.75 }); return; }
                 ly.metal -= 1;
                 ly.coins += 2;
                 ly.minted = true;
@@ -45239,7 +45493,10 @@
                 if (!ly.unlockedKws.includes('KROISOS')) ly.unlockedKws.push('KROISOS');
                 if (!ly.unlockedKws.includes('MYNT')) ly.unlockedKws.push('MYNT');
                 spawnRevParticles(st.x, st.y, '#facc15', 24);
-                ly.popups.push({ x: st.x, y: st.y - 16, text: '🪙 MYNT-EFFEKT AKTIV! +2 🪙', color: '#fef08a', life: 1.3 });
+                const popX = Math.max(255, Math.min(510, st.x));
+                const popY = Math.max(72, Math.min(176, st.y));
+                ly.popups.push({ x: popX, y: popY - 14, text: '🔑 KROISOS & MYNT', color: '#fde047', life: 1.45 });
+                ly.popups.push({ x: popX, y: popY + 6, text: '🪙 MYNT-EFFEKT! +2 🪙', color: '#fef08a', life: 1.15 });
                 revGameState.feedbackType = 'ok';
                 revGameState.feedbackMsg = '🪙 <strong>KROISOS MYNT PRÄGLADE!</strong> Våg-förseningen är borta – använd dina <strong>2 🪙</strong> i vilket stånd som helst för blixthandel!';
                 updateRevFeedbackDom('ok', revGameState.feedbackMsg);
@@ -45339,11 +45596,11 @@
             LYDIA_KWS.forEach((kw, idx) => {
                 const ok = unlocked.includes(kw);
                 const ry = 63 + idx * 23;
-                ctx.fillStyle = ok ? 'rgba(245, 158, 11, 0.25)' : 'rgba(30, 41, 59, 0.65)';
-                ctx.strokeStyle = ok ? '#fbbf24' : 'rgba(148, 163, 184, 0.24)'; ctx.lineWidth = 1;
+                ctx.fillStyle = ok ? 'rgba(22, 163, 74, 0.28)' : 'rgba(30, 41, 59, 0.65)';
+                ctx.strokeStyle = ok ? '#4ade80' : 'rgba(148, 163, 184, 0.28)'; ctx.lineWidth = ok ? 1.4 : 1;
                 ctx.beginPath(); ctx.roundRect(16, ry, 154, 18, 5); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = ok ? '#fef08a' : '#64748b'; ctx.font = 'bold 7.6px Inter, sans-serif';
-                ctx.fillText(ok ? `✅ ${kw}` : '🔒 ???', 93, ry + 12);
+                ctx.fillStyle = ok ? '#fef08a' : '#94a3b8'; ctx.font = 'bold 8px Inter, sans-serif';
+                ctx.fillText(ok ? `✅ ${kw}` : '🔒 ???', 93, ry + 12.5);
             });
 
             ctx.fillStyle = 'rgba(30, 41, 59, 0.92)';
@@ -45389,12 +45646,18 @@
 
             LYDIA_STATIONS.forEach((st) => {
                 const isMint = st.id === 'mint';
-                ctx.fillStyle = isMint ? 'rgba(245, 158, 11, 0.32)' : 'rgba(30, 41, 59, 0.85)';
-                ctx.strokeStyle = isMint ? '#fbbf24' : '#94a3b8'; ctx.lineWidth = isMint ? 2 : 1.3;
+                ctx.fillStyle = isMint ? 'rgba(245, 158, 11, 0.36)' : 'rgba(15, 23, 42, 0.90)';
+                ctx.strokeStyle = isMint ? '#fbbf24' : '#cbd5e1'; ctx.lineWidth = isMint ? 2.1 : 1.4;
                 ctx.beginPath(); ctx.arc(st.x, st.y, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                 ctx.font = '15px sans-serif'; ctx.fillText(st.icon, st.x, st.y + 5);
-                ctx.fillStyle = '#fde68a'; ctx.font = 'bold 7.2px Inter, sans-serif';
-                ctx.fillText(`[${st.key}] ${st.desc}`, st.x, st.y + 25);
+
+                const lbl = `[${st.key}] ${st.desc}`;
+                ctx.font = 'bold 7.4px Inter, sans-serif';
+                const lw = Math.max(46, ctx.measureText(lbl).width + 10);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                ctx.beginPath(); ctx.roundRect(st.x - lw / 2, st.y + 18, lw, 13, 999); ctx.fill();
+                ctx.fillStyle = isMint ? '#fde047' : '#fef3c7';
+                ctx.fillText(lbl, st.x, st.y + 27.2);
             });
 
             if (ly.sealTimer > 0) {
@@ -45434,7 +45697,7 @@
             drawRevArcadeHud(ctx, W, hudHint, ly);
             drawRevPopups(ctx, ly);
             if (ly.gameOver && !revGameState.completed) {
-                drawRevGameOverOverlay(ctx, W, H, '⚖️ FALSKVIKTARE STOPpade HANDELN!', ly);
+                drawRevGameOverOverlay(ctx, W, H, '⚖️ FALSKVIKTARE STOPPADE HANDELN!', ly);
             }
         }
 
@@ -46088,6 +46351,1651 @@
             }
         }
 
+        // =====================================================================
+        // Q37: SPARTA WARCRAFT II RTS (Krigarstat, Agoge, Heloter & Fog of War)
+        // =====================================================================
+        const SPARTA_KWS = ['KRIGARSTAT', 'MILITÄR', 'HELOTER', 'AGOGE', 'ATEN'];
+        const SPARTA_FOG_COLS = 17;
+        const SPARTA_FOG_ROWS = 7;
+
+        function createFreshSpartaState(prevBest = 0) {
+            const fog = new Array(SPARTA_FOG_COLS * SPARTA_FOG_ROWS).fill(0);
+            const sp = {
+                gold: 165,
+                wood: 95,
+                weaponLv: 0,
+                armorLv: 0,
+                bloodlust: 0,
+                nextId: 100,
+                kwKillIdx: 0,
+                kills: 0,
+                waveTimer: 4.5,
+                waveCount: 0,
+                uiSyncCd: 0.1,
+                buildMode: null, // 'farm' | 'smithy' | 'tower'
+                attackMoveArmed: false,
+                selectedUnitIds: [101, 102],
+                selectedBuildingId: null,
+                dragBox: null, // { sx, sy, cx, cy, active }
+                hoverX: 350,
+                hoverY: 124,
+                orderPulse: null, // { x, y, color, life }
+                fog,
+                mines: [
+                    { id: 'm_west', x: 204, y: 60, gold: 900, maxGold: 900, label: 'Gruva' },
+                    { id: 'm_mid', x: 392, y: 64, gold: 1200, maxGold: 1200, label: 'Krigsgruva' },
+                    { id: 'm_east', x: 566, y: 60, gold: 900, maxGold: 900, label: 'Östgruva' }
+                ],
+                trees: [
+                    { id: 't1', x: 242, y: 49, wood: 45, maxWood: 45 },
+                    { id: 't2', x: 262, y: 50, wood: 45, maxWood: 45 },
+                    { id: 't3', x: 282, y: 51, wood: 45, maxWood: 45 },
+                    { id: 't4', x: 248, y: 193, wood: 45, maxWood: 45 },
+                    { id: 't5', x: 268, y: 195, wood: 45, maxWood: 45 },
+                    { id: 't6', x: 288, y: 192, wood: 45, maxWood: 45 },
+                    { id: 't7', x: 352, y: 51, wood: 45, maxWood: 45 },
+                    { id: 't8', x: 368, y: 194, wood: 45, maxWood: 45 },
+                    { id: 't9', x: 422, y: 193, wood: 45, maxWood: 45 },
+                    { id: 't10', x: 448, y: 52, wood: 45, maxWood: 45 },
+                    { id: 't11', x: 486, y: 194, wood: 45, maxWood: 45 },
+                    { id: 't12', x: 504, y: 50, wood: 45, maxWood: 45 }
+                ],
+                buildings: [
+                    { id: 1, kind: 'townhall', name: 'Spartas Rådhus', icon: '🏛️', x: 220, y: 124, hp: 360, maxHp: 360, built: 100, supply: 4, vision: 98, queue: [], rallyX: 288, rallyY: 124 },
+                    { id: 2, kind: 'barracks', name: 'Spartas Kasern', icon: '⛺', x: 262, y: 88, hp: 230, maxHp: 230, built: 100, supply: 0, vision: 86, queue: [], rallyX: 306, rallyY: 118 },
+                    { id: 3, kind: 'farm', name: 'Helot-åker', icon: '🌾', x: 214, y: 174, hp: 130, maxHp: 130, built: 100, supply: 4, vision: 68, queue: [] }
+                ],
+                enemyBuildings: [
+                    { id: 'eb_keep', kind: 'fortress', name: 'Fiendefäste', icon: '🏯', x: 556, y: 124, hp: 320, maxHp: 320, cd: 0 },
+                    { id: 'eb_rax', kind: 'barracks', name: 'Fiendekasern', icon: '⛺', x: 508, y: 84, hp: 165, maxHp: 165, cd: 0 },
+                    { id: 'eb_tower', kind: 'tower', name: 'Fiendetorn', icon: '🗼', x: 472, y: 148, hp: 135, maxHp: 135, cd: 0 },
+                    { id: 'eb_farm', kind: 'farm', name: 'Fiendeläger', icon: '🏕️', x: 522, y: 174, hp: 105, maxHp: 105, cd: 0 }
+                ],
+                allies: [
+                    { id: 101, kind: 'hoplite', name: 'Hoplit', icon: '🛡️', x: 294, y: 110, hp: 95, maxHp: 95, dmg: 16, armor: 2, range: 22, speed: 55, supply: 1, vision: 78, cd: 0, slash: 0, hurt: 0, facing: 1, walkPhase: 0, moving: false, order: 'guard', tx: 294, ty: 110, focusId: null },
+                    { id: 102, kind: 'hoplite', name: 'Hoplit', icon: '🛡️', x: 294, y: 138, hp: 95, maxHp: 95, dmg: 16, armor: 2, range: 22, speed: 55, supply: 1, vision: 78, cd: 0, slash: 0, hurt: 0, facing: 1, walkPhase: 1.4, moving: false, order: 'guard', tx: 294, ty: 138, focusId: null },
+                    { id: 103, kind: 'worker', name: 'Helot', icon: '🧑‍🌾', x: 214, y: 92, hp: 46, maxHp: 46, dmg: 5, armor: 0, range: 16, speed: 58, supply: 1, vision: 64, task: 'mine', taskState: 'toNode', res: 'gold', mineId: 'm_west', treeId: 't1', buildId: null, cargo: 0, timer: 0, hurt: 0, facing: -1, walkPhase: 0, moving: false, order: 'work', tx: 214, ty: 92 },
+                    { id: 104, kind: 'worker', name: 'Helot', icon: '🧑‍🌾', x: 234, y: 82, hp: 46, maxHp: 46, dmg: 5, armor: 0, range: 16, speed: 58, supply: 1, vision: 64, task: 'chop', taskState: 'toNode', res: 'wood', mineId: 'm_west', treeId: 't1', buildId: null, cargo: 0, timer: 0, hurt: 0, facing: 1, walkPhase: 0.8, moving: false, order: 'work', tx: 234, ty: 82 }
+                ],
+                enemies: [
+                    { id: 501, kind: 'raider', name: 'Krigare', icon: '⚔️', x: 450, y: 112, hp: 48, maxHp: 48, dmg: 11, armor: 1, range: 22, speed: 42, cd: 0, slash: 0, hurt: 0, facing: -1, walkPhase: 0, moving: false, homeX: 450, homeY: 112, aggro: 92 },
+                    { id: 502, kind: 'archer', name: 'Bågskytt', icon: '🏹', x: 462, y: 136, hp: 36, maxHp: 36, dmg: 9, armor: 0, range: 84, speed: 40, cd: 0, slash: 0, hurt: 0, facing: -1, walkPhase: 1.1, moving: false, homeX: 462, homeY: 136, aggro: 96 },
+                    { id: 503, kind: 'worker', name: 'Grävare', icon: '⛏️', x: 556, y: 88, hp: 34, maxHp: 34, dmg: 4, armor: 0, range: 16, speed: 48, cd: 0, slash: 0, hurt: 0, facing: 1, walkPhase: 0.5, moving: false, homeX: 564, homeY: 66, aggro: 40 }
+                ],
+                arrows: [],
+                dust: [],
+                corpses: [],
+                hearts: 3,
+                streak: 0,
+                bestStreak: prevBest || 0,
+                elapsedRun: 0,
+                gameOver: false,
+                shake: 0,
+                popups: [],
+                unlockedKws: []
+            };
+            sp.nextId = 110;
+            updateSpartaFog(sp);
+            return sp;
+        }
+
+        function initSpartaRound(keepBest = true) {
+            const prev = revGameState.sparta;
+            revGameState.sparta = createFreshSpartaState(keepBest && prev ? prev.bestStreak : 0);
+        }
+
+        function getSpartaSupply(sp) {
+            let max = 0;
+            for (const b of sp.buildings) {
+                if (b.built >= 100 && b.supply) max += b.supply;
+            }
+            for (const b of sp.buildings) {
+                if (b.queue && b.queue.length) {
+                    for (const q of b.queue) {
+                        max += 0;
+                    }
+                }
+            }
+            let used = sp.allies.reduce((acc, u) => acc + (u.supply || 1), 0);
+            for (const b of sp.buildings) {
+                if (b.queue) used += b.queue.reduce((acc, q) => acc + (q.supply || 1), 0);
+            }
+            return { used, max };
+        }
+
+        function hasSpartaBuilding(sp, kind, requireDone = true) {
+            return sp.buildings.some(b => b.kind === kind && (!requireDone || b.built >= 100));
+        }
+
+        function getSpartaFogCell(sp, x, y) {
+            const col = Math.max(0, Math.min(SPARTA_FOG_COLS - 1, Math.floor((x - 184) / 24)));
+            const row = Math.max(0, Math.min(SPARTA_FOG_ROWS - 1, Math.floor((y - 38) / 24)));
+            return sp.fog[row * SPARTA_FOG_COLS + col] || 0;
+        }
+
+        function updateSpartaFog(sp) {
+            for (let i = 0; i < sp.fog.length; i++) {
+                if (sp.fog[i] === 2) sp.fog[i] = 1;
+            }
+            const reveal = (cx, cy, radius) => {
+                const r2 = radius * radius;
+                for (let r = 0; r < SPARTA_FOG_ROWS; r++) {
+                    const py = 38 + r * 24 + 12;
+                    for (let c = 0; c < SPARTA_FOG_COLS; c++) {
+                        const px = 184 + c * 24 + 12;
+                        const dx = px - cx, dy = py - cy;
+                        if (dx * dx + dy * dy <= r2) {
+                            sp.fog[r * SPARTA_FOG_COLS + c] = 2;
+                        }
+                    }
+                }
+            };
+            for (const b of sp.buildings) reveal(b.x, b.y, b.vision || 82);
+            for (const u of sp.allies) reveal(u.x, u.y, u.vision || 72);
+        }
+
+        function spawnSpartaDeathKeyword(sp, unit, wasEnemy) {
+            const kw = SPARTA_KWS[(sp.kwKillIdx || 0) % SPARTA_KWS.length];
+            sp.kwKillIdx = ((sp.kwKillIdx || 0) + 1) % SPARTA_KWS.length;
+            if (!sp.unlockedKws.includes(kw)) sp.unlockedKws.push(kw);
+
+            const staggerY = ((sp.kwKillIdx % 3) - 1) * 14;
+            const popX = Math.max(244, Math.min(524, unit.x));
+            const popY = Math.max(62, Math.min(178, unit.y + staggerY));
+
+            if (wasEnemy) {
+                sp.gold += 10;
+                sp.kills += 1;
+                sp.streak += 1;
+                if (sp.streak > sp.bestStreak) sp.bestStreak = sp.streak;
+                spawnRevParticles(unit.x, unit.y, '#fbbf24', 12);
+                sp.popups.push({ x: popX, y: popY - 10, text: `🔑 ${kw}`, color: '#fde047', life: 1.35 });
+                sp.popups.push({ x: popX, y: popY + 8, text: '+10 🪙', color: '#bbf7d0', life: 0.78 });
+            } else {
+                spawnRevParticles(unit.x, unit.y, '#ef4444', 10);
+                sp.popups.push({ x: popX, y: popY - 8, text: `🔑 ${kw}`, color: '#fca5a5', life: 1.3 });
+            }
+        }
+
+        const SPARTA_UNIT_DEFS = {
+            worker: { kind: 'worker', name: 'Helot', icon: '🧑‍🌾', gold: 25, wood: 0, supply: 1, hp: 46, dmg: 5, armor: 0, range: 16, speed: 58, vision: 64, time: 0.9, building: 'townhall' },
+            hoplite: { kind: 'hoplite', name: 'Hoplit', icon: '🛡️', gold: 40, wood: 10, supply: 1, hp: 96, dmg: 16, armor: 2, range: 22, speed: 55, vision: 78, time: 1.1, building: 'barracks' },
+            archer: { kind: 'archer', name: 'Skytt', icon: '🏹', gold: 45, wood: 20, supply: 1, hp: 56, dmg: 14, armor: 0, range: 98, speed: 53, vision: 88, time: 1.2, building: 'barracks' },
+            agoge: { kind: 'agoge', name: 'Agoge-elit', icon: '⚔️', gold: 65, wood: 25, supply: 2, hp: 138, dmg: 26, armor: 3, range: 24, speed: 66, vision: 82, time: 1.45, building: 'barracks', req: 'smithy' },
+            hero: { kind: 'hero', name: 'Kung Leonidas', icon: '👑', gold: 90, wood: 35, supply: 2, hp: 215, dmg: 34, armor: 4, range: 26, speed: 68, vision: 96, time: 1.6, building: 'barracks', req: 'smithy' }
+        };
+
+        const SPARTA_BLDG_DEFS = {
+            farm: { kind: 'farm', name: 'Helot-åker', icon: '🌾', gold: 35, wood: 20, hp: 135, supply: 4, vision: 70 },
+            smithy: { kind: 'smithy', name: 'Vapensmedja', icon: '⚒️', gold: 60, wood: 35, hp: 185, supply: 0, vision: 82 },
+            tower: { kind: 'tower', name: 'Vakttorn', icon: '🗼', gold: 50, wood: 35, hp: 175, supply: 0, vision: 124 },
+            barracks: { kind: 'barracks', name: 'Kasern', icon: '⛺', gold: 70, wood: 45, hp: 230, supply: 0, vision: 86 }
+        };
+
+        function queueSpartaUnit(unitKey) {
+            const sp = revGameState.sparta;
+            if (!sp || sp.gameOver || revGameState.completed) return;
+            const def = SPARTA_UNIT_DEFS[unitKey];
+            if (!def) return;
+            if (def.req && !hasSpartaBuilding(sp, def.req, true)) {
+                sp.popups.push({ x: 268, y: 92, text: 'Bygg ⚒️ Smedja först!', color: '#fca5a5', life: 1.0 });
+                return;
+            }
+            if (unitKey === 'hero' && (sp.allies.some(u => u.kind === 'hero') || sp.buildings.some(b => b.queue && b.queue.some(q => q.kind === 'hero')))) {
+                sp.popups.push({ x: 268, y: 92, text: '👑 Leonidas redan aktiv!', color: '#fde68a', life: 0.9 });
+                return;
+            }
+            const prod = sp.buildings.find(b => b.kind === def.building && b.built >= 100 && (!b.queue || b.queue.length < 4));
+            if (!prod) {
+                sp.popups.push({ x: 268, y: 92, text: def.building === 'townhall' ? '🏛️ Rådhus saknas/fullt!' : '⛺ Kasern saknas/full!', color: '#fca5a5', life: 0.9 });
+                return;
+            }
+            const sup = getSpartaSupply(sp);
+            if (sup.used + def.supply > sup.max) {
+                sp.popups.push({ x: 258, y: 94, text: `🌾 Fullt (${sup.used}/${sup.max})! Bygg Gård!`, color: '#fca5a5', life: 1.05 });
+                return;
+            }
+            if (sp.gold < def.gold || sp.wood < def.wood) {
+                sp.popups.push({ x: 262, y: 96, text: `Kräver ${def.gold}🪙 ${def.wood > 0 ? def.wood + '🪵' : ''}!`, color: '#fca5a5', life: 0.9 });
+                return;
+            }
+            sp.gold -= def.gold;
+            sp.wood -= def.wood;
+            prod.queue.push({ ...def, elapsed: 0 });
+            spawnRevParticles(prod.x, prod.y, '#fbbf24', 6);
+            syncSpartaDomControls(sp);
+        }
+
+        function findBestSpartaBuildSpot(sp, kind) {
+            const candidates = kind === 'tower'
+                ? [[318, 124], [308, 92], [308, 156], [354, 124], [286, 152]]
+                : kind === 'smithy'
+                    ? [[256, 156], [288, 156], [234, 162], [292, 86]]
+                    : [[212, 190], [244, 186], [198, 150], [250, 156], [288, 174]];
+            for (const [cx, cy] of candidates) {
+                const blocked = sp.buildings.some(b => Math.hypot(b.x - cx, b.y - cy) < 28)
+                    || sp.mines.some(m => Math.hypot(m.x - cx, m.y - cy) < 24);
+                if (!blocked) return { x: cx, y: cy };
+            }
+            return { x: 282, y: 152 };
+        }
+
+        function placeSpartaBuilding(x, y, kind) {
+            const sp = revGameState.sparta;
+            if (!sp || sp.gameOver || revGameState.completed) return false;
+            const def = SPARTA_BLDG_DEFS[kind];
+            if (!def) return false;
+            const bx = Math.max(204, Math.min(440, x));
+            const by = Math.max(54, Math.min(194, y));
+            if (sp.buildings.some(b => Math.hypot(b.x - bx, b.y - by) < 24) || sp.mines.some(m => Math.hypot(m.x - bx, m.y - by) < 22)) {
+                sp.popups.push({ x: bx, y: by - 10, text: 'Plats blockerad!', color: '#fca5a5', life: 0.8 });
+                return false;
+            }
+            if (sp.gold < def.gold || sp.wood < def.wood) {
+                sp.popups.push({ x: 262, y: 96, text: `Kräver ${def.gold}🪙 ${def.wood}🪵!`, color: '#fca5a5', life: 0.9 });
+                sp.buildMode = null;
+                return false;
+            }
+            sp.gold -= def.gold;
+            sp.wood -= def.wood;
+            const nb = {
+                id: sp.nextId++,
+                kind: def.kind,
+                name: def.name,
+                icon: def.icon,
+                x: bx, y: by,
+                hp: Math.round(def.hp * 0.35),
+                maxHp: def.hp,
+                built: 10,
+                supply: def.supply,
+                vision: def.vision,
+                queue: [],
+                cd: 0
+            };
+            sp.buildings.push(nb);
+            sp.buildMode = null;
+            sp.selectedBuildingId = nb.id;
+            sp.selectedUnitIds = [];
+            const workers = sp.allies.filter(u => u.kind === 'worker');
+            if (workers.length) {
+                workers.sort((a, b) => Math.hypot(a.x - bx, a.y - by) - Math.hypot(b.x - bx, b.y - by));
+                const w = workers[0];
+                w.task = 'build';
+                w.buildId = nb.id;
+                w.taskState = 'toBuild';
+            }
+            sp.popups.push({ x: bx, y: by - 14, text: `🔨 Bygger ${def.name}`, color: '#fde68a', life: 1.0 });
+            syncSpartaDomControls(sp);
+            return true;
+        }
+
+        function triggerSpartaAction(action) {
+            const sp = revGameState.sparta;
+            if (!sp || sp.gameOver || revGameState.completed) return;
+
+            if (SPARTA_UNIT_DEFS[action]) {
+                queueSpartaUnit(action);
+                return;
+            }
+
+            if (action === 'build_farm' || action === 'build_smithy' || action === 'build_tower') {
+                const kind = action.replace('build_', '');
+                const def = SPARTA_BLDG_DEFS[kind];
+                if (sp.gold < def.gold || sp.wood < def.wood) {
+                    sp.popups.push({ x: 262, y: 96, text: `${def.name}: ${def.gold}🪙 ${def.wood}🪵!`, color: '#fca5a5', life: 0.9 });
+                    return;
+                }
+                if (sp.buildMode === kind) {
+                    const spot = findBestSpartaBuildSpot(sp, kind);
+                    placeSpartaBuilding(spot.x, spot.y, kind);
+                } else {
+                    sp.buildMode = kind;
+                    sp.attackMoveArmed = false;
+                    sp.popups.push({ x: 318, y: 96, text: `Klicka karta för ${def.icon} ${def.name} (eller klicka knappen igen)`, color: '#bae6fd', life: 1.25 });
+                }
+                syncSpartaDomControls(sp);
+                return;
+            }
+
+            if (action === 'upgrade_arms') {
+                if (!hasSpartaBuilding(sp, 'smithy', true)) {
+                    sp.popups.push({ x: 268, y: 92, text: 'Bygg ⚒️ Vapensmedja först!', color: '#fca5a5', life: 0.95 });
+                    return;
+                }
+                if (sp.weaponLv >= 2 && sp.armorLv >= 2) {
+                    sp.popups.push({ x: 268, y: 92, text: '✅ Max smidesnivå!', color: '#fde68a', life: 0.85 });
+                    return;
+                }
+                const tier = sp.weaponLv + 1;
+                const cg = tier === 1 ? 55 : 80;
+                const cw = tier === 1 ? 25 : 40;
+                if (sp.gold < cg || sp.wood < cw) {
+                    sp.popups.push({ x: 268, y: 92, text: `Smide Lv${tier}: ${cg}🪙 ${cw}🪵!`, color: '#fca5a5', life: 0.9 });
+                    return;
+                }
+                sp.gold -= cg;
+                sp.wood -= cw;
+                sp.weaponLv = Math.min(2, sp.weaponLv + 1);
+                sp.armorLv = Math.min(2, sp.armorLv + 1);
+                sp.allies.forEach(u => {
+                    if (u.kind !== 'worker') {
+                        u.dmg += 4;
+                        u.armor += 2;
+                    }
+                });
+                spawnRevParticles(266, 140, '#fbbf24', 18);
+                sp.popups.push({ x: 286, y: 92, text: `⚒️ +4 ⚔️ & +2 🛡️ (Nivå ${sp.weaponLv})!`, color: '#fef08a', life: 1.2 });
+                syncSpartaDomControls(sp);
+                return;
+            }
+
+            if (action === 'bloodlust') {
+                if (sp.bloodlust > 0) return;
+                if (sp.gold < 35) {
+                    sp.popups.push({ x: 268, y: 92, text: 'Kräver 35🪙!', color: '#fca5a5', life: 0.85 });
+                    return;
+                }
+                sp.gold -= 35;
+                sp.bloodlust = 9.0;
+                if (!sp.unlockedKws.includes('AGOGE')) sp.unlockedKws.push('AGOGE');
+                sp.allies.forEach(u => { if (u.kind !== 'worker') spawnRevParticles(u.x, u.y, '#ef4444', 6); });
+                sp.popups.push({ x: 340, y: 86, text: '🔥 AGOGE-STRIDSROP! (+45% fart)', color: '#fef08a', life: 1.25 });
+                syncSpartaDomControls(sp);
+                return;
+            }
+
+            if (action === 'select_army') {
+                const army = sp.allies.filter(u => u.kind !== 'worker');
+                sp.selectedUnitIds = army.map(u => u.id);
+                sp.selectedBuildingId = null;
+                sp.buildMode = null;
+                sp.popups.push({ x: 285, y: 88, text: `🪖 ${army.length} krigare valda`, color: '#4ade80', life: 0.85 });
+                syncSpartaDomControls(sp);
+                return;
+            }
+
+            if (action === 'attack_move') {
+                const army = sp.allies.filter(u => u.kind !== 'worker');
+                if (!sp.selectedUnitIds.length || !sp.selectedUnitIds.some(id => army.some(u => u.id === id))) {
+                    sp.selectedUnitIds = army.map(u => u.id);
+                }
+                sp.selectedBuildingId = null;
+                sp.buildMode = null;
+                issueSpartaOrder(546, 124, { attackMove: true });
+                sp.popups.push({ x: 482, y: 86, text: '⚔️ SPARTANER, ANFALL FIENDELÄGRET!', color: '#fef08a', life: 1.05 });
+                syncSpartaDomControls(sp);
+                return;
+            }
+
+            if (action === 'toggle_helot') {
+                const workers = sp.allies.filter(u => u.kind === 'worker');
+                if (!workers.length) return;
+                const selWorkers = workers.filter(w => sp.selectedUnitIds.includes(w.id));
+                const list = selWorkers.length ? selWorkers : [workers[0]];
+                for (const w of list) {
+                    w.res = w.res === 'gold' ? 'wood' : 'gold';
+                    w.task = w.res === 'gold' ? 'mine' : 'chop';
+                    w.taskState = 'toNode';
+                    w.cargo = 0;
+                    w.timer = 0;
+                    sp.popups.push({ x: Math.max(230, w.x), y: Math.max(66, w.y - 10), text: w.res === 'gold' ? '⛏️ Gruva' : '🪵 Skog', color: '#fde68a', life: 0.8 });
+                }
+                syncSpartaDomControls(sp);
+            }
+        }
+
+        function selectSpartaBox(x1, y1, x2, y2) {
+            const sp = revGameState.sparta;
+            if (!sp) return;
+            const minX = Math.min(x1, x2), maxX = Math.max(x1, x2);
+            const minY = Math.min(y1, y2), maxY = Math.max(y1, y2);
+            const inside = sp.allies.filter(u => u.x >= minX - 6 && u.x <= maxX + 6 && u.y >= minY - 6 && u.y <= maxY + 6);
+            const combat = inside.filter(u => u.kind !== 'worker');
+            const chosen = combat.length ? combat : inside;
+            if (chosen.length) {
+                sp.selectedUnitIds = chosen.map(u => u.id);
+                sp.selectedBuildingId = null;
+            } else {
+                sp.selectedUnitIds = [];
+            }
+            syncSpartaDomControls(sp);
+        }
+
+        function issueSpartaOrder(x, y, opts = {}) {
+            const sp = revGameState.sparta;
+            if (!sp || sp.gameOver || revGameState.completed) return;
+            const tx = Math.max(194, Math.min(578, x));
+            const ty = Math.max(46, Math.min(198, y));
+
+            let selected = sp.allies.filter(u => sp.selectedUnitIds.includes(u.id));
+            if (!selected.length) {
+                selected = sp.allies.filter(u => u.kind !== 'worker');
+                if (selected.length) sp.selectedUnitIds = selected.map(u => u.id);
+            }
+            if (!selected.length) return;
+
+            // Kontrollera om spelaren klickade på en resursnod eller ofärdig byggnad för valda heloter
+            const clickedMine = sp.mines.find(m => m.gold > 0 && Math.hypot(m.x - tx, m.y - ty) <= 18);
+            const clickedTree = sp.trees.find(tr => tr.wood > 0 && Math.hypot(tr.x - tx, tr.y - ty) <= 15);
+            const clickedBuild = sp.buildings.find(b => (b.built < 100 || b.hp < b.maxHp) && Math.hypot(b.x - tx, b.y - ty) <= 22);
+
+            const workers = selected.filter(u => u.kind === 'worker');
+            const warriors = selected.filter(u => u.kind !== 'worker');
+
+            if (workers.length && (clickedMine || clickedTree || clickedBuild)) {
+                for (const w of workers) {
+                    if (clickedBuild) {
+                        w.task = 'build'; w.buildId = clickedBuild.id; w.taskState = 'toBuild';
+                    } else if (clickedMine) {
+                        w.task = 'mine'; w.res = 'gold'; w.mineId = clickedMine.id; w.taskState = 'toNode'; w.cargo = 0; w.timer = 0;
+                    } else if (clickedTree) {
+                        w.task = 'chop'; w.res = 'wood'; w.treeId = clickedTree.id; w.taskState = 'toNode'; w.cargo = 0; w.timer = 0;
+                    }
+                }
+                sp.orderPulse = { x: tx, y: ty, color: '#fbbf24', life: 0.75 };
+                if (!warriors.length) return;
+            } else if (workers.length && !warriors.length) {
+                for (const w of workers) {
+                    w.task = 'move'; w.tx = tx; w.ty = ty;
+                }
+                sp.orderPulse = { x: tx, y: ty, color: '#4ade80', life: 0.75 };
+                return;
+            }
+
+            // Fokusmål på synlig fiende eller fiendebyggnad
+            const focusEnemy = sp.enemies.find(en => Math.hypot(en.x - tx, en.y - ty) <= 16 && getSpartaFogCell(sp, en.x, en.y) === 2);
+            const focusBldg = sp.enemyBuildings.find(eb => Math.hypot(eb.x - tx, eb.y - ty) <= 22 && getSpartaFogCell(sp, eb.x, eb.y) >= 1);
+
+            const cols = Math.ceil(Math.sqrt(warriors.length));
+            warriors.forEach((u, idx) => {
+                const row = Math.floor(idx / cols) - (Math.ceil(warriors.length / cols) - 1) / 2;
+                const col = (idx % cols) - (cols - 1) / 2;
+                u.tx = Math.max(194, Math.min(576, tx + col * 15));
+                u.ty = Math.max(48, Math.min(198, ty + row * 15));
+                if (focusEnemy) {
+                    u.order = 'focusEnemy';
+                    u.focusId = focusEnemy.id;
+                } else if (focusBldg) {
+                    u.order = 'focusBldg';
+                    u.focusId = focusBldg.id;
+                } else {
+                    u.order = opts.attackMove === false ? 'move' : 'attackMove';
+                    u.focusId = null;
+                }
+            });
+            sp.orderPulse = { x: tx, y: ty, color: (focusEnemy || focusBldg) ? '#ef4444' : '#4ade80', life: 0.8 };
+            sp.attackMoveArmed = false;
+        }
+
+        function handleSpartaCanvasClick(x, y, button) {
+            const sp = revGameState.sparta;
+            if (!sp || sp.gameOver || revGameState.completed) return;
+
+            if (x < 184) {
+                if (x >= 16 && x <= 170 && y >= 44 && y <= 94) {
+                    const mx = 184 + ((x - 16) / 154) * 406;
+                    const my = 38 + ((y - 44) / 50) * 170;
+                    issueSpartaOrder(mx, my, { attackMove: true });
+                }
+                return;
+            }
+
+            if (sp.buildMode && button !== 2) {
+                placeSpartaBuilding(x, y, sp.buildMode);
+                return;
+            }
+
+            if (button === 2) {
+                issueSpartaOrder(x, y, { attackMove: true });
+                return;
+            }
+
+            if (sp.attackMoveArmed) {
+                issueSpartaOrder(x, y, { attackMove: true });
+                return;
+            }
+
+            // Vänsterklick: kontrollera allierad soldat/arbetare eller byggnad först
+            const hitUnit = sp.allies.find(u => Math.hypot(u.x - x, u.y - y) <= 13);
+            if (hitUnit) {
+                sp.selectedUnitIds = [hitUnit.id];
+                sp.selectedBuildingId = null;
+                syncSpartaDomControls(sp);
+                return;
+            }
+            const hitBldg = sp.buildings.find(b => Math.hypot(b.x - x, b.y - y) <= 20);
+            if (hitBldg) {
+                sp.selectedBuildingId = hitBldg.id;
+                sp.selectedUnitIds = [];
+                syncSpartaDomControls(sp);
+                return;
+            }
+
+            // Klick på marken/fiende/resurs när enheter redan är valda -> ge direkt Warcraft II-order!
+            if (sp.selectedUnitIds.length > 0) {
+                issueSpartaOrder(x, y, { attackMove: true });
+            }
+        }
+
+        function syncSpartaDomControls(sp) {
+            const box = document.getElementById('rev-game-container');
+            if (!box || !sp) return;
+            const hasSmithy = hasSpartaBuilding(sp, 'smithy', true);
+            const sup = getSpartaSupply(sp);
+            const supEl = document.getElementById('sparta-supply-chip');
+            if (supEl) supEl.textContent = `🪙 ${Math.floor(sp.gold)} · 🪵 ${Math.floor(sp.wood)} · 🌾 ${sup.used}/${sup.max} · ⚒️ Lv${sp.weaponLv}`;
+
+            const agBtn = box.querySelector('[data-sparta-act="agoge"]');
+            if (agBtn) agBtn.disabled = !hasSmithy;
+            const heroBtn = box.querySelector('[data-sparta-act="hero"]');
+            if (heroBtn) heroBtn.disabled = !hasSmithy || sp.allies.some(u => u.kind === 'hero');
+            const upgBtn = box.querySelector('[data-sparta-act="upgrade_arms"]');
+            if (upgBtn) {
+                upgBtn.disabled = !hasSmithy || (sp.weaponLv >= 2 && sp.armorLv >= 2);
+                upgBtn.textContent = (sp.weaponLv >= 2 && sp.armorLv >= 2)
+                    ? '✅ Max Smide (Lv2)'
+                    : `[U] ⚒️ Smide Lv${sp.weaponLv + 1} (${sp.weaponLv === 0 ? '55🪙 25🪵' : '80🪙 40🪵'})`;
+            }
+            const blBtn = box.querySelector('[data-sparta-act="bloodlust"]');
+            if (blBtn) {
+                blBtn.disabled = sp.bloodlust > 0;
+                blBtn.textContent = sp.bloodlust > 0 ? `🔥 Stridsrop (${Math.ceil(sp.bloodlust)}s)` : '[F] 🔥 Stridsrop (35🪙)';
+            }
+            ['farm', 'smithy', 'tower'].forEach(k => {
+                const btn = box.querySelector(`[data-sparta-act="build_${k}"]`);
+                if (btn) btn.style.outline = sp.buildMode === k ? '2px solid #fde047' : 'none';
+            });
+        }
+
+        function updateSpartaMiniGame(dt) {
+            const sp = revGameState.sparta;
+            if (!sp || sp.gameOver || revGameState.completed) return;
+            sp.elapsedRun += dt;
+            if (sp.shake > 0) sp.shake = Math.max(0, sp.shake - dt);
+            if (sp.bloodlust > 0) sp.bloodlust = Math.max(0, sp.bloodlust - dt);
+            if (sp.orderPulse) {
+                sp.orderPulse.life -= dt;
+                if (sp.orderPulse.life <= 0) sp.orderPulse = null;
+            }
+            sp.popups = sp.popups.filter(p => { p.y -= 20 * dt; p.life -= dt; return p.life > 0; });
+            sp.dust = (sp.dust || []).filter(d => { d.y -= 7 * dt; d.r += 4 * dt; d.life -= dt; return d.life > 0; });
+            sp.corpses = (sp.corpses || []).filter(c => { c.life -= dt; return c.life > 0; });
+
+            // Liten skatteinkomst från huvudbyggnaden
+            sp.gold = Math.min(999, sp.gold + 1.1 * dt);
+
+            // 1. Byggnader: träningskö + vakttornsskjutning
+            for (const b of sp.buildings) {
+                if (b.built >= 100 && b.queue && b.queue.length > 0) {
+                    const q = b.queue[0];
+                    q.elapsed += dt;
+                    if (q.elapsed >= q.time) {
+                        b.queue.shift();
+                        const nu = {
+                            id: sp.nextId++,
+                            kind: q.kind,
+                            name: q.name,
+                            icon: q.icon,
+                            x: b.x + 22 + (Math.random() - 0.5) * 12,
+                            y: b.y + (Math.random() - 0.5) * 16,
+                            hp: q.hp, maxHp: q.hp,
+                            dmg: q.kind === 'worker' ? q.dmg : q.dmg + sp.weaponLv * 4,
+                            armor: q.kind === 'worker' ? 0 : q.armor + sp.armorLv * 2,
+                            range: q.range,
+                            speed: q.speed,
+                            supply: q.supply,
+                            vision: q.vision,
+                            cd: 0, slash: 0, hurt: 0, facing: 1, walkPhase: Math.random() * 6, moving: false,
+                            order: q.kind === 'worker' ? 'work' : 'attackMove',
+                            tx: b.rallyX || (b.x + 48),
+                            ty: b.rallyY || b.y,
+                            focusId: null,
+                            task: q.kind === 'worker' ? 'mine' : null,
+                            taskState: 'toNode',
+                            res: 'gold',
+                            mineId: 'm_west',
+                            treeId: 't1',
+                            buildId: null,
+                            cargo: 0, timer: 0
+                        };
+                        sp.allies.push(nu);
+                        spawnRevParticles(nu.x, nu.y, '#4ade80', 8);
+                        sp.popups.push({ x: Math.max(230, nu.x), y: Math.max(66, nu.y - 12), text: `${nu.icon} ${nu.name} redo!`, color: '#bbf7d0', life: 0.8 });
+                    }
+                }
+                if (b.kind === 'tower' && b.built >= 100) {
+                    b.cd = Math.max(0, (b.cd || 0) - dt);
+                    if (b.cd <= 0 && sp.enemies.length) {
+                        let best = null, bd = 122;
+                        for (const en of sp.enemies) {
+                            const d = Math.hypot(en.x - b.x, en.y - b.y);
+                            if (d < bd) { bd = d; best = en; }
+                        }
+                        if (best) {
+                            b.cd = 0.72;
+                            const d = Math.max(1, bd);
+                            sp.arrows.push({ fromEnemy: false, x: b.x, y: b.y - 6, vx: ((best.x - b.x) / d) * 260, vy: ((best.y - (b.y - 6)) / d) * 260, dmg: 19 + sp.weaponLv * 3 });
+                        }
+                    }
+                }
+            }
+
+            // 2. Fiendebas & torn
+            const ebRax = sp.enemyBuildings.find(e => e.kind === 'barracks');
+            const ebKeep = sp.enemyBuildings.find(e => e.kind === 'fortress');
+            const ebTower = sp.enemyBuildings.find(e => e.kind === 'tower');
+            if (ebTower) {
+                ebTower.cd = Math.max(0, (ebTower.cd || 0) - dt);
+                if (ebTower.cd <= 0 && sp.allies.length) {
+                    let best = null, bd = 110;
+                    for (const u of sp.allies) {
+                        const d = Math.hypot(u.x - ebTower.x, u.y - ebTower.y);
+                        if (d < bd) { bd = d; best = u; }
+                    }
+                    if (best) {
+                        ebTower.cd = 0.95;
+                        const d = Math.max(1, bd);
+                        sp.arrows.push({ fromEnemy: true, x: ebTower.x, y: ebTower.y - 6, vx: ((best.x - ebTower.x) / d) * 225, vy: ((best.y - (ebTower.y - 6)) / d) * 225, dmg: 12 });
+                    }
+                }
+            }
+
+            // Fiendevågor från Fiendekasern (snabbare) eller Fiendefäste (långsammare)
+            sp.waveTimer -= dt;
+            if (sp.waveTimer <= 0 && sp.enemies.length < 9 && (ebRax || ebKeep)) {
+                sp.waveCount += 1;
+                sp.waveTimer = ebRax ? Math.max(4.4, 6.8 - sp.waveCount * 0.14) : 8.5;
+                const origin = ebRax || ebKeep;
+                const count = (ebRax && sp.waveCount % 3 === 0) ? 2 : 1;
+                for (let c = 0; c < count; c++) {
+                    const roll = (sp.waveCount + c) % 4;
+                    const kind = roll === 0 ? 'heavy' : (roll === 1 ? 'archer' : 'raider');
+                    sp.enemies.push({
+                        id: sp.nextId++,
+                        kind,
+                        name: kind === 'heavy' ? 'Tung krigare' : (kind === 'archer' ? 'Skytt' : 'Krigare'),
+                        icon: kind === 'heavy' ? '🛡️' : (kind === 'archer' ? '🏹' : (c % 2 ? '🪓' : '⚔️')),
+                        x: origin.x - 16,
+                        y: Math.max(54, Math.min(194, origin.y + ((sp.waveCount + c) % 3 - 1) * 18)),
+                        hp: kind === 'heavy' ? 76 : (kind === 'archer' ? 38 : 50),
+                        maxHp: kind === 'heavy' ? 76 : (kind === 'archer' ? 38 : 50),
+                        dmg: kind === 'heavy' ? 14 : (kind === 'archer' ? 10 : 12),
+                        armor: kind === 'heavy' ? 2 : 0,
+                        range: kind === 'archer' ? 84 : 22,
+                        speed: kind === 'heavy' ? 36 : 45,
+                        cd: 0, slash: 0, hurt: 0, facing: -1, walkPhase: Math.random() * 6, moving: false,
+                        homeX: sp.waveCount % 2 === 0 ? 388 : 262,
+                        homeY: sp.waveCount % 2 === 0 ? 78 : 124,
+                        aggro: 98
+                    });
+                }
+            }
+
+            const heroPresent = sp.allies.some(u => u.kind === 'hero');
+            const townHall = sp.buildings.find(b => b.kind === 'townhall') || sp.buildings[0];
+
+            // 3. Allierade heloter & krigare
+            for (let i = 0; i < sp.allies.length; i++) {
+                const u = sp.allies[i];
+                const prevX = u.x, prevY = u.y;
+                if (u.cd > 0) u.cd = Math.max(0, u.cd - dt);
+                if (u.slash > 0) u.slash = Math.max(0, u.slash - dt);
+                if (u.hurt > 0) u.hurt = Math.max(0, u.hurt - dt);
+
+                if (u.kind === 'worker') {
+                    u.working = false;
+                    if (u.task === 'move') {
+                        const dx = u.tx - u.x, dy = u.ty - u.y, d = Math.hypot(dx, dy);
+                        if (d > 6) { u.x += (dx / d) * u.speed * dt; u.y += (dy / d) * u.speed * dt; }
+                        else u.task = 'idle';
+                    } else if (u.task === 'build') {
+                        const b = sp.buildings.find(bb => bb.id === u.buildId);
+                        if (!b || (b.built >= 100 && b.hp >= b.maxHp)) {
+                            u.task = u.res === 'wood' ? 'chop' : 'mine';
+                            u.taskState = 'toNode';
+                        } else {
+                            const d = Math.hypot(b.x - u.x, b.y - u.y);
+                            if (d > 18) {
+                                u.x += ((b.x - u.x) / d) * u.speed * dt;
+                                u.y += ((b.y - u.y) / d) * u.speed * dt;
+                            } else {
+                                u.working = true;
+                                u.facing = b.x >= u.x ? 1 : -1;
+                                if (b.built < 100) {
+                                    b.built = Math.min(100, b.built + 36 * dt);
+                                    b.hp = Math.min(b.maxHp, b.hp + (b.maxHp * 0.65 / 2.6) * dt);
+                                    if (Math.random() < 0.25) spawnRevParticles(b.x + (Math.random() - 0.5) * 16, b.y, '#fde047', 2);
+                                } else {
+                                    b.hp = Math.min(b.maxHp, b.hp + 22 * dt);
+                                }
+                            }
+                        }
+                    } else if (u.task === 'mine' || u.task === 'chop') {
+                        const dropX = townHall ? townHall.x : 220, dropY = townHall ? townHall.y : 124;
+                        if (u.taskState === 'toNode') {
+                            let node = u.task === 'mine'
+                                ? sp.mines.find(m => m.id === u.mineId && m.gold > 0) || sp.mines.find(m => m.gold > 0)
+                                : sp.trees.find(tr => tr.id === u.treeId && tr.wood > 0) || sp.trees.find(tr => tr.wood > 0);
+                            if (!node) {
+                                u.task = u.task === 'mine' ? 'chop' : 'mine';
+                                u.res = u.task === 'mine' ? 'gold' : 'wood';
+                                continue;
+                            }
+                            if (u.task === 'mine') u.mineId = node.id; else u.treeId = node.id;
+                            const d = Math.hypot(node.x - u.x, node.y - u.y);
+                            if (d > 12) {
+                                u.x += ((node.x - u.x) / d) * u.speed * dt;
+                                u.y += ((node.y - u.y) / d) * u.speed * dt;
+                            } else {
+                                u.working = true;
+                                u.facing = node.x >= u.x ? 1 : -1;
+                                u.timer += dt;
+                                if (u.timer >= 0.72) {
+                                    u.timer = 0;
+                                    u.cargo = u.task === 'mine' ? 14 : 11;
+                                    if (u.task === 'mine') node.gold = Math.max(0, node.gold - u.cargo);
+                                    else node.wood = Math.max(0, node.wood - u.cargo);
+                                    u.taskState = 'toBase';
+                                }
+                            }
+                        } else {
+                            const d = Math.hypot(dropX - u.x, dropY - u.y);
+                            if (d > 14) {
+                                u.x += ((dropX - u.x) / d) * u.speed * dt;
+                                u.y += ((dropY - u.y) / d) * u.speed * dt;
+                            } else {
+                                if (u.res === 'gold') sp.gold = Math.min(999, sp.gold + u.cargo);
+                                else sp.wood = Math.min(999, sp.wood + u.cargo);
+                                u.cargo = 0;
+                                u.taskState = 'toNode';
+                            }
+                        }
+                    }
+                    const wdx = u.x - prevX, wdy = u.y - prevY;
+                    const wd = Math.hypot(wdx, wdy);
+                    if (Math.abs(wdx) > 0.12) u.facing = wdx >= 0 ? 1 : -1;
+                    u.moving = wd > 0.12;
+                    if (u.moving) u.walkPhase = (u.walkPhase || 0) + wd * 0.45;
+                    continue;
+                }
+
+                // Stridsenheter: mjuk separation så armén bildar stridslinje
+                for (let j = 0; j < sp.allies.length; j++) {
+                    if (i === j || sp.allies[j].kind === 'worker') continue;
+                    const o = sp.allies[j];
+                    const sdx = u.x - o.x, sdy = u.y - o.y;
+                    const sd = Math.hypot(sdx, sdy);
+                    if (sd > 0.1 && sd < 13) {
+                        u.x += (sdx / sd) * 28 * dt;
+                        u.y += (sdy / sd) * 28 * dt;
+                    }
+                }
+                u.x = Math.max(192, Math.min(580, u.x));
+                u.y = Math.max(46, Math.min(200, u.y));
+
+                const speedMul = (sp.bloodlust > 0 ? 1.38 : 1.0) * (heroPresent && u.kind !== 'hero' ? 1.12 : 1.0);
+                const cdMul = (sp.bloodlust > 0 ? 0.58 : 1.0) * (heroPresent && u.kind !== 'hero' ? 0.85 : 1.0);
+
+                // Hitta fiende eller fiendebyggnad
+                let targetUnit = u.order === 'focusEnemy' ? sp.enemies.find(e => e.id === u.focusId) : null;
+                let targetBldg = u.order === 'focusBldg' ? sp.enemyBuildings.find(b => b.id === u.focusId) : null;
+                if (u.order !== 'move') {
+                    let bestD = 9999;
+                    if (!targetUnit) {
+                        for (const en of sp.enemies) {
+                            const d = Math.hypot(en.x - u.x, en.y - u.y);
+                            if (d < bestD && d <= (u.order === 'guard' ? 96 : 112)) {
+                                bestD = d; targetUnit = en;
+                            }
+                        }
+                    }
+                    if (!targetUnit && !targetBldg) {
+                        let bd = 9999;
+                        for (const eb of sp.enemyBuildings) {
+                            const d = Math.hypot(eb.x - u.x, eb.y - u.y);
+                            if (d < bd && d <= 92) { bd = d; targetBldg = eb; }
+                        }
+                    }
+                }
+
+                const activeTarget = targetUnit || targetBldg;
+                if (activeTarget) {
+                    const d = Math.hypot(activeTarget.x - u.x, activeTarget.y - u.y);
+                    const hitRange = targetBldg ? (u.range + 12) : u.range;
+                    if (Math.abs(activeTarget.x - u.x) > 1) u.facing = activeTarget.x >= u.x ? 1 : -1;
+                    if (d > hitRange) {
+                        u.x += ((activeTarget.x - u.x) / d) * u.speed * speedMul * dt;
+                        u.y += ((activeTarget.y - u.y) / d) * u.speed * speedMul * dt;
+                    } else if (u.cd <= 0) {
+                        u.cd = 0.72 * cdMul;
+                        u.slash = 0.22;
+                        if (u.range > 40) {
+                            sp.arrows.push({ fromEnemy: false, x: u.x, y: u.y - 2, vx: ((activeTarget.x - u.x) / Math.max(1, d)) * 240, vy: ((activeTarget.y - u.y) / Math.max(1, d)) * 240, dmg: u.dmg });
+                        } else {
+                            const effDmg = Math.max(4, u.dmg - (targetUnit ? (targetUnit.armor || 0) : 0));
+                            activeTarget.hp -= effDmg;
+                            if (targetUnit) targetUnit.hurt = 0.14;
+                            spawnRevParticles(activeTarget.x, activeTarget.y, '#fbbf24', 5);
+                        }
+                    }
+                } else {
+                    const dx = u.tx - u.x, dy = u.ty - u.y;
+                    const d = Math.hypot(dx, dy);
+                    if (d > 10) {
+                        u.x += (dx / d) * u.speed * speedMul * dt;
+                        u.y += (dy / d) * u.speed * speedMul * dt;
+                    } else if (u.order === 'move') {
+                        u.order = 'guard';
+                    }
+                }
+
+                const adx = u.x - prevX, ady = u.y - prevY;
+                const ad = Math.hypot(adx, ady);
+                if (!activeTarget && Math.abs(adx) > 0.12) u.facing = adx >= 0 ? 1 : -1;
+                u.moving = ad > 0.12;
+                if (u.moving) {
+                    u.walkPhase = (u.walkPhase || 0) + ad * 0.42;
+                    if (Math.random() < 0.08 && sp.dust.length < 36) {
+                        sp.dust.push({ x: u.x - (u.facing || 1) * 4, y: u.y + 6, r: 1.8, life: 0.28 });
+                    }
+                }
+            }
+
+            // 4. Fiender marscherar, försvarar läger eller anfaller spartaner/byggnader
+            for (const en of sp.enemies) {
+                const prevX = en.x, prevY = en.y;
+                if (en.cd > 0) en.cd = Math.max(0, en.cd - dt);
+                if (en.slash > 0) en.slash = Math.max(0, en.slash - dt);
+                if (en.hurt > 0) en.hurt = Math.max(0, en.hurt - dt);
+
+                let targetU = null, bestUD = 9999;
+                for (const u of sp.allies) {
+                    const d = Math.hypot(u.x - en.x, u.y - en.y);
+                    if (d < bestUD && d <= (en.aggro || 94)) { bestUD = d; targetU = u; }
+                }
+                let targetB = null, bestBD = 9999;
+                if (!targetU) {
+                    for (const b of sp.buildings) {
+                        const d = Math.hypot(b.x - en.x, b.y - en.y);
+                        if (d < bestBD && d <= 105) { bestBD = d; targetB = b; }
+                    }
+                }
+
+                const tgt = targetU || targetB;
+                if (tgt) {
+                    const d = Math.hypot(tgt.x - en.x, tgt.y - en.y);
+                    const rng = targetB ? en.range + 12 : en.range;
+                    if (Math.abs(tgt.x - en.x) > 1) en.facing = tgt.x >= en.x ? 1 : -1;
+                    if (d > rng) {
+                        en.x += ((tgt.x - en.x) / d) * en.speed * dt;
+                        en.y += ((tgt.y - en.y) / d) * en.speed * dt;
+                    } else if (en.cd <= 0) {
+                        en.cd = 0.88;
+                        en.slash = 0.22;
+                        if (en.range > 40) {
+                            sp.arrows.push({ fromEnemy: true, x: en.x, y: en.y - 2, vx: ((tgt.x - en.x) / Math.max(1, d)) * 215, vy: ((tgt.y - en.y) / Math.max(1, d)) * 215, dmg: en.dmg });
+                        } else {
+                            const eff = Math.max(3, en.dmg - (targetU ? (targetU.armor || 0) : 0));
+                            tgt.hp -= eff;
+                            if (targetU) targetU.hurt = 0.14;
+                            if (targetB && targetB.kind === 'townhall') sp.shake = 0.14;
+                            spawnRevParticles(tgt.x, tgt.y, '#ef4444', 5);
+                        }
+                    }
+                } else {
+                    const d = Math.hypot(en.homeX - en.x, en.homeY - en.y);
+                    if (d > 14) {
+                        en.x += ((en.homeX - en.x) / d) * en.speed * dt;
+                        en.y += ((en.homeY - en.y) / d) * en.speed * dt;
+                    }
+                }
+
+                const edx = en.x - prevX, edy = en.y - prevY;
+                const ed = Math.hypot(edx, edy);
+                if (!tgt && Math.abs(edx) > 0.12) en.facing = edx >= 0 ? 1 : -1;
+                en.moving = ed > 0.12;
+                if (en.moving) en.walkPhase = (en.walkPhase || 0) + ed * 0.42;
+            }
+
+            // 5. Pilar & projektilkollisioner
+            const nextArrows = [];
+            for (const ar of sp.arrows) {
+                ar.x += ar.vx * dt;
+                ar.y += ar.vy * dt;
+                if (ar.x < 184 || ar.x > 590 || ar.y < 38 || ar.y > 208) continue;
+                let hit = false;
+                if (!ar.fromEnemy) {
+                    for (const en of sp.enemies) {
+                        if (Math.hypot(en.x - ar.x, en.y - ar.y) <= 13) {
+                            en.hp -= Math.max(3, ar.dmg - (en.armor || 0));
+                            en.hurt = 0.14;
+                            hit = true;
+                            spawnRevParticles(en.x, en.y, '#fde047', 5);
+                            break;
+                        }
+                    }
+                    if (!hit) {
+                        for (const eb of sp.enemyBuildings) {
+                            if (Math.hypot(eb.x - ar.x, eb.y - ar.y) <= 18) {
+                                eb.hp -= ar.dmg;
+                                hit = true;
+                                spawnRevParticles(eb.x, eb.y, '#fb923c', 6);
+                                break;
+                            }
+                        }
+                    }
+                } else {
+                    for (const u of sp.allies) {
+                        if (Math.hypot(u.x - ar.x, u.y - ar.y) <= 12) {
+                            u.hp -= Math.max(3, ar.dmg - (u.armor || 0));
+                            u.hurt = 0.14;
+                            hit = true;
+                            spawnRevParticles(u.x, u.y, '#f87171', 5);
+                            break;
+                        }
+                    }
+                    if (!hit) {
+                        for (const b of sp.buildings) {
+                            if (Math.hypot(b.x - ar.x, b.y - ar.y) <= 18) {
+                                b.hp -= ar.dmg;
+                                hit = true;
+                                spawnRevParticles(b.x, b.y, '#f87171', 5);
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (!hit) nextArrows.push(ar);
+            }
+            sp.arrows = nextArrows;
+
+            // 6. Dödsfall: Varje stupad gubbe (spartansk krigare, helot eller fiende) släpper ett nyckelord!
+            sp.allies = sp.allies.filter(u => {
+                if (u.hp <= 0) {
+                    sp.corpses.push({ x: u.x, y: u.y, facing: u.facing || 1, wasEnemy: false, kind: u.kind, life: 2.0 });
+                    spawnSpartaDeathKeyword(sp, u, false);
+                    sp.selectedUnitIds = sp.selectedUnitIds.filter(id => id !== u.id);
+                    return false;
+                }
+                return true;
+            });
+            sp.enemies = sp.enemies.filter(en => {
+                if (en.hp <= 0) {
+                    sp.corpses.push({ x: en.x, y: en.y, facing: en.facing || -1, wasEnemy: true, kind: en.kind, life: 2.0 });
+                    spawnSpartaDeathKeyword(sp, en, true);
+                    return false;
+                }
+                return true;
+            });
+
+            // Byggnader som förstörs
+            sp.buildings = sp.buildings.filter(b => {
+                if (b.hp <= 0) {
+                    spawnRevParticles(b.x, b.y, '#ef4444', 18);
+                    sp.popups.push({ x: Math.max(240, b.x), y: Math.max(70, b.y - 12), text: `💥 ${b.name} föll!`, color: '#fca5a5', life: 1.2 });
+                    if (sp.selectedBuildingId === b.id) sp.selectedBuildingId = null;
+                    return false;
+                }
+                return true;
+            });
+            sp.enemyBuildings = sp.enemyBuildings.filter(eb => {
+                if (eb.hp <= 0) {
+                    sp.gold += 30;
+                    spawnRevParticles(eb.x, eb.y, '#fbbf24', 20);
+                    sp.popups.push({ x: Math.min(520, eb.x), y: Math.max(70, eb.y - 12), text: `💥 ${eb.name} raserad! +30🪙`, color: '#fde047', life: 1.3 });
+                    return false;
+                }
+                return true;
+            });
+
+            updateSpartaFog(sp);
+
+            // UI-knappstatus (utan att riva DOM:en)
+            sp.uiSyncCd -= dt;
+            if (sp.uiSyncCd <= 0) {
+                sp.uiSyncCd = 0.25;
+                syncSpartaDomControls(sp);
+            }
+
+            const th = sp.buildings.find(b => b.kind === 'townhall');
+            sp.hearts = th ? Math.max(0, Math.ceil((th.hp / th.maxHp) * 3)) : 0;
+            if (!th || sp.buildings.length === 0) {
+                sp.gameOver = true;
+                revGameState.feedbackType = 'info';
+                revGameState.feedbackMsg = '💥 <strong>Spartas Rådhus föll!</strong> Bygg fler hopliter/torn &amp; tryck <em>"⚡ Kör igen direkt!"</em>!';
+                updateRevFeedbackDom('info', revGameState.feedbackMsg);
+                renderRevGame(); startRevGameLoop();
+                return;
+            }
+            const keepAlive = sp.enemyBuildings.some(e => e.kind === 'fortress');
+            if (!keepAlive) {
+                SPARTA_KWS.forEach(k => { if (!sp.unlockedKws.includes(k)) sp.unlockedKws.push(k); });
+                completeRevGame();
+            }
+        }
+
+        function drawSpartaPine(ctx, tr, t) {
+            const x = tr.x, y = tr.y;
+            if (tr.wood <= 0) {
+                // Trädstubbe med årsringar
+                ctx.fillStyle = '#5c3a1e';
+                ctx.beginPath(); ctx.ellipse(x, y + 3, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#d6a46c';
+                ctx.beginPath(); ctx.ellipse(x, y + 1.5, 4, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+                return;
+            }
+            const sway = Math.sin(t * 2.1 + x * 0.13) * 1.1;
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.beginPath(); ctx.ellipse(x + 1, y + 6, 7.5, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#5c3a1e';
+            ctx.fillRect(x - 1.6, y + 1, 3.2, 5);
+            // Tre lager barrträdskrona
+            [
+                { dy: 1, w: 9, h: 7, c: '#14532d' },
+                { dy: -3.5, w: 7.5, h: 6.5, c: '#166534' },
+                { dy: -8, w: 5.5, h: 6, c: '#15803d' }
+            ].forEach((tier, i) => {
+                ctx.fillStyle = tier.c;
+                ctx.beginPath();
+                ctx.moveTo(x + sway * (0.4 + i * 0.35), y + tier.dy - tier.h);
+                ctx.lineTo(x + tier.w, y + tier.dy);
+                ctx.lineTo(x - tier.w, y + tier.dy);
+                ctx.closePath();
+                ctx.fill();
+            });
+        }
+
+        function drawSpartaGoldMine(ctx, m, t) {
+            const x = m.x, y = m.y;
+            ctx.fillStyle = 'rgba(0,0,0,0.32)';
+            ctx.beginPath(); ctx.ellipse(x, y + 7, 15, 6, 0, 0, Math.PI * 2); ctx.fill();
+            // Klippa
+            ctx.fillStyle = m.gold > 0 ? '#78716c' : '#44403c';
+            ctx.strokeStyle = '#292524'; ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(x - 14, y + 7); ctx.lineTo(x - 10, y - 7); ctx.lineTo(x - 2, y - 12);
+            ctx.lineTo(x + 9, y - 9); ctx.lineTo(x + 14, y + 7); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            // Gruvöppning & timmerbåge
+            ctx.fillStyle = '#0c0a09';
+            ctx.beginPath(); ctx.roundRect(x - 6, y - 3, 12, 10, [5, 5, 0, 0]); ctx.fill();
+            ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.6;
+            ctx.strokeRect(x - 6.5, y - 3, 13, 10);
+            if (m.gold > 0) {
+                const gl = 0.7 + Math.sin(t * 5 + x) * 0.25;
+                ctx.fillStyle = `rgba(250, 204, 21, ${gl})`;
+                ctx.fillRect(x - 10, y - 5, 3, 2.5);
+                ctx.fillRect(x + 6, y - 6, 3.2, 2.5);
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath(); ctx.arc(x, y + 1, 2.2, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#fde047'; ctx.font = 'bold 6.5px Inter, sans-serif';
+            ctx.fillText(m.gold > 0 ? `${m.gold}` : 'Tom', x, y + 15);
+        }
+
+        function drawSpartaBuildingSprite(ctx, b, isEnemy, isSelected, t) {
+            const x = b.x, y = b.y;
+            const builtRatio = isEnemy ? 1 : Math.min(1, (b.built || 100) / 100);
+            ctx.save();
+            // Markskugga
+            ctx.fillStyle = 'rgba(0,0,0,0.34)';
+            ctx.beginPath(); ctx.ellipse(x + 1, y + 13, 18, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+            if (isSelected) {
+                ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.ellipse(x, y + 8, 19, 10, 0, 0, Math.PI * 2); ctx.stroke();
+            }
+
+            if (builtRatio < 1) {
+                // Byggställning & halvfärdig stenbas
+                ctx.fillStyle = '#57534e';
+                ctx.fillRect(x - 14, y + 10 - 16 * builtRatio, 28, 16 * builtRatio + 2);
+                ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.4;
+                ctx.strokeRect(x - 15, y - 10, 30, 22);
+                ctx.beginPath(); ctx.moveTo(x - 15, y - 10); ctx.lineTo(x + 15, y + 12);
+                ctx.moveTo(x + 15, y - 10); ctx.lineTo(x - 15, y + 12); ctx.stroke();
+            } else if (b.kind === 'townhall' || b.kind === 'fortress') {
+                // Klassiskt spartanskt akropolis-fäste eller mörk fiendeborg
+                const wall = isEnemy ? '#3b0764' : '#e7e5e4';
+                const roof = isEnemy ? '#7f1d1d' : '#b91c1c';
+                const trim = isEnemy ? '#a855f7' : '#d97706';
+                ctx.fillStyle = wall; ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 1;
+                ctx.fillRect(x - 16, y - 4, 32, 16); ctx.strokeRect(x - 16, y - 4, 32, 16);
+                // Pelare / murdetaljer
+                ctx.fillStyle = isEnemy ? '#581c87' : '#d6d3d1';
+                [-12, -4, 4, 12].forEach(px => ctx.fillRect(x + px - 1.5, y - 3, 3, 14));
+                // Tak / krenelering
+                ctx.fillStyle = roof;
+                ctx.beginPath(); ctx.moveTo(x - 18, y - 4); ctx.lineTo(x, y - 16); ctx.lineTo(x + 18, y - 4); ctx.closePath();
+                ctx.fill(); ctx.stroke();
+                // Port
+                ctx.fillStyle = '#1c1917';
+                ctx.beginPath(); ctx.roundRect(x - 4, y + 2, 8, 10, [4, 4, 0, 0]); ctx.fill();
+                // Fladdrande fana
+                const flagWave = Math.sin(t * 7 + x) * 2;
+                ctx.strokeStyle = trim; ctx.lineWidth = 1.3;
+                ctx.beginPath(); ctx.moveTo(x, y - 16); ctx.lineTo(x, y - 24); ctx.stroke();
+                ctx.fillStyle = isEnemy ? '#9333ea' : '#dc2626';
+                ctx.beginPath(); ctx.moveTo(x, y - 24); ctx.lineTo(x + 9, y - 22 + flagWave * 0.4); ctx.lineTo(x, y - 19); ctx.closePath(); ctx.fill();
+            } else if (b.kind === 'barracks') {
+                ctx.fillStyle = isEnemy ? '#451a03' : '#78350f';
+                ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 1;
+                ctx.fillRect(x - 15, y - 4, 30, 15); ctx.strokeRect(x - 15, y - 4, 30, 15);
+                ctx.fillStyle = isEnemy ? '#6b21a8' : '#991b1b';
+                ctx.beginPath(); ctx.roundRect(x - 17, y - 12, 34, 9, 3); ctx.fill(); ctx.stroke();
+                // Sköldar på väggen
+                ctx.fillStyle = isEnemy ? '#c084fc' : '#fbbf24';
+                ctx.beginPath(); ctx.arc(x - 7, y + 3, 3.2, 0, Math.PI * 2); ctx.arc(x + 7, y + 3, 3.2, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#1c1917'; ctx.fillRect(x - 3, y + 3, 6, 8);
+            } else if (b.kind === 'farm') {
+                // Plöjd åker & guldgul säd som vajar
+                ctx.fillStyle = isEnemy ? '#422006' : '#713f12';
+                ctx.beginPath(); ctx.roundRect(x - 16, y - 6, 32, 18, 4); ctx.fill();
+                ctx.fillStyle = isEnemy ? '#a16207' : '#facc15';
+                for (let row = -3; row <= 7; row += 5) {
+                    for (let col = -12; col <= 12; col += 5) {
+                        const sw = Math.sin(t * 3.5 + col + row) * 1.1;
+                        ctx.fillRect(x + col + sw, y + row, 2, 4);
+                    }
+                }
+                // Liten lada
+                ctx.fillStyle = '#a8a29e'; ctx.fillRect(x - 14, y - 13, 12, 9);
+                ctx.fillStyle = isEnemy ? '#7f1d1d' : '#b45309';
+                ctx.beginPath(); ctx.moveTo(x - 15, y - 13); ctx.lineTo(x - 8, y - 18); ctx.lineTo(x - 1, y - 13); ctx.closePath(); ctx.fill();
+            } else if (b.kind === 'smithy') {
+                ctx.fillStyle = '#57534e'; ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 1;
+                ctx.fillRect(x - 14, y - 6, 28, 17); ctx.strokeRect(x - 14, y - 6, 28, 17);
+                ctx.fillStyle = '#292524';
+                ctx.beginPath(); ctx.moveTo(x - 16, y - 6); ctx.lineTo(x - 2, y - 14); ctx.lineTo(x + 16, y - 6); ctx.closePath(); ctx.fill();
+                // Glödande ässja & rök
+                const fire = 0.75 + Math.sin(t * 14) * 0.25;
+                ctx.fillStyle = `rgba(249, 115, 22, ${fire})`;
+                ctx.beginPath(); ctx.arc(x - 4, y + 5, 4, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(203, 213, 225, 0.45)';
+                ctx.beginPath(); ctx.arc(x + 7, y - 16 - ((t * 10) % 8), 3, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fbbf24'; ctx.fillRect(x + 4, y + 4, 6, 4);
+            } else if (b.kind === 'tower') {
+                ctx.fillStyle = isEnemy ? '#3b0764' : '#78716c';
+                ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 1;
+                ctx.fillRect(x - 9, y - 14, 18, 25); ctx.strokeRect(x - 9, y - 14, 18, 25);
+                ctx.fillStyle = isEnemy ? '#581c87' : '#a8a29e';
+                ctx.fillRect(x - 12, y - 18, 24, 6); ctx.strokeRect(x - 12, y - 18, 24, 6);
+                // Tinnar
+                [-11, -3, 5].forEach(tx => ctx.fillRect(x + tx, y - 21, 5, 3));
+                ctx.fillStyle = isEnemy ? '#ef4444' : '#dc2626';
+                ctx.fillRect(x - 1, y - 28, 1.5, 8);
+                ctx.beginPath(); ctx.moveTo(x, y - 28); ctx.lineTo(x + 7, y - 26 + Math.sin(t * 8) * 1.5); ctx.lineTo(x, y - 24); ctx.closePath(); ctx.fill();
+            }
+
+            // HP-mätare + tränings-/byggmätare
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(x - 15, y - 25, 30, 3.2);
+            ctx.fillStyle = isEnemy ? '#ef4444' : '#22c55e';
+            ctx.fillRect(x - 15, y - 25, 30 * Math.max(0, b.hp / b.maxHp), 3.2);
+            if (!isEnemy && builtRatio < 1) {
+                ctx.fillStyle = '#fde047'; ctx.fillRect(x - 14, y + 14, 28 * builtRatio, 2.5);
+            } else if (!isEnemy && b.queue && b.queue.length > 0) {
+                const qp = b.queue[0].elapsed / b.queue[0].time;
+                ctx.fillStyle = '#38bdf8'; ctx.fillRect(x - 14, y + 14, 28 * qp, 2.5);
+            }
+            ctx.restore();
+        }
+
+        function drawSpartaUnitSprite(ctx, u, isEnemy, isSelected, hasBloodlust, t) {
+            const x = u.x, y = u.y;
+            const facing = u.facing || (isEnemy ? -1 : 1);
+            const scale = u.kind === 'hero' ? 1.24 : (u.kind === 'agoge' || u.kind === 'heavy' ? 1.1 : 1.0);
+            const wp = u.walkPhase || 0;
+            const bob = u.moving ? Math.abs(Math.sin(wp)) * 1.9 : Math.sin(t * 3.2 + (u.id || 0)) * 0.45;
+            const stride = u.moving ? Math.sin(wp) * 3.4 : 0;
+            const slashProg = u.slash > 0 ? Math.sin((1 - u.slash / 0.22) * Math.PI) : 0;
+
+            ctx.save();
+            // Skugga under fötterna
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+            ctx.beginPath(); ctx.ellipse(x, y + 7.5, 6.5 * scale, 2.8 * scale, 0, 0, Math.PI * 2); ctx.fill();
+
+            // Selektionsring eller Bloodlust-aura
+            if (isSelected) {
+                ctx.strokeStyle = u.kind === 'hero' ? '#fde047' : '#4ade80';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.ellipse(x, y + 6.5, 9 * scale, 4.2 * scale, 0, 0, Math.PI * 2); ctx.stroke();
+            }
+            if (!isEnemy && hasBloodlust && u.kind !== 'worker') {
+                const p = 0.65 + Math.sin(t * 14 + (u.id || 0)) * 0.25;
+                ctx.strokeStyle = `rgba(239, 68, 68, ${p})`;
+                ctx.lineWidth = 1.8;
+                ctx.beginPath(); ctx.ellipse(x, y + 6.5, 10.5 * scale, 5 * scale, 0, 0, Math.PI * 2); ctx.stroke();
+            }
+
+            // Vänd figuren i färdriktning
+            ctx.translate(x, y - bob);
+            ctx.scale(facing * scale, scale);
+
+            // Rörliga ben
+            ctx.strokeStyle = isEnemy ? '#1e1b4b' : '#451a03';
+            ctx.lineWidth = 2.1;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-1.8, 3); ctx.lineTo(-2 - stride, 7.5);
+            ctx.moveTo(1.8, 3); ctx.lineTo(2 + stride, 7.5);
+            ctx.stroke();
+
+            // Fladdrande mantel för spartaner & fiendekrigare
+            if (u.kind !== 'worker') {
+                const capeFlutter = Math.sin(t * 10 + wp * 0.9) * (u.moving ? 2.4 : 0.9);
+                ctx.fillStyle = isEnemy ? '#581c87' : (u.kind === 'hero' ? '#ef4444' : '#b91c1c');
+                ctx.beginPath();
+                ctx.moveTo(-2, -3);
+                ctx.lineTo(-7.5 - Math.abs(capeFlutter) * 0.5, 4 + capeFlutter * 0.4);
+                ctx.lineTo(-2, 4.5);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // Kropp / rustning / tunika
+            if (u.hurt > 0) {
+                ctx.fillStyle = '#ffffff';
+            } else if (u.kind === 'worker') {
+                ctx.fillStyle = isEnemy ? '#7c2d12' : '#a8a29e';
+            } else if (isEnemy) {
+                ctx.fillStyle = u.kind === 'heavy' ? '#4c1d95' : '#6d28d9';
+            } else {
+                ctx.fillStyle = u.kind === 'hero' ? '#eab308' : (u.kind === 'agoge' ? '#d97706' : '#b45309');
+            }
+            ctx.beginPath(); ctx.roundRect(-3.8, -4.5, 7.6, 8.2, 2.2); ctx.fill();
+            ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 0.8; ctx.stroke();
+
+            // Huvud & hjälm / kam
+            ctx.fillStyle = u.hurt > 0 ? '#ffffff' : '#fed7aa';
+            ctx.beginPath(); ctx.arc(0.4, -7, 3.1, 0, Math.PI * 2); ctx.fill();
+
+            if (u.kind !== 'worker') {
+                // Hjälm
+                ctx.fillStyle = isEnemy ? '#475569' : (u.kind === 'hero' ? '#facc15' : '#d97706');
+                ctx.beginPath(); ctx.arc(0.4, -7.6, 3.3, Math.PI, 0); ctx.fill();
+                ctx.fillRect(1.5, -7.8, 2.2, 2.5); // nässkydd
+                // Hjälmkam (röd tagelkam / lila hornkam)
+                ctx.fillStyle = isEnemy ? '#c084fc' : (u.kind === 'hero' ? '#fde047' : '#dc2626');
+                ctx.beginPath();
+                ctx.ellipse(-0.4, -10.8, 3.8, 1.5, -0.2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Vapen, sköld eller arbetarlast
+            if (u.kind === 'worker') {
+                if (u.cargo > 0) {
+                    ctx.fillStyle = u.res === 'gold' ? '#facc15' : '#92400e';
+                    ctx.beginPath(); ctx.roundRect(-5.5, -10, 6, 4.5, 1.5); ctx.fill();
+                } else {
+                    const swing = u.working ? Math.sin(t * 16) * 0.9 : 0;
+                    ctx.save();
+                    ctx.translate(3, -1);
+                    ctx.rotate(swing);
+                    ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(4, -6); ctx.stroke();
+                    ctx.fillStyle = '#cbd5e1'; ctx.fillRect(2.5, -7.5, 4, 2);
+                    ctx.restore();
+                }
+            } else if (u.kind === 'archer') {
+                // Pilbåge som spänns
+                const pull = slashProg * 2.5;
+                ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.arc(3, -1, 5.8, -1.1, 1.1);
+                ctx.stroke();
+                ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 0.8;
+                ctx.beginPath();
+                ctx.moveTo(5.6, -6); ctx.lineTo(3 - pull, -1); ctx.lineTo(5.6, 4);
+                ctx.stroke();
+            } else {
+                // Vapen (spjut / svärd / yxa) med hugg-/stick-animation
+                ctx.save();
+                const thrust = u.kind === 'hoplite' ? slashProg * 5.5 : 0;
+                const swingAng = u.kind === 'hoplite' ? 0 : (-0.35 + slashProg * 1.45);
+                ctx.translate(2.5 + thrust, -1);
+                ctx.rotate(swingAng);
+                if (u.kind === 'hoplite' || u.kind === 'hero') {
+                    // Långt spartanskt dory-spjut
+                    ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.moveTo(-6, 1.5); ctx.lineTo(10, -2.5); ctx.stroke();
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.beginPath(); ctx.moveTo(10, -2.5); ctx.lineTo(13.5, -3.5); ctx.lineTo(10.5, -1); ctx.closePath(); ctx.fill();
+                } else {
+                    // Xiphos-svärd / stridsyxa
+                    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.1;
+                    ctx.beginPath(); ctx.moveTo(0, 1); ctx.lineTo(6, -6.5); ctx.stroke();
+                }
+                ctx.restore();
+
+                // Rund bronssköld (Aspis) eller fiendesköld
+                ctx.fillStyle = isEnemy ? '#334155' : (u.kind === 'hero' ? '#facc15' : '#d97706');
+                ctx.strokeStyle = isEnemy ? '#f87171' : '#fef08a';
+                ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.arc(3.2, -0.2, 4.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+                // Blixtrande hugg-båge vid anfall
+                if (u.slash > 0) {
+                    ctx.strokeStyle = isEnemy ? 'rgba(248, 113, 113, 0.9)' : 'rgba(254, 240, 138, 0.95)';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath(); ctx.arc(5, -1, 7.2, -1.0, 0.95); ctx.stroke();
+                }
+            }
+
+            ctx.restore();
+
+            // HP-mätare över figuren
+            if (isSelected || isEnemy || u.hp < u.maxHp) {
+                const bw = u.kind === 'hero' ? 20 : 15;
+                ctx.fillStyle = '#0f172a'; ctx.fillRect(x - bw / 2, y - 16 * scale, bw, 2.5);
+                ctx.fillStyle = isEnemy ? '#ef4444' : '#22c55e';
+                ctx.fillRect(x - bw / 2, y - 16 * scale, bw * Math.max(0, u.hp / u.maxHp), 2.5);
+            }
+        }
+
+        function drawSpartaMiniGameCanvas(ctx, W, H, t, isVictory) {
+            const sp = revGameState.sparta || createFreshSpartaState();
+            const bg = ctx.createLinearGradient(0, 0, W, H);
+            bg.addColorStop(0, '#0f291e');
+            bg.addColorStop(0.55, '#1e3a1a');
+            bg.addColorStop(1, '#291709');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, W, H);
+
+            // Vänster 90-tals Warcraft II-konsol (fasad stenram & bronsnitar)
+            ctx.fillStyle = '#1c1917';
+            ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(10, 38, 166, 170, 7); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)'; ctx.lineWidth = 1;
+            ctx.strokeRect(13, 41, 160, 164);
+            // Bronsnitar i konsolens hörn
+            ctx.fillStyle = '#fbbf24';
+            [[15, 43], [171, 43], [15, 203], [171, 203]].forEach(([rx, ry]) => {
+                ctx.beginPath(); ctx.arc(rx, ry, 1.5, 0, Math.PI * 2); ctx.fill();
+            });
+
+            // Minimap med Fog of War
+            ctx.fillStyle = '#042f2e';
+            ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.roundRect(16, 44, 154, 50, 4); ctx.fill(); ctx.stroke();
+            for (let r = 0; r < SPARTA_FOG_ROWS; r++) {
+                for (let c = 0; c < SPARTA_FOG_COLS; c++) {
+                    const f = sp.fog[r * SPARTA_FOG_COLS + c];
+                    const mx = 16 + (c / SPARTA_FOG_COLS) * 154;
+                    const my = 44 + (r / SPARTA_FOG_ROWS) * 50;
+                    const mw = 154 / SPARTA_FOG_COLS + 0.5;
+                    const mh = 50 / SPARTA_FOG_ROWS + 0.5;
+                    ctx.fillStyle = f === 0 ? '#020617' : (f === 1 ? '#113322' : '#1b5e36');
+                    ctx.fillRect(mx, my, mw, mh);
+                }
+            }
+            ctx.fillStyle = '#facc15';
+            sp.mines.forEach(m => {
+                if (m.gold > 0 && getSpartaFogCell(sp, m.x, m.y) >= 1) {
+                    ctx.fillRect(16 + ((m.x - 184) / 406) * 154 - 2, 44 + ((m.y - 38) / 170) * 50 - 2, 4, 4);
+                }
+            });
+            ctx.fillStyle = '#38bdf8';
+            sp.buildings.forEach(b => {
+                ctx.fillRect(16 + ((b.x - 184) / 406) * 154 - 2, 44 + ((b.y - 38) / 170) * 50 - 2, 4, 4);
+            });
+            ctx.fillStyle = '#4ade80';
+            sp.allies.forEach(u => {
+                ctx.fillRect(16 + ((u.x - 184) / 406) * 154 - 1, 44 + ((u.y - 38) / 170) * 50 - 1, 2.5, 2.5);
+            });
+            sp.enemyBuildings.forEach(eb => {
+                if (getSpartaFogCell(sp, eb.x, eb.y) >= 1) {
+                    ctx.fillStyle = '#c084fc';
+                    ctx.fillRect(16 + ((eb.x - 184) / 406) * 154 - 2, 44 + ((eb.y - 38) / 170) * 50 - 2, 4, 4);
+                }
+            });
+            sp.enemies.forEach(e => {
+                if (getSpartaFogCell(sp, e.x, e.y) === 2) {
+                    ctx.fillStyle = '#ef4444';
+                    ctx.fillRect(16 + ((e.x - 184) / 406) * 154 - 1, 44 + ((e.y - 38) / 170) * 50 - 1, 2.5, 2.5);
+                }
+            });
+
+            // Selektionskort (Portrait + Stats)
+            const sup = getSpartaSupply(sp);
+            ctx.fillStyle = '#292524';
+            ctx.strokeStyle = 'rgba(217, 119, 6, 0.55)'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.roundRect(16, 98, 154, 40, 4); ctx.fill(); ctx.stroke();
+
+            ctx.textAlign = 'left';
+            const selB = sp.selectedBuildingId ? sp.buildings.find(b => b.id === sp.selectedBuildingId) : null;
+            const selUs = sp.allies.filter(u => sp.selectedUnitIds.includes(u.id));
+            if (selB) {
+                ctx.fillStyle = '#fef08a'; ctx.font = 'bold 8.2px Inter, sans-serif';
+                ctx.fillText(`${selB.icon} ${selB.name}`, 21, 110);
+                ctx.fillStyle = '#cbd5e1'; ctx.font = '7.5px Inter, sans-serif';
+                const qTxt = selB.queue && selB.queue.length ? ` · Kö: ${selB.queue.length}` : (selB.built < 100 ? ` · Byggs ${Math.round(selB.built)}%` : '');
+                ctx.fillText(`HP ${Math.ceil(selB.hp)}/${selB.maxHp}${qTxt}`, 21, 122);
+                ctx.fillStyle = '#86efac';
+                ctx.fillText(`🪙${Math.floor(sp.gold)}  🪵${Math.floor(sp.wood)}  🌾${sup.used}/${sup.max}`, 21, 133);
+            } else if (selUs.length) {
+                const u0 = selUs[0];
+                ctx.fillStyle = '#4ade80'; ctx.font = 'bold 8.2px Inter, sans-serif';
+                ctx.fillText(selUs.length === 1 ? `${u0.icon} ${u0.name} (HP ${Math.ceil(u0.hp)})` : `${u0.icon} ${selUs.length} enheter valda`, 21, 110);
+                ctx.fillStyle = '#cbd5e1'; ctx.font = '7.4px Inter, sans-serif';
+                ctx.fillText(`⚔️ +${sp.weaponLv * 4}  🛡️ +${sp.armorLv * 2}  ${sp.bloodlust > 0 ? '🔥BLODSTÖRST' : 'Klick/Högerklick = Order'}`, 21, 122);
+                ctx.fillStyle = '#fde68a';
+                ctx.fillText(`🪙${Math.floor(sp.gold)}  🪵${Math.floor(sp.wood)}  🌾${sup.used}/${sup.max}`, 21, 133);
+            } else {
+                ctx.fillStyle = '#fde68a'; ctx.font = 'bold 8px Inter, sans-serif';
+                ctx.fillText(`🛡️ SPARTA RTS • 🪙${Math.floor(sp.gold)} 🪵${Math.floor(sp.wood)}`, 21, 111);
+                ctx.fillStyle = '#cbd5e1'; ctx.font = '7.4px Inter, sans-serif';
+                ctx.fillText(`🌾 Mat: ${sup.used}/${sup.max}  ⚒️ Smide Lv${sp.weaponLv}`, 21, 123);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText('Dra ruta för att välja trupper', 21, 134);
+            }
+
+            // Nyckelordstavla i vänstra konsolen
+            const unlocked = isVictory ? SPARTA_KWS : sp.unlockedKws;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 7px Inter, sans-serif';
+            ctx.fillText(`Nyckelord (${unlocked.length}/5 • Släpps vid död):`, 93, 148);
+            SPARTA_KWS.forEach((kw, idx) => {
+                const ok = unlocked.includes(kw);
+                const col = idx < 4 ? (idx % 2) : 0;
+                const row = idx < 4 ? Math.floor(idx / 2) : 2;
+                const bx = idx === 4 ? 16 : (16 + col * 78);
+                const bw = idx === 4 ? 154 : 76;
+                const by = 152 + row * 17;
+                ctx.fillStyle = ok ? 'rgba(22, 163, 74, 0.34)' : 'rgba(30, 41, 59, 0.76)';
+                ctx.strokeStyle = ok ? '#4ade80' : 'rgba(148, 163, 184, 0.22)'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.roundRect(bx, by, bw, 14, 3); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = ok ? '#fef08a' : '#64748b'; ctx.font = 'bold 6.9px Inter, sans-serif';
+                ctx.fillText(ok ? `✅ ${kw}` : '🔒 ???', bx + bw / 2, by + 10);
+            });
+
+            if (isVictory) {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.roundRect(184, 38, W - 194, 170, 12); ctx.fill(); ctx.stroke();
+                const cxR = 184 + (W - 194) / 2;
+                ctx.fillStyle = '#fde68a'; ctx.font = 'bold 14px Cinzel, serif';
+                ctx.fillText('🏆 SPARTAS KRIGARSTAT SEGRADE!', cxR, 69);
+                ctx.fillStyle = '#4ade80'; ctx.font = 'bold 10.6px Inter, sans-serif';
+                ctx.fillText(`✅ Fiendefästet föll! (${sp.kills} besegrade • +20 🪙)`, cxR, 92);
+                SPARTA_KWS.slice(0, 3).forEach((k, i) => drawFilmPillChip(ctx, cxR - 118 + i * 118, 129 + Math.sin(t * 2.5 + i) * 2, k, '#dc2626', '#fee2e2', 106));
+                SPARTA_KWS.slice(3).forEach((k, i) => drawFilmPillChip(ctx, cxR - 72 + i * 144, 161 + Math.sin(t * 2.5 + i + 3) * 2, k, '#dc2626', '#fee2e2', 124));
+                return;
+            }
+
+            // Höger slagfält (Rik Warcraft II-terräng)
+            ctx.save();
+            ctx.beginPath(); ctx.roundRect(184, 38, 406, 170, 8); ctx.clip();
+            const turfGrad = ctx.createLinearGradient(184, 38, 590, 208);
+            turfGrad.addColorStop(0, '#1f4d28');
+            turfGrad.addColorStop(0.5, '#255a2d');
+            turfGrad.addColorStop(1, '#2b3e1c');
+            ctx.fillStyle = turfGrad;
+            ctx.fillRect(184, 38, 406, 170);
+
+            // Organiska gräsfläckar & småsten för djup
+            for (let gx = 198; gx < 580; gx += 46) {
+                for (let gy = 52; gy < 200; gy += 42) {
+                    ctx.fillStyle = ((gx + gy) % 3 === 0) ? 'rgba(74, 222, 128, 0.055)' : 'rgba(20, 83, 45, 0.26)';
+                    ctx.beginPath(); ctx.ellipse(gx, gy, 18, 9, 0.25, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+
+            // Liten å genom mittfältet + träbro
+            ctx.fillStyle = '#1e3a8a';
+            ctx.beginPath();
+            ctx.moveTo(350, 38); ctx.quadraticCurveTo(366, 115, 344, 208);
+            ctx.lineTo(356, 208); ctx.quadraticCurveTo(378, 115, 362, 38);
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = 'rgba(147, 197, 253, 0.35)';
+            ctx.fillRect(353 + Math.sin(t * 3) * 1.5, 86, 4, 10);
+            ctx.fillRect(350 + Math.cos(t * 2.5) * 1.5, 162, 4, 12);
+
+            // Krigsväg & mittpunkt med hjulspår
+            ctx.fillStyle = '#5c3a1e';
+            ctx.beginPath(); ctx.roundRect(210, 109, 356, 30, 10); ctx.fill();
+            ctx.beginPath(); ctx.roundRect(374, 58, 32, 74, 8); ctx.fill();
+            ctx.fillStyle = 'rgba(217, 119, 6, 0.16)';
+            ctx.fillRect(216, 117, 342, 3);
+            ctx.fillRect(216, 129, 342, 3);
+
+            // Träbro över ån
+            ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1;
+            ctx.fillRect(342, 107, 26, 34); ctx.strokeRect(342, 107, 26, 34);
+            ctx.fillStyle = '#b45309';
+            for (let py = 110; py <= 137; py += 5) ctx.fillRect(344, py, 22, 2.5);
+
+            // Guldgruvor
+            for (const m of sp.mines) {
+                if (getSpartaFogCell(sp, m.x, m.y) === 0) continue;
+                drawSpartaGoldMine(ctx, m, t);
+            }
+
+            // Skördbara träd
+            for (const tr of sp.trees) {
+                if (getSpartaFogCell(sp, tr.x, tr.y) === 0) continue;
+                drawSpartaPine(ctx, tr, t);
+            }
+
+            // Fallna sköldar/hjälmar som bleknar bort
+            for (const c of (sp.corpses || [])) {
+                if (getSpartaFogCell(sp, c.x, c.y) < 1) continue;
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, Math.min(0.85, c.life / 1.4));
+                ctx.fillStyle = c.wasEnemy ? '#4c1d95' : '#b91c1c';
+                ctx.beginPath(); ctx.ellipse(c.x, c.y + 4, 5, 2.5, 0.3, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = c.wasEnemy ? '#f87171' : '#fbbf24'; ctx.lineWidth = 1;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Fiendens byggnader
+            for (const eb of sp.enemyBuildings) {
+                if (getSpartaFogCell(sp, eb.x, eb.y) === 0) continue;
+                drawSpartaBuildingSprite(ctx, eb, true, false, t);
+            }
+
+            // Spartas byggnader
+            for (const b of sp.buildings) {
+                drawSpartaBuildingSprite(ctx, b, false, sp.selectedBuildingId === b.id, t);
+            }
+
+            // Order-markör (Warcraft II-kryss)
+            if (sp.orderPulse) {
+                ctx.strokeStyle = sp.orderPulse.color;
+                ctx.lineWidth = 1.6;
+                const rr = 6 + (1 - sp.orderPulse.life) * 8;
+                ctx.beginPath(); ctx.arc(sp.orderPulse.x, sp.orderPulse.y, rr, 0, Math.PI * 2); ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(sp.orderPulse.x - 4, sp.orderPulse.y - 4); ctx.lineTo(sp.orderPulse.x + 4, sp.orderPulse.y + 4);
+                ctx.moveTo(sp.orderPulse.x + 4, sp.orderPulse.y - 4); ctx.lineTo(sp.orderPulse.x - 4, sp.orderPulse.y + 4);
+                ctx.stroke();
+            }
+
+            // Marsch-damm under soldaterna
+            for (const d of (sp.dust || [])) {
+                ctx.fillStyle = `rgba(214, 211, 209, ${Math.max(0, d.life * 1.4)})`;
+                ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+            }
+
+            // Sortera alla synliga enheter efter Y så de överlappar naturligt i djup!
+            const renderUnits = [];
+            sp.allies.forEach(u => renderUnits.push({ u, enemy: false }));
+            sp.enemies.forEach(e => {
+                if (getSpartaFogCell(sp, e.x, e.y) >= 2) renderUnits.push({ u: e, enemy: true });
+            });
+            renderUnits.sort((a, b) => a.u.y - b.u.y);
+            for (const item of renderUnits) {
+                drawSpartaUnitSprite(
+                    ctx,
+                    item.u,
+                    item.enemy,
+                    !item.enemy && sp.selectedUnitIds.includes(item.u.id),
+                    sp.bloodlust > 0,
+                    t
+                );
+            }
+
+            // Fjädrade pilar med fartspår
+            for (const ar of sp.arrows) {
+                ctx.strokeStyle = ar.fromEnemy ? '#fca5a5' : '#fef08a';
+                ctx.lineWidth = 1.9;
+                ctx.beginPath();
+                ctx.moveTo(ar.x, ar.y);
+                ctx.lineTo(ar.x - ar.vx * 0.042, ar.y - ar.vy * 0.042);
+                ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath(); ctx.arc(ar.x, ar.y, 1.3, 0, Math.PI * 2); ctx.fill();
+            }
+
+            // Warcraft II Fog of War-overlay
+            for (let r = 0; r < SPARTA_FOG_ROWS; r++) {
+                for (let c = 0; c < SPARTA_FOG_COLS; c++) {
+                    const f = sp.fog[r * SPARTA_FOG_COLS + c];
+                    if (f === 2) continue;
+                    ctx.fillStyle = f === 0 ? 'rgba(2, 6, 23, 0.94)' : 'rgba(2, 6, 23, 0.45)';
+                    ctx.fillRect(184 + c * 24, 38 + r * 24, 24.5, 24.5);
+                }
+            }
+
+            // Byggplacerings-blueprint under musen
+            if (sp.buildMode && sp.hoverX >= 184) {
+                const def = SPARTA_BLDG_DEFS[sp.buildMode];
+                const bx = Math.max(204, Math.min(440, sp.hoverX));
+                const by = Math.max(54, Math.min(194, sp.hoverY));
+                ctx.fillStyle = 'rgba(74, 222, 128, 0.25)';
+                ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 1.5;
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath(); ctx.roundRect(bx - 16, by - 15, 32, 30, 5); ctx.fill(); ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(def.icon, bx, by + 6);
+            }
+
+            // Grön Warcraft II selektionsruta vid drag
+            if (sp.dragBox && sp.dragBox.active) {
+                const rx = Math.min(sp.dragBox.sx, sp.dragBox.cx);
+                const ry = Math.min(sp.dragBox.sy, sp.dragBox.cy);
+                const rw = Math.abs(sp.dragBox.cx - sp.dragBox.sx);
+                const rh = Math.abs(sp.dragBox.cy - sp.dragBox.sy);
+                if (rw >= 5 || rh >= 5) {
+                    ctx.fillStyle = 'rgba(74, 222, 128, 0.14)';
+                    ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 1.4;
+                    ctx.fillRect(rx, ry, rw, rh);
+                    ctx.strokeRect(rx, ry, rw, rh);
+                }
+            }
+
+            ctx.restore();
+            ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.roundRect(184, 38, 406, 170, 8); ctx.stroke();
+
+            drawRevArcadeHud(ctx, W, `⚔️ Sparta Warcraft II • Dra ruta / Klick / Högerklick = Order (${sp.kills} stupade)`, sp);
+            drawRevPopups(ctx, sp);
+            if (sp.gameOver && !revGameState.completed) {
+                drawRevGameOverOverlay(ctx, W, H, '💥 SPARTAS RÅDHUS FÖLL!', sp);
+            }
+        }
+
         function startRevGameLoop() {
             stopRevGameTimer();
             revGameState.lastTime = performance.now();
@@ -46158,6 +48066,8 @@
                 initDelphiRound(true);
             } else if (cfg.mode === 'aten_pnyx_democracy') {
                 initAtenRound(true);
+            } else if (cfg.mode === 'sparta_warcraft_battle') {
+                initSpartaRound(true);
             } else {
                 initArcadeForCity(revGameState.cityId, true);
             }
@@ -46608,6 +48518,31 @@
                         <button type="button" class="rev-btn gold" id="aten-debate-btn">[2] ⚖️ Bemöt rykte</button>
                         <button type="button" class="rev-btn primary" id="aten-vote-btn">[3] 🗳️ Kalla till omröstning!</button>
                         <button type="button" class="rev-btn ${at.gameOver ? 'primary' : 'gold'}" id="aten-instant-restart">⚡ ${at.gameOver ? 'Kör igen direkt! (0 ms)' : 'Starta om runda'}</button>
+                    </div>
+                `;
+            } else if (cfg.mode === 'sparta_warcraft_battle') {
+                const sp = revGameState.sparta || createFreshSpartaState();
+                const sup = getSpartaSupply(sp);
+                const hasSmithy = hasSpartaBuilding(sp, 'smithy', true);
+                promptHtml = `${cfg.prompt} <div id="sparta-supply-chip" style="margin-top:4px;font-size:0.78rem;font-weight:700;color:#fde68a;">🪙 ${Math.floor(sp.gold)} · 🪵 ${Math.floor(sp.wood)} · 🌾 ${sup.used}/${sup.max} · ⚒️ Lv${sp.weaponLv}</div>`;
+                controlsHtml = `
+                    <div class="rev-controls-row" style="gap:5px;margin-bottom:5px;">
+                        <button type="button" class="rev-btn" data-sparta-act="worker">[1] 🧑‍🌾 Helot (25🪙)</button>
+                        <button type="button" class="rev-btn primary" data-sparta-act="hoplite">[2] 🛡️ Hoplit (40🪙 10🪵)</button>
+                        <button type="button" class="rev-btn primary" data-sparta-act="archer">[3] 🏹 Skytt (45🪙 20🪵)</button>
+                        <button type="button" class="rev-btn primary" data-sparta-act="agoge" ${hasSmithy ? '' : 'disabled'}>[4] ⚔️ Agoge-elit (65🪙 25🪵)</button>
+                        <button type="button" class="rev-btn gold" data-sparta-act="hero" ${hasSmithy ? '' : 'disabled'}>[5] 👑 Leonidas (90🪙 35🪵)</button>
+                        <button type="button" class="rev-btn gold" data-sparta-act="upgrade_arms" ${hasSmithy ? '' : 'disabled'}>[U] ⚒️ Smide Lv${sp.weaponLv + 1}</button>
+                        <button type="button" class="rev-btn gold" data-sparta-act="bloodlust">[F] 🔥 Stridsrop (35🪙)</button>
+                    </div>
+                    <div class="rev-controls-row" style="gap:5px;">
+                        <button type="button" class="rev-btn" data-sparta-act="build_farm">[B] 🌾 Bygg Gård (35🪙 20🪵)</button>
+                        <button type="button" class="rev-btn" data-sparta-act="build_smithy">[S] ⚒️ Bygg Smedja (60🪙 35🪵)</button>
+                        <button type="button" class="rev-btn" data-sparta-act="build_tower">[T] 🗼 Bygg Vakttorn (50🪙 35🪵)</button>
+                        <button type="button" class="rev-btn" data-sparta-act="toggle_helot">[H] ⛏️/🪵 Byt helot</button>
+                        <button type="button" class="rev-btn" data-sparta-act="select_army">[E] 🪖 Välj alla</button>
+                        <button type="button" class="rev-btn primary" data-sparta-act="attack_move">[A] ⚔️ Storma!</button>
+                        <button type="button" class="rev-btn ${sp.gameOver ? 'primary' : 'gold'}" id="sparta-instant-restart">⚡ ${sp.gameOver ? 'Kör igen direkt! (0 ms)' : 'Starta om'}</button>
                     </div>
                 `;
             } else if (cfg.mode === 'balance_constitution' && a && a.tetris) {
@@ -47295,6 +49230,64 @@
                             }
                         }
                     });
+                } else if (cfg.mode === 'sparta_warcraft_battle') {
+                    const toSpCoords = (ev) => {
+                        const rect = canvas.getBoundingClientRect();
+                        if (!rect.width || !rect.height) return { x: 300, y: 110 };
+                        return {
+                            x: ((ev.clientX - rect.left) / rect.width) * 600,
+                            y: ((ev.clientY - rect.top) / rect.height) * 220
+                        };
+                    };
+                    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+                    canvas.addEventListener('pointermove', (e) => {
+                        const sp = revGameState.sparta;
+                        if (!sp || revGameState.completed || sp.gameOver) return;
+                        const { x, y } = toSpCoords(e);
+                        sp.hoverX = x;
+                        sp.hoverY = y;
+                        if (sp.dragBox && sp.dragBox.active) {
+                            sp.dragBox.cx = x;
+                            sp.dragBox.cy = y;
+                        }
+                    });
+                    canvas.addEventListener('pointerdown', (e) => {
+                        const sp = revGameState.sparta;
+                        if (!sp || revGameState.completed) return;
+                        if (sp.gameOver) {
+                            initSpartaRound(true);
+                            revGameState.feedbackType = 'info';
+                            revGameState.feedbackMsg = '⚡ Nytt Sparta-slag startat direkt!';
+                            renderRevGame(); startRevGameLoop();
+                            return;
+                        }
+                        const { x, y } = toSpCoords(e);
+                        if (e.button === 2) {
+                            handleSpartaCanvasClick(x, y, 2);
+                            return;
+                        }
+                        if (x >= 184 && !sp.buildMode) {
+                            sp.dragBox = { sx: x, sy: y, cx: x, cy: y, active: true };
+                        } else {
+                            handleSpartaCanvasClick(x, y, 0);
+                        }
+                    });
+                    const finishSpartaDrag = (e) => {
+                        const sp = revGameState.sparta;
+                        if (!sp || !sp.dragBox || !sp.dragBox.active) return;
+                        const { x, y } = toSpCoords(e);
+                        const box = sp.dragBox;
+                        sp.dragBox = null;
+                        if (Math.hypot(x - box.sx, y - box.sy) >= 6) {
+                            selectSpartaBox(box.sx, box.sy, x, y);
+                        } else {
+                            handleSpartaCanvasClick(x, y, 0);
+                        }
+                    };
+                    canvas.addEventListener('pointerup', finishSpartaDrag);
+                    canvas.addEventListener('pointercancel', () => {
+                        if (revGameState.sparta) revGameState.sparta.dragBox = null;
+                    });
                 } else {
                     const toCanvasCoords = (clientX, clientY) => {
                         const rect = canvas.getBoundingClientRect();
@@ -47745,6 +49738,17 @@
                     revGameState.feedbackMsg = '⚡ Ny omröstning på Pnyx startad direkt!';
                     renderRevGame(); startRevGameLoop();
                 });
+            } else if (cfg.mode === 'sparta_warcraft_battle') {
+                container.querySelectorAll('[data-sparta-act]').forEach(btn => {
+                    btn.addEventListener('click', () => triggerSpartaAction(btn.getAttribute('data-sparta-act')));
+                });
+                const spRestart = document.getElementById('sparta-instant-restart');
+                if (spRestart) spRestart.addEventListener('click', () => {
+                    initSpartaRound(true);
+                    revGameState.feedbackType = 'info';
+                    revGameState.feedbackMsg = '⚡ Nytt Sparta-slag startat direkt!';
+                    renderRevGame(); startRevGameLoop();
+                });
             }
 
             const pOld = document.getElementById('rev-p-old');
@@ -48144,6 +50148,28 @@
                         else if (key === '2') { e.preventDefault(); triggerAtenDebate(); }
                         else if (key === '3' || key === ' ' || key === 'enter') { e.preventDefault(); triggerAtenCallVote(); }
                     }
+                    return;
+                }
+
+                if (revGameState.cityId === 37) {
+                    const sp = revGameState.sparta;
+                    if (!sp || revGameState.completed) return;
+                    if (sp.gameOver && key === 'r') { e.preventDefault(); initSpartaRound(true); renderRevGame(); startRevGameLoop(); return; }
+                    if (sp.gameOver) return;
+                    if (key === '1') { e.preventDefault(); triggerSpartaAction('worker'); }
+                    else if (key === '2') { e.preventDefault(); triggerSpartaAction('hoplite'); }
+                    else if (key === '3') { e.preventDefault(); triggerSpartaAction('archer'); }
+                    else if (key === '4') { e.preventDefault(); triggerSpartaAction('agoge'); }
+                    else if (key === '5') { e.preventDefault(); triggerSpartaAction('hero'); }
+                    else if (key === 'b') { e.preventDefault(); triggerSpartaAction('build_farm'); }
+                    else if (key === 's') { e.preventDefault(); triggerSpartaAction('build_smithy'); }
+                    else if (key === 't') { e.preventDefault(); triggerSpartaAction('build_tower'); }
+                    else if (key === 'u') { e.preventDefault(); triggerSpartaAction('upgrade_arms'); }
+                    else if (key === 'f') { e.preventDefault(); triggerSpartaAction('bloodlust'); }
+                    else if (key === 'e') { e.preventDefault(); triggerSpartaAction('select_army'); }
+                    else if (key === 'h') { e.preventDefault(); triggerSpartaAction('toggle_helot'); }
+                    else if (key === 'a' || key === ' ') { e.preventDefault(); triggerSpartaAction('attack_move'); }
+                    else if (key === 'escape') { sp.buildMode = null; sp.attackMoveArmed = false; syncSpartaDomControls(sp); }
                     return;
                 }
 
