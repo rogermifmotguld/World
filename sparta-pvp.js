@@ -1034,11 +1034,9 @@ export function registerSpartaPvpRoutes(app, helpers) {
     return null;
   }
 
-  // Skapa ny 1v1-utmaning i Sparta (Fråga 37)
-  app.post('/api/sparta/challenges', (req, res) => {
-    const body = req.body && typeof req.body === 'object' ? req.body : {};
-    const p1Name = truncateStr(String(body.challengerName || 'Sparta-utmanare').replace(/[\r\n<>]/g, ' '), 40) || 'Sparta-utmanare';
-    const message = truncateStr(String(body.message || '').replace(/[\r\n]/g, ' '), 240);
+  function createChallengeResponse(rawName, rawMessage) {
+    const p1Name = truncateStr(String(rawName || 'Sparta-utmanare').replace(/[\r\n<>]/g, ' '), 40) || 'Sparta-utmanare';
+    const message = truncateStr(String(rawMessage || '').replace(/[\r\n]/g, ' '), 240);
     const id = 'sp-' + crypto.randomBytes(5).toString('hex');
     const p1Token = crypto.randomBytes(16).toString('hex');
 
@@ -1068,13 +1066,34 @@ export function registerSpartaPvpRoutes(app, helpers) {
     challengesMap.set(id, ch);
     persistChallengesToDisk();
 
-    res.json({
+    return {
       ok: true,
       challengeId: id,
       role: 'p1',
       playerToken: p1Token,
       state: buildSnapshotForRole(ch, 'p1')
-    });
+    };
+  }
+
+  // Skapa ny 1v1-utmaning i Sparta (Fråga 37) - POST + GET-reserv
+  app.post('/api/sparta/challenges', (req, res) => {
+    try {
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
+      return res.json(createChallengeResponse(body.challengerName, body.message));
+    } catch (err) {
+      console.error('Sparta create error (POST):', err);
+      return res.status(500).json({ ok: false, message: 'Serverfel vid skapande av Sparta-utmaning.' });
+    }
+  });
+
+  app.get('/api/sparta/challenges/create', (req, res) => {
+    try {
+      res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+      return res.json(createChallengeResponse(req.query.challengerName, req.query.message));
+    } catch (err) {
+      console.error('Sparta create error (GET):', err);
+      return res.status(500).json({ ok: false, message: 'Serverfel vid skapande av Sparta-utmaning.' });
+    }
   });
 
   // Hämta status/lobbyinfo för en utmaning
@@ -1084,6 +1103,7 @@ export function registerSpartaPvpRoutes(app, helpers) {
       return res.status(404).json({ ok: false, message: 'Utmaningslänken hittades inte eller har gått ut.' });
     }
     const now = Date.now();
+    res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.json({
       ok: true,
       challengeId: ch.id,
@@ -1099,14 +1119,8 @@ export function registerSpartaPvpRoutes(app, helpers) {
     });
   });
 
-  // Gå med i en utmaning via länk (som motståndare p2, eller återanslut med token)
-  app.post('/api/sparta/challenges/:id/join', (req, res) => {
-    const ch = challengesMap.get(String(req.params.id || '').trim());
-    if (!ch) {
-      return res.status(404).json({ ok: false, message: 'Utmaningslänken hittades inte eller har gått ut.' });
-    }
-    const body = req.body && typeof req.body === 'object' ? req.body : {};
-    const existingRole = resolveRoleByToken(ch, body.playerToken);
+  function handleJoinChallenge(ch, params, res) {
+    const existingRole = resolveRoleByToken(ch, params.playerToken);
 
     if (existingRole === 'p1') {
       ch.p1LastSeen = Date.now();
@@ -1117,7 +1131,7 @@ export function registerSpartaPvpRoutes(app, helpers) {
       return res.json({ ok: true, role: 'p2', playerToken: ch.p2Token, state: buildSnapshotForRole(ch, 'p2') });
     }
 
-    const p2Name = truncateStr(String(body.playerName || 'Motståndare').replace(/[\r\n<>]/g, ' '), 40) || 'Motståndare';
+    const p2Name = truncateStr(String(params.playerName || 'Motståndare').replace(/[\r\n<>]/g, ' '), 40) || 'Motståndare';
     if (!ch.p2Joined) {
       ch.p2Joined = true;
       ch.p2Name = p2Name;
@@ -1156,6 +1170,28 @@ export function registerSpartaPvpRoutes(app, helpers) {
     }
 
     return res.status(409).json({ ok: false, message: 'Den här utmaningen har redan två aktiva spelare.' });
+  }
+
+  // Gå med i en utmaning via länk (som motståndare p2, eller återanslut med token)
+  app.post('/api/sparta/challenges/:id/join', (req, res) => {
+    const ch = challengesMap.get(String(req.params.id || '').trim());
+    if (!ch) {
+      return res.status(404).json({ ok: false, message: 'Utmaningslänken hittades inte eller har gått ut.' });
+    }
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    return handleJoinChallenge(ch, body, res);
+  });
+
+  app.get('/api/sparta/challenges/:id/join', (req, res) => {
+    const ch = challengesMap.get(String(req.params.id || '').trim());
+    if (!ch) {
+      return res.status(404).json({ ok: false, message: 'Utmaningslänken hittades inte eller har gått ut.' });
+    }
+    res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+    return handleJoinChallenge(ch, {
+      playerName: req.query.playerName,
+      playerToken: req.query.playerToken
+    }, res);
   });
 
   // Realtidsström (SSE) för live 1v1-duellen

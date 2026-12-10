@@ -46746,7 +46746,14 @@
         };
 
         function buildSpartaChallengeUrl(challengeId) {
-            return `${window.location.origin}${window.location.pathname}?spartaChallenge=${encodeURIComponent(challengeId)}`;
+            try {
+                const u = new URL(window.location.href);
+                u.search = '';
+                u.searchParams.set('spartaChallenge', challengeId);
+                return u.toString();
+            } catch (_e) {
+                return `${window.location.origin}${window.location.pathname}?spartaChallenge=${encodeURIComponent(challengeId)}`;
+            }
         }
 
         function saveSpartaPvpToken(challengeId, role, playerToken) {
@@ -46925,6 +46932,37 @@
             }
         }
 
+        async function spartaFetchJson(url, options = {}) {
+            const resp = await fetch(url, {
+                credentials: 'same-origin',
+                cache: 'no-store',
+                ...options
+            });
+            const ct = (resp.headers.get('content-type') || '').toLowerCase();
+            const rawText = await resp.text().catch(() => '');
+            let data = null;
+            try {
+                data = rawText ? JSON.parse(rawText) : null;
+            } catch (_e) {
+                data = null;
+            }
+            const isHtml = ct.includes('text/html') || /^\s*</.test(rawText);
+            return { ok: resp.ok && Boolean(data) && data.ok !== false, status: resp.status, ct, isHtml, data, rawText };
+        }
+
+        function formatSpartaCreateErrorHtml(err) {
+            const baseMsg = escapeHtml((err && err.message) ? err.message : 'Kunde inte skapa utmaning.');
+            const inIframe = (() => { try { return window.self !== window.top; } catch (_e) { return true; } })();
+            const authBlocked = Boolean(err && (err.httpStatus === 401 || err.httpStatus === 403 || err.isHtml));
+            let extra = '';
+            if (authBlocked && inIframe) {
+                extra = `<div style="margin-top:6px;">Webbläsaren blockerade serveranropet i förhandsgranskningen. Öppna spelet i en egen flik så fungerar det direkt:</div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;"><a href="${escapeHtml(window.location.href)}" target="_blank" rel="noopener" class="rev-btn gold" style="text-decoration:none;">🔗 Öppna i ny flik</a><button type="button" class="rev-btn" data-sparta-retry-create="1">🔄 Försök igen</button></div>`;
+            } else {
+                extra = `<div style="margin-top:6px;"><button type="button" class="rev-btn" data-sparta-retry-create="1">🔄 Försök igen</button></div>`;
+            }
+            return `⚠️ ${baseMsg}${extra}`;
+        }
+
         async function ensureCreatedSpartaChallenge(forceNew = false) {
             const nameInput = document.getElementById('sp-chal-my-name');
             const msgInput = document.getElementById('sp-chal-msg');
@@ -46938,15 +46976,42 @@
                 return { challengeId: spartaPvp.challengeId, role: 'p1', playerToken: spartaPvp.playerToken, url };
             }
 
-            const resp = await fetch('/api/sparta/challenges', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ challengerName, message })
-            });
-            const data = await resp.json().catch(() => ({}));
-            if (!resp.ok || !data.ok) {
-                throw new Error(data.message || 'Kunde inte skapa utmaning.');
+            const payloadStr = JSON.stringify({ challengerName, message });
+            let res = null;
+            try {
+                res = await spartaFetchJson('./api/sparta/challenges', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: payloadStr
+                });
+            } catch (_netErr) {
+                res = null;
             }
+
+            if (!res || !res.ok || !res.data || !res.data.challengeId) {
+                try {
+                    const getUrl = `./api/sparta/challenges/create?challengerName=${encodeURIComponent(challengerName)}&message=${encodeURIComponent(message)}`;
+                    const getRes = await spartaFetchJson(getUrl, { method: 'GET' });
+                    if (getRes && getRes.ok && getRes.data && getRes.data.challengeId) {
+                        res = getRes;
+                    } else if (!res && getRes) {
+                        res = getRes;
+                    }
+                } catch (_getErr) {}
+            }
+
+            if (!res || !res.ok || !res.data || !res.data.ok || !res.data.challengeId) {
+                const statusInfo = res && res.status ? ` (HTTP ${res.status})` : '';
+                const msg = (res && res.data && res.data.message)
+                    ? res.data.message
+                    : `Kunde inte skapa utmaning${statusInfo}.`;
+                const err = new Error(msg);
+                err.httpStatus = res ? res.status : 0;
+                err.isHtml = Boolean(res && res.isHtml);
+                throw err;
+            }
+
+            const data = res.data;
             const url = buildSpartaChallengeUrl(data.challengeId);
             const urlInput = document.getElementById('sp-chal-url-input');
             if (urlInput) urlInput.value = url;
@@ -46970,6 +47035,7 @@
             const fallbackBox = document.getElementById('sp-chal-mail-fallback');
             const statusBox = document.getElementById('sp-chal-status');
             const joinStatus = document.getElementById('sp-chal-join-status');
+            const lobbyPill = document.getElementById('sp-chal-lobby-pill');
             if (statusBox) { statusBox.className = 'sp-chal-status'; statusBox.innerHTML = ''; }
             if (joinStatus) { joinStatus.className = 'sp-chal-status'; joinStatus.innerHTML = ''; }
             if (fallbackBox) fallbackBox.style.display = 'none';
@@ -46987,9 +47053,9 @@
                 modal.classList.add('open');
 
                 try {
-                    const resp = await fetch(`/api/sparta/challenges/${encodeURIComponent(incomingId)}`, { cache: 'no-store' });
-                    const data = await resp.json().catch(() => ({}));
-                    if (!resp.ok || !data.ok) {
+                    const res = await spartaFetchJson(`./api/sparta/challenges/${encodeURIComponent(incomingId)}`, { method: 'GET' });
+                    const data = res.data || {};
+                    if (!res.ok || !data.ok) {
                         if (infoEl) infoEl.innerHTML = `❌ ${escapeHtml(data.message || 'Utmaningslänken hittades inte eller har gått ut.')}`;
                         return;
                     }
@@ -47013,6 +47079,9 @@
             if (joinSec) joinSec.style.display = 'none';
             document.getElementById('sp-chal-title').textContent = 'Utmana en riktig motståndare via mejl!';
             document.getElementById('sp-chal-sub').textContent = 'Skicka ett utmaningsmejl med en direktlänk. När din motståndare klickar på länken kommer personen rakt in i Sparta (Fråga 37) och möter dig 1v1 i realtid!';
+            if (lobbyPill && !spartaPvp.active) {
+                lobbyPill.innerHTML = '<span>⏳ Skapar matchrum...</span>';
+            }
 
             const myNameEl = document.getElementById('sp-chal-my-name');
             if (myNameEl && !myNameEl.value) myNameEl.value = getDefaultSpartaPlayerName('Kung Leonidas');
@@ -47020,9 +47089,9 @@
 
             try {
                 await ensureCreatedSpartaChallenge(false);
-                if (revGameState.cityId === 37) renderRevGame();
             } catch (err) {
-                setSpartaChalStatus('sp-chal-status', 'error', `⚠️ ${escapeHtml(err && err.message ? err.message : 'Kunde inte skapa matchrum.')}`);
+                if (lobbyPill) lobbyPill.innerHTML = '<span style="color:#fca5a5;">⚠️ Kunde inte skapa matchrum</span>';
+                setSpartaChalStatus('sp-chal-status', 'error', formatSpartaCreateErrorHtml(err));
             }
         }
 
@@ -47039,13 +47108,18 @@
             const saved = loadSpartaPvpToken(challengeId);
             if (saved && saved.playerToken) {
                 try {
-                    const resp = await fetch(`/api/sparta/challenges/${encodeURIComponent(challengeId)}/join`, {
+                    let res = await spartaFetchJson(`./api/sparta/challenges/${encodeURIComponent(challengeId)}/join`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ playerToken: saved.playerToken })
                     });
-                    const data = await resp.json().catch(() => ({}));
-                    if (resp.ok && data.ok && data.playerToken) {
+                    if (!res.ok) {
+                        res = await spartaFetchJson(`./api/sparta/challenges/${encodeURIComponent(challengeId)}/join?playerToken=${encodeURIComponent(saved.playerToken)}`, {
+                            method: 'GET'
+                        });
+                    }
+                    const data = res.data || {};
+                    if (res.ok && data.ok && data.playerToken) {
                         connectSpartaPvpStream(challengeId, data.role, data.playerToken);
                         if (data.state) applySpartaPvpSnapshot(data.state);
                         renderRevGame();
@@ -55043,9 +55117,26 @@ ${safeEmbedded}
                             }
                         }
                     } catch (err) {
-                        setSpartaChalStatus('sp-chal-status', 'error', `⚠️ ${escapeHtml(err?.message || 'Något gick fel.')}`);
+                        const lobbyPill = document.getElementById('sp-chal-lobby-pill');
+                        if (lobbyPill && !spartaPvp.active) lobbyPill.innerHTML = '<span style="color:#fca5a5;">⚠️ Kunde inte skapa matchrum</span>';
+                        setSpartaChalStatus('sp-chal-status', 'error', formatSpartaCreateErrorHtml(err));
                     } finally {
                         sendEmailBtn.disabled = false;
+                    }
+                });
+            }
+
+            const statusElForRetry = document.getElementById('sp-chal-status');
+            if (statusElForRetry) {
+                statusElForRetry.addEventListener('click', async (ev) => {
+                    const retryBtn = ev.target.closest('[data-sparta-retry-create]');
+                    if (!retryBtn) return;
+                    setSpartaChalStatus('sp-chal-status', 'info', '⏳ Försöker skapa matchrum igen...');
+                    try {
+                        await ensureCreatedSpartaChallenge(true);
+                        setSpartaChalStatus('sp-chal-status', 'success', '✅ Matchrum skapat! Skriv motståndarens e-postadress eller kopiera länken nedan.');
+                    } catch (err) {
+                        setSpartaChalStatus('sp-chal-status', 'error', formatSpartaCreateErrorHtml(err));
                     }
                 });
             }
@@ -55058,14 +55149,20 @@ ${safeEmbedded}
                 if (acceptAiBtn) acceptAiBtn.disabled = true;
                 setSpartaChalStatus('sp-chal-join-status', 'info', '⚔️ Ansluter till Sparta 1v1-arenan...');
                 try {
-                    const resp = await fetch(`/api/sparta/challenges/${encodeURIComponent(cid)}/join`, {
+                    let res = await spartaFetchJson(`./api/sparta/challenges/${encodeURIComponent(cid)}/join`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ playerName: joinName })
                     });
-                    const data = await resp.json().catch(() => ({}));
-                    if (!resp.ok || !data.ok) {
-                        throw new Error(data.message || 'Kunde inte gå med i matchen.');
+                    if (!res.ok) {
+                        const getRes = await spartaFetchJson(`./api/sparta/challenges/${encodeURIComponent(cid)}/join?playerName=${encodeURIComponent(joinName)}`, {
+                            method: 'GET'
+                        });
+                        if (getRes.ok || !res.data) res = getRes;
+                    }
+                    const data = res.data || {};
+                    if (!res.ok || !data.ok) {
+                        throw new Error(data.message || `Kunde inte gå med i matchen${res.status ? ` (HTTP ${res.status})` : ''}.`);
                     }
                     connectSpartaPvpStream(cid, data.role, data.playerToken);
                     if (data.state) applySpartaPvpSnapshot(data.state);
