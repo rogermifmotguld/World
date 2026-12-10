@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import nodemailer from 'nodemailer';
+import { registerSpartaPvpRoutes } from './sparta-pvp.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1169,6 +1170,15 @@ app.delete('/api/teacher/sessions', async (req, res) => {
   sessionsMap.delete(key);
   persistSessionsToDisk();
   res.json({ ok: true });
+});
+
+registerSpartaPvpRoutes(app, {
+  getMailTransportConfig,
+  isValidEmail,
+  sanitizeHeader,
+  escapeHtml,
+  truncateStr,
+  nodemailer
 });
 
 // =========================================================================

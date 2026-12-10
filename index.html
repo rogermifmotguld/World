@@ -3551,6 +3551,214 @@
             user-select: text;
             -webkit-user-select: text;
         }
+
+        /* Sparta 1v1 PvP & Mejlutmaning */
+        .sparta-pvp-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: linear-gradient(135deg, rgba(127, 29, 29, 0.42), rgba(30, 41, 59, 0.92));
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            border-radius: 10px;
+            padding: 7px 10px;
+            margin-bottom: 6px;
+            font-size: 0.78rem;
+            color: #f8fafc;
+        }
+
+        .sparta-pvp-status-grp {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .sparta-pvp-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #94a3b8;
+        }
+
+        .sparta-pvp-dot.online {
+            background: #4ade80;
+            box-shadow: 0 0 6px #4ade80;
+        }
+
+        .sparta-pvp-dot.waiting {
+            background: #fbbf24;
+            box-shadow: 0 0 6px #fbbf24;
+        }
+
+        #sparta-challenge-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 65;
+            background: rgba(2, 6, 23, 0.84);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+
+        #sparta-challenge-modal.open {
+            display: flex;
+        }
+
+        .sp-chal-card {
+            position: relative;
+            width: min(560px, 96vw);
+            max-height: 92vh;
+            overflow-y: auto;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(30, 41, 59, 0.98));
+            border: 2px solid rgba(220, 38, 38, 0.72);
+            border-radius: 16px;
+            padding: 20px;
+            color: #f8fafc;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .sp-chal-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            background: rgba(30, 41, 59, 0.9);
+            color: #f8fafc;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .sp-chal-badge {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #fde68a;
+            background: rgba(185, 28, 28, 0.35);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            border-radius: 999px;
+            padding: 3px 10px;
+            margin-bottom: 8px;
+        }
+
+        .sp-chal-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            color: #fde68a;
+            margin-bottom: 6px;
+        }
+
+        .sp-chal-sub {
+            font-size: 0.84rem;
+            color: #cbd5e1;
+            line-height: 1.45;
+            margin-bottom: 14px;
+        }
+
+        .sp-chal-field {
+            margin-bottom: 10px;
+        }
+
+        .sp-chal-field label {
+            display: block;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-bottom: 4px;
+        }
+
+        .sp-chal-input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            border-radius: 8px;
+            padding: 9px 11px;
+            color: #f8fafc;
+            font-size: 0.86rem;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .sp-chal-input:focus {
+            border-color: #fbbf24;
+        }
+
+        .sp-chal-btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .sp-chal-link-box {
+            margin-top: 12px;
+            padding: 10px;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 10px;
+        }
+
+        .sp-chal-link-row {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+
+        .sp-chal-status {
+            margin-top: 10px;
+            padding: 9px 11px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            line-height: 1.4;
+            display: none;
+        }
+
+        .sp-chal-status.info {
+            display: block;
+            background: rgba(30, 58, 138, 0.38);
+            border: 1px solid rgba(96, 165, 250, 0.45);
+            color: #dbeafe;
+        }
+
+        .sp-chal-status.success {
+            display: block;
+            background: rgba(20, 83, 45, 0.45);
+            border: 1px solid rgba(74, 222, 128, 0.55);
+            color: #dcfce7;
+        }
+
+        .sp-chal-status.error {
+            display: block;
+            background: rgba(127, 29, 29, 0.45);
+            border: 1px solid rgba(248, 113, 113, 0.55);
+            color: #fee2e2;
+        }
+
+        .sp-chal-lobby-pill {
+            margin-top: 10px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(251, 191, 36, 0.32);
+            font-size: 0.78rem;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
     </style>
 </head>
 <body>
@@ -3908,6 +4116,73 @@
             </form>
 
             <div id="auth-error-msg" class="auth-status-box"></div>
+        </div>
+    </div>
+
+    <!-- Modal för 1v1 Sparta-utmaning via mejl & länk (Fråga 37) -->
+    <div id="sparta-challenge-modal" role="dialog" aria-modal="true" aria-labelledby="sp-chal-title">
+        <div class="sp-chal-card">
+            <button type="button" class="sp-chal-close" id="sp-chal-close-btn" aria-label="Stäng">✕</button>
+            <span class="sp-chal-badge">⚔️ SPARTA 1v1-DUELL • FRÅGA 37</span>
+            <h2 class="sp-chal-title" id="sp-chal-title">Utmana en riktig motståndare via mejl!</h2>
+            <p class="sp-chal-sub" id="sp-chal-sub">
+                Skicka ett utmaningsmejl med en direktlänk. När din motståndare klickar på länken kommer personen rakt in i Sparta (Fråga 37) och möter dig 1v1 i realtid!
+            </p>
+
+            <div id="sp-chal-create-section">
+                <div class="sp-chal-field">
+                    <label for="sp-chal-my-name">Ditt namn (visas för motståndaren)</label>
+                    <input type="text" id="sp-chal-my-name" class="sp-chal-input" placeholder="t.ex. Kung Leonidas" maxlength="40">
+                </div>
+                <div class="sp-chal-field">
+                    <label for="sp-chal-opp-email">Motståndarens e-postadress</label>
+                    <input type="email" id="sp-chal-opp-email" class="sp-chal-input" placeholder="kompis@skola.se" maxlength="120">
+                </div>
+                <div class="sp-chal-field">
+                    <label for="sp-chal-msg">Utmaningsmeddelande (valfritt)</label>
+                    <input type="text" id="sp-chal-msg" class="sp-chal-input" placeholder="Vågar du möta Spartas phalanx?" maxlength="180">
+                </div>
+
+                <div class="sp-chal-btn-row">
+                    <button type="button" class="rev-btn primary" id="sp-chal-send-email-btn" style="flex:1;min-width:180px;">📧 Skicka utmaningsmejl</button>
+                    <button type="button" class="rev-btn gold" id="sp-chal-enter-arena-btn" style="flex:1;min-width:170px;">⚔️ Gå in i arenan &amp; vänta</button>
+                </div>
+
+                <div id="sp-chal-status" class="sp-chal-status"></div>
+
+                <div id="sp-chal-mail-fallback" style="display:none;margin-top:10px;padding:10px;border-radius:10px;background:rgba(30,41,59,0.85);border:1px solid rgba(251,191,36,0.35);">
+                    <div style="font-size:0.78rem;color:#fde68a;font-weight:700;margin-bottom:6px;">Välj hur du vill skicka mejlet:</div>
+                    <div class="sp-chal-btn-row" style="margin-top:0;">
+                        <button type="button" class="rev-btn primary" id="sp-chal-gmail-btn">📬 Skicka via mitt Gmail-konto</button>
+                        <a id="sp-chal-mailto-link" href="#" class="rev-btn gold" style="text-decoration:none;display:inline-flex;align-items:center;">✉️ Öppna i e-postapp</a>
+                    </div>
+                </div>
+
+                <div class="sp-chal-link-box">
+                    <div style="font-size:0.75rem;color:#7dd3fc;font-weight:700;">🔗 Direktlänk till just den här 1v1-matchen:</div>
+                    <div class="sp-chal-link-row">
+                        <input type="text" id="sp-chal-url-input" class="sp-chal-input" readonly style="flex:1;min-width:200px;font-size:0.76rem;color:#bae6fd;">
+                        <button type="button" class="rev-btn" id="sp-chal-copy-link-btn">📋 Kopiera länk</button>
+                    </div>
+                </div>
+
+                <div class="sp-chal-lobby-pill" id="sp-chal-lobby-pill">
+                    <span>⏳ Skapar matchrum...</span>
+                </div>
+            </div>
+
+            <div id="sp-chal-join-section" style="display:none;">
+                <div id="sp-chal-incoming-info" style="padding:12px;border-radius:10px;background:rgba(127,29,29,0.28);border:1px solid rgba(251,191,36,0.45);margin-bottom:12px;font-size:0.86rem;line-height:1.5;"></div>
+                <div class="sp-chal-field">
+                    <label for="sp-chal-join-name">Ditt spelarnamn i striden</label>
+                    <input type="text" id="sp-chal-join-name" class="sp-chal-input" placeholder="t.ex. Fältherre Perikles" maxlength="40">
+                </div>
+                <div class="sp-chal-btn-row">
+                    <button type="button" class="rev-btn primary" id="sp-chal-accept-btn" style="flex:1;min-width:210px;">⚔️ Acceptera utmaningen &amp; gå in i striden!</button>
+                    <button type="button" class="rev-btn gold" id="sp-chal-accept-ai-btn">🤖 Möta utmanarens AI-försvar direkt</button>
+                </div>
+                <div id="sp-chal-join-status" class="sp-chal-status"></div>
+            </div>
         </div>
     </div>
 
@@ -6645,7 +6920,12 @@
             if (!currentUserEmail) return true;
             const gate = document.getElementById('auth-gate-overlay');
             const summary = document.getElementById('summary-send-modal');
-            return Boolean((gate && gate.classList.contains('open')) || (summary && summary.classList.contains('open')));
+            const spModal = document.getElementById('sparta-challenge-modal');
+            return Boolean(
+                (gate && gate.classList.contains('open'))
+                || (summary && summary.classList.contains('open'))
+                || (spModal && spModal.classList.contains('open'))
+            );
         }
 
         const keysDown = {};
@@ -37081,6 +37361,9 @@
 
         function resetRevGameForCity(cityId) {
             stopRevGameTimer();
+            if (cityId !== 37 && typeof disconnectSpartaPvp === 'function') {
+                disconnectSpartaPvp();
+            }
             revGameState.cityId = cityId;
             revGameState.completed = Boolean(state.revGamesDone && state.revGamesDone[cityId]);
             revGameState.step = 1;
@@ -46439,32 +46722,365 @@
             return sp;
         }
 
+        const spartaPvp = {
+            active: false,
+            challengeId: null,
+            role: null,
+            playerToken: null,
+            eventSource: null,
+            pollTimer: null,
+            heartbeatTimer: null,
+            snapshot: null,
+            selectedUnitIds: [],
+            selectedBuildingId: null,
+            buildMode: null,
+            attackMoveArmed: false,
+            dragBox: null,
+            hoverX: 350,
+            hoverY: 124,
+            orderPulse: null,
+            rewardedThisMatch: false,
+            lastStatus: null,
+            modalChallengeId: null,
+            lastEmailPayload: null
+        };
+
+        function buildSpartaChallengeUrl(challengeId) {
+            return `${window.location.origin}${window.location.pathname}?spartaChallenge=${encodeURIComponent(challengeId)}`;
+        }
+
+        function saveSpartaPvpToken(challengeId, role, playerToken) {
+            try {
+                sessionStorage.setItem(`sparta_pvp_sess_${challengeId}`, JSON.stringify({ role, playerToken }));
+            } catch (_e) {}
+        }
+
+        function loadSpartaPvpToken(challengeId) {
+            try {
+                const raw = sessionStorage.getItem(`sparta_pvp_sess_${challengeId}`);
+                return raw ? JSON.parse(raw) : null;
+            } catch (_e) {
+                return null;
+            }
+        }
+
+        function getDefaultSpartaPlayerName(fallback = 'Sparta-krigare') {
+            if (currentUserName && currentUserName.trim()) return currentUserName.trim().slice(0, 40);
+            if (currentUserEmail && !currentUserEmail.startsWith('elev-')) {
+                return currentUserEmail.split('@')[0].slice(0, 40);
+            }
+            return fallback;
+        }
+
+        function disconnectSpartaPvp() {
+            if (spartaPvp.eventSource) {
+                try { spartaPvp.eventSource.close(); } catch (_e) {}
+                spartaPvp.eventSource = null;
+            }
+            if (spartaPvp.pollTimer) {
+                clearInterval(spartaPvp.pollTimer);
+                spartaPvp.pollTimer = null;
+            }
+            if (spartaPvp.heartbeatTimer) {
+                clearInterval(spartaPvp.heartbeatTimer);
+                spartaPvp.heartbeatTimer = null;
+            }
+            spartaPvp.active = false;
+            spartaPvp.snapshot = null;
+            spartaPvp.dragBox = null;
+            spartaPvp.buildMode = null;
+            spartaPvp.selectedUnitIds = [];
+            spartaPvp.selectedBuildingId = null;
+            spartaPvp.lastStatus = null;
+        }
+
+        function updateSpartaChallengeModalLobbyPill(snap) {
+            const pill = document.getElementById('sp-chal-lobby-pill');
+            if (!pill || !snap) return;
+            const p1Dot = `<span class="sparta-pvp-dot ${snap.p1Online ? 'online' : 'waiting'}"></span>`;
+            const p2Dot = `<span class="sparta-pvp-dot ${snap.p2Online ? 'online' : (snap.p2Joined ? 'waiting' : '')}"></span>`;
+            const statusTxt = snap.status === 'playing'
+                ? '🔥 Strid pågår!'
+                : (snap.status === 'countdown'
+                    ? '⏱️ Nedräkning...'
+                    : (snap.p2Joined ? '✅ Motståndare ansluten!' : '⏳ Väntar på att motståndaren klickar på länken...'));
+            pill.innerHTML = `<span>${p1Dot} <strong>${escapeHtml(snap.p1Name)}</strong> vs ${p2Dot} <strong>${escapeHtml(snap.p2Name)}</strong></span><span style="color:#fde68a;font-weight:700;">${statusTxt}</span>`;
+        }
+
+        function applySpartaPvpSnapshot(snap) {
+            if (!snap || !spartaPvp.active) return;
+            const prevStatus = spartaPvp.lastStatus;
+            spartaPvp.snapshot = snap;
+            spartaPvp.lastStatus = snap.status;
+
+            const myUnits = (snap.myPlayer && Array.isArray(snap.myPlayer.units)) ? snap.myPlayer.units : [];
+            const aliveIds = new Set(myUnits.map(u => u.id));
+            spartaPvp.selectedUnitIds = spartaPvp.selectedUnitIds.filter(id => aliveIds.has(id));
+            if (spartaPvp.selectedUnitIds.length === 0 && myUnits.length > 0 && prevStatus === null) {
+                const warriors = myUnits.filter(u => u.kind !== 'worker');
+                if (warriors.length) spartaPvp.selectedUnitIds = warriors.map(u => u.id);
+            }
+            const myBldgs = (snap.myPlayer && Array.isArray(snap.myPlayer.buildings)) ? snap.myPlayer.buildings : [];
+            if (spartaPvp.selectedBuildingId && !myBldgs.some(b => b.id === spartaPvp.selectedBuildingId)) {
+                spartaPvp.selectedBuildingId = null;
+            }
+
+            if (snap.status === 'countdown' || snap.status === 'playing') {
+                spartaPvp.rewardedThisMatch = false;
+            }
+
+            if (snap.status === 'finished' && !spartaPvp.rewardedThisMatch) {
+                spartaPvp.rewardedThisMatch = true;
+                const won = snap.winner === spartaPvp.role;
+                const bonus = won ? 30 : 15;
+                state.coins += bonus;
+                if (won) {
+                    if (!state.revGamesDone || typeof state.revGamesDone !== 'object') state.revGamesDone = {};
+                    state.revGamesDone[37] = true;
+                }
+                saveState();
+                updateHudStats();
+                showToast(won ? '🏆 Du vann 1v1-duellen i Sparta! +30 🪙' : '⚔️ Bra kämpat i 1v1-duellen! +15 🪙');
+            }
+
+            updateSpartaChallengeModalLobbyPill(snap);
+
+            if (prevStatus !== snap.status) {
+                if (revGameState.cityId === 37 && document.getElementById('question-modal')?.classList.contains('open')) {
+                    renderRevGame();
+                }
+            } else {
+                const pvpTimeEl = document.getElementById('sparta-pvp-time-chip');
+                if (pvpTimeEl) {
+                    pvpTimeEl.textContent = snap.status === 'playing'
+                        ? `🔥 LIVE 1v1 • ${Math.floor(snap.elapsed || 0)}s`
+                        : (snap.status === 'countdown'
+                            ? `⏱️ Startar om ${Math.max(1, Math.ceil((snap.countdownMs || 0) / 1000))}...`
+                            : (snap.status === 'finished' ? '🏁 Match avslutad' : '⏳ Väntar på motståndare'));
+                }
+                syncSpartaDomControls(snap.myPlayer);
+            }
+        }
+
+        function connectSpartaPvpStream(challengeId, role, playerToken) {
+            disconnectSpartaPvp();
+            spartaPvp.active = true;
+            spartaPvp.challengeId = challengeId;
+            spartaPvp.role = role;
+            spartaPvp.playerToken = playerToken;
+            saveSpartaPvpToken(challengeId, role, playerToken);
+
+            const url = `/api/sparta/challenges/${encodeURIComponent(challengeId)}/stream?token=${encodeURIComponent(playerToken)}`;
+            try {
+                const es = new EventSource(url);
+                spartaPvp.eventSource = es;
+                es.onmessage = (ev) => {
+                    try {
+                        const snap = JSON.parse(ev.data);
+                        applySpartaPvpSnapshot(snap);
+                    } catch (_e) {}
+                };
+                es.onerror = () => {
+                    // Polling-reserven nedan tar automatiskt vid om SSE tappas
+                };
+            } catch (_e) {}
+
+            spartaPvp.pollTimer = setInterval(async () => {
+                if (!spartaPvp.active) return;
+                if (spartaPvp.eventSource && spartaPvp.eventSource.readyState === 1) return;
+                try {
+                    const r = await fetch(`/api/sparta/challenges/${encodeURIComponent(challengeId)}/state?token=${encodeURIComponent(playerToken)}`, { cache: 'no-store' });
+                    if (r.ok) {
+                        const d = await r.json();
+                        if (d && d.state) applySpartaPvpSnapshot(d.state);
+                    }
+                } catch (_e) {}
+            }, 900);
+
+            spartaPvp.heartbeatTimer = setInterval(() => {
+                if (!spartaPvp.active) return;
+                fetch(`/api/sparta/challenges/${encodeURIComponent(challengeId)}/command`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ playerToken, type: 'heartbeat' })
+                }).catch(() => {});
+            }, 4500);
+        }
+
+        async function sendSpartaPvpCommand(payload) {
+            if (!spartaPvp.active || !spartaPvp.challengeId || !spartaPvp.playerToken) return null;
+            try {
+                const resp = await fetch(`/api/sparta/challenges/${encodeURIComponent(spartaPvp.challengeId)}/command`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ playerToken: spartaPvp.playerToken, ...payload })
+                });
+                const data = await resp.json().catch(() => null);
+                if (data && data.state) {
+                    applySpartaPvpSnapshot(data.state);
+                }
+                return data;
+            } catch (_e) {
+                return null;
+            }
+        }
+
+        async function ensureCreatedSpartaChallenge(forceNew = false) {
+            const nameInput = document.getElementById('sp-chal-my-name');
+            const msgInput = document.getElementById('sp-chal-msg');
+            const challengerName = (nameInput && nameInput.value.trim()) || getDefaultSpartaPlayerName('Sparta-utmanare');
+            const message = (msgInput && msgInput.value.trim()) || '';
+
+            if (!forceNew && spartaPvp.challengeId && spartaPvp.role === 'p1' && spartaPvp.playerToken) {
+                const url = buildSpartaChallengeUrl(spartaPvp.challengeId);
+                const urlInput = document.getElementById('sp-chal-url-input');
+                if (urlInput) urlInput.value = url;
+                return { challengeId: spartaPvp.challengeId, role: 'p1', playerToken: spartaPvp.playerToken, url };
+            }
+
+            const resp = await fetch('/api/sparta/challenges', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ challengerName, message })
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok || !data.ok) {
+                throw new Error(data.message || 'Kunde inte skapa utmaning.');
+            }
+            const url = buildSpartaChallengeUrl(data.challengeId);
+            const urlInput = document.getElementById('sp-chal-url-input');
+            if (urlInput) urlInput.value = url;
+            connectSpartaPvpStream(data.challengeId, data.role, data.playerToken);
+            if (data.state) applySpartaPvpSnapshot(data.state);
+            return { challengeId: data.challengeId, role: data.role, playerToken: data.playerToken, url };
+        }
+
+        function setSpartaChalStatus(elId, type, html) {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            el.className = `sp-chal-status ${type || 'info'}`;
+            el.innerHTML = html;
+        }
+
+        async function openSpartaChallengeModal(incomingId = null) {
+            const modal = document.getElementById('sparta-challenge-modal');
+            if (!modal) return;
+            const createSec = document.getElementById('sp-chal-create-section');
+            const joinSec = document.getElementById('sp-chal-join-section');
+            const fallbackBox = document.getElementById('sp-chal-mail-fallback');
+            const statusBox = document.getElementById('sp-chal-status');
+            const joinStatus = document.getElementById('sp-chal-join-status');
+            if (statusBox) { statusBox.className = 'sp-chal-status'; statusBox.innerHTML = ''; }
+            if (joinStatus) { joinStatus.className = 'sp-chal-status'; joinStatus.innerHTML = ''; }
+            if (fallbackBox) fallbackBox.style.display = 'none';
+
+            if (incomingId) {
+                spartaPvp.modalChallengeId = incomingId;
+                if (createSec) createSec.style.display = 'none';
+                if (joinSec) joinSec.style.display = 'block';
+                document.getElementById('sp-chal-title').textContent = 'Du har blivit utmanad i Sparta!';
+                document.getElementById('sp-chal-sub').textContent = 'Klicka nedan för att ta befälet över motståndararmén i Fråga 37!';
+                const joinNameEl = document.getElementById('sp-chal-join-name');
+                if (joinNameEl && !joinNameEl.value) joinNameEl.value = getDefaultSpartaPlayerName('Fältherre');
+                const infoEl = document.getElementById('sp-chal-incoming-info');
+                if (infoEl) infoEl.innerHTML = '⏳ Hämtar utmaningsdetaljer...';
+                modal.classList.add('open');
+
+                try {
+                    const resp = await fetch(`/api/sparta/challenges/${encodeURIComponent(incomingId)}`, { cache: 'no-store' });
+                    const data = await resp.json().catch(() => ({}));
+                    if (!resp.ok || !data.ok) {
+                        if (infoEl) infoEl.innerHTML = `❌ ${escapeHtml(data.message || 'Utmaningslänken hittades inte eller har gått ut.')}`;
+                        return;
+                    }
+                    const p1State = data.p1Online
+                        ? '<span style="color:#4ade80;font-weight:700;">🟢 Online i arenan just nu!</span>'
+                        : '<span style="color:#fde68a;font-weight:700;">🟡 Inte inne just nu (du kan vänta eller spela direkt mot utmanarens AI-försvar)</span>';
+                    if (infoEl) {
+                        infoEl.innerHTML = `
+                            <div><strong>${escapeHtml(data.p1Name)}</strong> utmanar dig på en 1v1-duell i Sparta Warcraft II RTS!</div>
+                            ${data.message ? `<div style="margin-top:6px;padding:6px 10px;background:rgba(15,23,42,0.7);border-left:3px solid #fbbf24;border-radius:6px;color:#fde68a;">"${escapeHtml(data.message)}"</div>` : ''}
+                            <div style="margin-top:6px;font-size:0.78rem;">Status: ${p1State}</div>
+                        `;
+                    }
+                } catch (_err) {
+                    if (infoEl) infoEl.innerHTML = '❌ Kunde inte nå servern för att hämta utmaningen.';
+                }
+                return;
+            }
+
+            if (createSec) createSec.style.display = 'block';
+            if (joinSec) joinSec.style.display = 'none';
+            document.getElementById('sp-chal-title').textContent = 'Utmana en riktig motståndare via mejl!';
+            document.getElementById('sp-chal-sub').textContent = 'Skicka ett utmaningsmejl med en direktlänk. När din motståndare klickar på länken kommer personen rakt in i Sparta (Fråga 37) och möter dig 1v1 i realtid!';
+
+            const myNameEl = document.getElementById('sp-chal-my-name');
+            if (myNameEl && !myNameEl.value) myNameEl.value = getDefaultSpartaPlayerName('Kung Leonidas');
+            modal.classList.add('open');
+
+            try {
+                await ensureCreatedSpartaChallenge(false);
+                if (revGameState.cityId === 37) renderRevGame();
+            } catch (err) {
+                setSpartaChalStatus('sp-chal-status', 'error', `⚠️ ${escapeHtml(err && err.message ? err.message : 'Kunde inte skapa matchrum.')}`);
+            }
+        }
+
+        async function handleIncomingSpartaChallengeFromUrl(challengeId) {
+            if (!challengeId) return;
+            const city37 = CITIES.find(c => c.id === 37);
+            if (!city37) return;
+            camera.x = city37.wx;
+            camera.y = city37.wy;
+            camera.targetX = null;
+            camera.targetY = null;
+            openQuestionModal(city37);
+
+            const saved = loadSpartaPvpToken(challengeId);
+            if (saved && saved.playerToken) {
+                try {
+                    const resp = await fetch(`/api/sparta/challenges/${encodeURIComponent(challengeId)}/join`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ playerToken: saved.playerToken })
+                    });
+                    const data = await resp.json().catch(() => ({}));
+                    if (resp.ok && data.ok && data.playerToken) {
+                        connectSpartaPvpStream(challengeId, data.role, data.playerToken);
+                        if (data.state) applySpartaPvpSnapshot(data.state);
+                        renderRevGame();
+                        startRevGameLoop();
+                        showToast('⚔️ Återansluten till din Sparta 1v1-duell!');
+                        return;
+                    }
+                } catch (_e) {}
+            }
+
+            openSpartaChallengeModal(challengeId);
+        }
+
         function initSpartaRound(keepBest = true) {
             const prev = revGameState.sparta;
             revGameState.sparta = createFreshSpartaState(keepBest && prev ? prev.bestStreak : 0);
         }
 
         function getSpartaSupply(sp) {
+            if (!sp) return { used: 0, max: 0 };
             let max = 0;
-            for (const b of sp.buildings) {
-                if (b.built >= 100 && b.supply) max += b.supply;
+            for (const b of (sp.buildings || [])) {
+                if ((b.built === undefined || b.built >= 100) && b.supply) max += b.supply;
             }
-            for (const b of sp.buildings) {
-                if (b.queue && b.queue.length) {
-                    for (const q of b.queue) {
-                        max += 0;
-                    }
-                }
-            }
-            let used = sp.allies.reduce((acc, u) => acc + (u.supply || 1), 0);
-            for (const b of sp.buildings) {
+            const unitList = sp.units || sp.allies || [];
+            let used = unitList.reduce((acc, u) => acc + (u.supply || 1), 0);
+            for (const b of (sp.buildings || [])) {
                 if (b.queue) used += b.queue.reduce((acc, q) => acc + (q.supply || 1), 0);
             }
             return { used, max };
         }
 
         function hasSpartaBuilding(sp, kind, requireDone = true) {
-            return sp.buildings.some(b => b.kind === kind && (!requireDone || b.built >= 100));
+            if (!sp || !sp.buildings) return false;
+            return sp.buildings.some(b => b.kind === kind && (!requireDone || b.built === undefined || b.built >= 100));
         }
 
         function getSpartaFogCell(sp, x, y) {
@@ -46533,6 +47149,10 @@
         };
 
         function queueSpartaUnit(unitKey) {
+            if (spartaPvp.active) {
+                sendSpartaPvpCommand({ type: unitKey });
+                return;
+            }
             const sp = revGameState.sparta;
             if (!sp || sp.gameOver || revGameState.completed) return;
             const def = SPARTA_UNIT_DEFS[unitKey];
@@ -46581,6 +47201,12 @@
         }
 
         function placeSpartaBuilding(x, y, kind) {
+            if (spartaPvp.active) {
+                spartaPvp.buildMode = null;
+                sendSpartaPvpCommand({ type: 'build', kind, x, y });
+                syncSpartaDomControls(spartaPvp.snapshot ? spartaPvp.snapshot.myPlayer : null);
+                return true;
+            }
             const sp = revGameState.sparta;
             if (!sp || sp.gameOver || revGameState.completed) return false;
             const def = SPARTA_BLDG_DEFS[kind];
@@ -46630,6 +47256,64 @@
         }
 
         function triggerSpartaAction(action) {
+            if (spartaPvp.active) {
+                const snap = spartaPvp.snapshot;
+                const me = snap && snap.myPlayer;
+                if (!snap || snap.status !== 'playing' || !me) return;
+
+                if (SPARTA_UNIT_DEFS[action]) {
+                    sendSpartaPvpCommand({ type: action });
+                    return;
+                }
+                if (action === 'build_farm' || action === 'build_smithy' || action === 'build_tower') {
+                    const kind = action.replace('build_', '');
+                    const def = SPARTA_BLDG_DEFS[kind];
+                    if (me.gold < def.gold || me.wood < def.wood) {
+                        showToast(`${def.name} kräver ${def.gold}🪙 ${def.wood}🪵`);
+                        return;
+                    }
+                    if (spartaPvp.buildMode === kind) {
+                        spartaPvp.buildMode = null;
+                        sendSpartaPvpCommand({ type: 'build', kind });
+                    } else {
+                        spartaPvp.buildMode = kind;
+                        spartaPvp.attackMoveArmed = false;
+                        showToast(`Klicka på slagfältet för att bygga ${def.icon} ${def.name} (eller klicka knappen igen)`);
+                    }
+                    syncSpartaDomControls(me);
+                    return;
+                }
+                if (action === 'upgrade_arms' || action === 'bloodlust') {
+                    sendSpartaPvpCommand({ type: action });
+                    return;
+                }
+                if (action === 'select_army') {
+                    const army = (me.units || []).filter(u => u.kind !== 'worker');
+                    spartaPvp.selectedUnitIds = army.map(u => u.id);
+                    spartaPvp.selectedBuildingId = null;
+                    spartaPvp.buildMode = null;
+                    syncSpartaDomControls(me);
+                    return;
+                }
+                if (action === 'attack_move') {
+                    const army = (me.units || []).filter(u => u.kind !== 'worker');
+                    if (!spartaPvp.selectedUnitIds.length || !spartaPvp.selectedUnitIds.some(id => army.some(u => u.id === id))) {
+                        spartaPvp.selectedUnitIds = army.map(u => u.id);
+                    }
+                    spartaPvp.selectedBuildingId = null;
+                    spartaPvp.buildMode = null;
+                    const targetX = spartaPvp.role === 'p1' ? 554 : 220;
+                    issueSpartaOrder(targetX, 124, { attackMove: true });
+                    syncSpartaDomControls(me);
+                    return;
+                }
+                if (action === 'toggle_helot') {
+                    sendSpartaPvpCommand({ type: 'toggle_helot', unitIds: spartaPvp.selectedUnitIds });
+                    return;
+                }
+                return;
+            }
+
             const sp = revGameState.sparta;
             if (!sp || sp.gameOver || revGameState.completed) return;
 
@@ -46745,10 +47429,21 @@
         }
 
         function selectSpartaBox(x1, y1, x2, y2) {
-            const sp = revGameState.sparta;
-            if (!sp) return;
             const minX = Math.min(x1, x2), maxX = Math.max(x1, x2);
             const minY = Math.min(y1, y2), maxY = Math.max(y1, y2);
+            if (spartaPvp.active) {
+                const me = spartaPvp.snapshot && spartaPvp.snapshot.myPlayer;
+                if (!me) return;
+                const inside = (me.units || []).filter(u => u.x >= minX - 6 && u.x <= maxX + 6 && u.y >= minY - 6 && u.y <= maxY + 6);
+                const combat = inside.filter(u => u.kind !== 'worker');
+                const chosen = combat.length ? combat : inside;
+                spartaPvp.selectedUnitIds = chosen.length ? chosen.map(u => u.id) : [];
+                if (chosen.length) spartaPvp.selectedBuildingId = null;
+                syncSpartaDomControls(me);
+                return;
+            }
+            const sp = revGameState.sparta;
+            if (!sp) return;
             const inside = sp.allies.filter(u => u.x >= minX - 6 && u.x <= maxX + 6 && u.y >= minY - 6 && u.y <= maxY + 6);
             const combat = inside.filter(u => u.kind !== 'worker');
             const chosen = combat.length ? combat : inside;
@@ -46762,10 +47457,32 @@
         }
 
         function issueSpartaOrder(x, y, opts = {}) {
-            const sp = revGameState.sparta;
-            if (!sp || sp.gameOver || revGameState.completed) return;
             const tx = Math.max(194, Math.min(578, x));
             const ty = Math.max(46, Math.min(198, y));
+            if (spartaPvp.active) {
+                const snap = spartaPvp.snapshot;
+                const me = snap && snap.myPlayer;
+                if (!snap || snap.status !== 'playing' || !me) return;
+                let selected = (me.units || []).filter(u => spartaPvp.selectedUnitIds.includes(u.id));
+                if (!selected.length) {
+                    selected = (me.units || []).filter(u => u.kind !== 'worker');
+                    if (selected.length) spartaPvp.selectedUnitIds = selected.map(u => u.id);
+                }
+                if (!selected.length) return;
+                spartaPvp.orderPulse = { x: tx, y: ty, color: '#4ade80', life: 0.8 };
+                spartaPvp.attackMoveArmed = false;
+                sendSpartaPvpCommand({
+                    type: 'order',
+                    unitIds: spartaPvp.selectedUnitIds,
+                    x: tx,
+                    y: ty,
+                    attackMove: opts.attackMove !== false
+                });
+                return;
+            }
+
+            const sp = revGameState.sparta;
+            if (!sp || sp.gameOver || revGameState.completed) return;
 
             let selected = sp.allies.filter(u => sp.selectedUnitIds.includes(u.id));
             if (!selected.length) {
@@ -46828,6 +47545,47 @@
         }
 
         function handleSpartaCanvasClick(x, y, button) {
+            if (spartaPvp.active) {
+                const snap = spartaPvp.snapshot;
+                const me = snap && snap.myPlayer;
+                if (!snap || snap.status !== 'playing' || !me) return;
+
+                if (x < 184) {
+                    if (x >= 16 && x <= 170 && y >= 44 && y <= 94) {
+                        const mx = 184 + ((x - 16) / 154) * 406;
+                        const my = 38 + ((y - 44) / 50) * 170;
+                        issueSpartaOrder(mx, my, { attackMove: true });
+                    }
+                    return;
+                }
+                if (spartaPvp.buildMode && button !== 2) {
+                    placeSpartaBuilding(x, y, spartaPvp.buildMode);
+                    return;
+                }
+                if (button === 2 || spartaPvp.attackMoveArmed) {
+                    issueSpartaOrder(x, y, { attackMove: true });
+                    return;
+                }
+                const hitUnit = (me.units || []).find(u => Math.hypot(u.x - x, u.y - y) <= 13);
+                if (hitUnit) {
+                    spartaPvp.selectedUnitIds = [hitUnit.id];
+                    spartaPvp.selectedBuildingId = null;
+                    syncSpartaDomControls(me);
+                    return;
+                }
+                const hitBldg = (me.buildings || []).find(b => Math.hypot(b.x - x, b.y - y) <= 20);
+                if (hitBldg) {
+                    spartaPvp.selectedBuildingId = hitBldg.id;
+                    spartaPvp.selectedUnitIds = [];
+                    syncSpartaDomControls(me);
+                    return;
+                }
+                if (spartaPvp.selectedUnitIds.length > 0) {
+                    issueSpartaOrder(x, y, { attackMove: true });
+                }
+                return;
+            }
+
             const sp = revGameState.sparta;
             if (!sp || sp.gameOver || revGameState.completed) return;
 
@@ -46885,10 +47643,11 @@
             const supEl = document.getElementById('sparta-supply-chip');
             if (supEl) supEl.textContent = `🪙 ${Math.floor(sp.gold)} · 🪵 ${Math.floor(sp.wood)} · 🌾 ${sup.used}/${sup.max} · ⚒️ Lv${sp.weaponLv}`;
 
+            const unitList = sp.units || sp.allies || [];
             const agBtn = box.querySelector('[data-sparta-act="agoge"]');
             if (agBtn) agBtn.disabled = !hasSmithy;
             const heroBtn = box.querySelector('[data-sparta-act="hero"]');
-            if (heroBtn) heroBtn.disabled = !hasSmithy || sp.allies.some(u => u.kind === 'hero');
+            if (heroBtn) heroBtn.disabled = !hasSmithy || unitList.some(u => u.kind === 'hero');
             const upgBtn = box.querySelector('[data-sparta-act="upgrade_arms"]');
             if (upgBtn) {
                 upgBtn.disabled = !hasSmithy || (sp.weaponLv >= 2 && sp.armorLv >= 2);
@@ -46901,13 +47660,21 @@
                 blBtn.disabled = sp.bloodlust > 0;
                 blBtn.textContent = sp.bloodlust > 0 ? `🔥 Stridsrop (${Math.ceil(sp.bloodlust)}s)` : '[F] 🔥 Stridsrop (35🪙)';
             }
+            const activeBuildMode = spartaPvp.active ? spartaPvp.buildMode : sp.buildMode;
             ['farm', 'smithy', 'tower'].forEach(k => {
                 const btn = box.querySelector(`[data-sparta-act="build_${k}"]`);
-                if (btn) btn.style.outline = sp.buildMode === k ? '2px solid #fde047' : 'none';
+                if (btn) btn.style.outline = activeBuildMode === k ? '2px solid #fde047' : 'none';
             });
         }
 
         function updateSpartaMiniGame(dt) {
+            if (spartaPvp.active) {
+                if (spartaPvp.orderPulse) {
+                    spartaPvp.orderPulse.life -= dt;
+                    if (spartaPvp.orderPulse.life <= 0) spartaPvp.orderPulse = null;
+                }
+                return;
+            }
             const sp = revGameState.sparta;
             if (!sp || sp.gameOver || revGameState.completed) return;
             sp.elapsedRun += dt;
@@ -47694,7 +48461,47 @@
         }
 
         function drawSpartaMiniGameCanvas(ctx, W, H, t, isVictory) {
-            const sp = revGameState.sparta || createFreshSpartaState();
+            const isPvp = Boolean(spartaPvp.active && spartaPvp.snapshot);
+            const snap = isPvp ? spartaPvp.snapshot : null;
+            let sp;
+            if (isPvp) {
+                const me = snap.myPlayer || {};
+                const opp = snap.enemyPlayer || {};
+                const th = (me.buildings || []).find(b => b.kind === 'townhall');
+                sp = {
+                    fog: snap.fog || new Array(SPARTA_FOG_COLS * SPARTA_FOG_ROWS).fill(2),
+                    mines: snap.mines || [],
+                    trees: snap.trees || [],
+                    buildings: me.buildings || [],
+                    allies: me.units || [],
+                    enemyBuildings: opp.buildings || [],
+                    enemies: opp.units || [],
+                    gold: me.gold || 0,
+                    wood: me.wood || 0,
+                    weaponLv: me.weaponLv || 0,
+                    armorLv: me.armorLv || 0,
+                    bloodlust: me.bloodlust || 0,
+                    kills: me.kills || 0,
+                    unlockedKws: me.unlockedKws || [],
+                    arrows: snap.arrows || [],
+                    corpses: snap.corpses || [],
+                    popups: snap.popups || [],
+                    dust: [],
+                    selectedUnitIds: spartaPvp.selectedUnitIds,
+                    selectedBuildingId: spartaPvp.selectedBuildingId,
+                    buildMode: spartaPvp.buildMode,
+                    hoverX: spartaPvp.hoverX,
+                    hoverY: spartaPvp.hoverY,
+                    dragBox: spartaPvp.dragBox,
+                    orderPulse: spartaPvp.orderPulse,
+                    hearts: th ? Math.max(0, Math.ceil((th.hp / th.maxHp) * 3)) : 0,
+                    streak: me.kills || 0,
+                    gameOver: false
+                };
+            } else {
+                sp = revGameState.sparta || createFreshSpartaState();
+            }
+            const showSoloVictory = !isPvp && isVictory;
             const bg = ctx.createLinearGradient(0, 0, W, H);
             bg.addColorStop(0, '#0f291e');
             bg.addColorStop(0.55, '#1e3a1a');
@@ -47791,7 +48598,7 @@
             }
 
             // Nyckelordstavla i vänstra konsolen
-            const unlocked = isVictory ? SPARTA_KWS : sp.unlockedKws;
+            const unlocked = showSoloVictory ? SPARTA_KWS : sp.unlockedKws;
             ctx.textAlign = 'center';
             ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 7px Inter, sans-serif';
             ctx.fillText(`Nyckelord (${unlocked.length}/5 • Släpps vid död):`, 93, 148);
@@ -47809,7 +48616,7 @@
                 ctx.fillText(ok ? `✅ ${kw}` : '🔒 ???', bx + bw / 2, by + 10);
             });
 
-            if (isVictory) {
+            if (showSoloVictory) {
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
                 ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.6;
                 ctx.beginPath(); ctx.roundRect(184, 38, W - 194, 170, 12); ctx.fill(); ctx.stroke();
@@ -47961,7 +48768,7 @@
             // Byggplacerings-blueprint under musen
             if (sp.buildMode && sp.hoverX >= 184) {
                 const def = SPARTA_BLDG_DEFS[sp.buildMode];
-                const bx = Math.max(204, Math.min(440, sp.hoverX));
+                const bx = Math.max(204, Math.min(isPvp ? 572 : 440, sp.hoverX));
                 const by = Math.max(54, Math.min(194, sp.hoverY));
                 ctx.fillStyle = 'rgba(74, 222, 128, 0.25)';
                 ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 1.5;
@@ -47989,10 +48796,47 @@
             ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.6;
             ctx.beginPath(); ctx.roundRect(184, 38, 406, 170, 8); ctx.stroke();
 
-            drawRevArcadeHud(ctx, W, `⚔️ Sparta Warcraft II • Dra ruta / Klick / Högerklick = Order (${sp.kills} stupade)`, sp);
-            drawRevPopups(ctx, sp);
-            if (sp.gameOver && !revGameState.completed) {
-                drawRevGameOverOverlay(ctx, W, H, '💥 SPARTAS RÅDHUS FÖLL!', sp);
+            if (isPvp) {
+                const oppName = (snap.enemyPlayer && snap.enemyPlayer.name) || snap.p2Name || 'Motståndare';
+                const myName = (snap.myPlayer && snap.myPlayer.name) || 'Du';
+                drawRevArcadeHud(ctx, W, `⚔️ 1v1: ${myName} vs ${oppName} (${sp.kills} stupade)`, sp);
+                drawRevPopups(ctx, sp);
+                const cxR = 184 + 203;
+                if (snap.status === 'waiting') {
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
+                    ctx.beginPath(); ctx.roundRect(184, 38, 406, 170, 8); ctx.fill();
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 13px Cinzel, serif';
+                    ctx.fillText('⏳ VÄNTAR PÅ MOTSTÅNDARE...', cxR, 102);
+                    ctx.fillStyle = '#cbd5e1'; ctx.font = '600 10px Inter, sans-serif';
+                    ctx.fillText('Skicka mejllänken ovan eller klicka "🤖 Spela mot AI-försvar nu"!', cxR, 126);
+                } else if (snap.status === 'countdown') {
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.58)';
+                    ctx.beginPath(); ctx.roundRect(184, 38, 406, 170, 8); ctx.fill();
+                    const sec = Math.max(1, Math.ceil((snap.countdownMs || 0) / 1000));
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#fde047'; ctx.font = 'bold 34px Cinzel, serif';
+                    ctx.fillText(String(sec), cxR, 128);
+                    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 11px Inter, sans-serif';
+                    ctx.fillText('Gör dig redo för 1v1-strid!', cxR, 152);
+                } else if (snap.status === 'finished') {
+                    const won = snap.winner === spartaPvp.role;
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+                    ctx.beginPath(); ctx.roundRect(184, 38, 406, 170, 8); ctx.fill();
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = won ? '#fde047' : '#fca5a5'; ctx.font = 'bold 14px Cinzel, serif';
+                    ctx.fillText(won ? '🏆 DU VANN 1v1-DUELLEN!' : '💥 DITT RÅDHUS FÖLL!', cxR, 88);
+                    ctx.fillStyle = '#e2e8f0'; ctx.font = '600 10.5px Inter, sans-serif';
+                    ctx.fillText(trimCanvasText(ctx, `${snap.winReason || ''} (+${won ? 30 : 15} 🪙)`, 376), cxR, 114);
+                    ctx.fillStyle = '#86efac'; ctx.font = 'bold 10.5px Inter, sans-serif';
+                    ctx.fillText(`⚔️ Besegrade enheter: ${sp.kills} • Klicka "🔄 Revansch 1v1!" ovan för ny match`, cxR, 142);
+                }
+            } else {
+                drawRevArcadeHud(ctx, W, `⚔️ Sparta Warcraft II • Dra ruta / Klick / Högerklick = Order (${sp.kills} stupade)`, sp);
+                drawRevPopups(ctx, sp);
+                if (sp.gameOver && !revGameState.completed) {
+                    drawRevGameOverOverlay(ctx, W, H, '💥 SPARTAS RÅDHUS FÖLL!', sp);
+                }
             }
         }
 
@@ -48521,18 +49365,57 @@
                     </div>
                 `;
             } else if (cfg.mode === 'sparta_warcraft_battle') {
-                const sp = revGameState.sparta || createFreshSpartaState();
+                const isPvp = Boolean(spartaPvp.active && spartaPvp.snapshot);
+                const snap = isPvp ? spartaPvp.snapshot : null;
+                const sp = isPvp ? (snap.myPlayer || {}) : (revGameState.sparta || createFreshSpartaState());
                 const sup = getSpartaSupply(sp);
                 const hasSmithy = hasSpartaBuilding(sp, 'smithy', true);
-                promptHtml = `${cfg.prompt} <div id="sparta-supply-chip" style="margin-top:4px;font-size:0.78rem;font-weight:700;color:#fde68a;">🪙 ${Math.floor(sp.gold)} · 🪵 ${Math.floor(sp.wood)} · 🌾 ${sup.used}/${sup.max} · ⚒️ Lv${sp.weaponLv}</div>`;
+                const heroTitle = (isPvp && spartaPvp.role === 'p2') ? '👑 Perikles' : '👑 Leonidas';
+                const workerTitle = (isPvp && spartaPvp.role === 'p2') ? '🧑‍🌾 Arbetare' : '🧑‍🌾 Helot';
+
+                let pvpBannerHtml = '';
+                if (isPvp) {
+                    const p1Dot = `<span class="sparta-pvp-dot ${snap.p1Online ? 'online' : 'waiting'}"></span>`;
+                    const p2Dot = `<span class="sparta-pvp-dot ${snap.p2Online ? 'online' : (snap.p2Joined ? 'waiting' : '')}"></span>`;
+                    const statusLabel = snap.status === 'playing'
+                        ? `🔥 LIVE 1v1 • ${Math.floor(snap.elapsed || 0)}s`
+                        : (snap.status === 'countdown'
+                            ? `⏱️ Startar om ${Math.max(1, Math.ceil((snap.countdownMs || 0) / 1000))}...`
+                            : (snap.status === 'finished' ? '🏁 Match avslutad' : '⏳ Väntar på motståndare'));
+                    pvpBannerHtml = `
+                        <div class="sparta-pvp-bar">
+                            <div class="sparta-pvp-status-grp">
+                                <strong id="sparta-pvp-time-chip" style="color:#fde68a;">${statusLabel}</strong>
+                                <span>${p1Dot} ${escapeHtml(snap.p1Name)}${spartaPvp.role === 'p1' ? ' (Du)' : ''} vs ${p2Dot} ${escapeHtml(snap.p2Name)}${spartaPvp.role === 'p2' ? ' (Du)' : ''}</span>
+                            </div>
+                            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                                ${snap.status === 'waiting' ? '<button type="button" class="rev-btn primary" id="sparta-pvp-ai-btn">🤖 Spela mot AI-försvar nu</button>' : ''}
+                                ${snap.status === 'finished' ? '<button type="button" class="rev-btn primary" id="sparta-pvp-rematch-btn">🔄 Revansch 1v1!</button>' : ''}
+                                <button type="button" class="rev-btn gold" id="sparta-pvp-copy-btn">🔗 Kopiera länk</button>
+                                <button type="button" class="rev-btn" id="sparta-open-challenge-btn">📧 Mejlinbjudan</button>
+                                <button type="button" class="rev-btn" id="sparta-pvp-exit-btn">↩️ Sololäge</button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    pvpBannerHtml = `
+                        <div class="sparta-pvp-bar" style="justify-content:space-between;">
+                            <span>⚔️ <strong>1v1 mot riktig motståndare:</strong> Skicka en länk via mejl så kan en vän klicka rakt in i striden mot dig!</span>
+                            <button type="button" class="rev-btn primary" id="sparta-open-challenge-btn">📧 Utmana vän via mejl &amp; länk</button>
+                        </div>
+                    `;
+                }
+
+                promptHtml = `${cfg.prompt} <div id="sparta-supply-chip" style="margin-top:4px;font-size:0.78rem;font-weight:700;color:#fde68a;">🪙 ${Math.floor(sp.gold || 0)} · 🪵 ${Math.floor(sp.wood || 0)} · 🌾 ${sup.used}/${sup.max} · ⚒️ Lv${sp.weaponLv || 0}</div>`;
                 controlsHtml = `
+                    ${pvpBannerHtml}
                     <div class="rev-controls-row" style="gap:5px;margin-bottom:5px;">
-                        <button type="button" class="rev-btn" data-sparta-act="worker">[1] 🧑‍🌾 Helot (25🪙)</button>
+                        <button type="button" class="rev-btn" data-sparta-act="worker">[1] ${workerTitle} (25🪙)</button>
                         <button type="button" class="rev-btn primary" data-sparta-act="hoplite">[2] 🛡️ Hoplit (40🪙 10🪵)</button>
                         <button type="button" class="rev-btn primary" data-sparta-act="archer">[3] 🏹 Skytt (45🪙 20🪵)</button>
                         <button type="button" class="rev-btn primary" data-sparta-act="agoge" ${hasSmithy ? '' : 'disabled'}>[4] ⚔️ Agoge-elit (65🪙 25🪵)</button>
-                        <button type="button" class="rev-btn gold" data-sparta-act="hero" ${hasSmithy ? '' : 'disabled'}>[5] 👑 Leonidas (90🪙 35🪵)</button>
-                        <button type="button" class="rev-btn gold" data-sparta-act="upgrade_arms" ${hasSmithy ? '' : 'disabled'}>[U] ⚒️ Smide Lv${sp.weaponLv + 1}</button>
+                        <button type="button" class="rev-btn gold" data-sparta-act="hero" ${hasSmithy ? '' : 'disabled'}>[5] ${heroTitle} (90🪙 35🪵)</button>
+                        <button type="button" class="rev-btn gold" data-sparta-act="upgrade_arms" ${hasSmithy ? '' : 'disabled'}>[U] ⚒️ Smide Lv${(sp.weaponLv || 0) + 1}</button>
                         <button type="button" class="rev-btn gold" data-sparta-act="bloodlust">[F] 🔥 Stridsrop (35🪙)</button>
                     </div>
                     <div class="rev-controls-row" style="gap:5px;">
@@ -48542,7 +49425,7 @@
                         <button type="button" class="rev-btn" data-sparta-act="toggle_helot">[H] ⛏️/🪵 Byt helot</button>
                         <button type="button" class="rev-btn" data-sparta-act="select_army">[E] 🪖 Välj alla</button>
                         <button type="button" class="rev-btn primary" data-sparta-act="attack_move">[A] ⚔️ Storma!</button>
-                        <button type="button" class="rev-btn ${sp.gameOver ? 'primary' : 'gold'}" id="sparta-instant-restart">⚡ ${sp.gameOver ? 'Kör igen direkt! (0 ms)' : 'Starta om'}</button>
+                        ${isPvp ? '' : `<button type="button" class="rev-btn ${sp.gameOver ? 'primary' : 'gold'}" id="sparta-instant-restart">⚡ ${sp.gameOver ? 'Kör igen direkt! (0 ms)' : 'Starta om'}</button>`}
                     </div>
                 `;
             } else if (cfg.mode === 'balance_constitution' && a && a.tetris) {
@@ -49241,9 +50124,18 @@
                     };
                     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
                     canvas.addEventListener('pointermove', (e) => {
+                        const { x, y } = toSpCoords(e);
+                        if (spartaPvp.active) {
+                            spartaPvp.hoverX = x;
+                            spartaPvp.hoverY = y;
+                            if (spartaPvp.dragBox && spartaPvp.dragBox.active) {
+                                spartaPvp.dragBox.cx = x;
+                                spartaPvp.dragBox.cy = y;
+                            }
+                            return;
+                        }
                         const sp = revGameState.sparta;
                         if (!sp || revGameState.completed || sp.gameOver) return;
-                        const { x, y } = toSpCoords(e);
                         sp.hoverX = x;
                         sp.hoverY = y;
                         if (sp.dragBox && sp.dragBox.active) {
@@ -49252,6 +50144,21 @@
                         }
                     });
                     canvas.addEventListener('pointerdown', (e) => {
+                        const { x, y } = toSpCoords(e);
+                        if (spartaPvp.active) {
+                            const snap = spartaPvp.snapshot;
+                            if (!snap || snap.status !== 'playing') return;
+                            if (e.button === 2) {
+                                handleSpartaCanvasClick(x, y, 2);
+                                return;
+                            }
+                            if (x >= 184 && !spartaPvp.buildMode) {
+                                spartaPvp.dragBox = { sx: x, sy: y, cx: x, cy: y, active: true };
+                            } else {
+                                handleSpartaCanvasClick(x, y, 0);
+                            }
+                            return;
+                        }
                         const sp = revGameState.sparta;
                         if (!sp || revGameState.completed) return;
                         if (sp.gameOver) {
@@ -49261,7 +50168,6 @@
                             renderRevGame(); startRevGameLoop();
                             return;
                         }
-                        const { x, y } = toSpCoords(e);
                         if (e.button === 2) {
                             handleSpartaCanvasClick(x, y, 2);
                             return;
@@ -49273,9 +50179,20 @@
                         }
                     });
                     const finishSpartaDrag = (e) => {
+                        const { x, y } = toSpCoords(e);
+                        if (spartaPvp.active) {
+                            if (!spartaPvp.dragBox || !spartaPvp.dragBox.active) return;
+                            const box = spartaPvp.dragBox;
+                            spartaPvp.dragBox = null;
+                            if (Math.hypot(x - box.sx, y - box.sy) >= 6) {
+                                selectSpartaBox(box.sx, box.sy, x, y);
+                            } else {
+                                handleSpartaCanvasClick(x, y, 0);
+                            }
+                            return;
+                        }
                         const sp = revGameState.sparta;
                         if (!sp || !sp.dragBox || !sp.dragBox.active) return;
-                        const { x, y } = toSpCoords(e);
                         const box = sp.dragBox;
                         sp.dragBox = null;
                         if (Math.hypot(x - box.sx, y - box.sy) >= 6) {
@@ -49286,6 +50203,7 @@
                     };
                     canvas.addEventListener('pointerup', finishSpartaDrag);
                     canvas.addEventListener('pointercancel', () => {
+                        if (spartaPvp.active) spartaPvp.dragBox = null;
                         if (revGameState.sparta) revGameState.sparta.dragBox = null;
                     });
                 } else {
@@ -49749,6 +50667,30 @@
                     revGameState.feedbackMsg = '⚡ Nytt Sparta-slag startat direkt!';
                     renderRevGame(); startRevGameLoop();
                 });
+                const chalBtn = document.getElementById('sparta-open-challenge-btn');
+                if (chalBtn) chalBtn.addEventListener('click', () => openSpartaChallengeModal(null));
+                const aiBtn = document.getElementById('sparta-pvp-ai-btn');
+                if (aiBtn) aiBtn.addEventListener('click', () => sendSpartaPvpCommand({ type: 'start_vs_ai' }));
+                const rematchBtn = document.getElementById('sparta-pvp-rematch-btn');
+                if (rematchBtn) rematchBtn.addEventListener('click', () => sendSpartaPvpCommand({ type: 'rematch' }));
+                const copyBtn = document.getElementById('sparta-pvp-copy-btn');
+                if (copyBtn) copyBtn.addEventListener('click', async () => {
+                    if (!spartaPvp.challengeId) return;
+                    const url = buildSpartaChallengeUrl(spartaPvp.challengeId);
+                    try {
+                        await navigator.clipboard.writeText(url);
+                        showToast('🔗 Utmaningslänken kopierad! Skicka den till din motståndare.');
+                    } catch (_e) {
+                        openSpartaChallengeModal(null);
+                    }
+                });
+                const exitBtn = document.getElementById('sparta-pvp-exit-btn');
+                if (exitBtn) exitBtn.addEventListener('click', () => {
+                    disconnectSpartaPvp();
+                    initSpartaRound(true);
+                    renderRevGame();
+                    startRevGameLoop();
+                });
             }
 
             const pOld = document.getElementById('rev-p-old');
@@ -50152,10 +51094,12 @@
                 }
 
                 if (revGameState.cityId === 37) {
+                    const isPvp = spartaPvp.active;
                     const sp = revGameState.sparta;
-                    if (!sp || revGameState.completed) return;
-                    if (sp.gameOver && key === 'r') { e.preventDefault(); initSpartaRound(true); renderRevGame(); startRevGameLoop(); return; }
-                    if (sp.gameOver) return;
+                    if (!isPvp && (!sp || revGameState.completed)) return;
+                    if (!isPvp && sp.gameOver && key === 'r') { e.preventDefault(); initSpartaRound(true); renderRevGame(); startRevGameLoop(); return; }
+                    if (!isPvp && sp.gameOver) return;
+                    if (isPvp && (!spartaPvp.snapshot || spartaPvp.snapshot.status !== 'playing')) return;
                     if (key === '1') { e.preventDefault(); triggerSpartaAction('worker'); }
                     else if (key === '2') { e.preventDefault(); triggerSpartaAction('hoplite'); }
                     else if (key === '3') { e.preventDefault(); triggerSpartaAction('archer'); }
@@ -50169,7 +51113,10 @@
                     else if (key === 'e') { e.preventDefault(); triggerSpartaAction('select_army'); }
                     else if (key === 'h') { e.preventDefault(); triggerSpartaAction('toggle_helot'); }
                     else if (key === 'a' || key === ' ') { e.preventDefault(); triggerSpartaAction('attack_move'); }
-                    else if (key === 'escape') { sp.buildMode = null; sp.attackMoveArmed = false; syncSpartaDomControls(sp); }
+                    else if (key === 'escape') {
+                        if (isPvp) { spartaPvp.buildMode = null; spartaPvp.attackMoveArmed = false; syncSpartaDomControls(spartaPvp.snapshot?.myPlayer); }
+                        else { sp.buildMode = null; sp.attackMoveArmed = false; syncSpartaDomControls(sp); }
+                    }
                     return;
                 }
 
@@ -50609,6 +51556,7 @@
             if (saveDraftAnswerFromInput()) {
                 syncSessionToServer(true);
             }
+            if (typeof disconnectSpartaPvp === 'function') disconnectSpartaPvp();
             stopRevGameTimer();
             stopBgFilmTimer();
             stopG27Timer();
@@ -53961,6 +54909,194 @@ ${safeEmbedded}
 
         // Starta UI och huvudloop direkt i öppet läge (ingen inloggning krävs för elever)
         activateUserSession(ensureOpenGuestSession());
+
+        // Bind händelser för Sparta 1v1 mejlutmaning & direktlänk
+        (function bindSpartaChallengeModal() {
+            const modal = document.getElementById('sparta-challenge-modal');
+            const closeBtn = document.getElementById('sp-chal-close-btn');
+            const copyBtn = document.getElementById('sp-chal-copy-link-btn');
+            const sendEmailBtn = document.getElementById('sp-chal-send-email-btn');
+            const gmailBtn = document.getElementById('sp-chal-gmail-btn');
+            const enterArenaBtn = document.getElementById('sp-chal-enter-arena-btn');
+            const acceptBtn = document.getElementById('sp-chal-accept-btn');
+            const acceptAiBtn = document.getElementById('sp-chal-accept-ai-btn');
+            const urlInput = document.getElementById('sp-chal-url-input');
+
+            if (closeBtn && modal) {
+                closeBtn.addEventListener('click', () => modal.classList.remove('open'));
+            }
+            if (urlInput) {
+                urlInput.addEventListener('click', () => urlInput.select());
+            }
+            if (copyBtn) {
+                copyBtn.addEventListener('click', async () => {
+                    try {
+                        const created = await ensureCreatedSpartaChallenge(false);
+                        await navigator.clipboard.writeText(created.url);
+                        setSpartaChalStatus('sp-chal-status', 'success', '🔗 Utmaningslänken är kopierad! Skicka den till din motståndare.');
+                        showToast('🔗 Utmaningslänk kopierad!');
+                    } catch (err) {
+                        setSpartaChalStatus('sp-chal-status', 'error', 'Kunde inte kopiera automatiskt – markera länken ovan och kopiera.');
+                    }
+                });
+            }
+            if (enterArenaBtn && modal) {
+                enterArenaBtn.addEventListener('click', async () => {
+                    try {
+                        await ensureCreatedSpartaChallenge(false);
+                        modal.classList.remove('open');
+                        if (revGameState.cityId === 37) {
+                            renderRevGame();
+                            startRevGameLoop();
+                        }
+                    } catch (err) {
+                        setSpartaChalStatus('sp-chal-status', 'error', escapeHtml(err?.message || 'Kunde inte öppna arenan.'));
+                    }
+                });
+            }
+
+            const sendViaGmailPopup = async () => {
+                const payload = spartaPvp.lastEmailPayload;
+                if (!payload) return;
+                if (!window.__revAuth) {
+                    setSpartaChalStatus('sp-chal-status', 'error', 'Gmail-utskick är inte tillgängligt här – använd "Öppna i e-postapp" eller kopiera länken.');
+                    return;
+                }
+                try {
+                    if (!window.__revAuth.hasToken()) {
+                        setSpartaChalStatus('sp-chal-status', 'info', '🔐 Bekräfta Gmail-behörighet i popup-fönstret...');
+                        await window.__revAuth.refreshToken(currentUserEmail || '');
+                    }
+                    await window.__revAuth.sendEmail({
+                        to: payload.toEmail,
+                        subject: payload.subject,
+                        htmlBody: payload.htmlBody,
+                        textBody: payload.textBody
+                    });
+                    setSpartaChalStatus('sp-chal-status', 'success', `✅ Utmaningsmejl skickat via Gmail till <strong>${escapeHtml(payload.toEmail)}</strong>! Gå in i arenan eller vänta på att din motståndare klickar på länken.`);
+                    showToast('📧 Utmaningsmejl skickat via Gmail!');
+                } catch (err) {
+                    setSpartaChalStatus('sp-chal-status', 'error', `⚠️ Kunde inte skicka via Gmail (${escapeHtml(err?.message || 'avbröts')}). Klicka på <strong>✉️ Öppna i e-postapp</strong> eller <strong>📋 Kopiera länk</strong>!`);
+                }
+            };
+
+            if (gmailBtn) {
+                gmailBtn.addEventListener('click', sendViaGmailPopup);
+            }
+
+            if (sendEmailBtn) {
+                sendEmailBtn.addEventListener('click', async () => {
+                    const emailEl = document.getElementById('sp-chal-opp-email');
+                    const nameEl = document.getElementById('sp-chal-my-name');
+                    const msgEl = document.getElementById('sp-chal-msg');
+                    const fallbackBox = document.getElementById('sp-chal-mail-fallback');
+                    const mailtoEl = document.getElementById('sp-chal-mailto-link');
+
+                    const toEmail = (emailEl?.value || '').trim();
+                    if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(toEmail)) {
+                        setSpartaChalStatus('sp-chal-status', 'error', 'Ange en giltig e-postadress till din motståndare.');
+                        if (emailEl) emailEl.focus();
+                        return;
+                    }
+                    const challengerName = (nameEl?.value || '').trim() || getDefaultSpartaPlayerName('Sparta-utmanare');
+                    const message = (msgEl?.value || '').trim();
+
+                    sendEmailBtn.disabled = true;
+                    setSpartaChalStatus('sp-chal-status', 'info', '⏳ Skapar länk och förbereder utmaningsmejl...');
+
+                    try {
+                        const created = await ensureCreatedSpartaChallenge(false);
+                        const resp = await fetch(`/api/sparta/challenges/${encodeURIComponent(created.challengeId)}/invite`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                toEmail,
+                                challengerName,
+                                message,
+                                challengeUrl: created.url
+                            })
+                        });
+                        const data = await resp.json().catch(() => ({}));
+                        if (!resp.ok || !data.ok) {
+                            throw new Error(data.message || 'Kunde inte förbereda utmaningsmejlet.');
+                        }
+
+                        if (data.sentViaServer) {
+                            if (fallbackBox) fallbackBox.style.display = 'none';
+                            setSpartaChalStatus('sp-chal-status', 'success', `✅ Utmaningsmejlet med direktlänk har skickats till <strong>${escapeHtml(toEmail)}</strong>! Klicka <em>"⚔️ Gå in i arenan &amp; vänta"</em> så startar striden direkt när motståndaren klickar på länken.`);
+                            showToast(`📧 Utmaning skickad till ${toEmail}!`);
+                        } else {
+                            spartaPvp.lastEmailPayload = {
+                                toEmail,
+                                subject: data.subject,
+                                textBody: data.textBody,
+                                htmlBody: data.htmlBody
+                            };
+                            if (mailtoEl) {
+                                mailtoEl.href = `mailto:${encodeURIComponent(toEmail)}?subject=${encodeURIComponent(data.subject)}&body=${encodeURIComponent(data.textBody)}`;
+                            }
+                            if (window.__revAuth && window.__revAuth.hasToken()) {
+                                await sendViaGmailPopup();
+                            } else {
+                                if (fallbackBox) fallbackBox.style.display = 'block';
+                                setSpartaChalStatus('sp-chal-status', 'info', `📨 Din matchlänk är redo för <strong>${escapeHtml(toEmail)}</strong>! Klicka på <strong>📬 Skicka via mitt Gmail-konto</strong> eller <strong>✉️ Öppna i e-postapp</strong> nedan så infogas länken automatiskt i mejlet.`);
+                            }
+                        }
+                    } catch (err) {
+                        setSpartaChalStatus('sp-chal-status', 'error', `⚠️ ${escapeHtml(err?.message || 'Något gick fel.')}`);
+                    } finally {
+                        sendEmailBtn.disabled = false;
+                    }
+                });
+            }
+
+            const acceptChallenge = async (startVsAi = false) => {
+                const cid = spartaPvp.modalChallengeId;
+                if (!cid) return;
+                const joinName = (document.getElementById('sp-chal-join-name')?.value || '').trim() || getDefaultSpartaPlayerName('Utmanaren');
+                if (acceptBtn) acceptBtn.disabled = true;
+                if (acceptAiBtn) acceptAiBtn.disabled = true;
+                setSpartaChalStatus('sp-chal-join-status', 'info', '⚔️ Ansluter till Sparta 1v1-arenan...');
+                try {
+                    const resp = await fetch(`/api/sparta/challenges/${encodeURIComponent(cid)}/join`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ playerName: joinName })
+                    });
+                    const data = await resp.json().catch(() => ({}));
+                    if (!resp.ok || !data.ok) {
+                        throw new Error(data.message || 'Kunde inte gå med i matchen.');
+                    }
+                    connectSpartaPvpStream(cid, data.role, data.playerToken);
+                    if (data.state) applySpartaPvpSnapshot(data.state);
+                    if (startVsAi) {
+                        await sendSpartaPvpCommand({ type: 'start_vs_ai' });
+                    }
+                    if (modal) modal.classList.remove('open');
+                    if (revGameState.cityId === 37) {
+                        renderRevGame();
+                        startRevGameLoop();
+                    }
+                    showToast('⚔️ Du är inne i Sparta 1v1-duellen!');
+                } catch (err) {
+                    setSpartaChalStatus('sp-chal-join-status', 'error', `❌ ${escapeHtml(err?.message || 'Kunde inte gå med.')}`);
+                } finally {
+                    if (acceptBtn) acceptBtn.disabled = false;
+                    if (acceptAiBtn) acceptAiBtn.disabled = false;
+                }
+            };
+
+            if (acceptBtn) acceptBtn.addEventListener('click', () => acceptChallenge(false));
+            if (acceptAiBtn) acceptAiBtn.addEventListener('click', () => acceptChallenge(true));
+
+            const params = new URLSearchParams(window.location.search);
+            const incomingChallenge = params.get('spartaChallenge');
+            if (incomingChallenge && /^sp-[a-z0-9]{4,24}$/i.test(incomingChallenge.trim())) {
+                setTimeout(() => {
+                    handleIncomingSpartaChallengeFromUrl(incomingChallenge.trim());
+                }, 120);
+            }
+        })();
 
         let lastTime = performance.now();
         function gameLoop(now) {
