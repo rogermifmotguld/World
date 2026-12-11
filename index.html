@@ -2812,15 +2812,40 @@
         /* =====================================================================
            INBÄDDADE MINISPEL FÖR EPOKEN REVOLUTIONERNA (FRÅGA 126–151)
            ===================================================================== */
+        #question-modal.rev-game-wide {
+            padding: 8px;
+        }
+
+        #question-modal.rev-game-wide .modal-box {
+            width: min(98vw, 1020px);
+            max-height: 94vh;
+            padding: 14px 16px;
+        }
+
         #rev-game-container {
             display: none;
             background: linear-gradient(160deg, rgba(42, 18, 24, 0.98), rgba(15, 23, 42, 0.99));
             border: 1px solid rgba(239, 68, 68, 0.56);
             border-left: 4px solid #ef4444;
             border-radius: 14px;
-            padding: 14px 15px;
-            margin-bottom: 12px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
             box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+        }
+
+        #rev-game-container .g27-header {
+            margin-bottom: 5px;
+        }
+
+        #rev-game-container .g27-instruction {
+            font-size: 0.78rem;
+            line-height: 1.38;
+            margin-bottom: 6px;
+        }
+
+        #rev-game-container .g27-feedback {
+            font-size: 0.75rem;
+            padding: 6px 9px;
         }
 
         .rev-canvas-wrap {
@@ -2829,7 +2854,7 @@
             overflow: hidden;
             border: 1px solid rgba(248, 113, 113, 0.45);
             background: #0b1120;
-            margin-bottom: 9px;
+            margin-bottom: 7px;
             box-shadow: inset 0 0 24px rgba(239, 68, 68, 0.16);
         }
 
@@ -2844,7 +2869,7 @@
 
         .rev-controls-row {
             display: flex;
-            gap: 8px;
+            gap: 4px;
             flex-wrap: wrap;
             align-items: center;
             justify-content: center;
@@ -2854,15 +2879,16 @@
             background: rgba(30, 41, 59, 0.95);
             border: 1px solid rgba(248, 113, 113, 0.5);
             color: #f8fafc;
-            border-radius: 10px;
-            padding: 8px 13px;
-            font-size: 0.8rem;
+            border-radius: 7px;
+            padding: 4px 8px;
+            font-size: 0.71rem;
+            line-height: 1.15;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.15s ease;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 4px;
         }
 
         .rev-btn:hover:not(:disabled) {
@@ -2892,9 +2918,10 @@
             background: rgba(15, 23, 42, 0.9);
             border: 1px solid rgba(251, 191, 36, 0.4);
             color: #f1f5f9;
-            border-radius: 10px;
-            padding: 7px 11px;
-            font-size: 0.77rem;
+            border-radius: 7px;
+            padding: 4px 8px;
+            font-size: 0.7rem;
+            line-height: 1.15;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.15s ease;
@@ -2909,6 +2936,35 @@
             background: rgba(22, 163, 74, 0.25);
             border-color: #4ade80;
             color: #bbf7d0;
+        }
+
+        @media (max-width: 720px) {
+            #question-modal.rev-game-wide {
+                padding: 4px;
+            }
+
+            #question-modal.rev-game-wide .modal-box {
+                width: 98.5vw;
+                max-height: 95vh;
+                padding: 10px;
+                border-radius: 14px;
+            }
+
+            #rev-game-container {
+                padding: 7px 8px;
+            }
+
+            .rev-btn {
+                padding: 3px 6px;
+                font-size: 0.65rem;
+                gap: 3px;
+                border-radius: 6px;
+            }
+
+            .rev-choice-pill {
+                padding: 3px 6px;
+                font-size: 0.65rem;
+            }
         }
 
         /* =============================================================== */
@@ -3558,14 +3614,19 @@
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            gap: 6px;
             background: linear-gradient(135deg, rgba(127, 29, 29, 0.42), rgba(30, 41, 59, 0.92));
             border: 1px solid rgba(251, 191, 36, 0.45);
-            border-radius: 10px;
-            padding: 7px 10px;
-            margin-bottom: 6px;
-            font-size: 0.78rem;
+            border-radius: 9px;
+            padding: 5px 8px;
+            margin-bottom: 5px;
+            font-size: 0.72rem;
             color: #f8fafc;
+        }
+
+        .sparta-pvp-bar .rev-btn {
+            padding: 3px 7px;
+            font-size: 0.68rem;
         }
 
         .sparta-pvp-status-grp {
@@ -46756,14 +46817,1095 @@
             rewardedThisMatch: false,
             lastStatus: null,
             modalChallengeId: null,
-            lastEmailPayload: null
+            lastEmailPayload: null,
+            mode: 'server',
+            meta: { hostName: '', message: '' }
         };
 
-        function buildSpartaChallengeUrl(challengeId) {
+        let peerJsLoadPromise = null;
+        function loadPeerJsLibrary() {
+            if (typeof window.Peer === 'function') return Promise.resolve(window.Peer);
+            if (peerJsLoadPromise) return peerJsLoadPromise;
+            const urls = [
+                'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
+                'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'
+            ];
+            peerJsLoadPromise = new Promise((resolve, reject) => {
+                let idx = 0;
+                const tryNext = () => {
+                    if (typeof window.Peer === 'function') return resolve(window.Peer);
+                    if (idx >= urls.length) return reject(new Error('Kunde inte ladda P2P-anslutningen.'));
+                    const s = document.createElement('script');
+                    s.src = urls[idx++];
+                    s.async = true;
+                    s.onload = () => {
+                        if (typeof window.Peer === 'function') resolve(window.Peer);
+                        else tryNext();
+                    };
+                    s.onerror = () => tryNext();
+                    document.head.appendChild(s);
+                };
+                tryNext();
+            }).catch(err => {
+                peerJsLoadPromise = null;
+                throw err;
+            });
+            return peerJsLoadPromise;
+        }
+
+        const SPARTA_P2P_KWS = ['KRIGARSTAT', 'MILITÄR', 'HELOTER', 'AGOGE', 'ATEN'];
+        const SPARTA_P2P_FOG_COLS = 17;
+        const SPARTA_P2P_FOG_ROWS = 7;
+        const SPARTA_P2P_UNIT_DEFS = {
+            worker: { kind: 'worker', name: 'Helot', icon: '🧑‍🌾', gold: 25, wood: 0, supply: 1, hp: 46, dmg: 5, armor: 0, range: 16, speed: 58, vision: 64, time: 0.9, building: 'townhall' },
+            hoplite: { kind: 'hoplite', name: 'Hoplit', icon: '🛡️', gold: 40, wood: 10, supply: 1, hp: 96, dmg: 16, armor: 2, range: 22, speed: 55, vision: 78, time: 1.1, building: 'barracks' },
+            archer: { kind: 'archer', name: 'Skytt', icon: '🏹', gold: 45, wood: 20, supply: 1, hp: 56, dmg: 14, armor: 0, range: 98, speed: 53, vision: 88, time: 1.2, building: 'barracks' },
+            agoge: { kind: 'agoge', name: 'Agoge-elit', icon: '⚔️', gold: 65, wood: 25, supply: 2, hp: 138, dmg: 26, armor: 3, range: 24, speed: 66, vision: 82, time: 1.45, building: 'barracks', req: 'smithy' },
+            hero: { kind: 'hero', name: 'Hjälte', icon: '👑', gold: 90, wood: 35, supply: 2, hp: 215, dmg: 34, armor: 4, range: 26, speed: 68, vision: 96, time: 1.6, building: 'barracks', req: 'smithy' }
+        };
+        const SPARTA_P2P_BLDG_DEFS = {
+            farm: { kind: 'farm', name: 'Åker', icon: '🌾', gold: 35, wood: 20, hp: 135, supply: 4, vision: 70 },
+            smithy: { kind: 'smithy', name: 'Vapensmedja', icon: '⚒️', gold: 60, wood: 35, hp: 185, supply: 0, vision: 82 },
+            tower: { kind: 'tower', name: 'Vakttorn', icon: '🗼', gold: 50, wood: 35, hp: 175, supply: 0, vision: 124 },
+            barracks: { kind: 'barracks', name: 'Kasern', icon: '⛺', gold: 70, wood: 45, hp: 230, supply: 0, vision: 86 }
+        };
+
+        function p2pCreateSideState(side, name) {
+            const isP1 = side === 'p1';
+            const thX = isP1 ? 220 : 554;
+            const raxX = isP1 ? 262 : 512;
+            const farmX = isP1 ? 214 : 560;
+            const armyX = isP1 ? 294 : 480;
+            const w1X = isP1 ? 214 : 560;
+            const w2X = isP1 ? 234 : 540;
+            const defaultMine = isP1 ? 'm_west' : 'm_east';
+            const defaultTree = isP1 ? 't_w1' : 't_e1';
+            const heroTitle = isP1 ? 'Kung Leonidas' : 'Fältherre Perikles';
+            const workerTitle = isP1 ? 'Helot' : 'Arbetare';
+            return {
+                side,
+                name: name || (isP1 ? 'Sparta' : 'Utmanaren'),
+                gold: 165,
+                wood: 95,
+                weaponLv: 0,
+                armorLv: 0,
+                bloodlust: 0,
+                kills: 0,
+                buildingsDestroyed: 0,
+                kwKillIdx: 0,
+                unlockedKws: [],
+                heroTitle,
+                workerTitle,
+                fog: new Array(SPARTA_P2P_FOG_COLS * SPARTA_P2P_FOG_ROWS).fill(0),
+                buildings: [
+                    { id: isP1 ? 1 : 1001, kind: 'townhall', name: isP1 ? 'Spartas Rådhus' : 'Utmanarens Rådhus', icon: '🏛️', x: thX, y: 124, hp: 380, maxHp: 380, built: 100, supply: 4, vision: 98, queue: [], rallyX: isP1 ? 288 : 486, rallyY: 124 },
+                    { id: isP1 ? 2 : 1002, kind: 'barracks', name: isP1 ? 'Spartas Kasern' : 'Utmanarens Kasern', icon: '⛺', x: raxX, y: 88, hp: 240, maxHp: 240, built: 100, supply: 0, vision: 86, queue: [], rallyX: isP1 ? 306 : 468, rallyY: 118 },
+                    { id: isP1 ? 3 : 1003, kind: 'farm', name: isP1 ? 'Helot-åker' : 'Skördeåker', icon: '🌾', x: farmX, y: 174, hp: 135, maxHp: 135, built: 100, supply: 4, vision: 68, queue: [] }
+                ],
+                units: [
+                    { id: isP1 ? 101 : 201, kind: 'hoplite', name: 'Hoplit', icon: '🛡️', x: armyX, y: 110, hp: 96, maxHp: 96, dmg: 16, armor: 2, range: 22, speed: 55, supply: 1, vision: 78, cd: 0, slash: 0, hurt: 0, facing: isP1 ? 1 : -1, walkPhase: 0, moving: false, order: 'guard', tx: armyX, ty: 110, focusId: null },
+                    { id: isP1 ? 102 : 202, kind: 'hoplite', name: 'Hoplit', icon: '🛡️', x: armyX, y: 138, hp: 96, maxHp: 96, dmg: 16, armor: 2, range: 22, speed: 55, supply: 1, vision: 78, cd: 0, slash: 0, hurt: 0, facing: isP1 ? 1 : -1, walkPhase: 1.4, moving: false, order: 'guard', tx: armyX, ty: 138, focusId: null },
+                    { id: isP1 ? 103 : 203, kind: 'worker', name: workerTitle, icon: '🧑‍🌾', x: w1X, y: 92, hp: 46, maxHp: 46, dmg: 5, armor: 0, range: 16, speed: 58, supply: 1, vision: 64, task: 'mine', taskState: 'toNode', res: 'gold', mineId: defaultMine, treeId: defaultTree, buildId: null, cargo: 0, timer: 0, hurt: 0, working: false, facing: isP1 ? -1 : 1, walkPhase: 0, moving: false, order: 'work', tx: w1X, ty: 92 },
+                    { id: isP1 ? 104 : 204, kind: 'worker', name: workerTitle, icon: '🧑‍🌾', x: w2X, y: 82, hp: 46, maxHp: 46, dmg: 5, armor: 0, range: 16, speed: 58, supply: 1, vision: 64, task: 'chop', taskState: 'toNode', res: 'wood', mineId: defaultMine, treeId: defaultTree, buildId: null, cargo: 0, timer: 0, hurt: 0, working: false, facing: isP1 ? 1 : -1, walkPhase: 0.8, moving: false, order: 'work', tx: w2X, ty: 82 }
+                ]
+            };
+        }
+
+        function p2pGetFogCell(sideState, x, y) {
+            const col = Math.max(0, Math.min(SPARTA_P2P_FOG_COLS - 1, Math.floor((x - 184) / 24)));
+            const row = Math.max(0, Math.min(SPARTA_P2P_FOG_ROWS - 1, Math.floor((y - 38) / 24)));
+            return sideState.fog[row * SPARTA_P2P_FOG_COLS + col] || 0;
+        }
+
+        function p2pUpdateSideFog(sideState) {
+            for (let i = 0; i < sideState.fog.length; i++) {
+                if (sideState.fog[i] === 2) sideState.fog[i] = 1;
+            }
+            const reveal = (cx, cy, radius) => {
+                const r2 = radius * radius;
+                for (let r = 0; r < SPARTA_P2P_FOG_ROWS; r++) {
+                    const py = 38 + r * 24 + 12;
+                    for (let c = 0; c < SPARTA_P2P_FOG_COLS; c++) {
+                        const px = 184 + c * 24 + 12;
+                        const dx = px - cx;
+                        const dy = py - cy;
+                        if (dx * dx + dy * dy <= r2) sideState.fog[r * SPARTA_P2P_FOG_COLS + c] = 2;
+                    }
+                }
+            };
+            for (const b of sideState.buildings) reveal(b.x, b.y, b.vision || 82);
+            for (const u of sideState.units) reveal(u.x, u.y, u.vision || 72);
+        }
+
+        function p2pCreateInitialWorld(p1Name, p2Name) {
+            const world = {
+                nextId: 500,
+                elapsed: 0,
+                aiTimer: 2.2,
+                mines: [
+                    { id: 'm_west', x: 204, y: 60, gold: 1000, maxGold: 1000, label: 'Västgruva' },
+                    { id: 'm_mid', x: 387, y: 62, gold: 1400, maxGold: 1400, label: 'Mittgruva' },
+                    { id: 'm_east', x: 568, y: 60, gold: 1000, maxGold: 1000, label: 'Östgruva' }
+                ],
+                trees: [
+                    { id: 't_w1', x: 242, y: 49, wood: 50, maxWood: 50 },
+                    { id: 't_w2', x: 262, y: 50, wood: 50, maxWood: 50 },
+                    { id: 't_w3', x: 282, y: 51, wood: 50, maxWood: 50 },
+                    { id: 't_w4', x: 248, y: 193, wood: 50, maxWood: 50 },
+                    { id: 't_w5', x: 268, y: 195, wood: 50, maxWood: 50 },
+                    { id: 't_w6', x: 288, y: 192, wood: 50, maxWood: 50 },
+                    { id: 't_m1', x: 350, y: 51, wood: 50, maxWood: 50 },
+                    { id: 't_m2', x: 366, y: 194, wood: 50, maxWood: 50 },
+                    { id: 't_m3', x: 408, y: 194, wood: 50, maxWood: 50 },
+                    { id: 't_m4', x: 424, y: 51, wood: 50, maxWood: 50 },
+                    { id: 't_e1', x: 528, y: 49, wood: 50, maxWood: 50 },
+                    { id: 't_e2', x: 508, y: 50, wood: 50, maxWood: 50 },
+                    { id: 't_e3', x: 488, y: 51, wood: 50, maxWood: 50 },
+                    { id: 't_e4', x: 522, y: 193, wood: 50, maxWood: 50 },
+                    { id: 't_e5', x: 502, y: 195, wood: 50, maxWood: 50 },
+                    { id: 't_e6', x: 482, y: 192, wood: 50, maxWood: 50 }
+                ],
+                p1: p2pCreateSideState('p1', p1Name),
+                p2: p2pCreateSideState('p2', p2Name),
+                arrows: [],
+                corpses: [],
+                popups: []
+            };
+            p2pUpdateSideFog(world.p1);
+            p2pUpdateSideFog(world.p2);
+            return world;
+        }
+
+        function p2pGetSideSupply(sideState) {
+            let max = 0;
+            for (const b of sideState.buildings) {
+                if (b.built >= 100 && b.supply) max += b.supply;
+            }
+            let used = sideState.units.reduce((acc, u) => acc + (u.supply || 1), 0);
+            for (const b of sideState.buildings) {
+                if (b.queue) used += b.queue.reduce((acc, q) => acc + (q.supply || 1), 0);
+            }
+            return { used, max };
+        }
+
+        function p2pHasSideBuilding(sideState, kind) {
+            return sideState.buildings.some(b => b.kind === kind && b.built >= 100);
+        }
+
+        function p2pAddPopup(world, side, x, y, text, color, life = 1.0) {
+            if (world.popups.length > 24) world.popups.shift();
+            world.popups.push({ side, x, y, text, color, life });
+        }
+
+        function p2pAwardKillKeyword(killerSide, deadUnit, world) {
+            const kw = SPARTA_P2P_KWS[(killerSide.kwKillIdx || 0) % SPARTA_P2P_KWS.length];
+            killerSide.kwKillIdx = ((killerSide.kwKillIdx || 0) + 1) % SPARTA_P2P_KWS.length;
+            if (!killerSide.unlockedKws.includes(kw)) killerSide.unlockedKws.push(kw);
+            killerSide.gold = Math.min(999, killerSide.gold + 10);
+            killerSide.kills += 1;
+            const popX = Math.max(220, Math.min(550, deadUnit.x));
+            const popY = Math.max(60, Math.min(182, deadUnit.y));
+            p2pAddPopup(world, killerSide.side, popX, popY - 8, `🔑 ${kw} +10🪙`, '#fde047', 1.25);
+        }
+
+        function p2pFindBestBuildSpot(world, sideState, kind) {
+            const isP1 = sideState.side === 'p1';
+            const candidates = isP1
+                ? (kind === 'tower' ? [[318, 124], [308, 92], [308, 156], [354, 124], [286, 152]]
+                    : kind === 'smithy' ? [[256, 156], [288, 156], [234, 162], [292, 86]]
+                    : [[212, 190], [244, 186], [198, 150], [250, 156], [288, 174]])
+                : (kind === 'tower' ? [[456, 124], [466, 92], [466, 156], [420, 124], [488, 152]]
+                    : kind === 'smithy' ? [[518, 156], [486, 156], [540, 162], [482, 86]]
+                    : [[562, 190], [530, 186], [574, 150], [524, 156], [486, 174]]);
+            const allBldgs = [...world.p1.buildings, ...world.p2.buildings];
+            for (const [cx, cy] of candidates) {
+                const blocked = allBldgs.some(b => Math.hypot(b.x - cx, b.y - cy) < 26)
+                    || world.mines.some(m => Math.hypot(m.x - cx, m.y - cy) < 24);
+                if (!blocked) return { x: cx, y: cy };
+            }
+            return { x: isP1 ? 282 : 492, y: 152 };
+        }
+
+        function p2pApplyCommand(ch, role, body) {
+            const world = ch.world;
+            if (!world || !body || typeof body !== 'object') return { ok: false };
+            if (body.type === 'heartbeat') {
+                if (role === 'p1') ch.p1LastSeen = Date.now();
+                if (role === 'p2') ch.p2LastSeen = Date.now();
+                return { ok: true };
+            }
+            if (body.type === 'start_vs_ai') {
+                if (ch.status === 'waiting') {
+                    ch.aiSide = role === 'p1' ? 'p2' : 'p1';
+                    if (ch.aiSide === 'p2' && !ch.p2Name) ch.p2Name = 'Sparta AI-försvar';
+                    if (ch.aiSide === 'p1' && !ch.p1Name) ch.p1Name = 'Utmanarens AI-försvar';
+                    ch.status = 'countdown';
+                    ch.countdownUntil = Date.now() + 2000;
+                }
+                return { ok: true };
+            }
+            if (body.type === 'rematch') {
+                const keepOfflineAi = ch.aiSide === 'p1' && !ch.p1Online;
+                ch.world = p2pCreateInitialWorld(ch.p1Name, ch.p2Name || 'Utmanaren');
+                ch.winner = null;
+                ch.winReason = '';
+                ch.aiSide = keepOfflineAi ? 'p1' : null;
+                ch.status = (ch.p2Joined || keepOfflineAi) ? 'countdown' : 'waiting';
+                ch.countdownUntil = (ch.p2Joined || keepOfflineAi) ? Date.now() + 2500 : 0;
+                return { ok: true };
+            }
+            if (ch.status !== 'playing') return { ok: false };
+
+            const sideState = role === 'p1' ? world.p1 : world.p2;
+            const enemyState = role === 'p1' ? world.p2 : world.p1;
+            const action = String(body.type || '');
+
+            if (SPARTA_P2P_UNIT_DEFS[action]) {
+                const def = SPARTA_P2P_UNIT_DEFS[action];
+                if (def.req && !p2pHasSideBuilding(sideState, def.req)) {
+                    p2pAddPopup(world, role, sideState.buildings[0]?.x || 300, 92, 'Bygg ⚒️ Smedja först!', '#fca5a5', 1.0);
+                    return { ok: false };
+                }
+                if (action === 'hero' && (sideState.units.some(u => u.kind === 'hero') || sideState.buildings.some(b => b.queue?.some(q => q.kind === 'hero')))) {
+                    p2pAddPopup(world, role, sideState.buildings[0]?.x || 300, 92, '👑 Hjälte redan aktiv!', '#fde68a', 0.9);
+                    return { ok: false };
+                }
+                const prod = sideState.buildings.find(b => b.kind === def.building && b.built >= 100 && (!b.queue || b.queue.length < 4));
+                if (!prod) {
+                    p2pAddPopup(world, role, sideState.buildings[0]?.x || 300, 92, def.building === 'townhall' ? '🏛️ Rådhus saknas/fullt!' : '⛺ Kasern saknas/full!', '#fca5a5', 0.9);
+                    return { ok: false };
+                }
+                const sup = p2pGetSideSupply(sideState);
+                if (sup.used + def.supply > sup.max) {
+                    p2pAddPopup(world, role, prod.x, 94, `🌾 Fullt (${sup.used}/${sup.max})! Bygg Åker!`, '#fca5a5', 1.0);
+                    return { ok: false };
+                }
+                if (sideState.gold < def.gold || sideState.wood < def.wood) {
+                    p2pAddPopup(world, role, prod.x, 96, `Kräver ${def.gold}🪙 ${def.wood > 0 ? def.wood + '🪵' : ''}!`, '#fca5a5', 0.9);
+                    return { ok: false };
+                }
+                sideState.gold -= def.gold;
+                sideState.wood -= def.wood;
+                const unitName = action === 'hero' ? sideState.heroTitle : (action === 'worker' ? sideState.workerTitle : def.name);
+                prod.queue.push({ ...def, name: unitName, elapsed: 0 });
+                return { ok: true };
+            }
+
+            if (action === 'build') {
+                const kind = String(body.kind || '');
+                const def = SPARTA_P2P_BLDG_DEFS[kind];
+                if (!def) return { ok: false };
+                if (sideState.gold < def.gold || sideState.wood < def.wood) {
+                    p2pAddPopup(world, role, sideState.buildings[0]?.x || 300, 96, `Kräver ${def.gold}🪙 ${def.wood}🪵!`, '#fca5a5', 0.9);
+                    return { ok: false };
+                }
+                let bx = Number(body.x);
+                let by = Number(body.y);
+                if (!Number.isFinite(bx) || !Number.isFinite(by)) {
+                    const spot = p2pFindBestBuildSpot(world, sideState, kind);
+                    bx = spot.x; by = spot.y;
+                } else {
+                    bx = Math.max(202, Math.min(572, bx));
+                    by = Math.max(54, Math.min(194, by));
+                }
+                const allBldgs = [...world.p1.buildings, ...world.p2.buildings];
+                if (allBldgs.some(b => Math.hypot(b.x - bx, b.y - by) < 24) || world.mines.some(m => Math.hypot(m.x - bx, m.y - by) < 22)) {
+                    p2pAddPopup(world, role, bx, by - 10, 'Plats blockerad!', '#fca5a5', 0.8);
+                    return { ok: false };
+                }
+                sideState.gold -= def.gold;
+                sideState.wood -= def.wood;
+                const nb = { id: world.nextId++, kind: def.kind, name: def.name, icon: def.icon, x: bx, y: by, hp: Math.round(def.hp * 0.35), maxHp: def.hp, built: 10, supply: def.supply, vision: def.vision, queue: [], cd: 0 };
+                sideState.buildings.push(nb);
+                const workers = sideState.units.filter(u => u.kind === 'worker');
+                if (workers.length) {
+                    workers.sort((a, b) => Math.hypot(a.x - bx, a.y - by) - Math.hypot(b.x - bx, b.y - by));
+                    workers[0].task = 'build';
+                    workers[0].buildId = nb.id;
+                    workers[0].taskState = 'toBuild';
+                }
+                p2pAddPopup(world, role, bx, by - 14, `🔨 Bygger ${def.name}`, '#fde68a', 1.0);
+                return { ok: true };
+            }
+
+            if (action === 'upgrade_arms') {
+                if (!p2pHasSideBuilding(sideState, 'smithy')) {
+                    p2pAddPopup(world, role, sideState.buildings[0]?.x || 300, 92, 'Bygg ⚒️ Vapensmedja först!', '#fca5a5', 0.95);
+                    return { ok: false };
+                }
+                if (sideState.weaponLv >= 2 && sideState.armorLv >= 2) return { ok: false };
+                const tier = sideState.weaponLv + 1;
+                const cg = tier === 1 ? 55 : 80;
+                const cw = tier === 1 ? 25 : 40;
+                if (sideState.gold < cg || sideState.wood < cw) {
+                    p2pAddPopup(world, role, sideState.buildings[0]?.x || 300, 92, `Smide Lv${tier}: ${cg}🪙 ${cw}🪵!`, '#fca5a5', 0.9);
+                    return { ok: false };
+                }
+                sideState.gold -= cg;
+                sideState.wood -= cw;
+                sideState.weaponLv = Math.min(2, sideState.weaponLv + 1);
+                sideState.armorLv = Math.min(2, sideState.armorLv + 1);
+                for (const u of sideState.units) {
+                    if (u.kind !== 'worker') { u.dmg += 4; u.armor += 2; }
+                }
+                p2pAddPopup(world, role, sideState.buildings[0]?.x || 300, 92, `⚒️ +4 ⚔️ & +2 🛡️ (Lv${sideState.weaponLv})!`, '#fef08a', 1.15);
+                return { ok: true };
+            }
+
+            if (action === 'bloodlust') {
+                if (sideState.bloodlust > 0 || sideState.gold < 35) {
+                    if (sideState.gold < 35) p2pAddPopup(world, role, sideState.buildings[0]?.x || 300, 92, 'Kräver 35🪙!', '#fca5a5', 0.85);
+                    return { ok: false };
+                }
+                sideState.gold -= 35;
+                sideState.bloodlust = 9.0;
+                if (!sideState.unlockedKws.includes('AGOGE')) sideState.unlockedKws.push('AGOGE');
+                p2pAddPopup(world, role, 387, 84, `🔥 ${sideState.name}: STRIDSROP! (+45% fart)`, '#fef08a', 1.2);
+                return { ok: true };
+            }
+
+            if (action === 'toggle_helot') {
+                const unitIds = Array.isArray(body.unitIds) ? body.unitIds.map(Number) : [];
+                const workers = sideState.units.filter(u => u.kind === 'worker');
+                if (!workers.length) return { ok: false };
+                const selected = workers.filter(w => unitIds.includes(w.id));
+                const list = selected.length ? selected : [workers[0]];
+                for (const w of list) {
+                    w.res = w.res === 'gold' ? 'wood' : 'gold';
+                    w.task = w.res === 'gold' ? 'mine' : 'chop';
+                    w.taskState = 'toNode';
+                    w.cargo = 0; w.timer = 0;
+                    p2pAddPopup(world, role, Math.max(220, Math.min(550, w.x)), Math.max(66, w.y - 10), w.res === 'gold' ? '⛏️ Gruva' : '🪵 Skog', '#fde68a', 0.8);
+                }
+                return { ok: true };
+            }
+
+            if (action === 'order') {
+                const tx = Math.max(194, Math.min(578, Number(body.x) || 387));
+                const ty = Math.max(46, Math.min(198, Number(body.y) || 124));
+                const unitIds = Array.isArray(body.unitIds) ? body.unitIds.map(Number) : [];
+                let selected = sideState.units.filter(u => unitIds.includes(u.id));
+                if (!selected.length) selected = sideState.units.filter(u => u.kind !== 'worker');
+                if (!selected.length) return { ok: false };
+
+                const clickedMine = world.mines.find(m => m.gold > 0 && Math.hypot(m.x - tx, m.y - ty) <= 18);
+                const clickedTree = world.trees.find(tr => tr.wood > 0 && Math.hypot(tr.x - tx, tr.y - ty) <= 15);
+                const clickedBuild = sideState.buildings.find(b => (b.built < 100 || b.hp < b.maxHp) && Math.hypot(b.x - tx, b.y - ty) <= 22);
+                const workers = selected.filter(u => u.kind === 'worker');
+                const warriors = selected.filter(u => u.kind !== 'worker');
+
+                if (workers.length && (clickedMine || clickedTree || clickedBuild)) {
+                    for (const w of workers) {
+                        if (clickedBuild) { w.task = 'build'; w.buildId = clickedBuild.id; w.taskState = 'toBuild'; }
+                        else if (clickedMine) { w.task = 'mine'; w.res = 'gold'; w.mineId = clickedMine.id; w.taskState = 'toNode'; w.cargo = 0; w.timer = 0; }
+                        else if (clickedTree) { w.task = 'chop'; w.res = 'wood'; w.treeId = clickedTree.id; w.taskState = 'toNode'; w.cargo = 0; w.timer = 0; }
+                    }
+                    if (!warriors.length) return { ok: true };
+                } else if (workers.length && !warriors.length) {
+                    for (const w of workers) { w.task = 'move'; w.tx = tx; w.ty = ty; }
+                    return { ok: true };
+                }
+
+                const focusEnemy = enemyState.units.find(en => Math.hypot(en.x - tx, en.y - ty) <= 16 && p2pGetFogCell(sideState, en.x, en.y) === 2);
+                const focusBldg = enemyState.buildings.find(eb => Math.hypot(eb.x - tx, eb.y - ty) <= 22 && p2pGetFogCell(sideState, eb.x, eb.y) >= 1);
+                const cols = Math.ceil(Math.sqrt(warriors.length));
+                warriors.forEach((u, idx) => {
+                    const row = Math.floor(idx / cols) - (Math.ceil(warriors.length / cols) - 1) / 2;
+                    const col = (idx % cols) - (cols - 1) / 2;
+                    u.tx = Math.max(194, Math.min(576, tx + col * 15));
+                    u.ty = Math.max(48, Math.min(198, ty + row * 15));
+                    if (focusEnemy) { u.order = 'focusEnemy'; u.focusId = focusEnemy.id; }
+                    else if (focusBldg) { u.order = 'focusBldg'; u.focusId = focusBldg.id; }
+                    else { u.order = body.attackMove === false ? 'move' : 'attackMove'; u.focusId = null; }
+                });
+                return { ok: true };
+            }
+            return { ok: false };
+        }
+
+        function p2pStepSideAi(ch, aiRole, dt) {
+            const world = ch.world;
+            const ai = aiRole === 'p1' ? world.p1 : world.p2;
+            const human = aiRole === 'p1' ? world.p2 : world.p1;
+            world.aiTimer -= dt;
+            if (world.aiTimer > 0) return;
+            world.aiTimer = 2.0;
+            const sup = p2pGetSideSupply(ai);
+            if (sup.used >= sup.max - 1 && ai.gold >= 35 && ai.wood >= 20 && ai.buildings.length < 7) {
+                p2pApplyCommand(ch, aiRole, { type: 'build', kind: 'farm' }); return;
+            }
+            if (!p2pHasSideBuilding(ai, 'smithy') && !ai.buildings.some(b => b.kind === 'smithy') && ai.gold >= 60 && ai.wood >= 35) {
+                p2pApplyCommand(ch, aiRole, { type: 'build', kind: 'smithy' }); return;
+            }
+            if (ai.units.filter(u => u.kind === 'worker').length < 3 && ai.gold >= 25 && sup.used < sup.max) {
+                p2pApplyCommand(ch, aiRole, { type: 'worker' }); return;
+            }
+            if (p2pHasSideBuilding(ai, 'smithy') && ai.gold >= 65 && ai.wood >= 25 && sup.used + 2 <= sup.max) {
+                p2pApplyCommand(ch, aiRole, { type: 'agoge' });
+            } else if (ai.gold >= 45 && ai.wood >= 20 && Math.random() < 0.45) {
+                p2pApplyCommand(ch, aiRole, { type: 'archer' });
+            } else if (ai.gold >= 40 && ai.wood >= 10) {
+                p2pApplyCommand(ch, aiRole, { type: 'hoplite' });
+            }
+            const warriors = ai.units.filter(u => u.kind !== 'worker');
+            const humanTh = human.buildings.find(b => b.kind === 'townhall') || human.buildings[0];
+            if (warriors.length >= 4 && humanTh) {
+                p2pApplyCommand(ch, aiRole, { type: 'order', unitIds: warriors.map(u => u.id), x: humanTh.x, y: humanTh.y, attackMove: true });
+            }
+        }
+
+        function p2pStepSideSim(world, sideState, enemyState, dt) {
+            sideState.gold = Math.min(999, sideState.gold + 1.1 * dt);
+            if (sideState.bloodlust > 0) sideState.bloodlust = Math.max(0, sideState.bloodlust - dt);
+            const townHall = sideState.buildings.find(b => b.kind === 'townhall') || sideState.buildings[0];
+            const heroPresent = sideState.units.some(u => u.kind === 'hero');
+
+            for (const b of sideState.buildings) {
+                if (b.built >= 100 && b.queue && b.queue.length > 0) {
+                    const q = b.queue[0];
+                    q.elapsed += dt;
+                    if (q.elapsed >= q.time) {
+                        b.queue.shift();
+                        const isP1 = sideState.side === 'p1';
+                        const nu = {
+                            id: world.nextId++, kind: q.kind, name: q.name, icon: q.icon,
+                            x: b.x + (isP1 ? 22 : -22) + (Math.random() - 0.5) * 10,
+                            y: b.y + (Math.random() - 0.5) * 16,
+                            hp: q.hp, maxHp: q.hp,
+                            dmg: q.kind === 'worker' ? q.dmg : q.dmg + sideState.weaponLv * 4,
+                            armor: q.kind === 'worker' ? 0 : q.armor + sideState.armorLv * 2,
+                            range: q.range, speed: q.speed, supply: q.supply, vision: q.vision,
+                            cd: 0, slash: 0, hurt: 0, working: false, facing: isP1 ? 1 : -1, walkPhase: Math.random() * 6, moving: false,
+                            order: q.kind === 'worker' ? 'work' : 'attackMove',
+                            tx: b.rallyX || (b.x + (isP1 ? 44 : -44)), ty: b.rallyY || b.y, focusId: null,
+                            task: q.kind === 'worker' ? 'mine' : null, taskState: 'toNode', res: 'gold',
+                            mineId: isP1 ? 'm_west' : 'm_east', treeId: isP1 ? 't_w1' : 't_e1', buildId: null, cargo: 0, timer: 0
+                        };
+                        sideState.units.push(nu);
+                        p2pAddPopup(world, sideState.side, Math.max(220, Math.min(550, nu.x)), Math.max(62, nu.y - 12), `${nu.icon} ${nu.name} redo!`, '#bbf7d0', 0.8);
+                    }
+                }
+                if (b.kind === 'tower' && b.built >= 100) {
+                    b.cd = Math.max(0, (b.cd || 0) - dt);
+                    if (b.cd <= 0 && enemyState.units.length) {
+                        let best = null, bd = 122;
+                        for (const en of enemyState.units) {
+                            const d = Math.hypot(en.x - b.x, en.y - b.y);
+                            if (d < bd) { bd = d; best = en; }
+                        }
+                        if (best) {
+                            b.cd = 0.72;
+                            const d = Math.max(1, bd);
+                            world.arrows.push({ ownerSide: sideState.side, x: b.x, y: b.y - 6, vx: ((best.x - b.x) / d) * 260, vy: ((best.y - (b.y - 6)) / d) * 260, dmg: 19 + sideState.weaponLv * 3 });
+                        }
+                    }
+                }
+            }
+
+            for (let i = 0; i < sideState.units.length; i++) {
+                const u = sideState.units[i];
+                const prevX = u.x, prevY = u.y;
+                if (u.cd > 0) u.cd = Math.max(0, u.cd - dt);
+                if (u.slash > 0) u.slash = Math.max(0, u.slash - dt);
+                if (u.hurt > 0) u.hurt = Math.max(0, u.hurt - dt);
+
+                if (u.kind === 'worker') {
+                    u.working = false;
+                    if (u.task === 'move') {
+                        const dx = u.tx - u.x, dy = u.ty - u.y, d = Math.hypot(dx, dy);
+                        if (d > 6) { u.x += (dx / d) * u.speed * dt; u.y += (dy / d) * u.speed * dt; }
+                        else u.task = 'idle';
+                    } else if (u.task === 'build') {
+                        const b = sideState.buildings.find(bb => bb.id === u.buildId);
+                        if (!b || (b.built >= 100 && b.hp >= b.maxHp)) {
+                            u.task = u.res === 'wood' ? 'chop' : 'mine';
+                            u.taskState = 'toNode';
+                        } else {
+                            const d = Math.hypot(b.x - u.x, b.y - u.y);
+                            if (d > 18) { u.x += ((b.x - u.x) / d) * u.speed * dt; u.y += ((b.y - u.y) / d) * u.speed * dt; }
+                            else {
+                                u.working = true;
+                                u.facing = b.x >= u.x ? 1 : -1;
+                                if (b.built < 100) {
+                                    b.built = Math.min(100, b.built + 36 * dt);
+                                    b.hp = Math.min(b.maxHp, b.hp + (b.maxHp * 0.65 / 2.6) * dt);
+                                } else b.hp = Math.min(b.maxHp, b.hp + 22 * dt);
+                            }
+                        }
+                    } else if (u.task === 'mine' || u.task === 'chop') {
+                        const dropX = townHall ? townHall.x : (sideState.side === 'p1' ? 220 : 554);
+                        const dropY = townHall ? townHall.y : 124;
+                        if (u.taskState === 'toNode') {
+                            const node = u.task === 'mine'
+                                ? world.mines.find(m => m.id === u.mineId && m.gold > 0) || world.mines.find(m => m.gold > 0)
+                                : world.trees.find(tr => tr.id === u.treeId && tr.wood > 0) || world.trees.find(tr => tr.wood > 0);
+                            if (!node) { u.task = u.task === 'mine' ? 'chop' : 'mine'; u.res = u.task === 'mine' ? 'gold' : 'wood'; continue; }
+                            if (u.task === 'mine') u.mineId = node.id; else u.treeId = node.id;
+                            const d = Math.hypot(node.x - u.x, node.y - u.y);
+                            if (d > 12) { u.x += ((node.x - u.x) / d) * u.speed * dt; u.y += ((node.y - u.y) / d) * u.speed * dt; }
+                            else {
+                                u.working = true; u.facing = node.x >= u.x ? 1 : -1; u.timer += dt;
+                                if (u.timer >= 0.72) {
+                                    u.timer = 0; u.cargo = u.task === 'mine' ? 14 : 11;
+                                    if (u.task === 'mine') node.gold = Math.max(0, node.gold - u.cargo);
+                                    else node.wood = Math.max(0, node.wood - u.cargo);
+                                    u.taskState = 'toBase';
+                                }
+                            }
+                        } else {
+                            const d = Math.hypot(dropX - u.x, dropY - u.y);
+                            if (d > 14) { u.x += ((dropX - u.x) / d) * u.speed * dt; u.y += ((dropY - u.y) / d) * u.speed * dt; }
+                            else {
+                                if (u.res === 'gold') sideState.gold = Math.min(999, sideState.gold + u.cargo);
+                                else sideState.wood = Math.min(999, sideState.wood + u.cargo);
+                                u.cargo = 0; u.taskState = 'toNode';
+                            }
+                        }
+                    }
+                    const wdx = u.x - prevX, wdy = u.y - prevY, wd = Math.hypot(wdx, wdy);
+                    if (Math.abs(wdx) > 0.12) u.facing = wdx >= 0 ? 1 : -1;
+                    u.moving = wd > 0.12;
+                    if (u.moving) u.walkPhase = (u.walkPhase || 0) + wd * 0.45;
+                    continue;
+                }
+
+                for (let j = 0; j < sideState.units.length; j++) {
+                    if (i === j || sideState.units[j].kind === 'worker') continue;
+                    const o = sideState.units[j], sdx = u.x - o.x, sdy = u.y - o.y, sd = Math.hypot(sdx, sdy);
+                    if (sd > 0.1 && sd < 13) { u.x += (sdx / sd) * 28 * dt; u.y += (sdy / sd) * 28 * dt; }
+                }
+                u.x = Math.max(192, Math.min(580, u.x));
+                u.y = Math.max(46, Math.min(200, u.y));
+
+                const speedMul = (sideState.bloodlust > 0 ? 1.38 : 1.0) * (heroPresent && u.kind !== 'hero' ? 1.12 : 1.0);
+                const cdMul = (sideState.bloodlust > 0 ? 0.58 : 1.0) * (heroPresent && u.kind !== 'hero' ? 0.85 : 1.0);
+                let targetUnit = u.order === 'focusEnemy' ? enemyState.units.find(e => e.id === u.focusId) : null;
+                let targetBldg = u.order === 'focusBldg' ? enemyState.buildings.find(b => b.id === u.focusId) : null;
+                if (u.order !== 'move') {
+                    let bestD = 9999;
+                    if (!targetUnit) {
+                        for (const en of enemyState.units) {
+                            const d = Math.hypot(en.x - u.x, en.y - u.y);
+                            if (d < bestD && d <= (u.order === 'guard' ? 96 : 118)) { bestD = d; targetUnit = en; }
+                        }
+                    }
+                    if (!targetUnit && !targetBldg) {
+                        let bd = 9999;
+                        for (const eb of enemyState.buildings) {
+                            const d = Math.hypot(eb.x - u.x, eb.y - u.y);
+                            if (d < bd && d <= 102) { bd = d; targetBldg = eb; }
+                        }
+                    }
+                }
+
+                const activeTarget = targetUnit || targetBldg;
+                if (activeTarget) {
+                    const d = Math.hypot(activeTarget.x - u.x, activeTarget.y - u.y);
+                    const hitRange = targetBldg ? (u.range + 12) : u.range;
+                    if (Math.abs(activeTarget.x - u.x) > 1) u.facing = activeTarget.x >= u.x ? 1 : -1;
+                    if (d > hitRange) {
+                        u.x += ((activeTarget.x - u.x) / d) * u.speed * speedMul * dt;
+                        u.y += ((activeTarget.y - u.y) / d) * u.speed * speedMul * dt;
+                    } else if (u.cd <= 0) {
+                        u.cd = 0.72 * cdMul;
+                        u.slash = 0.22;
+                        if (u.range > 40) {
+                            world.arrows.push({ ownerSide: sideState.side, x: u.x, y: u.y - 2, vx: ((activeTarget.x - u.x) / Math.max(1, d)) * 240, vy: ((activeTarget.y - u.y) / Math.max(1, d)) * 240, dmg: u.dmg });
+                        } else {
+                            const effDmg = Math.max(4, u.dmg - (targetUnit ? (targetUnit.armor || 0) : 0));
+                            activeTarget.hp -= effDmg;
+                            if (targetUnit) targetUnit.hurt = 0.14;
+                        }
+                    }
+                } else {
+                    const dx = u.tx - u.x, dy = u.ty - u.y, d = Math.hypot(dx, dy);
+                    if (d > 10) { u.x += (dx / d) * u.speed * speedMul * dt; u.y += (dy / d) * u.speed * speedMul * dt; }
+                    else if (u.order === 'move') u.order = 'guard';
+                }
+                const adx = u.x - prevX, ady = u.y - prevY, ad = Math.hypot(adx, ady);
+                if (!activeTarget && Math.abs(adx) > 0.12) u.facing = adx >= 0 ? 1 : -1;
+                u.moving = ad > 0.12;
+                if (u.moving) u.walkPhase = (u.walkPhase || 0) + ad * 0.42;
+            }
+        }
+
+        function p2pStepChallengeWorld(ch, dt) {
+            const world = ch.world;
+            if (!world) return;
+            if (ch.status === 'countdown') {
+                if (Date.now() >= ch.countdownUntil) ch.status = 'playing';
+                return;
+            }
+            if (ch.status !== 'playing') return;
+
+            world.elapsed += dt;
+            world.popups = world.popups.filter(p => { p.y -= 20 * dt; p.life -= dt; return p.life > 0; });
+            world.corpses = world.corpses.filter(c => { c.life -= dt; return c.life > 0; });
+
+            if (ch.aiSide === 'p1' || ch.aiSide === 'p2') p2pStepSideAi(ch, ch.aiSide, dt);
+            p2pStepSideSim(world, world.p1, world.p2, dt);
+            p2pStepSideSim(world, world.p2, world.p1, dt);
+
+            const nextArrows = [];
+            for (const ar of world.arrows) {
+                ar.x += ar.vx * dt; ar.y += ar.vy * dt;
+                if (ar.x < 184 || ar.x > 590 || ar.y < 38 || ar.y > 208) continue;
+                const targetSide = ar.ownerSide === 'p1' ? world.p2 : world.p1;
+                let hit = false;
+                for (const en of targetSide.units) {
+                    if (Math.hypot(en.x - ar.x, en.y - ar.y) <= 13) {
+                        en.hp -= Math.max(3, ar.dmg - (en.armor || 0)); en.hurt = 0.14; hit = true; break;
+                    }
+                }
+                if (!hit) {
+                    for (const eb of targetSide.buildings) {
+                        if (Math.hypot(eb.x - ar.x, eb.y - ar.y) <= 18) { eb.hp -= ar.dmg; hit = true; break; }
+                    }
+                }
+                if (!hit) nextArrows.push(ar);
+            }
+            world.arrows = nextArrows;
+
+            world.p1.units = world.p1.units.filter(u => {
+                if (u.hp <= 0) { world.corpses.push({ x: u.x, y: u.y, facing: u.facing || 1, side: 'p1', kind: u.kind, life: 2.0 }); p2pAwardKillKeyword(world.p2, u, world); return false; }
+                return true;
+            });
+            world.p2.units = world.p2.units.filter(u => {
+                if (u.hp <= 0) { world.corpses.push({ x: u.x, y: u.y, facing: u.facing || -1, side: 'p2', kind: u.kind, life: 2.0 }); p2pAwardKillKeyword(world.p1, u, world); return false; }
+                return true;
+            });
+
+            world.p1.buildings = world.p1.buildings.filter(b => {
+                if (b.hp <= 0) { world.p2.gold = Math.min(999, world.p2.gold + 30); world.p2.buildingsDestroyed += 1; p2pAddPopup(world, 'both', Math.max(220, Math.min(550, b.x)), Math.max(66, b.y - 12), `💥 ${b.name} föll!`, '#fca5a5', 1.2); return false; }
+                return true;
+            });
+            world.p2.buildings = world.p2.buildings.filter(b => {
+                if (b.hp <= 0) { world.p1.gold = Math.min(999, world.p1.gold + 30); world.p1.buildingsDestroyed += 1; p2pAddPopup(world, 'both', Math.max(220, Math.min(550, b.x)), Math.max(66, b.y - 12), `💥 ${b.name} föll!`, '#fde047', 1.2); return false; }
+                return true;
+            });
+
+            p2pUpdateSideFog(world.p1);
+            p2pUpdateSideFog(world.p2);
+
+            const p1Th = world.p1.buildings.find(b => b.kind === 'townhall');
+            const p2Th = world.p2.buildings.find(b => b.kind === 'townhall');
+            if (!p1Th || !p2Th || world.p1.buildings.length === 0 || world.p2.buildings.length === 0) {
+                ch.status = 'finished';
+                if (!p2Th || world.p2.buildings.length === 0) {
+                    ch.winner = 'p1';
+                    ch.winReason = `${ch.p1Name} krossade motståndarens rådhus!`;
+                    SPARTA_P2P_KWS.forEach(k => { if (!world.p1.unlockedKws.includes(k)) world.p1.unlockedKws.push(k); });
+                } else {
+                    ch.winner = 'p2';
+                    ch.winReason = `${ch.p2Name || 'Utmanaren'} krossade Spartas rådhus!`;
+                    SPARTA_P2P_KWS.forEach(k => { if (!world.p2.unlockedKws.includes(k)) world.p2.unlockedKws.push(k); });
+                }
+            }
+        }
+
+        function p2pBuildSnapshot(ch, role) {
+            const world = ch.world;
+            const now = Date.now();
+            const isP1 = role === 'p1';
+            const me = isP1 ? world.p1 : world.p2;
+            const opp = isP1 ? world.p2 : world.p1;
+            const visibleEnemyUnits = opp.units.filter(u => p2pGetFogCell(me, u.x, u.y) === 2);
+            const visibleEnemyBuildings = opp.buildings.filter(b => p2pGetFogCell(me, b.x, b.y) >= 1);
+            const serUnits = units => units.map(u => ({ id: u.id, kind: u.kind, name: u.name, icon: u.icon, x: Math.round(u.x * 10) / 10, y: Math.round(u.y * 10) / 10, hp: Math.ceil(u.hp), maxHp: u.maxHp, supply: u.supply || 1, facing: u.facing || 1, moving: Boolean(u.moving), walkPhase: Math.round((u.walkPhase || 0) * 100) / 100, slash: Math.round((u.slash || 0) * 100) / 100, hurt: Math.round((u.hurt || 0) * 100) / 100, working: Boolean(u.working), cargo: u.cargo || 0, res: u.res || 'gold' }));
+            const serBldgs = bldgs => bldgs.map(b => ({ id: b.id, kind: b.kind, name: b.name, icon: b.icon, x: b.x, y: b.y, hp: Math.ceil(b.hp), maxHp: b.maxHp, built: Math.round(b.built), supply: b.supply || 0, queue: (b.queue || []).map(q => ({ kind: q.kind, supply: q.supply || 1, elapsed: Math.round(q.elapsed * 100) / 100, time: q.time })) }));
+            return {
+                challengeId: ch.id,
+                role,
+                status: ch.status,
+                countdownMs: ch.status === 'countdown' ? Math.max(0, ch.countdownUntil - now) : 0,
+                elapsed: Math.round((world.elapsed || 0) * 10) / 10,
+                winner: ch.winner,
+                winReason: ch.winReason || '',
+                aiSide: ch.aiSide || null,
+                p1Name: ch.p1Name,
+                p2Name: ch.p2Name || 'Väntar...',
+                p1Online: ch.aiSide === 'p1' || Boolean(ch.p1Online),
+                p2Online: ch.aiSide === 'p2' || (ch.p2Joined && (now - (ch.p2LastSeen || 0) < 12000)),
+                p2Joined: Boolean(ch.p2Joined),
+                message: ch.message || '',
+                fog: me.fog,
+                mines: world.mines.map(m => ({ id: m.id, x: m.x, y: m.y, gold: m.gold, maxGold: m.maxGold, label: m.label })),
+                trees: world.trees.map(tr => ({ id: tr.id, x: tr.x, y: tr.y, wood: tr.wood })),
+                myPlayer: { side: me.side, name: me.name, gold: Math.floor(me.gold), wood: Math.floor(me.wood), weaponLv: me.weaponLv, armorLv: me.armorLv, bloodlust: Math.round(me.bloodlust * 10) / 10, kills: me.kills, buildingsDestroyed: me.buildingsDestroyed, unlockedKws: me.unlockedKws, buildings: serBldgs(me.buildings), units: serUnits(me.units) },
+                enemyPlayer: { side: opp.side, name: opp.name, kills: opp.kills, buildingsDestroyed: opp.buildingsDestroyed, buildings: serBldgs(visibleEnemyBuildings), units: serUnits(visibleEnemyUnits) },
+                arrows: world.arrows.map(a => ({ fromEnemy: a.ownerSide !== me.side, x: Math.round(a.x * 10) / 10, y: Math.round(a.y * 10) / 10, vx: Math.round(a.vx), vy: Math.round(a.vy) })),
+                corpses: world.corpses.filter(c => p2pGetFogCell(me, c.x, c.y) >= 1).map(c => ({ x: c.x, y: c.y, facing: c.facing, wasEnemy: c.side !== me.side, life: Math.round(c.life * 10) / 10 })),
+                popups: world.popups.filter(p => p.side === 'both' || p.side === me.side).map(p => ({ x: p.x, y: p.y, text: p.text, color: p.color, life: Math.round(p.life * 10) / 10 }))
+            };
+        }
+
+        const spartaP2pNet = {
+            peer: null,
+            conn: null,
+            bc: null,
+            tickTimer: null,
+            hostChallenge: null,
+            seenCmds: new Set(),
+            pendingProbeConn: null,
+            pendingJoinResolve: null
+        };
+
+        function cleanupSpartaP2pNet() {
+            if (spartaP2pNet.tickTimer) { clearInterval(spartaP2pNet.tickTimer); spartaP2pNet.tickTimer = null; }
+            if (spartaP2pNet.conn) { try { spartaP2pNet.conn.close(); } catch (_e) {} spartaP2pNet.conn = null; }
+            if (spartaP2pNet.pendingProbeConn) { try { spartaP2pNet.pendingProbeConn.close(); } catch (_e) {} spartaP2pNet.pendingProbeConn = null; }
+            if (spartaP2pNet.peer) { try { spartaP2pNet.peer.destroy(); } catch (_e) {} spartaP2pNet.peer = null; }
+            if (spartaP2pNet.bc) { try { spartaP2pNet.bc.close(); } catch (_e) {} spartaP2pNet.bc = null; }
+            spartaP2pNet.hostChallenge = null;
+            spartaP2pNet.seenCmds.clear();
+            spartaP2pNet.pendingJoinResolve = null;
+        }
+
+        function createRandomSpartaId() {
+            const bytes = new Uint8Array(5);
+            if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+            else for (let i = 0; i < 5; i++) bytes[i] = Math.floor(Math.random() * 256);
+            return 'sp-' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function sendToP2pOpponent(msg) {
+            if (spartaP2pNet.conn && spartaP2pNet.conn.open) {
+                try { spartaP2pNet.conn.send(msg); } catch (_e) {}
+            }
+            if (spartaP2pNet.bc) {
+                try { spartaP2pNet.bc.postMessage({ from: 'p1', ...msg }); } catch (_e) {}
+            }
+        }
+
+        function handleHostIncomingP2pMessage(msg, sourceConn = null) {
+            const ch = spartaP2pNet.hostChallenge;
+            if (!ch || !msg || typeof msg !== 'object') return;
+            if (msg.type === 'probe') {
+                const reply = { type: 'info', challengeId: ch.id, p1Name: ch.p1Name, message: ch.message, status: ch.status, p2Joined: ch.p2Joined, p1Online: true };
+                if (sourceConn && sourceConn.open) { try { sourceConn.send(reply); } catch (_e) {} }
+                else if (spartaP2pNet.bc) { try { spartaP2pNet.bc.postMessage({ from: 'p1', ...reply }); } catch (_e) {} }
+                return;
+            }
+            if (msg.type === 'join') {
+                const p2Name = String(msg.playerName || 'Motståndare').replace(/[\r\n<>]/g, ' ').trim().slice(0, 40) || 'Motståndare';
+                if (sourceConn) spartaP2pNet.conn = sourceConn;
+                ch.p2Joined = true;
+                ch.p2Name = p2Name;
+                ch.p2LastSeen = Date.now();
+                if (ch.aiSide === 'p2') {
+                    ch.aiSide = null;
+                    ch.world = p2pCreateInitialWorld(ch.p1Name, p2Name);
+                } else {
+                    ch.world.p2.name = p2Name;
+                }
+                ch.status = 'countdown';
+                ch.countdownUntil = Date.now() + 2500;
+                const p2Snap = p2pBuildSnapshot(ch, 'p2');
+                const joinedMsg = { type: 'joined', role: 'p2', state: p2Snap };
+                if (sourceConn && sourceConn.open) { try { sourceConn.send(joinedMsg); } catch (_e) {} }
+                else if (spartaP2pNet.bc) { try { spartaP2pNet.bc.postMessage({ from: 'p1', ...joinedMsg }); } catch (_e) {} }
+                applySpartaPvpSnapshot(p2pBuildSnapshot(ch, 'p1'));
+                showToast(`⚔️ ${p2Name} anslöt till Sparta 1v1-duellen!`);
+                return;
+            }
+            if (msg.type === 'cmd' && msg.cmd) {
+                if (msg.cmdId && spartaP2pNet.seenCmds.has(msg.cmdId)) return;
+                if (msg.cmdId) {
+                    spartaP2pNet.seenCmds.add(msg.cmdId);
+                    if (spartaP2pNet.seenCmds.size > 400) spartaP2pNet.seenCmds.clear();
+                }
+                ch.p2LastSeen = Date.now();
+                p2pApplyCommand(ch, 'p2', msg.cmd);
+                sendToP2pOpponent({ type: 'state', state: p2pBuildSnapshot(ch, 'p2') });
+                applySpartaPvpSnapshot(p2pBuildSnapshot(ch, 'p1'));
+                return;
+            }
+            if (msg.type === 'ping') {
+                ch.p2LastSeen = Date.now();
+            }
+        }
+
+        async function startP2pHostRoom(challengeId, p1Name, message) {
+            disconnectSpartaPvp();
+            const ch = {
+                id: challengeId,
+                p1Name,
+                p2Name: '',
+                p2Joined: false,
+                p1Online: true,
+                p2LastSeen: 0,
+                status: 'waiting',
+                countdownUntil: 0,
+                winner: null,
+                winReason: '',
+                aiSide: null,
+                message: message || '',
+                world: p2pCreateInitialWorld(p1Name, 'Motståndare')
+            };
+            spartaP2pNet.hostChallenge = ch;
+            spartaPvp.active = true;
+            spartaPvp.mode = 'p2p';
+            spartaPvp.challengeId = challengeId;
+            spartaPvp.role = 'p1';
+            spartaPvp.playerToken = 'p2p-host';
+            spartaPvp.meta = { hostName: p1Name, message: message || '' };
+
+            try {
+                if (typeof BroadcastChannel !== 'undefined') {
+                    const bc = new BroadcastChannel(`rev_sparta_${challengeId}`);
+                    spartaP2pNet.bc = bc;
+                    bc.onmessage = (ev) => {
+                        if (ev.data && ev.data.from === 'p2') handleHostIncomingP2pMessage(ev.data, null);
+                    };
+                }
+            } catch (_e) {}
+
+            spartaP2pNet.tickTimer = setInterval(() => {
+                if (!spartaPvp.active || spartaPvp.mode !== 'p2p' || !spartaP2pNet.hostChallenge) return;
+                const prev = ch.status;
+                if (ch.status === 'countdown' || ch.status === 'playing') {
+                    p2pStepChallengeWorld(ch, 1 / 15);
+                    if (ch.p2Joined) {
+                        sendToP2pOpponent({ type: 'state', state: p2pBuildSnapshot(ch, 'p2') });
+                    }
+                    applySpartaPvpSnapshot(p2pBuildSnapshot(ch, 'p1'));
+                } else if (prev !== ch.status) {
+                    applySpartaPvpSnapshot(p2pBuildSnapshot(ch, 'p1'));
+                }
+            }, 66);
+
+            applySpartaPvpSnapshot(p2pBuildSnapshot(ch, 'p1'));
+
+            // Koppla upp WebRTC PeerJS i bakgrunden så vänner på andra enheter kan ansluta
+            loadPeerJsLibrary().then(PeerCtor => {
+                if (!spartaPvp.active || spartaPvp.challengeId !== challengeId || spartaPvp.mode !== 'p2p') return;
+                const peer = new PeerCtor(`rev-${challengeId}`, {
+                    debug: 0,
+                    config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }
+                });
+                spartaP2pNet.peer = peer;
+                peer.on('connection', conn => {
+                    conn.on('data', msg => handleHostIncomingP2pMessage(msg, conn));
+                    conn.on('close', () => {
+                        if (spartaP2pNet.conn === conn) spartaP2pNet.conn = null;
+                    });
+                });
+                peer.on('error', _err => {
+                    // Behåll rummet aktivt via lokal BroadcastChannel/AI om WebRTC-signalering inte nås
+                });
+            }).catch(() => {});
+
+            return {
+                challengeId,
+                role: 'p1',
+                playerToken: 'p2p-host',
+                url: buildSpartaChallengeUrl(challengeId, spartaPvp.meta)
+            };
+        }
+
+        async function probeP2pHost(challengeId, timeoutMs = 4200) {
+            return new Promise(async (resolve) => {
+                let settled = false;
+                const finish = (res) => {
+                    if (settled) return;
+                    settled = true;
+                    resolve(res);
+                };
+
+                // 1. Snabb BroadcastChannel-kontroll (om man testar i två flikar i samma webbläsare)
+                try {
+                    if (typeof BroadcastChannel !== 'undefined') {
+                        const bc = new BroadcastChannel(`rev_sparta_${challengeId}`);
+                        spartaP2pNet.bc = bc;
+                        bc.onmessage = (ev) => {
+                            const d = ev.data;
+                            if (!d || d.from !== 'p1') return;
+                            if (d.type === 'info' && !settled) {
+                                finish({ ok: true, transport: 'bc', ...d });
+                            } else if (d.type === 'joined' && spartaP2pNet.pendingJoinResolve) {
+                                const fn = spartaP2pNet.pendingJoinResolve;
+                                spartaP2pNet.pendingJoinResolve = null;
+                                fn(d);
+                            } else if (d.type === 'state' && spartaPvp.active && spartaPvp.role === 'p2') {
+                                applySpartaPvpSnapshot(d.state);
+                            }
+                        };
+                        bc.postMessage({ from: 'p2', type: 'probe' });
+                    }
+                } catch (_e) {}
+
+                // 2. WebRTC PeerJS-anslutning (för riktiga vänner på andra enheter & nätverk)
+                const timer = setTimeout(() => finish({ ok: false }), timeoutMs);
+                try {
+                    const PeerCtor = await loadPeerJsLibrary();
+                    if (settled) return;
+                    const peer = new PeerCtor({
+                        debug: 0,
+                        config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }
+                    });
+                    spartaP2pNet.peer = peer;
+                    peer.on('open', () => {
+                        const conn = peer.connect(`rev-${challengeId}`, { reliable: true });
+                        spartaP2pNet.pendingProbeConn = conn;
+                        conn.on('open', () => {
+                            try { conn.send({ type: 'probe' }); } catch (_e) {}
+                        });
+                        conn.on('data', d => {
+                            if (!d || typeof d !== 'object') return;
+                            if (d.type === 'info' && !settled) {
+                                clearTimeout(timer);
+                                finish({ ok: true, transport: 'webrtc', conn, ...d });
+                            } else if (d.type === 'joined' && spartaP2pNet.pendingJoinResolve) {
+                                const fn = spartaP2pNet.pendingJoinResolve;
+                                spartaP2pNet.pendingJoinResolve = null;
+                                fn(d);
+                            } else if (d.type === 'state' && spartaPvp.active && spartaPvp.role === 'p2') {
+                                applySpartaPvpSnapshot(d.state);
+                            }
+                        });
+                        conn.on('error', () => { clearTimeout(timer); finish({ ok: false }); });
+                    });
+                    peer.on('error', () => { clearTimeout(timer); finish({ ok: false }); });
+                } catch (_err) {
+                    clearTimeout(timer);
+                    finish({ ok: false });
+                }
+            });
+        }
+
+        async function acceptP2pChallenge(challengeId, joinName, startVsAi = false) {
+            if (startVsAi && (!spartaP2pNet.pendingProbeConn || !spartaP2pNet.pendingProbeConn.open)) {
+                // Värdens flik är inte öppen just nu — starta lokal AI-duell direkt för utmanaren
+                const hostName = spartaPvp.meta?.hostName || 'Kung Leonidas';
+                const msg = spartaPvp.meta?.message || '';
+                disconnectSpartaPvp();
+                const ch = {
+                    id: challengeId,
+                    p1Name: hostName,
+                    p2Name: joinName,
+                    p2Joined: true,
+                    p1Online: false,
+                    p2LastSeen: Date.now(),
+                    status: 'countdown',
+                    countdownUntil: Date.now() + 2000,
+                    winner: null,
+                    winReason: '',
+                    aiSide: 'p1',
+                    message: msg,
+                    world: p2pCreateInitialWorld(hostName, joinName)
+                };
+                spartaP2pNet.hostChallenge = ch;
+                spartaPvp.active = true;
+                spartaPvp.mode = 'p2p';
+                spartaPvp.challengeId = challengeId;
+                spartaPvp.role = 'p2';
+                spartaPvp.playerToken = 'p2p-local-ai';
+                spartaP2pNet.tickTimer = setInterval(() => {
+                    if (!spartaPvp.active || spartaPvp.mode !== 'p2p' || !spartaP2pNet.hostChallenge) return;
+                    if (ch.status === 'countdown' || ch.status === 'playing') {
+                        p2pStepChallengeWorld(ch, 1 / 15);
+                    }
+                    applySpartaPvpSnapshot(p2pBuildSnapshot(ch, 'p2'));
+                }, 66);
+                applySpartaPvpSnapshot(p2pBuildSnapshot(ch, 'p2'));
+                return { ok: true };
+            }
+
+            return new Promise((resolve, reject) => {
+                const timeout = setTimeout(() => {
+                    spartaP2pNet.pendingJoinResolve = null;
+                    reject(new Error('Kunde inte nå värdens arena just nu. Be vännen hålla utmaningsfliken öppen, eller välj "Möta utmanarens AI-försvar direkt".'));
+                }, 4500);
+
+                spartaP2pNet.pendingJoinResolve = (joinedMsg) => {
+                    clearTimeout(timeout);
+                    spartaPvp.active = true;
+                    spartaPvp.mode = 'p2p';
+                    spartaPvp.challengeId = challengeId;
+                    spartaPvp.role = 'p2';
+                    spartaPvp.playerToken = 'p2p-guest';
+                    if (spartaP2pNet.pendingProbeConn) {
+                        spartaP2pNet.conn = spartaP2pNet.pendingProbeConn;
+                        spartaP2pNet.pendingProbeConn = null;
+                    }
+                    spartaPvp.heartbeatTimer = setInterval(() => {
+                        if (!spartaPvp.active || spartaPvp.mode !== 'p2p') return;
+                        if (spartaP2pNet.conn && spartaP2pNet.conn.open) {
+                            try { spartaP2pNet.conn.send({ type: 'ping' }); } catch (_e) {}
+                        }
+                        if (spartaP2pNet.bc) {
+                            try { spartaP2pNet.bc.postMessage({ from: 'p2', type: 'ping' }); } catch (_e) {}
+                        }
+                    }, 4000);
+                    if (joinedMsg.state) applySpartaPvpSnapshot(joinedMsg.state);
+                    resolve({ ok: true });
+                };
+
+                const joinPacket = { type: 'join', playerName: joinName };
+                if (spartaP2pNet.pendingProbeConn && spartaP2pNet.pendingProbeConn.open) {
+                    spartaP2pNet.pendingProbeConn.send(joinPacket);
+                } else if (spartaP2pNet.bc) {
+                    spartaP2pNet.bc.postMessage({ from: 'p2', ...joinPacket });
+                } else {
+                    clearTimeout(timeout);
+                    spartaP2pNet.pendingJoinResolve = null;
+                    reject(new Error('Värdens arena är inte öppen just nu. Välj "Möta utmanarens AI-försvar direkt" eller be vännen öppna sin flik!'));
+                }
+            });
+        }
+
+        function buildSpartaInviteClientPayload({ toEmail, challengerName, message, challengeUrl }) {
+            const safeName = String(challengerName || 'En spelare').trim();
+            const safeMsg = String(message || '').trim();
+            const subject = `⚔️ ${safeName} utmanar dig i Sparta (Fråga 37) – Historiespelet!`;
+            const textLines = [
+                'Hej!',
+                '',
+                `${safeName} utmanar dig på en riktig 1v1-duell i Sparta Warcraft II RTS (Fråga 37) i Historiespelet!`,
+                safeMsg ? `\nMeddelande från ${safeName}: "${safeMsg}"` : null,
+                '',
+                'Klicka på länken nedan för att gå direkt in i striden som motståndare:',
+                challengeUrl,
+                '',
+                'Tips: Samla guld och trä, bygg Gård & Vapensmedja, dra ruta för att välja trupper och krossa motståndarens rådhus!'
+            ].filter(l => l !== null);
+            const textBody = textLines.join('\n');
+            const htmlBody = `
+              <div style="font-family:Verdana,Arial,sans-serif;max-width:640px;margin:0 auto;padding:20px;background:#0f172a;color:#f8fafc;border-radius:14px;border:2px solid #dc2626;">
+                <div style="background:linear-gradient(135deg,#7f1d1d,#1e293b);padding:18px 20px;border-radius:10px;border-bottom:3px solid #fbbf24;margin-bottom:18px;">
+                  <h2 style="margin:0 0 6px 0;color:#fde68a;font-size:20px;">⚔️ Sparta 1v1-utmaning i Historiespelet!</h2>
+                  <div style="font-size:14px;color:#e2e8f0;">Fråga 37 • Sparta Warcraft II RTS</div>
+                </div>
+                <p style="font-size:15px;line-height:1.65;color:#f1f5f9;">
+                  <strong>${escapeHtml(safeName)}</strong> utmanar dig på en direktsänd duell mot en riktig motståndare!
+                </p>
+                ${safeMsg ? `<div style="margin:14px 0;padding:12px 14px;background:#1e293b;border-left:4px solid #fbbf24;border-radius:8px;font-size:14px;color:#fde68a;">"${escapeHtml(safeMsg)}"</div>` : ''}
+                <div style="margin:22px 0;text-align:center;">
+                  <a href="${escapeHtml(challengeUrl)}" style="display:inline-block;padding:13px 24px;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;border-radius:10px;border:1px solid #fca5a5;">
+                    🛡️ Acceptera utmaningen &amp; spela nu
+                  </a>
+                </div>
+                <p style="font-size:13px;color:#94a3b8;line-height:1.6;">
+                  Fungerar inte knappen? Kopiera denna länk till webbläsaren:<br>
+                  <a href="${escapeHtml(challengeUrl)}" style="color:#38bdf8;word-break:break-all;">${escapeHtml(challengeUrl)}</a>
+                </p>
+              </div>
+            `;
+            return { ok: true, sentViaServer: false, toEmail, subject, textBody, htmlBody };
+        }
+
+        function buildSpartaChallengeUrl(challengeId, meta = null) {
             try {
                 const u = new URL(window.location.href);
                 u.search = '';
                 u.searchParams.set('spartaChallenge', challengeId);
+                if (spartaPvp.mode === 'p2p') {
+                    u.searchParams.set('p2p', '1');
+                    const hostName = meta?.hostName || spartaPvp.meta?.hostName;
+                    const msg = meta?.message || spartaPvp.meta?.message;
+                    if (hostName) u.searchParams.set('host', hostName);
+                    if (msg) u.searchParams.set('msg', msg);
+                }
                 return u.toString();
             } catch (_e) {
                 return `${window.location.origin}${window.location.pathname}?spartaChallenge=${encodeURIComponent(challengeId)}`;
@@ -46806,6 +47948,7 @@
                 clearInterval(spartaPvp.heartbeatTimer);
                 spartaPvp.heartbeatTimer = null;
             }
+            cleanupSpartaP2pNet();
             spartaPvp.active = false;
             spartaPvp.snapshot = null;
             spartaPvp.dragBox = null;
@@ -46824,7 +47967,11 @@
                 ? '🔥 Strid pågår!'
                 : (snap.status === 'countdown'
                     ? '⏱️ Nedräkning...'
-                    : (snap.p2Joined ? '✅ Motståndare ansluten!' : '⏳ Väntar på att motståndaren klickar på länken...'));
+                    : (snap.p2Joined
+                        ? '✅ Motståndare ansluten!'
+                        : (spartaPvp.mode === 'p2p'
+                            ? '🟢 Direkt-duell (P2P) redo! Håll fliken öppen när din vän ansluter.'
+                            : '⏳ Väntar på att motståndaren klickar på länken...')));
             pill.innerHTML = `<span>${p1Dot} <strong>${escapeHtml(snap.p1Name)}</strong> vs ${p2Dot} <strong>${escapeHtml(snap.p2Name)}</strong></span><span style="color:#fde68a;font-weight:700;">${statusTxt}</span>`;
         }
 
@@ -46886,6 +48033,7 @@
         function connectSpartaPvpStream(challengeId, role, playerToken) {
             disconnectSpartaPvp();
             spartaPvp.active = true;
+            spartaPvp.mode = 'server';
             spartaPvp.challengeId = challengeId;
             spartaPvp.role = role;
             spartaPvp.playerToken = playerToken;
@@ -46907,7 +48055,7 @@
             } catch (_e) {}
 
             spartaPvp.pollTimer = setInterval(async () => {
-                if (!spartaPvp.active) return;
+                if (!spartaPvp.active || spartaPvp.mode !== 'server') return;
                 if (spartaPvp.eventSource && spartaPvp.eventSource.readyState === 1) return;
                 try {
                     const r = await fetch(`./api/sparta/challenges/${encodeURIComponent(challengeId)}/state?token=${encodeURIComponent(playerToken)}`, { credentials: 'same-origin', cache: 'no-store' });
@@ -46919,7 +48067,7 @@
             }, 900);
 
             spartaPvp.heartbeatTimer = setInterval(() => {
-                if (!spartaPvp.active) return;
+                if (!spartaPvp.active || spartaPvp.mode !== 'server') return;
                 fetch(`./api/sparta/challenges/${encodeURIComponent(challengeId)}/command`, {
                     method: 'POST',
                     credentials: 'same-origin',
@@ -46930,7 +48078,29 @@
         }
 
         async function sendSpartaPvpCommand(payload) {
-            if (!spartaPvp.active || !spartaPvp.challengeId || !spartaPvp.playerToken) return null;
+            if (!spartaPvp.active || !spartaPvp.challengeId) return null;
+            if (spartaPvp.mode === 'p2p') {
+                if (spartaP2pNet.hostChallenge && (spartaPvp.role === 'p1' || spartaPvp.playerToken === 'p2p-local-ai')) {
+                    const ch = spartaP2pNet.hostChallenge;
+                    const res = p2pApplyCommand(ch, spartaPvp.role, payload);
+                    const snap = p2pBuildSnapshot(ch, spartaPvp.role);
+                    applySpartaPvpSnapshot(snap);
+                    if (ch.p2Joined && spartaPvp.role === 'p1') {
+                        sendToP2pOpponent({ type: 'state', state: p2pBuildSnapshot(ch, 'p2') });
+                    }
+                    return { ...res, state: snap };
+                }
+                const packet = { type: 'cmd', cmdId: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, cmd: payload };
+                if (spartaP2pNet.conn && spartaP2pNet.conn.open) {
+                    try { spartaP2pNet.conn.send(packet); } catch (_e) {}
+                }
+                if (spartaP2pNet.bc) {
+                    try { spartaP2pNet.bc.postMessage({ from: 'p2', ...packet }); } catch (_e) {}
+                }
+                return { ok: true };
+            }
+
+            if (!spartaPvp.playerToken) return null;
             try {
                 const resp = await fetch(`./api/sparta/challenges/${encodeURIComponent(spartaPvp.challengeId)}/command`, {
                     method: 'POST',
@@ -46986,7 +48156,13 @@
             const message = (msgInput && msgInput.value.trim()) || '';
 
             if (!forceNew && spartaPvp.challengeId && spartaPvp.role === 'p1' && spartaPvp.playerToken) {
-                const url = buildSpartaChallengeUrl(spartaPvp.challengeId);
+                spartaPvp.meta = { hostName: challengerName, message };
+                if (spartaP2pNet.hostChallenge) {
+                    spartaP2pNet.hostChallenge.p1Name = challengerName;
+                    spartaP2pNet.hostChallenge.world.p1.name = challengerName;
+                    spartaP2pNet.hostChallenge.message = message;
+                }
+                const url = buildSpartaChallengeUrl(spartaPvp.challengeId, spartaPvp.meta);
                 const urlInput = document.getElementById('sp-chal-url-input');
                 if (urlInput) urlInput.value = url;
                 const testLink = document.getElementById('sp-chal-test-link');
@@ -46994,50 +48170,66 @@
                 return { challengeId: spartaPvp.challengeId, role: 'p1', playerToken: spartaPvp.playerToken, url };
             }
 
-            const payloadStr = JSON.stringify({ challengerName, message });
-            let res = null;
-            try {
-                res = await spartaFetchJson('./api/sparta/challenges', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: payloadStr
-                });
-            } catch (_netErr) {
-                res = null;
-            }
-
-            if (!res || !res.ok || !res.data || !res.data.challengeId) {
+            if (spartaPvp.mode !== 'p2p') {
+                const payloadStr = JSON.stringify({ challengerName, message });
+                let res = null;
                 try {
-                    const getUrl = `./api/sparta/challenges/create?challengerName=${encodeURIComponent(challengerName)}&message=${encodeURIComponent(message)}`;
-                    const getRes = await spartaFetchJson(getUrl, { method: 'GET' });
-                    if (getRes && getRes.ok && getRes.data && getRes.data.challengeId) {
-                        res = getRes;
-                    } else if (!res && getRes) {
-                        res = getRes;
-                    }
-                } catch (_getErr) {}
+                    res = await spartaFetchJson('./api/sparta/challenges', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: payloadStr
+                    });
+                } catch (_netErr) {
+                    res = null;
+                }
+
+                if (!res || !res.ok || !res.data || !res.data.challengeId) {
+                    try {
+                        const getUrl = `./api/sparta/challenges/create?challengerName=${encodeURIComponent(challengerName)}&message=${encodeURIComponent(message)}`;
+                        const getRes = await spartaFetchJson(getUrl, { method: 'GET' });
+                        if (getRes && getRes.ok && getRes.data && getRes.data.challengeId) {
+                            res = getRes;
+                        } else if (!res && getRes) {
+                            res = getRes;
+                        }
+                    } catch (_getErr) {}
+                }
+
+                if (res && res.ok && res.data && res.data.ok && res.data.challengeId) {
+                    const data = res.data;
+                    spartaPvp.mode = 'server';
+                    const url = buildSpartaChallengeUrl(data.challengeId);
+                    const urlInput = document.getElementById('sp-chal-url-input');
+                    if (urlInput) urlInput.value = url;
+                    const testLink = document.getElementById('sp-chal-test-link');
+                    if (testLink) { testLink.href = url; testLink.style.display = 'inline-flex'; }
+                    connectSpartaPvpStream(data.challengeId, data.role, data.playerToken);
+                    if (data.state) applySpartaPvpSnapshot(data.state);
+                    return { challengeId: data.challengeId, role: data.role, playerToken: data.playerToken, url };
+                }
+
+                const serverUnavailable = !res || res.status === 404 || res.status === 405 || res.status === 501 || res.isHtml;
+                if (!serverUnavailable) {
+                    const statusInfo = res && res.status ? ` (HTTP ${res.status})` : '';
+                    const msg = (res && res.data && res.data.message)
+                        ? res.data.message
+                        : `Kunde inte skapa utmaning${statusInfo}.`;
+                    const err = new Error(msg);
+                    err.httpStatus = res ? res.status : 0;
+                    err.isHtml = Boolean(res && res.isHtml);
+                    throw err;
+                }
             }
 
-            if (!res || !res.ok || !res.data || !res.data.ok || !res.data.challengeId) {
-                const statusInfo = res && res.status ? ` (HTTP ${res.status})` : '';
-                const msg = (res && res.data && res.data.message)
-                    ? res.data.message
-                    : `Kunde inte skapa utmaning${statusInfo}.`;
-                const err = new Error(msg);
-                err.httpStatus = res ? res.status : 0;
-                err.isHtml = Boolean(res && res.isHtml);
-                throw err;
-            }
-
-            const data = res.data;
-            const url = buildSpartaChallengeUrl(data.challengeId);
+            // Reservläge för delade/statiska värdar (t.ex. ais-pre där server-API ger HTTP 404/405):
+            // Starta direktsänd P2P-duell (WebRTC) direkt i webbläsaren!
+            const p2pId = createRandomSpartaId();
+            const createdP2p = await startP2pHostRoom(p2pId, challengerName, message);
             const urlInput = document.getElementById('sp-chal-url-input');
-            if (urlInput) urlInput.value = url;
+            if (urlInput) urlInput.value = createdP2p.url;
             const testLink = document.getElementById('sp-chal-test-link');
-            if (testLink) { testLink.href = url; testLink.style.display = 'inline-flex'; }
-            connectSpartaPvpStream(data.challengeId, data.role, data.playerToken);
-            if (data.state) applySpartaPvpSnapshot(data.state);
-            return { challengeId: data.challengeId, role: data.role, playerToken: data.playerToken, url };
+            if (testLink) { testLink.href = createdP2p.url; testLink.style.display = 'inline-flex'; }
+            return createdP2p;
         }
 
         function setSpartaChalStatus(elId, type, html) {
@@ -47047,7 +48239,7 @@
             el.innerHTML = html;
         }
 
-        async function openSpartaChallengeModal(incomingId = null) {
+        async function openSpartaChallengeModal(incomingId = null, urlMeta = null) {
             const modal = document.getElementById('sparta-challenge-modal');
             if (!modal) return;
             const createSec = document.getElementById('sp-chal-create-section');
@@ -47065,6 +48257,10 @@
 
             if (incomingId) {
                 spartaPvp.modalChallengeId = incomingId;
+                const metaHost = (urlMeta && urlMeta.hostName) || '';
+                const metaMsg = (urlMeta && urlMeta.message) || '';
+                const forceP2p = Boolean(urlMeta && urlMeta.isP2p);
+                spartaPvp.meta = { hostName: metaHost, message: metaMsg };
                 if (createSec) createSec.style.display = 'none';
                 if (joinSec) joinSec.style.display = 'block';
                 if (joinActions) joinActions.style.display = 'none';
@@ -47078,22 +48274,53 @@
                 modal.classList.add('open');
 
                 try {
-                    const res = await spartaFetchJson(`./api/sparta/challenges/${encodeURIComponent(incomingId)}`, { method: 'GET' });
-                    const data = res.data || {};
-                    if (!res.ok || !data.ok) {
-                        const inIframe = (() => { try { return window.self !== window.top; } catch (_e) { return true; } })();
-                        const errDetail = res.isHtml || res.status === 401 || res.status === 403
-                            ? `Webbläsaren kunde inte verifiera anslutningen i den inbäddade vyn (HTTP ${res.status || '?'}).`
-                            : (data.message || 'Utmaningslänken hittades inte eller har gått ut (t.ex. om länken skapades i privata förhandsgranskningen ais-dev eller om servern startats om).');
-                        if (infoEl) infoEl.innerHTML = `❌ ${escapeHtml(errDetail)}`;
-                        if (joinMissingActions) joinMissingActions.style.display = 'flex';
-                        if (joinNewTabLink && inIframe) {
-                            joinNewTabLink.href = window.location.href;
-                            joinNewTabLink.style.display = 'inline-flex';
+                    let data = null;
+                    let useP2p = forceP2p;
+                    if (!forceP2p) {
+                        const res = await spartaFetchJson(`./api/sparta/challenges/${encodeURIComponent(incomingId)}`, { method: 'GET' });
+                        if (res && res.ok && res.data && res.data.ok) {
+                            data = res.data;
+                            spartaPvp.mode = 'server';
+                        } else if (!res || res.status === 404 || res.status === 405 || res.isHtml) {
+                            useP2p = true;
+                        } else {
+                            data = res.data || {};
+                            if (infoEl) infoEl.innerHTML = `❌ ${escapeHtml(data.message || 'Utmaningslänken hittades inte.')}`;
+                            if (joinMissingActions) joinMissingActions.style.display = 'flex';
+                            return;
+                        }
+                    }
+
+                    if (useP2p) {
+                        spartaPvp.mode = 'p2p';
+                        const probe = await probeP2pHost(incomingId, 3800);
+                        const displayHost = probe.p1Name || metaHost || 'Kung Leonidas';
+                        const displayMsg = probe.message || metaMsg;
+                        spartaPvp.meta = { hostName: displayHost, message: displayMsg };
+                        if (joinActions) joinActions.style.display = 'block';
+                        const acceptBtnEl = document.getElementById('sp-chal-accept-btn');
+                        if (acceptBtnEl) acceptBtnEl.style.display = probe.ok ? 'inline-flex' : 'none';
+                        const p1State = probe.ok
+                            ? '<span style="color:#4ade80;font-weight:700;">🟢 Utmanaren är inne i arenan just nu!</span>'
+                            : '<span style="color:#fde68a;font-weight:700;">🟡 Utmanaren har inte arenan öppen just nu. Du kan spela direkt mot utmanarens AI-försvar eller be vännen öppna fliken!</span>';
+                        if (infoEl) {
+                            infoEl.innerHTML = `
+                                <div><strong>${escapeHtml(displayHost)}</strong> utmanar dig på en 1v1-duell i Sparta Warcraft II RTS!</div>
+                                ${displayMsg ? `<div style="margin-top:6px;padding:6px 10px;background:rgba(15,23,42,0.7);border-left:3px solid #fbbf24;border-radius:6px;color:#fde68a;">"${escapeHtml(displayMsg)}"</div>` : ''}
+                                <div style="margin-top:6px;font-size:0.78rem;">Status: ${p1State}</div>
+                                ${!probe.ok ? `<div style="margin-top:8px;"><button type="button" class="rev-btn" id="sp-chal-p2p-reprobe-btn">🔄 Försök ansluta till vän igen</button></div>` : ''}
+                            `;
+                            const reprobeBtn = document.getElementById('sp-chal-p2p-reprobe-btn');
+                            if (reprobeBtn) {
+                                reprobeBtn.addEventListener('click', () => openSpartaChallengeModal(incomingId, urlMeta));
+                            }
                         }
                         return;
                     }
+
                     if (joinActions) joinActions.style.display = 'block';
+                    const acceptBtnEl = document.getElementById('sp-chal-accept-btn');
+                    if (acceptBtnEl) acceptBtnEl.style.display = 'inline-flex';
                     const p1State = data.p1Online
                         ? '<span style="color:#4ade80;font-weight:700;">🟢 Online i arenan just nu!</span>'
                         : '<span style="color:#fde68a;font-weight:700;">🟡 Inte inne just nu (du kan vänta eller spela direkt mot utmanarens AI-försvar)</span>';
@@ -47105,8 +48332,13 @@
                         `;
                     }
                 } catch (_err) {
+                    const inIframe = (() => { try { return window.self !== window.top; } catch (_e) { return true; } })();
                     if (infoEl) infoEl.innerHTML = '❌ Kunde inte nå servern för att hämta utmaningen.';
                     if (joinMissingActions) joinMissingActions.style.display = 'flex';
+                    if (joinNewTabLink && inIframe) {
+                        joinNewTabLink.href = window.location.href;
+                        joinNewTabLink.style.display = 'inline-flex';
+                    }
                 }
                 return;
             }
@@ -47143,7 +48375,7 @@
             }
         }
 
-        async function handleIncomingSpartaChallengeFromUrl(challengeId) {
+        async function handleIncomingSpartaChallengeFromUrl(challengeId, urlParams = null) {
             if (!challengeId) return;
             const city37 = CITIES.find(c => c.id === 37);
             if (!city37) return;
@@ -47153,32 +48385,41 @@
             camera.targetY = null;
             openQuestionModal(city37);
 
-            const saved = loadSpartaPvpToken(challengeId);
-            if (saved && saved.playerToken) {
-                try {
-                    let res = await spartaFetchJson(`./api/sparta/challenges/${encodeURIComponent(challengeId)}/join`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ playerToken: saved.playerToken })
-                    });
-                    if (!res.ok) {
-                        res = await spartaFetchJson(`./api/sparta/challenges/${encodeURIComponent(challengeId)}/join?playerToken=${encodeURIComponent(saved.playerToken)}`, {
-                            method: 'GET'
+            const isP2pParam = urlParams && urlParams.get('p2p') === '1';
+            const urlMeta = {
+                isP2p: isP2pParam,
+                hostName: (urlParams && urlParams.get('host')) || '',
+                message: (urlParams && urlParams.get('msg')) || ''
+            };
+
+            if (!isP2pParam) {
+                const saved = loadSpartaPvpToken(challengeId);
+                if (saved && saved.playerToken) {
+                    try {
+                        let res = await spartaFetchJson(`./api/sparta/challenges/${encodeURIComponent(challengeId)}/join`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ playerToken: saved.playerToken })
                         });
-                    }
-                    const data = res.data || {};
-                    if (res.ok && data.ok && data.playerToken) {
-                        connectSpartaPvpStream(challengeId, data.role, data.playerToken);
-                        if (data.state) applySpartaPvpSnapshot(data.state);
-                        renderRevGame();
-                        startRevGameLoop();
-                        showToast('⚔️ Återansluten till din Sparta 1v1-duell!');
-                        return;
-                    }
-                } catch (_e) {}
+                        if (!res.ok) {
+                            res = await spartaFetchJson(`./api/sparta/challenges/${encodeURIComponent(challengeId)}/join?playerToken=${encodeURIComponent(saved.playerToken)}`, {
+                                method: 'GET'
+                            });
+                        }
+                        const data = res.data || {};
+                        if (res.ok && data.ok && data.playerToken) {
+                            connectSpartaPvpStream(challengeId, data.role, data.playerToken);
+                            if (data.state) applySpartaPvpSnapshot(data.state);
+                            renderRevGame();
+                            startRevGameLoop();
+                            showToast('⚔️ Återansluten till din Sparta 1v1-duell!');
+                            return;
+                        }
+                    } catch (_e) {}
+                }
             }
 
-            openSpartaChallengeModal(challengeId);
+            openSpartaChallengeModal(challengeId, urlMeta);
         }
 
         function initSpartaRound(keepBest = true) {
@@ -49528,10 +50769,10 @@
                     `;
                 }
 
-                promptHtml = `${cfg.prompt} <div id="sparta-supply-chip" style="margin-top:4px;font-size:0.78rem;font-weight:700;color:#fde68a;">🪙 ${Math.floor(sp.gold || 0)} · 🪵 ${Math.floor(sp.wood || 0)} · 🌾 ${sup.used}/${sup.max} · ⚒️ Lv${sp.weaponLv || 0}</div>`;
+                promptHtml = `${cfg.prompt} <div id="sparta-supply-chip" style="margin-top:3px;font-size:0.74rem;font-weight:700;color:#fde68a;">🪙 ${Math.floor(sp.gold || 0)} · 🪵 ${Math.floor(sp.wood || 0)} · 🌾 ${sup.used}/${sup.max} · ⚒️ Lv${sp.weaponLv || 0}</div>`;
                 controlsHtml = `
                     ${pvpBannerHtml}
-                    <div class="rev-controls-row" style="gap:5px;margin-bottom:5px;">
+                    <div class="rev-controls-row" style="gap:4px;margin-bottom:4px;">
                         <button type="button" class="rev-btn" data-sparta-act="worker">[1] ${workerTitle} (25🪙)</button>
                         <button type="button" class="rev-btn primary" data-sparta-act="hoplite">[2] 🛡️ Hoplit (40🪙 10🪵)</button>
                         <button type="button" class="rev-btn primary" data-sparta-act="archer">[3] 🏹 Skytt (45🪙 20🪵)</button>
@@ -49540,7 +50781,7 @@
                         <button type="button" class="rev-btn gold" data-sparta-act="upgrade_arms" ${hasSmithy ? '' : 'disabled'}>[U] ⚒️ Smide Lv${(sp.weaponLv || 0) + 1}</button>
                         <button type="button" class="rev-btn gold" data-sparta-act="bloodlust">[F] 🔥 Stridsrop (35🪙)</button>
                     </div>
-                    <div class="rev-controls-row" style="gap:5px;">
+                    <div class="rev-controls-row" style="gap:4px;">
                         <button type="button" class="rev-btn" data-sparta-act="build_farm">[B] 🌾 Bygg Gård (35🪙 20🪵)</button>
                         <button type="button" class="rev-btn" data-sparta-act="build_smithy">[S] ⚒️ Bygg Smedja (60🪙 35🪵)</button>
                         <button type="button" class="rev-btn" data-sparta-act="build_tower">[T] 🗼 Bygg Vakttorn (50🪙 35🪵)</button>
@@ -51602,6 +52843,7 @@
             fb.innerHTML = '';
 
             const qModal = document.getElementById('question-modal');
+            qModal.classList.toggle('rev-game-wide', Boolean(REV_GAMES[city.id]));
             qModal.classList.add('open');
             const qBox = qModal.querySelector('.modal-box');
             if (qBox) qBox.scrollTop = 0;
@@ -55128,20 +56370,36 @@ ${safeEmbedded}
 
                     try {
                         const created = await ensureCreatedSpartaChallenge(false);
-                        const resp = await fetch(`./api/sparta/challenges/${encodeURIComponent(created.challengeId)}/invite`, {
-                            method: 'POST',
-                            credentials: 'same-origin',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
+                        let data = null;
+                        if (spartaPvp.mode !== 'p2p') {
+                            try {
+                                const res = await spartaFetchJson(`./api/sparta/challenges/${encodeURIComponent(created.challengeId)}/invite`, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({
+                                        toEmail,
+                                        challengerName,
+                                        message,
+                                        challengeUrl: created.url
+                                    })
+                                });
+                                if (res && res.ok && res.data && res.data.ok) {
+                                    data = res.data;
+                                } else if (res && !res.isHtml && res.status && res.status !== 404 && res.status !== 405 && res.status !== 501) {
+                                    throw new Error(res.data?.message || 'Kunde inte förbereda utmaningsmejlet.');
+                                }
+                            } catch (srvErr) {
+                                if (srvErr && srvErr.message && !/fetch|network/i.test(srvErr.message)) throw srvErr;
+                            }
+                        }
+
+                        if (!data) {
+                            data = buildSpartaInviteClientPayload({
                                 toEmail,
                                 challengerName,
                                 message,
                                 challengeUrl: created.url
-                            })
-                        });
-                        const data = await resp.json().catch(() => ({}));
-                        if (!resp.ok || !data.ok) {
-                            throw new Error(data.message || 'Kunde inte förbereda utmaningsmejlet.');
+                            });
                         }
 
                         if (data.sentViaServer) {
@@ -55198,25 +56456,34 @@ ${safeEmbedded}
                 if (acceptAiBtn) acceptAiBtn.disabled = true;
                 setSpartaChalStatus('sp-chal-join-status', 'info', '⚔️ Ansluter till Sparta 1v1-arenan...');
                 try {
-                    let res = await spartaFetchJson(`./api/sparta/challenges/${encodeURIComponent(cid)}/join`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ playerName: joinName })
-                    });
-                    if (!res.ok) {
-                        const getRes = await spartaFetchJson(`./api/sparta/challenges/${encodeURIComponent(cid)}/join?playerName=${encodeURIComponent(joinName)}`, {
-                            method: 'GET'
+                    if (spartaPvp.mode === 'p2p') {
+                        await acceptP2pChallenge(cid, joinName, startVsAi);
+                    } else {
+                        let res = await spartaFetchJson(`./api/sparta/challenges/${encodeURIComponent(cid)}/join`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ playerName: joinName })
                         });
-                        if (getRes.ok || !res.data) res = getRes;
-                    }
-                    const data = res.data || {};
-                    if (!res.ok || !data.ok) {
-                        throw new Error(data.message || `Kunde inte gå med i matchen${res.status ? ` (HTTP ${res.status})` : ''}.`);
-                    }
-                    connectSpartaPvpStream(cid, data.role, data.playerToken);
-                    if (data.state) applySpartaPvpSnapshot(data.state);
-                    if (startVsAi) {
-                        await sendSpartaPvpCommand({ type: 'start_vs_ai' });
+                        if (!res.ok) {
+                            const getRes = await spartaFetchJson(`./api/sparta/challenges/${encodeURIComponent(cid)}/join?playerName=${encodeURIComponent(joinName)}`, {
+                                method: 'GET'
+                            });
+                            if (getRes.ok || !res.data) res = getRes;
+                        }
+                        if (res && (res.status === 404 || res.status === 405 || res.isHtml)) {
+                            spartaPvp.mode = 'p2p';
+                            await acceptP2pChallenge(cid, joinName, startVsAi);
+                        } else {
+                            const data = res.data || {};
+                            if (!res.ok || !data.ok) {
+                                throw new Error(data.message || `Kunde inte gå med i matchen${res.status ? ` (HTTP ${res.status})` : ''}.`);
+                            }
+                            connectSpartaPvpStream(cid, data.role, data.playerToken);
+                            if (data.state) applySpartaPvpSnapshot(data.state);
+                            if (startVsAi) {
+                                await sendSpartaPvpCommand({ type: 'start_vs_ai' });
+                            }
+                        }
                     }
                     if (modal) modal.classList.remove('open');
                     if (revGameState.cityId === 37) {
@@ -55244,7 +56511,7 @@ ${safeEmbedded}
             const openCityId = Number(params.get('openCity') || params.get('city') || 0);
             if (incomingChallenge && /^sp-[a-z0-9]{4,24}$/i.test(incomingChallenge.trim())) {
                 setTimeout(() => {
-                    handleIncomingSpartaChallengeFromUrl(incomingChallenge.trim());
+                    handleIncomingSpartaChallengeFromUrl(incomingChallenge.trim(), params);
                 }, 120);
             } else if (openCityId > 0) {
                 setTimeout(() => {
