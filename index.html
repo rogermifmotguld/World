@@ -46727,7 +46727,7 @@
                 nextId: 100,
                 kwKillIdx: 0,
                 kills: 0,
-                waveTimer: 4.5,
+                waveTimer: 3.4,
                 waveCount: 0,
                 uiSyncCd: 0.1,
                 buildMode: null, // 'farm' | 'smithy' | 'tower'
@@ -46764,10 +46764,11 @@
                     { id: 3, kind: 'farm', name: 'Helot-åker', icon: '🌾', x: 214, y: 174, hp: 130, maxHp: 130, built: 100, supply: 4, vision: 68, queue: [] }
                 ],
                 enemyBuildings: [
-                    { id: 'eb_keep', kind: 'fortress', name: 'Fiendefäste', icon: '🏯', x: 556, y: 124, hp: 320, maxHp: 320, cd: 0 },
-                    { id: 'eb_rax', kind: 'barracks', name: 'Fiendekasern', icon: '⛺', x: 508, y: 84, hp: 165, maxHp: 165, cd: 0 },
-                    { id: 'eb_tower', kind: 'tower', name: 'Fiendetorn', icon: '🗼', x: 472, y: 148, hp: 135, maxHp: 135, cd: 0 },
-                    { id: 'eb_farm', kind: 'farm', name: 'Fiendeläger', icon: '🏕️', x: 522, y: 174, hp: 105, maxHp: 105, cd: 0 }
+                    { id: 'eb_keep', kind: 'fortress', name: 'Fiendefäste', icon: '🏯', x: 556, y: 124, hp: 450, maxHp: 450, cd: 0 },
+                    { id: 'eb_rax', kind: 'barracks', name: 'Fiendekasern', icon: '⛺', x: 508, y: 84, hp: 225, maxHp: 225, cd: 0 },
+                    { id: 'eb_tower', kind: 'tower', name: 'Fiendetorn Syd', icon: '🗼', x: 474, y: 152, hp: 185, maxHp: 185, cd: 0 },
+                    { id: 'eb_tower2', kind: 'tower', name: 'Fiendetorn Nord', icon: '🗼', x: 474, y: 80, hp: 170, maxHp: 170, cd: 0 },
+                    { id: 'eb_farm', kind: 'farm', name: 'Fiendeläger', icon: '🏕️', x: 526, y: 174, hp: 135, maxHp: 135, cd: 0 }
                 ],
                 allies: [
                     { id: 101, kind: 'hoplite', name: 'Hoplit', icon: '🛡️', x: 294, y: 110, hp: 95, maxHp: 95, dmg: 16, armor: 2, range: 22, speed: 55, supply: 1, vision: 78, cd: 0, slash: 0, hurt: 0, facing: 1, walkPhase: 0, moving: false, order: 'guard', tx: 294, ty: 110, focusId: null },
@@ -46776,9 +46777,11 @@
                     { id: 104, kind: 'worker', name: 'Helot', icon: '🧑‍🌾', x: 234, y: 82, hp: 46, maxHp: 46, dmg: 5, armor: 0, range: 16, speed: 58, supply: 1, vision: 64, task: 'chop', taskState: 'toNode', res: 'wood', mineId: 'm_west', treeId: 't1', buildId: null, cargo: 0, timer: 0, hurt: 0, facing: 1, walkPhase: 0.8, moving: false, order: 'work', tx: 234, ty: 82 }
                 ],
                 enemies: [
-                    { id: 501, kind: 'raider', name: 'Krigare', icon: '⚔️', x: 450, y: 112, hp: 48, maxHp: 48, dmg: 11, armor: 1, range: 22, speed: 42, cd: 0, slash: 0, hurt: 0, facing: -1, walkPhase: 0, moving: false, homeX: 450, homeY: 112, aggro: 92 },
-                    { id: 502, kind: 'archer', name: 'Bågskytt', icon: '🏹', x: 462, y: 136, hp: 36, maxHp: 36, dmg: 9, armor: 0, range: 84, speed: 40, cd: 0, slash: 0, hurt: 0, facing: -1, walkPhase: 1.1, moving: false, homeX: 462, homeY: 136, aggro: 96 },
-                    { id: 503, kind: 'worker', name: 'Grävare', icon: '⛏️', x: 556, y: 88, hp: 34, maxHp: 34, dmg: 4, armor: 0, range: 16, speed: 48, cd: 0, slash: 0, hurt: 0, facing: 1, walkPhase: 0.5, moving: false, homeX: 564, homeY: 66, aggro: 40 }
+                    { id: 501, kind: 'raider', name: 'Krigare', icon: '⚔️', x: 446, y: 114, hp: 62, maxHp: 62, dmg: 13, armor: 1, range: 22, speed: 46, cd: 0, slash: 0, hurt: 0, facing: -1, walkPhase: 0, moving: false, homeX: 446, homeY: 114, aggro: 108 },
+                    { id: 502, kind: 'archer', name: 'Bågskytt', icon: '🏹', x: 464, y: 138, hp: 44, maxHp: 44, dmg: 11, armor: 0, range: 88, speed: 43, cd: 0, slash: 0, hurt: 0, facing: -1, walkPhase: 1.1, moving: false, homeX: 464, homeY: 138, aggro: 114 },
+                    { id: 503, kind: 'worker', name: 'Grävare', icon: '⛏️', x: 556, y: 88, hp: 36, maxHp: 36, dmg: 4, armor: 0, range: 16, speed: 48, cd: 0, slash: 0, hurt: 0, facing: 1, walkPhase: 0.5, moving: false, homeX: 564, homeY: 66, aggro: 45 },
+                    { id: 504, kind: 'heavy', name: 'Tung krigare', icon: '🛡️', x: 452, y: 134, hp: 90, maxHp: 90, dmg: 15, armor: 2, range: 22, speed: 40, cd: 0, slash: 0, hurt: 0, facing: -1, walkPhase: 2.0, moving: false, homeX: 452, homeY: 134, aggro: 108 },
+                    { id: 505, kind: 'archer', name: 'Bågskytt', icon: '🏹', x: 466, y: 94, hp: 44, maxHp: 44, dmg: 11, armor: 0, range: 88, speed: 43, cd: 0, slash: 0, hurt: 0, facing: -1, walkPhase: 0.4, moving: false, homeX: 466, homeY: 94, aggro: 114 }
                 ],
                 arrows: [],
                 dust: [],
@@ -49110,53 +49113,75 @@
                 }
             }
 
-            // 2. Fiendebas & torn
+            // 2. Fiendebas & torn (inkl. skyddande pilskott från Fiendefästet)
             const ebRax = sp.enemyBuildings.find(e => e.kind === 'barracks');
             const ebKeep = sp.enemyBuildings.find(e => e.kind === 'fortress');
-            const ebTower = sp.enemyBuildings.find(e => e.kind === 'tower');
-            if (ebTower) {
-                ebTower.cd = Math.max(0, (ebTower.cd || 0) - dt);
-                if (ebTower.cd <= 0 && sp.allies.length) {
-                    let best = null, bd = 110;
+            const townHallForAi = sp.buildings.find(b => b.kind === 'townhall') || sp.buildings[0];
+            for (const eb of sp.enemyBuildings) {
+                if (eb.kind !== 'tower' && eb.kind !== 'fortress') continue;
+                eb.cd = Math.max(0, (eb.cd || 0) - dt);
+                const maxRange = eb.kind === 'tower' ? 126 : 118;
+                if (eb.cd <= 0 && sp.allies.length) {
+                    let best = null, bd = maxRange;
                     for (const u of sp.allies) {
-                        const d = Math.hypot(u.x - ebTower.x, u.y - ebTower.y);
+                        const d = Math.hypot(u.x - eb.x, u.y - eb.y);
                         if (d < bd) { bd = d; best = u; }
                     }
                     if (best) {
-                        ebTower.cd = 0.95;
+                        eb.cd = eb.kind === 'tower' ? 0.72 : 1.0;
                         const d = Math.max(1, bd);
-                        sp.arrows.push({ fromEnemy: true, x: ebTower.x, y: ebTower.y - 6, vx: ((best.x - ebTower.x) / d) * 225, vy: ((best.y - (ebTower.y - 6)) / d) * 225, dmg: 12 });
+                        sp.arrows.push({
+                            fromEnemy: true,
+                            x: eb.x,
+                            y: eb.y - 6,
+                            vx: ((best.x - eb.x) / d) * (eb.kind === 'tower' ? 245 : 235),
+                            vy: ((best.y - (eb.y - 6)) / d) * (eb.kind === 'tower' ? 245 : 235),
+                            dmg: eb.kind === 'tower' ? 15 : 14
+                        });
                     }
                 }
             }
 
-            // Fiendevågor från Fiendekasern (snabbare) eller Fiendefäste (långsammare)
+            // Fiendevågor med taktisk eskalering, fältherre-miniboss och försvar av basen
             sp.waveTimer -= dt;
-            if (sp.waveTimer <= 0 && sp.enemies.length < 9 && (ebRax || ebKeep)) {
+            if (sp.waveTimer <= 0 && sp.enemies.length < 15 && (ebRax || ebKeep)) {
                 sp.waveCount += 1;
-                sp.waveTimer = ebRax ? Math.max(4.4, 6.8 - sp.waveCount * 0.14) : 8.5;
+                sp.waveTimer = ebRax ? Math.max(2.9, 5.2 - sp.waveCount * 0.16) : Math.max(5.5, 7.6 - sp.waveCount * 0.12);
                 const origin = ebRax || ebKeep;
-                const count = (ebRax && sp.waveCount % 3 === 0) ? 2 : 1;
+                const count = ebRax ? (sp.waveCount % 3 === 0 ? 3 : 2) : (sp.waveCount % 3 === 0 ? 2 : 1);
+                const scaleMul = 1 + Math.min(0.45, sp.waveCount * 0.04);
+                const dmgBonus = Math.floor(sp.waveCount / 4);
+                const keepUnderThreat = Boolean(ebKeep && ebKeep.hp < ebKeep.maxHp * 0.85);
+                const attackPlayerBase = !keepUnderThreat && sp.waveCount % 2 === 0;
                 for (let c = 0; c < count; c++) {
+                    const isBoss = sp.waveCount % 4 === 0 && c === 0;
                     const roll = (sp.waveCount + c) % 4;
-                    const kind = roll === 0 ? 'heavy' : (roll === 1 ? 'archer' : 'raider');
+                    const kind = isBoss ? 'hero' : (roll === 0 ? 'heavy' : (roll === 1 ? 'archer' : 'raider'));
+                    const baseHp = kind === 'hero' ? 135 : (kind === 'heavy' ? 88 : (kind === 'archer' ? 44 : 60));
+                    const baseDmg = kind === 'hero' ? 18 : (kind === 'heavy' ? 15 : (kind === 'archer' ? 11 : 13));
+                    const hx = keepUnderThreat
+                        ? (ebKeep.x - 46)
+                        : (attackPlayerBase ? (townHallForAi ? townHallForAi.x + 28 : 246) : 388);
+                    const hy = keepUnderThreat
+                        ? Math.max(66, Math.min(182, ebKeep.y + (c - 1) * 22))
+                        : (attackPlayerBase ? (townHallForAi ? townHallForAi.y : 124) : (sp.waveCount % 4 === 1 ? 82 : 144));
                     sp.enemies.push({
                         id: sp.nextId++,
                         kind,
-                        name: kind === 'heavy' ? 'Tung krigare' : (kind === 'archer' ? 'Skytt' : 'Krigare'),
-                        icon: kind === 'heavy' ? '🛡️' : (kind === 'archer' ? '🏹' : (c % 2 ? '🪓' : '⚔️')),
+                        name: kind === 'hero' ? 'Fiendens Fältherre' : (kind === 'heavy' ? 'Tung krigare' : (kind === 'archer' ? 'Skytt' : 'Krigare')),
+                        icon: kind === 'hero' ? '👑' : (kind === 'heavy' ? '🛡️' : (kind === 'archer' ? '🏹' : (c % 2 ? '🪓' : '⚔️'))),
                         x: origin.x - 16,
                         y: Math.max(54, Math.min(194, origin.y + ((sp.waveCount + c) % 3 - 1) * 18)),
-                        hp: kind === 'heavy' ? 76 : (kind === 'archer' ? 38 : 50),
-                        maxHp: kind === 'heavy' ? 76 : (kind === 'archer' ? 38 : 50),
-                        dmg: kind === 'heavy' ? 14 : (kind === 'archer' ? 10 : 12),
-                        armor: kind === 'heavy' ? 2 : 0,
-                        range: kind === 'archer' ? 84 : 22,
-                        speed: kind === 'heavy' ? 36 : 45,
+                        hp: Math.round(baseHp * scaleMul),
+                        maxHp: Math.round(baseHp * scaleMul),
+                        dmg: baseDmg + dmgBonus,
+                        armor: kind === 'hero' ? 3 : (kind === 'heavy' ? 2 : (kind === 'raider' ? 1 : 0)),
+                        range: kind === 'archer' ? 88 : 22,
+                        speed: kind === 'heavy' ? 40 : (kind === 'hero' ? 44 : 49),
                         cd: 0, slash: 0, hurt: 0, facing: -1, walkPhase: Math.random() * 6, moving: false,
-                        homeX: sp.waveCount % 2 === 0 ? 388 : 262,
-                        homeY: sp.waveCount % 2 === 0 ? 78 : 124,
-                        aggro: 98
+                        homeX: hx,
+                        homeY: hy,
+                        aggro: attackPlayerBase ? 124 : 114
                     });
                 }
             }
@@ -49341,13 +49366,13 @@
                 let targetU = null, bestUD = 9999;
                 for (const u of sp.allies) {
                     const d = Math.hypot(u.x - en.x, u.y - en.y);
-                    if (d < bestUD && d <= (en.aggro || 94)) { bestUD = d; targetU = u; }
+                    if (d < bestUD && d <= (en.aggro || 110)) { bestUD = d; targetU = u; }
                 }
                 let targetB = null, bestBD = 9999;
                 if (!targetU) {
                     for (const b of sp.buildings) {
                         const d = Math.hypot(b.x - en.x, b.y - en.y);
-                        if (d < bestBD && d <= 105) { bestBD = d; targetB = b; }
+                        if (d < bestBD && d <= 130) { bestBD = d; targetB = b; }
                     }
                 }
 
@@ -49360,10 +49385,10 @@
                         en.x += ((tgt.x - en.x) / d) * en.speed * dt;
                         en.y += ((tgt.y - en.y) / d) * en.speed * dt;
                     } else if (en.cd <= 0) {
-                        en.cd = 0.88;
+                        en.cd = en.kind === 'archer' ? 0.78 : 0.72;
                         en.slash = 0.22;
                         if (en.range > 40) {
-                            sp.arrows.push({ fromEnemy: true, x: en.x, y: en.y - 2, vx: ((tgt.x - en.x) / Math.max(1, d)) * 215, vy: ((tgt.y - en.y) / Math.max(1, d)) * 215, dmg: en.dmg });
+                            sp.arrows.push({ fromEnemy: true, x: en.x, y: en.y - 2, vx: ((tgt.x - en.x) / Math.max(1, d)) * 235, vy: ((tgt.y - en.y) / Math.max(1, d)) * 235, dmg: en.dmg });
                         } else {
                             const eff = Math.max(3, en.dmg - (targetU ? (targetU.armor || 0) : 0));
                             tgt.hp -= eff;
