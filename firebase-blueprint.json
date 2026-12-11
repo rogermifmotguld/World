@@ -198,6 +198,157 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "SpartaChallenge": {
+      "title": "SpartaChallenge",
+      "description": "Real-time 1v1 Sparta Warcraft II RTS challenge room for Question 37 (no PII stored).",
+      "type": "object",
+      "properties": {
+        "challengeId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "p1Uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "p1Name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "p2Uid": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "p2Name": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "message": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240
+        },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "countdown", "playing", "finished"]
+        },
+        "winner": {
+          "type": "string",
+          "enum": ["", "p1", "p2"]
+        },
+        "winReason": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "aiSide": {
+          "type": "string",
+          "enum": ["", "p1", "p2"]
+        },
+        "countdownUntil": {
+          "type": "number"
+        },
+        "p1LastSeen": {
+          "type": "number"
+        },
+        "p2LastSeen": {
+          "type": "number"
+        },
+        "syncSeq": {
+          "type": "integer"
+        },
+        "syncWorld": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "challengeId",
+        "p1Uid",
+        "p1Name",
+        "p2Uid",
+        "p2Name",
+        "message",
+        "status",
+        "winner",
+        "winReason",
+        "aiSide",
+        "countdownUntil",
+        "p1LastSeen",
+        "p2LastSeen",
+        "syncSeq",
+        "syncWorld",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SpartaCommand": {
+      "title": "SpartaCommand",
+      "description": "Immutable player action command sent inside an active Sparta 1v1 challenge.",
+      "type": "object",
+      "properties": {
+        "challengeId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["p1", "p2"]
+        },
+        "seq": {
+          "type": "integer"
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "nextChallengeId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32
+        },
+        "payload": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "challengeId",
+        "senderUid",
+        "role",
+        "seq",
+        "type",
+        "nextChallengeId",
+        "payload",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -212,6 +363,14 @@
     "/sessions/{sessionId}/answers/{answerId}": {
       "schema": { "$ref": "#/entities/StudentAnswer" },
       "description": "Individual student answers under a session."
+    },
+    "/spartaChallenges/{challengeId}": {
+      "schema": { "$ref": "#/entities/SpartaChallenge" },
+      "description": "1v1 Sparta Warcraft II RTS challenge rooms (Question 37)."
+    },
+    "/spartaChallenges/{challengeId}/commands/{commandId}": {
+      "schema": { "$ref": "#/entities/SpartaCommand" },
+      "description": "Immutable player commands inside a Sparta 1v1 challenge."
     }
   }
 }

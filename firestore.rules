@@ -123,6 +123,60 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidSpartaChallenge(data) {
+      return data.keys().hasAll([
+          'challengeId', 'p1Uid', 'p1Name', 'p2Uid', 'p2Name', 'message',
+          'status', 'winner', 'winReason', 'aiSide', 'countdownUntil',
+          'p1LastSeen', 'p2LastSeen', 'syncSeq', 'syncWorld',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'challengeId', 'p1Uid', 'p1Name', 'p2Uid', 'p2Name', 'message',
+          'status', 'winner', 'winReason', 'aiSide', 'countdownUntil',
+          'p1LastSeen', 'p2LastSeen', 'syncSeq', 'syncWorld',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.challengeId) && data.challengeId.size() <= 32 &&
+        isValidId(data.p1Uid) &&
+        isBoundedString(data.p1Name, 1, 40) &&
+        data.p2Uid is string && data.p2Uid.size() <= 128 &&
+        (data.p2Uid == '' || isValidId(data.p2Uid)) &&
+        isBoundedString(data.p2Name, 0, 40) &&
+        isBoundedString(data.message, 0, 240) &&
+        data.status in ['waiting', 'countdown', 'playing', 'finished'] &&
+        data.winner in ['', 'p1', 'p2'] &&
+        isBoundedString(data.winReason, 0, 160) &&
+        data.aiSide in ['', 'p1', 'p2'] &&
+        data.countdownUntil is number && data.countdownUntil >= 0 &&
+        data.p1LastSeen is number && data.p1LastSeen >= 0 &&
+        data.p2LastSeen is number && data.p2LastSeen >= 0 &&
+        data.syncSeq is number && data.syncSeq >= 0 &&
+        data.syncWorld is map && data.syncWorld.keys().size() <= 12 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSpartaCommand(data) {
+      return data.keys().hasAll([
+          'challengeId', 'senderUid', 'role', 'seq', 'type', 'nextChallengeId', 'payload', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'challengeId', 'senderUid', 'role', 'seq', 'type', 'nextChallengeId', 'payload', 'createdAt'
+        ]) &&
+        isValidId(data.challengeId) && data.challengeId.size() <= 32 &&
+        isValidId(data.senderUid) &&
+        data.role in ['p1', 'p2'] &&
+        data.seq is number && data.seq >= 0 &&
+        data.type in [
+          'worker', 'hoplite', 'archer', 'agoge', 'hero',
+          'build', 'upgrade_arms', 'bloodlust', 'toggle_helot', 'order',
+          'start_vs_ai', 'rematch'
+        ] &&
+        data.nextChallengeId is string && data.nextChallengeId.size() <= 32 &&
+        data.payload is map && data.payload.keys().size() <= 10 &&
+        data.createdAt is timestamp;
+    }
+
     // Collection: /admins/{adminId}
     match /admins/{adminId} {
       allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isTeacher());
@@ -203,6 +257,119 @@ service cloud.firestore {
           );
 
         allow delete: if isTeacher() && isValidId(sessionId) && isValidId(answerId);
+      }
+    }
+
+    // Collection: /spartaChallenges/{challengeId}
+    match /spartaChallenges/{challengeId} {
+      allow get: if isVerifiedUser() && isValidId(challengeId) && (
+        existing().p1Uid == request.auth.uid ||
+        existing().p2Uid == request.auth.uid ||
+        (existing().status != 'finished' && existing().p2Uid == '')
+      );
+      allow list: if false;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(challengeId) &&
+        isValidSpartaChallenge(incoming()) &&
+        incoming().challengeId == challengeId &&
+        incoming().p1Uid == request.auth.uid &&
+        incoming().p2Uid == '' &&
+        incoming().status == 'waiting' &&
+        incoming().winner == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(challengeId) &&
+        isValidSpartaChallenge(incoming()) &&
+        existing().status != 'finished' &&
+        incoming().challengeId == existing().challengeId &&
+        incoming().p1Uid == existing().p1Uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Motståndare (p2) ansluter till öppen utmaning
+          (
+            existing().p2Uid == '' &&
+            request.auth.uid != existing().p1Uid &&
+            incoming().p2Uid == request.auth.uid &&
+            isBoundedString(incoming().p2Name, 1, 40) &&
+            incoming().status == 'countdown' &&
+            incoming().winner == '' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'p2Uid', 'p2Name', 'status', 'countdownUntil', 'aiSide', 'p2LastSeen', 'updatedAt'
+            ])
+          ) ||
+          // Action 2: Värd (p1) uppdaterar matchstatus / världssynk / avslut
+          (
+            request.auth.uid == existing().p1Uid &&
+            incoming().p2Uid == existing().p2Uid &&
+            (
+              (incoming().status == 'finished' && incoming().winner in ['p1', 'p2']) ||
+              (incoming().status in ['waiting', 'countdown', 'playing'] && incoming().winner == '')
+            ) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'countdownUntil', 'aiSide', 'p1LastSeen',
+              'winner', 'winReason', 'syncSeq', 'syncWorld', 'updatedAt'
+            ])
+          ) ||
+          // Action 3: Motståndare (p2) skickar närvaro-heartbeat
+          (
+            request.auth.uid == existing().p2Uid &&
+            incoming().p2Uid == existing().p2Uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['p2LastSeen', 'updatedAt'])
+          )
+        );
+
+      allow delete: if false;
+
+      // Subcollection: /spartaChallenges/{challengeId}/commands/{commandId}
+      match /commands/{commandId} {
+        allow get: if isVerifiedUser() &&
+          isValidId(challengeId) &&
+          isValidId(commandId) &&
+          exists(/databases/$(database)/documents/spartaChallenges/$(challengeId)) && (
+            get(/databases/$(database)/documents/spartaChallenges/$(challengeId)).data.p1Uid == request.auth.uid ||
+            get(/databases/$(database)/documents/spartaChallenges/$(challengeId)).data.p2Uid == request.auth.uid
+          );
+
+        allow list: if isVerifiedUser() &&
+          isValidId(challengeId) &&
+          resource.data.challengeId == challengeId &&
+          exists(/databases/$(database)/documents/spartaChallenges/$(challengeId)) && (
+            get(/databases/$(database)/documents/spartaChallenges/$(challengeId)).data.p1Uid == request.auth.uid ||
+            get(/databases/$(database)/documents/spartaChallenges/$(challengeId)).data.p2Uid == request.auth.uid
+          );
+
+        allow create: if isVerifiedUser() &&
+          isValidId(challengeId) &&
+          isValidId(commandId) &&
+          isValidSpartaCommand(incoming()) &&
+          incoming().challengeId == challengeId &&
+          incoming().senderUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/spartaChallenges/$(challengeId)) && (
+            (
+              get(/databases/$(database)/documents/spartaChallenges/$(challengeId)).data.p1Uid == request.auth.uid &&
+              incoming().role == 'p1'
+            ) || (
+              get(/databases/$(database)/documents/spartaChallenges/$(challengeId)).data.p2Uid == request.auth.uid &&
+              incoming().role == 'p2'
+            )
+          ) && (
+            (
+              incoming().type != 'rematch' &&
+              incoming().nextChallengeId == '' &&
+              get(/databases/$(database)/documents/spartaChallenges/$(challengeId)).data.status in ['waiting', 'countdown', 'playing']
+            ) || (
+              incoming().type == 'rematch' &&
+              isValidId(incoming().nextChallengeId) &&
+              get(/databases/$(database)/documents/spartaChallenges/$(challengeId)).data.status == 'finished' &&
+              exists(/databases/$(database)/documents/spartaChallenges/$(incoming().nextChallengeId))
+            )
+          );
+
+        allow update, delete: if false;
       }
     }
   }
