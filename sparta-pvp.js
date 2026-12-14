@@ -3,9 +3,228 @@ import fs from 'fs';
 import path from 'path';
 
 const CHALLENGES_FILE = path.join('/tmp', 'sparta-challenges.json');
-const SPARTA_KWS = ['KRIGARSTAT', 'MILITÄR', 'HELOTER', 'AGOGE', 'ATEN'];
+const GAME_CONFIGS = {
+  sparta: {
+    gameType: 'sparta',
+    idPrefix: 'sp-',
+    kws: ['KRIGARSTAT', 'MILITÄR', 'HELOTER', 'AGOGE', 'ATEN'],
+    bloodlustKw: 'AGOGE',
+    bloodlustPopup: 'STRIDSROP! (+45% fart)',
+    p1DefaultName: 'Sparta',
+    p2DefaultName: 'Utmanaren',
+    p1Hero: 'Kung Leonidas',
+    p2Hero: 'Fältherre Perikles',
+    p1Worker: 'Helot',
+    p2Worker: 'Arbetare',
+    p1ThName: 'Spartas Rådhus',
+    p2ThName: 'Utmanarens Rådhus',
+    p1RaxName: 'Spartas Kasern',
+    p2RaxName: 'Utmanarens Kasern',
+    p1FarmName: 'Helot-åker',
+    p2FarmName: 'Skördeåker',
+    p1ThX: 220, p2ThX: 554,
+    p1RaxX: 262, p2RaxX: 512,
+    p1FarmX: 214, p2FarmX: 560,
+    p1ArmyX: 294, p2ArmyX: 480,
+    p1W1X: 214, p2W1X: 560,
+    p1W2X: 234, p2W2X: 540,
+    p1RallyX: 288, p2RallyX: 486,
+    p1RaxRallyX: 306, p2RaxRallyX: 468,
+    aiP2Name: 'Sparta AI-försvar',
+    aiP1Name: 'Utmanarens AI-försvar',
+    p1BaseLostName: 'Spartas rådhus',
+    questionLabel: 'Fråga 37 • Sparta Warcraft II RTS',
+    inviteSubjectLabel: 'Sparta (Fråga 37)',
+    inviteHeading: '⚔️ Sparta 1v1-utmaning i Historiespelet!',
+    inviteIntroName: 'Sparta Warcraft II RTS (Fråga 37)',
+    inviteTips: 'Tips: Samla guld och trä, bygg Gård & Vapensmedja, dra ruta för att välja trupper och krossa motståndarens rådhus!',
+    accentHex: '#dc2626',
+    unitNames: { hoplite: 'Hoplit', archer: 'Skytt', agoge: 'Agoge-elit' },
+    bldgNames: { farm: 'Åker', smithy: 'Vapensmedja', tower: 'Vakttorn', barracks: 'Kasern' },
+    mines: [
+      { id: 'm_west', x: 204, y: 60, gold: 1000, maxGold: 1000, label: 'Västgruva' },
+      { id: 'm_mid', x: 387, y: 62, gold: 1400, maxGold: 1400, label: 'Mittgruva' },
+      { id: 'm_east', x: 568, y: 60, gold: 1000, maxGold: 1000, label: 'Östgruva' }
+    ],
+    trees: [
+      { id: 't_w1', x: 242, y: 49, wood: 50, maxWood: 50 },
+      { id: 't_w2', x: 262, y: 50, wood: 50, maxWood: 50 },
+      { id: 't_w3', x: 282, y: 51, wood: 50, maxWood: 50 },
+      { id: 't_w4', x: 248, y: 193, wood: 50, maxWood: 50 },
+      { id: 't_w5', x: 268, y: 195, wood: 50, maxWood: 50 },
+      { id: 't_w6', x: 288, y: 192, wood: 50, maxWood: 50 },
+      { id: 't_m1', x: 350, y: 51, wood: 50, maxWood: 50 },
+      { id: 't_m2', x: 366, y: 194, wood: 50, maxWood: 50 },
+      { id: 't_m3', x: 408, y: 194, wood: 50, maxWood: 50 },
+      { id: 't_m4', x: 424, y: 51, wood: 50, maxWood: 50 },
+      { id: 't_e1', x: 528, y: 49, wood: 50, maxWood: 50 },
+      { id: 't_e2', x: 508, y: 50, wood: 50, maxWood: 50 },
+      { id: 't_e3', x: 488, y: 51, wood: 50, maxWood: 50 },
+      { id: 't_e4', x: 522, y: 193, wood: 50, maxWood: 50 },
+      { id: 't_e5', x: 502, y: 195, wood: 50, maxWood: 50 },
+      { id: 't_e6', x: 482, y: 192, wood: 50, maxWood: 50 }
+    ]
+  },
+  marathon: {
+    gameType: 'marathon',
+    idPrefix: 'mr-',
+    kws: ['PERSERRIKET', 'ATEN', 'HOPLITER', 'MARATONLOPP', '490 F.KR.'],
+    bloodlustKw: 'MARATONLOPP',
+    bloodlustPopup: 'SPRÅNGMARSCH! (+45% fart)',
+    p1DefaultName: 'Aten (Marathon)',
+    p2DefaultName: 'Persiska utmanaren',
+    p1Hero: 'Fältherre Miltiades',
+    p2Hero: 'General Datis',
+    p1Worker: 'Atensk bonde',
+    p2Worker: 'Persisk arbetare',
+    p1ThName: 'Atens Fältläger',
+    p2ThName: 'Persiskt Strandläger',
+    p1RaxName: 'Hoplit-kasern',
+    p2RaxName: 'Persiskt Härläger',
+    p1FarmName: 'Olivlund',
+    p2FarmName: 'Strandförråd',
+    p1ThX: 220, p2ThX: 540,
+    p1RaxX: 262, p2RaxX: 500,
+    p1FarmX: 214, p2FarmX: 542,
+    p1ArmyX: 294, p2ArmyX: 472,
+    p1W1X: 214, p2W1X: 542,
+    p1W2X: 234, p2W2X: 522,
+    p1RallyX: 288, p2RallyX: 476,
+    p1RaxRallyX: 306, p2RaxRallyX: 460,
+    aiP2Name: 'Persiska invasionshären (AI)',
+    aiP1Name: 'Atens hopliter (AI)',
+    p1BaseLostName: 'Atens fältläger',
+    questionLabel: 'Fråga 38 • Slaget vid Marathon 490 f.Kr. RTS',
+    inviteSubjectLabel: 'Slaget vid Marathon (Fråga 38)',
+    inviteHeading: '🏃 Marathon 1v1-utmaning i Historiespelet!',
+    inviteIntroName: 'Slaget vid Marathon 490 f.Kr. RTS (Fråga 38)',
+    inviteTips: 'Tips: Skörda guld & olivträ, bygg Olivlund & Vapensmedja, storma längs Marathonslätten mellan träsken och krossa strandlägret!',
+    accentHex: '#d97706',
+    unitNames: { hoplite: 'Atensk Hoplit', archer: 'Peltast', agoge: 'Språng-hoplit' },
+    p2UnitNames: { hoplite: 'Odödlig spjutbärare', archer: 'Persisk bågskytt', agoge: 'Gardes-elit' },
+    bldgNames: { farm: 'Olivlund', smithy: 'Vapensmedja', tower: 'Kusttorn', barracks: 'Kasern' },
+    p2BldgNames: { farm: 'Strandförråd', smithy: 'Persisk smedja', tower: 'Strandtorn', barracks: 'Härläger' },
+    mines: [
+      { id: 'm_west', x: 204, y: 62, gold: 1000, maxGold: 1000, label: 'Laureion-gruva' },
+      { id: 'm_mid', x: 382, y: 74, gold: 1400, maxGold: 1400, label: 'Pentelikon-malm' },
+      { id: 'm_east', x: 548, y: 62, gold: 1000, maxGold: 1000, label: 'Persisk kista' }
+    ],
+    trees: [
+      { id: 't_w1', x: 242, y: 51, wood: 50, maxWood: 50 },
+      { id: 't_w2', x: 262, y: 53, wood: 50, maxWood: 50 },
+      { id: 't_w3', x: 282, y: 55, wood: 50, maxWood: 50 },
+      { id: 't_w4', x: 246, y: 189, wood: 50, maxWood: 50 },
+      { id: 't_w5', x: 268, y: 191, wood: 50, maxWood: 50 },
+      { id: 't_w6', x: 290, y: 188, wood: 50, maxWood: 50 },
+      { id: 't_m1', x: 344, y: 60, wood: 50, maxWood: 50 },
+      { id: 't_m2', x: 362, y: 186, wood: 50, maxWood: 50 },
+      { id: 't_m3', x: 406, y: 186, wood: 50, maxWood: 50 },
+      { id: 't_m4', x: 422, y: 60, wood: 50, maxWood: 50 },
+      { id: 't_e1', x: 518, y: 52, wood: 50, maxWood: 50 },
+      { id: 't_e2', x: 498, y: 53, wood: 50, maxWood: 50 },
+      { id: 't_e3', x: 478, y: 54, wood: 50, maxWood: 50 },
+      { id: 't_e4', x: 518, y: 188, wood: 50, maxWood: 50 },
+      { id: 't_e5', x: 498, y: 190, wood: 50, maxWood: 50 },
+      { id: 't_e6', x: 478, y: 188, wood: 50, maxWood: 50 }
+    ]
+  },
+  salamis: {
+    gameType: 'salamis',
+    idPrefix: 'sl-',
+    kws: ['LEONIDAS', '300 SPARTANER', 'SALAMIS', 'SJÖSLAG', 'XERXES'],
+    bloodlustKw: 'SJÖSLAG',
+    bloodlustPopup: 'ÅRSPURT! (+45% rodd & rammkraft)',
+    p1DefaultName: 'Grekiska flottan',
+    p2DefaultName: 'Persiska flottan',
+    p1Hero: 'Amiral Themistokles',
+    p2Hero: 'Amiral Ariabignes',
+    p1Worker: 'Försörjningsbåt',
+    p2Worker: 'Persisk lastbåt',
+    p1ThName: 'Salamis Örlogshamn',
+    p2ThName: 'Persisk Flottbas',
+    p1RaxName: 'Skeppsvarv',
+    p2RaxName: 'Fenikiskt Varv',
+    p1FarmName: 'Hamnpir',
+    p2FarmName: 'Persisk Ankarplats',
+    p1ThX: 214, p2ThX: 556,
+    p1RaxX: 256, p2RaxX: 510,
+    p1FarmX: 210, p2FarmX: 556,
+    p1ArmyX: 292, p2ArmyX: 474,
+    p1W1X: 212, p2W1X: 544,
+    p1W2X: 232, p2W2X: 524,
+    p1RallyX: 288, p2RallyX: 478,
+    p1RaxRallyX: 304, p2RaxRallyX: 460,
+    aiP2Name: 'Perserflottan (AI)',
+    aiP1Name: 'Grekiska flottan (AI)',
+    p1BaseLostName: 'Salamis Örlogshamn',
+    questionLabel: 'Fråga 39 • Sjöslaget vid Salamis 480 f.Kr. RTS',
+    inviteSubjectLabel: 'Sjöslaget vid Salamis (Fråga 39)',
+    inviteHeading: '⛵ Salamis 1v1-sjöslag i Historiespelet!',
+    inviteIntroName: 'Sjöslaget vid Salamis 480 f.Kr. RTS (Fråga 39)',
+    inviteTips: 'Tips: Bärga brons & drivtimmer, bygg Hamnpir & Bronsgjuteri, manövrera runt Psyttaleia-öarna och ramma motståndarens flottbas i sank!',
+    accentHex: '#0284c7',
+    unitNames: { hoplite: 'Snabb Trirem', archer: 'Brandpilsskepp', agoge: 'Tung Quinquerem' },
+    p2UnitNames: { hoplite: 'Fenikisk Trirem', archer: 'Persiskt Bågskepp', agoge: 'Bronsram-galär' },
+    bldgNames: { farm: 'Hamnpir', smithy: 'Bronsgjuteri', tower: 'Kustkatapult', barracks: 'Skeppsvarv' },
+    p2BldgNames: { farm: 'Persisk Ankarplats', smithy: 'Fenikiskt Gjuteri', tower: 'Persisk Katapultpir', barracks: 'Fenikiskt Varv' },
+    mines: [
+      { id: 'm_west', x: 204, y: 62, gold: 1050, maxGold: 1050, label: 'Bronsvrak Väst' },
+      { id: 'm_mid', x: 387, y: 124, gold: 1400, maxGold: 1400, label: 'Sjunken Krigskassa' },
+      { id: 'm_east', x: 556, y: 66, gold: 1050, maxGold: 1050, label: 'Persisk Skattgalär' }
+    ],
+    trees: [
+      { id: 't_w1', x: 244, y: 54, wood: 55, maxWood: 55 },
+      { id: 't_w2', x: 268, y: 56, wood: 55, maxWood: 55 },
+      { id: 't_w3', x: 292, y: 58, wood: 55, maxWood: 55 },
+      { id: 't_w4', x: 246, y: 190, wood: 55, maxWood: 55 },
+      { id: 't_w5', x: 272, y: 192, wood: 55, maxWood: 55 },
+      { id: 't_w6', x: 294, y: 188, wood: 55, maxWood: 55 },
+      { id: 't_m1', x: 340, y: 60, wood: 55, maxWood: 55 },
+      { id: 't_m2', x: 348, y: 186, wood: 55, maxWood: 55 },
+      { id: 't_m3', x: 428, y: 60, wood: 55, maxWood: 55 },
+      { id: 't_m4', x: 432, y: 186, wood: 55, maxWood: 55 },
+      { id: 't_e1', x: 506, y: 64, wood: 55, maxWood: 55 },
+      { id: 't_e2', x: 484, y: 62, wood: 55, maxWood: 55 },
+      { id: 't_e3', x: 462, y: 60, wood: 55, maxWood: 55 },
+      { id: 't_e4', x: 522, y: 188, wood: 55, maxWood: 55 },
+      { id: 't_e5', x: 498, y: 190, wood: 55, maxWood: 55 },
+      { id: 't_e6', x: 478, y: 186, wood: 55, maxWood: 55 }
+    ]
+  }
+};
 const FOG_COLS = 17;
 const FOG_ROWS = 7;
+
+const SALAMIS_ISLANDS = [
+  { x: 376, y: 84, r: 16, name: 'Psyttaleia Nord' },
+  { x: 398, y: 164, r: 16, name: 'Psyttaleia Syd' }
+];
+
+function steerOutOfSalamisIslands(ent, pad = 9) {
+  if (!ent) return;
+  for (const isl of SALAMIS_ISLANDS) {
+    const dx = ent.x - isl.x;
+    const dy = ent.y - isl.y;
+    const dist = Math.hypot(dx, dy);
+    const minR = isl.r + pad;
+    if (dist < minR) {
+      if (dist < 0.01) {
+        ent.y = isl.y + minR;
+      } else {
+        ent.x = isl.x + (dx / dist) * minR;
+        ent.y = isl.y + (dy / dist) * minR;
+      }
+    }
+  }
+  if (ent.x > 492 && ent.y < 56) {
+    ent.y = 56;
+  }
+}
+
+function getGameCfg(gameType) {
+  if (gameType === 'salamis') return GAME_CONFIGS.salamis;
+  return gameType === 'marathon' ? GAME_CONFIGS.marathon : GAME_CONFIGS.sparta;
+}
 
 const UNIT_DEFS = {
   worker: { kind: 'worker', name: 'Helot', icon: '🧑‍🌾', gold: 25, wood: 0, supply: 1, hp: 46, dmg: 5, armor: 0, range: 16, speed: 58, vision: 64, time: 0.9, building: 'townhall' },
@@ -62,24 +281,31 @@ function persistChallengesToDisk() {
 
 loadChallengesFromDisk();
 
-function createSideState(side, name) {
+function createSideState(side, name, gameType = 'sparta') {
+  const gcfg = getGameCfg(gameType);
   const isP1 = side === 'p1';
-  const thX = isP1 ? 220 : 554;
-  const raxX = isP1 ? 262 : 512;
-  const farmX = isP1 ? 214 : 560;
-  const armyX = isP1 ? 294 : 480;
-  const w1X = isP1 ? 214 : 560;
-  const w2X = isP1 ? 234 : 540;
+  const thX = isP1 ? gcfg.p1ThX : gcfg.p2ThX;
+  const raxX = isP1 ? gcfg.p1RaxX : gcfg.p2RaxX;
+  const farmX = isP1 ? gcfg.p1FarmX : gcfg.p2FarmX;
+  const armyX = isP1 ? gcfg.p1ArmyX : gcfg.p2ArmyX;
+  const w1X = isP1 ? gcfg.p1W1X : gcfg.p2W1X;
+  const w2X = isP1 ? gcfg.p1W2X : gcfg.p2W2X;
   const defaultMine = isP1 ? 'm_west' : 'm_east';
   const defaultTree = isP1 ? 't_w1' : 't_e1';
-  const heroTitle = isP1 ? 'Kung Leonidas' : 'Fältherre Perikles';
-  const workerTitle = isP1 ? 'Helot' : 'Arbetare';
+  const heroTitle = isP1 ? gcfg.p1Hero : gcfg.p2Hero;
+  const workerTitle = isP1 ? gcfg.p1Worker : gcfg.p2Worker;
+  const unitNamesMap = (!isP1 && gcfg.p2UnitNames) ? gcfg.p2UnitNames : gcfg.unitNames;
+  const hopliteName = unitNamesMap.hoplite;
+  const isSal = gcfg.gameType === 'salamis';
+  const shipHp = isSal ? 104 : 96;
+  const shipDmg = isSal ? 18 : 16;
+  const shipSpeed = isSal ? 62 : 55;
 
   return {
     side,
-    name: name || (isP1 ? 'Sparta' : 'Utmanaren'),
-    gold: 165,
-    wood: 95,
+    name: name || (isP1 ? gcfg.p1DefaultName : gcfg.p2DefaultName),
+    gold: isSal ? 170 : 165,
+    wood: isSal ? 100 : 95,
     weaponLv: 0,
     armorLv: 0,
     bloodlust: 0,
@@ -91,49 +317,30 @@ function createSideState(side, name) {
     workerTitle,
     fog: new Array(FOG_COLS * FOG_ROWS).fill(0),
     buildings: [
-      { id: isP1 ? 1 : 1001, kind: 'townhall', name: isP1 ? 'Spartas Rådhus' : 'Utmanarens Rådhus', icon: '🏛️', x: thX, y: 124, hp: 380, maxHp: 380, built: 100, supply: 4, vision: 98, queue: [], rallyX: isP1 ? 288 : 486, rallyY: 124 },
-      { id: isP1 ? 2 : 1002, kind: 'barracks', name: isP1 ? 'Spartas Kasern' : 'Utmanarens Kasern', icon: '⛺', x: raxX, y: 88, hp: 240, maxHp: 240, built: 100, supply: 0, vision: 86, queue: [], rallyX: isP1 ? 306 : 468, rallyY: 118 },
-      { id: isP1 ? 3 : 1003, kind: 'farm', name: isP1 ? 'Helot-åker' : 'Skördeåker', icon: '🌾', x: farmX, y: 174, hp: 135, maxHp: 135, built: 100, supply: 4, vision: 68, queue: [] }
+      { id: isP1 ? 1 : 1001, kind: 'townhall', name: isP1 ? gcfg.p1ThName : gcfg.p2ThName, icon: isSal ? '⚓' : '🏛️', x: thX, y: 124, hp: 380, maxHp: 380, built: 100, supply: 4, vision: 98, queue: [], rallyX: isP1 ? gcfg.p1RallyX : gcfg.p2RallyX, rallyY: 124 },
+      { id: isP1 ? 2 : 1002, kind: 'barracks', name: isP1 ? gcfg.p1RaxName : gcfg.p2RaxName, icon: isSal ? '⛵' : '⛺', x: raxX, y: 88, hp: 240, maxHp: 240, built: 100, supply: 0, vision: 86, queue: [], rallyX: isP1 ? gcfg.p1RaxRallyX : gcfg.p2RaxRallyX, rallyY: 118 },
+      { id: isP1 ? 3 : 1003, kind: 'farm', name: isP1 ? gcfg.p1FarmName : gcfg.p2FarmName, icon: isSal ? '🪵' : '🌾', x: farmX, y: 174, hp: 135, maxHp: 135, built: 100, supply: 4, vision: 68, queue: [] }
     ],
     units: [
-      { id: isP1 ? 101 : 201, kind: 'hoplite', name: 'Hoplit', icon: '🛡️', x: armyX, y: 110, hp: 96, maxHp: 96, dmg: 16, armor: 2, range: 22, speed: 55, supply: 1, vision: 78, cd: 0, slash: 0, hurt: 0, facing: isP1 ? 1 : -1, walkPhase: 0, moving: false, order: 'guard', tx: armyX, ty: 110, focusId: null },
-      { id: isP1 ? 102 : 202, kind: 'hoplite', name: 'Hoplit', icon: '🛡️', x: armyX, y: 138, hp: 96, maxHp: 96, dmg: 16, armor: 2, range: 22, speed: 55, supply: 1, vision: 78, cd: 0, slash: 0, hurt: 0, facing: isP1 ? 1 : -1, walkPhase: 1.4, moving: false, order: 'guard', tx: armyX, ty: 138, focusId: null },
-      { id: isP1 ? 103 : 203, kind: 'worker', name: workerTitle, icon: '🧑‍🌾', x: w1X, y: 92, hp: 46, maxHp: 46, dmg: 5, armor: 0, range: 16, speed: 58, supply: 1, vision: 64, task: 'mine', taskState: 'toNode', res: 'gold', mineId: defaultMine, treeId: defaultTree, buildId: null, cargo: 0, timer: 0, hurt: 0, working: false, facing: isP1 ? -1 : 1, walkPhase: 0, moving: false, order: 'work', tx: w1X, ty: 92 },
-      { id: isP1 ? 104 : 204, kind: 'worker', name: workerTitle, icon: '🧑‍🌾', x: w2X, y: 82, hp: 46, maxHp: 46, dmg: 5, armor: 0, range: 16, speed: 58, supply: 1, vision: 64, task: 'chop', taskState: 'toNode', res: 'wood', mineId: defaultMine, treeId: defaultTree, buildId: null, cargo: 0, timer: 0, hurt: 0, working: false, facing: isP1 ? 1 : -1, walkPhase: 0.8, moving: false, order: 'work', tx: w2X, ty: 82 }
+      { id: isP1 ? 101 : 201, kind: 'hoplite', name: hopliteName, icon: isSal ? (isP1 ? '🚣' : '⛵') : '🛡️', x: armyX, y: 110, hp: shipHp, maxHp: shipHp, dmg: shipDmg, armor: 2, range: isSal ? 23 : 22, speed: shipSpeed, supply: 1, vision: isSal ? 84 : 78, cd: 0, ramCd: 0, ramFlash: 0, slash: 0, hurt: 0, facing: isP1 ? 1 : -1, heading: isP1 ? 0 : Math.PI, walkPhase: 0, moving: false, order: 'guard', tx: armyX, ty: 110, focusId: null },
+      { id: isP1 ? 102 : 202, kind: 'hoplite', name: hopliteName, icon: isSal ? (isP1 ? '🚣' : '⛵') : '🛡️', x: armyX, y: 138, hp: shipHp, maxHp: shipHp, dmg: shipDmg, armor: 2, range: isSal ? 23 : 22, speed: shipSpeed, supply: 1, vision: isSal ? 84 : 78, cd: 0, ramCd: 0, ramFlash: 0, slash: 0, hurt: 0, facing: isP1 ? 1 : -1, heading: isP1 ? 0 : Math.PI, walkPhase: 1.4, moving: false, order: 'guard', tx: armyX, ty: 138, focusId: null },
+      { id: isP1 ? 103 : 203, kind: 'worker', name: workerTitle, icon: isSal ? '⛵' : '🧑‍🌾', x: w1X, y: 92, hp: isSal ? 50 : 46, maxHp: isSal ? 50 : 46, dmg: 5, armor: 0, range: 16, speed: isSal ? 60 : 58, supply: 1, vision: 64, task: 'mine', taskState: 'toNode', res: 'gold', mineId: defaultMine, treeId: defaultTree, buildId: null, cargo: 0, timer: 0, hurt: 0, working: false, facing: isP1 ? -1 : 1, heading: isP1 ? Math.PI : 0, walkPhase: 0, moving: false, order: 'work', tx: w1X, ty: 92 },
+      { id: isP1 ? 104 : 204, kind: 'worker', name: workerTitle, icon: isSal ? '⛵' : '🧑‍🌾', x: w2X, y: 82, hp: isSal ? 50 : 46, maxHp: isSal ? 50 : 46, dmg: 5, armor: 0, range: 16, speed: isSal ? 60 : 58, supply: 1, vision: 64, task: 'chop', taskState: 'toNode', res: 'wood', mineId: defaultMine, treeId: defaultTree, buildId: null, cargo: 0, timer: 0, hurt: 0, working: false, facing: isP1 ? 1 : -1, heading: isP1 ? 0 : Math.PI, walkPhase: 0.8, moving: false, order: 'work', tx: w2X, ty: 82 }
     ]
   };
 }
 
-function createInitialMatchWorld(p1Name, p2Name) {
+function createInitialMatchWorld(p1Name, p2Name, gameType = 'sparta') {
+  const gcfg = getGameCfg(gameType);
   const world = {
+    gameType: gcfg.gameType,
     nextId: 500,
     elapsed: 0,
     aiTimer: 2.2,
-    mines: [
-      { id: 'm_west', x: 204, y: 60, gold: 1000, maxGold: 1000, label: 'Västgruva' },
-      { id: 'm_mid', x: 387, y: 62, gold: 1400, maxGold: 1400, label: 'Mittgruva' },
-      { id: 'm_east', x: 568, y: 60, gold: 1000, maxGold: 1000, label: 'Östgruva' }
-    ],
-    trees: [
-      { id: 't_w1', x: 242, y: 49, wood: 50, maxWood: 50 },
-      { id: 't_w2', x: 262, y: 50, wood: 50, maxWood: 50 },
-      { id: 't_w3', x: 282, y: 51, wood: 50, maxWood: 50 },
-      { id: 't_w4', x: 248, y: 193, wood: 50, maxWood: 50 },
-      { id: 't_w5', x: 268, y: 195, wood: 50, maxWood: 50 },
-      { id: 't_w6', x: 288, y: 192, wood: 50, maxWood: 50 },
-      { id: 't_m1', x: 350, y: 51, wood: 50, maxWood: 50 },
-      { id: 't_m2', x: 366, y: 194, wood: 50, maxWood: 50 },
-      { id: 't_m3', x: 408, y: 194, wood: 50, maxWood: 50 },
-      { id: 't_m4', x: 424, y: 51, wood: 50, maxWood: 50 },
-      { id: 't_e1', x: 528, y: 49, wood: 50, maxWood: 50 },
-      { id: 't_e2', x: 508, y: 50, wood: 50, maxWood: 50 },
-      { id: 't_e3', x: 488, y: 51, wood: 50, maxWood: 50 },
-      { id: 't_e4', x: 522, y: 193, wood: 50, maxWood: 50 },
-      { id: 't_e5', x: 502, y: 195, wood: 50, maxWood: 50 },
-      { id: 't_e6', x: 482, y: 192, wood: 50, maxWood: 50 }
-    ],
-    p1: createSideState('p1', p1Name),
-    p2: createSideState('p2', p2Name),
+    mines: gcfg.mines.map(m => ({ ...m })),
+    trees: gcfg.trees.map(tr => ({ ...tr })),
+    p1: createSideState('p1', p1Name, gcfg.gameType),
+    p2: createSideState('p2', p2Name, gcfg.gameType),
     arrows: [],
     corpses: [],
     popups: []
@@ -193,42 +400,59 @@ function addPopup(world, side, x, y, text, color, life = 1.0) {
 }
 
 function awardKillKeyword(killerSide, deadUnit, world) {
-  const kw = SPARTA_KWS[(killerSide.kwKillIdx || 0) % SPARTA_KWS.length];
-  killerSide.kwKillIdx = ((killerSide.kwKillIdx || 0) + 1) % SPARTA_KWS.length;
+  const gcfg = getGameCfg(world.gameType);
+  const kw = gcfg.kws[(killerSide.kwKillIdx || 0) % gcfg.kws.length];
+  killerSide.kwKillIdx = ((killerSide.kwKillIdx || 0) + 1) % gcfg.kws.length;
   if (!killerSide.unlockedKws.includes(kw)) killerSide.unlockedKws.push(kw);
   killerSide.gold = Math.min(999, killerSide.gold + 10);
   killerSide.kills += 1;
-  const popX = Math.max(220, Math.min(550, deadUnit.x));
+  const popX = Math.max(220, Math.min(542, deadUnit.x));
   const popY = Math.max(60, Math.min(182, deadUnit.y));
   addPopup(world, killerSide.side, popX, popY - 8, `🔑 ${kw} +10🪙`, '#fde047', 1.25);
 }
 
 function findBestBuildSpot(world, sideState, kind) {
   const isP1 = sideState.side === 'p1';
-  const candidates = isP1
-    ? (kind === 'tower'
-      ? [[318, 124], [308, 92], [308, 156], [354, 124], [286, 152]]
-      : kind === 'smithy'
-        ? [[256, 156], [288, 156], [234, 162], [292, 86]]
-        : [[212, 190], [244, 186], [198, 150], [250, 156], [288, 174]])
-    : (kind === 'tower'
-      ? [[456, 124], [466, 92], [466, 156], [420, 124], [488, 152]]
-      : kind === 'smithy'
-        ? [[518, 156], [486, 156], [540, 162], [482, 86]]
-        : [[562, 190], [530, 186], [574, 150], [524, 156], [486, 174]]);
+  const isSal = world.gameType === 'salamis';
+  const maxRightX = isSal ? 556 : (world.gameType === 'marathon' ? 548 : 574);
+  const candidates = isSal
+    ? (isP1
+      ? (kind === 'tower'
+        ? [[298, 124], [286, 86], [286, 162], [322, 124], [268, 152]]
+        : kind === 'smithy'
+          ? [[246, 156], [278, 156], [226, 162], [282, 86]]
+          : [[204, 190], [238, 186], [198, 150], [244, 156], [278, 174]])
+      : (kind === 'tower'
+        ? [[470, 124], [472, 86], [472, 162], [442, 124], [492, 152]]
+        : kind === 'smithy'
+          ? [[514, 156], [486, 156], [536, 162], [484, 88]]
+          : [[556, 186], [522, 186], [552, 150], [516, 156], [484, 174]]))
+    : (isP1
+      ? (kind === 'tower'
+        ? [[318, 124], [308, 92], [308, 156], [354, 124], [286, 152]]
+        : kind === 'smithy'
+          ? [[256, 156], [288, 156], [234, 162], [292, 86]]
+          : [[212, 190], [244, 186], [198, 150], [250, 156], [288, 174]])
+      : (kind === 'tower'
+        ? [[450, 124], [460, 92], [460, 156], [418, 124], [482, 152]]
+        : kind === 'smithy'
+          ? [[512, 156], [480, 156], [534, 162], [476, 86]]
+          : [[Math.min(maxRightX, 552), 186], [520, 186], [Math.min(maxRightX, 548), 150], [514, 156], [482, 174]]));
 
   const allBldgs = [...world.p1.buildings, ...world.p2.buildings];
   for (const [cx, cy] of candidates) {
     const blocked = allBldgs.some(b => Math.hypot(b.x - cx, b.y - cy) < 26)
-      || world.mines.some(m => Math.hypot(m.x - cx, m.y - cy) < 24);
+      || world.mines.some(m => Math.hypot(m.x - cx, m.y - cy) < 24)
+      || (isSal && (SALAMIS_ISLANDS.some(isl => Math.hypot(isl.x - cx, isl.y - cy) < isl.r + 14) || (cx > 488 && cy < 60)));
     if (!blocked) return { x: cx, y: cy };
   }
-  return { x: isP1 ? 282 : 492, y: 152 };
+  return { x: isP1 ? 282 : 486, y: 152 };
 }
 
 function applyCommand(ch, role, body) {
   const world = ch.world;
   if (!world || !body || typeof body !== 'object') return { ok: false, message: 'Ogiltigt kommando.' };
+  const gcfg = getGameCfg(ch.gameType || world.gameType);
 
   if (body.type === 'heartbeat') {
     if (role === 'p1') ch.p1LastSeen = Date.now();
@@ -239,8 +463,8 @@ function applyCommand(ch, role, body) {
   if (body.type === 'start_vs_ai') {
     if (ch.status === 'waiting') {
       ch.aiSide = role === 'p1' ? 'p2' : 'p1';
-      if (ch.aiSide === 'p2' && !ch.p2Name) ch.p2Name = 'Sparta AI-försvar';
-      if (ch.aiSide === 'p1' && !ch.p1Name) ch.p1Name = 'Utmanarens AI-försvar';
+      if (ch.aiSide === 'p2' && !ch.p2Name) ch.p2Name = gcfg.aiP2Name;
+      if (ch.aiSide === 'p1' && !ch.p1Name) ch.p1Name = gcfg.aiP1Name;
       ch.status = 'countdown';
       ch.countdownUntil = Date.now() + 2000;
       ch.updatedAt = Date.now();
@@ -250,7 +474,7 @@ function applyCommand(ch, role, body) {
   }
 
   if (body.type === 'rematch') {
-    ch.world = createInitialMatchWorld(ch.p1Name, ch.p2Name || 'Utmanaren');
+    ch.world = createInitialMatchWorld(ch.p1Name, ch.p2Name || gcfg.p2DefaultName, gcfg.gameType);
     ch.winner = null;
     ch.winReason = '';
     ch.aiSide = null;
@@ -271,24 +495,29 @@ function applyCommand(ch, role, body) {
   const enemyState = role === 'p1' ? world.p2 : world.p1;
   const action = String(body.type || '');
 
+  const isSal = gcfg.gameType === 'salamis';
+
   if (UNIT_DEFS[action]) {
     const def = UNIT_DEFS[action];
     if (def.req && !hasSideBuilding(sideState, def.req)) {
-      addPopup(world, role, sideState.buildings[0]?.x || 300, 92, 'Bygg ⚒️ Smedja först!', '#fca5a5', 1.0);
-      return { ok: false, message: 'Bygg Vapensmedja först.' };
+      addPopup(world, role, sideState.buildings[0]?.x || 300, 92, isSal ? 'Bygg ⚒️ Bronsgjuteri först!' : 'Bygg ⚒️ Smedja först!', '#fca5a5', 1.0);
+      return { ok: false, message: isSal ? 'Bygg Bronsgjuteri först.' : 'Bygg Vapensmedja först.' };
     }
     if (action === 'hero' && (sideState.units.some(u => u.kind === 'hero') || sideState.buildings.some(b => b.queue?.some(q => q.kind === 'hero')))) {
-      addPopup(world, role, sideState.buildings[0]?.x || 300, 92, '👑 Hjälte redan aktiv!', '#fde68a', 0.9);
+      addPopup(world, role, sideState.buildings[0]?.x || 300, 92, isSal ? '👑 Amiral redan till sjöss!' : '👑 Hjälte redan aktiv!', '#fde68a', 0.9);
       return { ok: false, message: 'Hjälte redan aktiv.' };
     }
     const prod = sideState.buildings.find(b => b.kind === def.building && b.built >= 100 && (!b.queue || b.queue.length < 4));
     if (!prod) {
-      addPopup(world, role, sideState.buildings[0]?.x || 300, 92, def.building === 'townhall' ? '🏛️ Rådhus saknas/fullt!' : '⛺ Kasern saknas/full!', '#fca5a5', 0.9);
+      const missMsg = isSal
+        ? (def.building === 'townhall' ? '⚓ Flottbas saknas/full!' : '⛵ Skeppsvarv saknas/fullt!')
+        : (def.building === 'townhall' ? '🏛️ Rådhus saknas/fullt!' : '⛺ Kasern saknas/full!');
+      addPopup(world, role, sideState.buildings[0]?.x || 300, 92, missMsg, '#fca5a5', 0.9);
       return { ok: false, message: 'Produktionsbyggnad full eller saknas.' };
     }
     const sup = getSideSupply(sideState);
     if (sup.used + def.supply > sup.max) {
-      addPopup(world, role, prod.x, 94, `🌾 Fullt (${sup.used}/${sup.max})! Bygg Åker!`, '#fca5a5', 1.0);
+      addPopup(world, role, prod.x, 94, isSal ? `⚓ Fullt (${sup.used}/${sup.max})! Bygg Hamnpir!` : `🌾 Fullt (${sup.used}/${sup.max})! Bygg Åker!`, '#fca5a5', 1.0);
       return { ok: false, message: 'För lite mat/supply.' };
     }
     if (sideState.gold < def.gold || sideState.wood < def.wood) {
@@ -297,8 +526,14 @@ function applyCommand(ch, role, body) {
     }
     sideState.gold -= def.gold;
     sideState.wood -= def.wood;
-    const unitName = action === 'hero' ? sideState.heroTitle : (action === 'worker' ? sideState.workerTitle : def.name);
-    prod.queue.push({ ...def, name: unitName, elapsed: 0 });
+    const unitNamesMap = (role === 'p2' && gcfg.p2UnitNames) ? gcfg.p2UnitNames : gcfg.unitNames;
+    const unitName = action === 'hero'
+      ? sideState.heroTitle
+      : (action === 'worker' ? sideState.workerTitle : (unitNamesMap[action] || def.name));
+    const unitIcon = isSal
+      ? (action === 'worker' ? '⛵' : (action === 'hoplite' ? (role === 'p2' ? '⛵' : '🚣') : (action === 'archer' ? '🔥' : (action === 'agoge' ? '🛡️' : '👑'))))
+      : def.icon;
+    prod.queue.push({ ...def, name: unitName, icon: unitIcon, elapsed: 0 });
     return { ok: true };
   }
 
@@ -306,32 +541,39 @@ function applyCommand(ch, role, body) {
     const kind = String(body.kind || '');
     const def = BLDG_DEFS[kind];
     if (!def) return { ok: false, message: 'Okänd byggnad.' };
+    const bldgNamesMap = (role === 'p2' && gcfg.p2BldgNames) ? gcfg.p2BldgNames : gcfg.bldgNames;
+    const bldgDisplayName = bldgNamesMap[kind] || def.name;
     if (sideState.gold < def.gold || sideState.wood < def.wood) {
       addPopup(world, role, sideState.buildings[0]?.x || 300, 96, `Kräver ${def.gold}🪙 ${def.wood}🪵!`, '#fca5a5', 0.9);
       return { ok: false, message: 'För lite resurser.' };
     }
     let bx = Number(body.x);
     let by = Number(body.y);
+    const maxBx = isSal ? 556 : (gcfg.gameType === 'marathon' ? 548 : 572);
     if (!Number.isFinite(bx) || !Number.isFinite(by)) {
       const spot = findBestBuildSpot(world, sideState, kind);
       bx = spot.x;
       by = spot.y;
     } else {
-      bx = Math.max(202, Math.min(572, bx));
+      bx = Math.max(202, Math.min(maxBx, bx));
       by = Math.max(54, Math.min(194, by));
     }
     const allBldgs = [...world.p1.buildings, ...world.p2.buildings];
-    if (allBldgs.some(b => Math.hypot(b.x - bx, b.y - by) < 24) || world.mines.some(m => Math.hypot(m.x - bx, m.y - by) < 22)) {
-      addPopup(world, role, bx, by - 10, 'Plats blockerad!', '#fca5a5', 0.8);
+    const salBlocked = isSal && (SALAMIS_ISLANDS.some(isl => Math.hypot(isl.x - bx, isl.y - by) < isl.r + 14) || (bx > 488 && by < 60));
+    if (allBldgs.some(b => Math.hypot(b.x - bx, b.y - by) < 24) || world.mines.some(m => Math.hypot(m.x - bx, m.y - by) < 22) || salBlocked) {
+      addPopup(world, role, bx, by - 10, salBlocked ? 'Klippa i vägen!' : 'Plats blockerad!', '#fca5a5', 0.8);
       return { ok: false, message: 'Plats blockerad.' };
     }
     sideState.gold -= def.gold;
     sideState.wood -= def.wood;
+    const bldgIcon = isSal
+      ? (kind === 'farm' ? '⚓' : (kind === 'tower' ? '🏹' : (kind === 'barracks' ? '⛵' : def.icon)))
+      : def.icon;
     const nb = {
       id: world.nextId++,
       kind: def.kind,
-      name: def.name,
-      icon: def.icon,
+      name: bldgDisplayName,
+      icon: bldgIcon,
       x: bx,
       y: by,
       hp: Math.round(def.hp * 0.35),
@@ -350,7 +592,7 @@ function applyCommand(ch, role, body) {
       workers[0].buildId = nb.id;
       workers[0].taskState = 'toBuild';
     }
-    addPopup(world, role, bx, by - 14, `🔨 Bygger ${def.name}`, '#fde68a', 1.0);
+    addPopup(world, role, bx, by - 14, `🔨 Bygger ${bldgDisplayName}`, '#fde68a', 1.0);
     return { ok: true };
   }
 
@@ -388,8 +630,8 @@ function applyCommand(ch, role, body) {
     }
     sideState.gold -= 35;
     sideState.bloodlust = 9.0;
-    if (!sideState.unlockedKws.includes('AGOGE')) sideState.unlockedKws.push('AGOGE');
-    addPopup(world, role, 387, 84, `🔥 ${sideState.name}: STRIDSROP! (+45% fart)`, '#fef08a', 1.2);
+    if (!sideState.unlockedKws.includes(gcfg.bloodlustKw)) sideState.unlockedKws.push(gcfg.bloodlustKw);
+    addPopup(world, role, 387, 84, `🔥 ${sideState.name}: ${gcfg.bloodlustPopup}`, '#fef08a', 1.2);
     return { ok: true };
   }
 
@@ -405,13 +647,14 @@ function applyCommand(ch, role, body) {
       w.taskState = 'toNode';
       w.cargo = 0;
       w.timer = 0;
-      addPopup(world, role, Math.max(220, Math.min(550, w.x)), Math.max(66, w.y - 10), w.res === 'gold' ? '⛏️ Gruva' : '🪵 Skog', '#fde68a', 0.8);
+      addPopup(world, role, Math.max(220, Math.min(550, w.x)), Math.max(66, w.y - 10), w.res === 'gold' ? (isSal ? '⚓ Bronsvrak' : '⛏️ Gruva') : (isSal ? '🪵 Drivtimmer' : '🪵 Skog'), '#fde68a', 0.8);
     }
     return { ok: true };
   }
 
   if (action === 'order') {
-    const tx = Math.max(194, Math.min(578, Number(body.x) || 387));
+    const maxOrderX = isSal ? 560 : (gcfg.gameType === 'marathon' ? 554 : 578);
+    const tx = Math.max(194, Math.min(maxOrderX, Number(body.x) || 387));
     const ty = Math.max(46, Math.min(198, Number(body.y) || 124));
     const unitIds = Array.isArray(body.unitIds) ? body.unitIds.map(Number) : [];
     let selected = sideState.units.filter(u => unitIds.includes(u.id));
@@ -452,7 +695,7 @@ function applyCommand(ch, role, body) {
     warriors.forEach((u, idx) => {
       const row = Math.floor(idx / cols) - (Math.ceil(warriors.length / cols) - 1) / 2;
       const col = (idx % cols) - (cols - 1) / 2;
-      u.tx = Math.max(194, Math.min(576, tx + col * 15));
+      u.tx = Math.max(194, Math.min(maxOrderX, tx + col * 15));
       u.ty = Math.max(48, Math.min(198, ty + row * 15));
       if (focusEnemy) {
         u.order = 'focusEnemy';
@@ -514,13 +757,14 @@ function stepSideAi(ch, aiRole, dt) {
 }
 
 function stepSideSimulation(world, sideState, enemyState, dt) {
+  const isSal = world.gameType === 'salamis';
   sideState.gold = Math.min(999, sideState.gold + 1.1 * dt);
   if (sideState.bloodlust > 0) sideState.bloodlust = Math.max(0, sideState.bloodlust - dt);
 
   const townHall = sideState.buildings.find(b => b.kind === 'townhall') || sideState.buildings[0];
   const heroPresent = sideState.units.some(u => u.kind === 'hero');
 
-  // Byggnader: träningskö + vakttorn
+  // Byggnader: träningskö + vakttorn / katapultpir
   for (const b of sideState.buildings) {
     if (b.built >= 100 && b.queue && b.queue.length > 0) {
       const q = b.queue[0];
@@ -535,16 +779,17 @@ function stepSideSimulation(world, sideState, enemyState, dt) {
           icon: q.icon,
           x: b.x + (isP1 ? 22 : -22) + (Math.random() - 0.5) * 10,
           y: b.y + (Math.random() - 0.5) * 16,
-          hp: q.hp,
-          maxHp: q.hp,
-          dmg: q.kind === 'worker' ? q.dmg : q.dmg + sideState.weaponLv * 4,
+          hp: isSal && q.kind === 'hoplite' ? 104 : q.hp,
+          maxHp: isSal && q.kind === 'hoplite' ? 104 : q.hp,
+          dmg: q.kind === 'worker' ? q.dmg : (isSal && q.kind === 'hoplite' ? 18 : q.dmg) + sideState.weaponLv * 4,
           armor: q.kind === 'worker' ? 0 : q.armor + sideState.armorLv * 2,
-          range: q.range,
-          speed: q.speed,
+          range: isSal && q.kind === 'hoplite' ? 23 : q.range,
+          speed: isSal && q.kind === 'hoplite' ? 62 : q.speed,
           supply: q.supply,
-          vision: q.vision,
-          cd: 0, slash: 0, hurt: 0, working: false,
+          vision: isSal ? (q.vision + 6) : q.vision,
+          cd: 0, ramCd: 0, ramFlash: 0, slash: 0, hurt: 0, working: false,
           facing: isP1 ? 1 : -1,
+          heading: isP1 ? 0 : Math.PI,
           walkPhase: Math.random() * 6,
           moving: false,
           order: q.kind === 'worker' ? 'work' : 'attackMove',
@@ -560,6 +805,7 @@ function stepSideSimulation(world, sideState, enemyState, dt) {
           cargo: 0,
           timer: 0
         };
+        if (isSal) steerOutOfSalamisIslands(nu, 9);
         sideState.units.push(nu);
         addPopup(world, sideState.side, Math.max(220, Math.min(550, nu.x)), Math.max(62, nu.y - 12), `${nu.icon} ${nu.name} redo!`, '#bbf7d0', 0.8);
       }
@@ -578,6 +824,7 @@ function stepSideSimulation(world, sideState, enemyState, dt) {
           const d = Math.max(1, bd);
           world.arrows.push({
             ownerSide: sideState.side,
+            fire: isSal,
             x: b.x,
             y: b.y - 6,
             vx: ((best.x - b.x) / d) * 260,
@@ -595,6 +842,8 @@ function stepSideSimulation(world, sideState, enemyState, dt) {
     const prevX = u.x;
     const prevY = u.y;
     if (u.cd > 0) u.cd = Math.max(0, u.cd - dt);
+    if (u.ramCd > 0) u.ramCd = Math.max(0, u.ramCd - dt);
+    if (u.ramFlash > 0) u.ramFlash = Math.max(0, u.ramFlash - dt);
     if (u.slash > 0) u.slash = Math.max(0, u.slash - dt);
     if (u.hurt > 0) u.hurt = Math.max(0, u.hurt - dt);
 
@@ -670,23 +919,26 @@ function stepSideSimulation(world, sideState, enemyState, dt) {
           }
         }
       }
+      if (isSal) steerOutOfSalamisIslands(u, 7);
       const wdx = u.x - prevX;
       const wdy = u.y - prevY;
       const wd = Math.hypot(wdx, wdy);
       if (Math.abs(wdx) > 0.12) u.facing = wdx >= 0 ? 1 : -1;
+      if (wd > 0.12) u.heading = Math.atan2(wdy, wdx);
       u.moving = wd > 0.12;
       if (u.moving) u.walkPhase = (u.walkPhase || 0) + wd * 0.45;
       continue;
     }
 
-    // Mjuk separation mellan stridsenheter
+    // Mjuk separation mellan stridsenheter / krigsskepp
+    const sepDist = isSal ? 16 : 13;
     for (let j = 0; j < sideState.units.length; j++) {
       if (i === j || sideState.units[j].kind === 'worker') continue;
       const o = sideState.units[j];
       const sdx = u.x - o.x;
       const sdy = u.y - o.y;
       const sd = Math.hypot(sdx, sdy);
-      if (sd > 0.1 && sd < 13) {
+      if (sd > 0.1 && sd < sepDist) {
         u.x += (sdx / sd) * 28 * dt;
         u.y += (sdy / sd) * 28 * dt;
       }
@@ -727,6 +979,7 @@ function stepSideSimulation(world, sideState, enemyState, dt) {
       const d = Math.hypot(activeTarget.x - u.x, activeTarget.y - u.y);
       const hitRange = targetBldg ? (u.range + 12) : u.range;
       if (Math.abs(activeTarget.x - u.x) > 1) u.facing = activeTarget.x >= u.x ? 1 : -1;
+      if (isSal) u.heading = Math.atan2(activeTarget.y - u.y, activeTarget.x - u.x);
       if (d > hitRange) {
         u.x += ((activeTarget.x - u.x) / d) * u.speed * speedMul * dt;
         u.y += ((activeTarget.y - u.y) / d) * u.speed * speedMul * dt;
@@ -736,6 +989,7 @@ function stepSideSimulation(world, sideState, enemyState, dt) {
         if (u.range > 40) {
           world.arrows.push({
             ownerSide: sideState.side,
+            fire: isSal,
             x: u.x,
             y: u.y - 2,
             vx: ((activeTarget.x - u.x) / Math.max(1, d)) * 240,
@@ -743,7 +997,17 @@ function stepSideSimulation(world, sideState, enemyState, dt) {
             dmg: u.dmg
           });
         } else {
-          const effDmg = Math.max(4, u.dmg - (targetUnit ? (targetUnit.armor || 0) : 0));
+          let effDmg = Math.max(4, u.dmg - (targetUnit ? (targetUnit.armor || 0) : 0));
+          if (isSal && (u.ramCd || 0) <= 0 && targetUnit) {
+            u.ramCd = 4.2;
+            u.ramFlash = 0.35;
+            effDmg = Math.round(effDmg * 1.45);
+            const nd = Math.max(1, d);
+            targetUnit.x = Math.max(194, Math.min(572, targetUnit.x + ((targetUnit.x - u.x) / nd) * 8));
+            targetUnit.y = Math.max(48, Math.min(198, targetUnit.y + ((targetUnit.y - u.y) / nd) * 8));
+            steerOutOfSalamisIslands(targetUnit, 9);
+            addPopup(world, 'both', Math.max(220, Math.min(550, activeTarget.x)), Math.max(58, activeTarget.y - 12), '💥 RAMMAD!', '#bae6fd', 0.75);
+          }
           activeTarget.hp -= effDmg;
           if (targetUnit) targetUnit.hurt = 0.14;
         }
@@ -760,10 +1024,12 @@ function stepSideSimulation(world, sideState, enemyState, dt) {
       }
     }
 
+    if (isSal) steerOutOfSalamisIslands(u, 9);
     const adx = u.x - prevX;
     const ady = u.y - prevY;
     const ad = Math.hypot(adx, ady);
     if (!activeTarget && Math.abs(adx) > 0.12) u.facing = adx >= 0 ? 1 : -1;
+    if (!activeTarget && ad > 0.12) u.heading = Math.atan2(ady, adx);
     u.moving = ad > 0.12;
     if (u.moving) u.walkPhase = (u.walkPhase || 0) + ad * 0.42;
   }
@@ -867,16 +1133,17 @@ function stepChallengeWorld(ch, dt) {
   const p1Th = world.p1.buildings.find(b => b.kind === 'townhall');
   const p2Th = world.p2.buildings.find(b => b.kind === 'townhall');
   if (!p1Th || !p2Th || world.p1.buildings.length === 0 || world.p2.buildings.length === 0) {
+    const gcfg = getGameCfg(ch.gameType || world.gameType);
     ch.status = 'finished';
     ch.finishedAt = Date.now();
     if (!p2Th || world.p2.buildings.length === 0) {
       ch.winner = 'p1';
-      ch.winReason = `${ch.p1Name} krossade motståndarens rådhus!`;
-      SPARTA_KWS.forEach(k => { if (!world.p1.unlockedKws.includes(k)) world.p1.unlockedKws.push(k); });
+      ch.winReason = `${ch.p1Name} krossade motståndarens högkvarter!`;
+      gcfg.kws.forEach(k => { if (!world.p1.unlockedKws.includes(k)) world.p1.unlockedKws.push(k); });
     } else {
       ch.winner = 'p2';
-      ch.winReason = `${ch.p2Name || 'Utmanaren'} krossade Spartas rådhus!`;
-      SPARTA_KWS.forEach(k => { if (!world.p2.unlockedKws.includes(k)) world.p2.unlockedKws.push(k); });
+      ch.winReason = `${ch.p2Name || gcfg.p2DefaultName} krossade ${gcfg.p1BaseLostName}!`;
+      gcfg.kws.forEach(k => { if (!world.p2.unlockedKws.includes(k)) world.p2.unlockedKws.push(k); });
     }
     ch.updatedAt = Date.now();
     persistChallengesToDisk();
@@ -895,6 +1162,8 @@ function serializeSideUnits(units) {
     maxHp: u.maxHp,
     supply: u.supply || 1,
     facing: u.facing || 1,
+    heading: typeof u.heading === 'number' ? Math.round(u.heading * 1000) / 1000 : (u.facing < 0 ? Math.PI : 0),
+    ramFlash: Math.round((u.ramFlash || 0) * 100) / 100,
     moving: Boolean(u.moving),
     walkPhase: Math.round((u.walkPhase || 0) * 100) / 100,
     slash: Math.round((u.slash || 0) * 100) / 100,
@@ -941,6 +1210,7 @@ function buildSnapshotForRole(ch, role) {
 
   return {
     challengeId: ch.id,
+    gameType: ch.gameType || world.gameType || 'sparta',
     role,
     status: ch.status,
     countdownMs: ch.status === 'countdown' ? Math.max(0, ch.countdownUntil - now) : 0,
@@ -981,6 +1251,7 @@ function buildSnapshotForRole(ch, role) {
     },
     arrows: world.arrows.map(a => ({
       fromEnemy: a.ownerSide !== me.side,
+      fire: Boolean(a.fire),
       x: Math.round(a.x * 10) / 10,
       y: Math.round(a.y * 10) / 10,
       vx: Math.round(a.vx),
@@ -1034,14 +1305,19 @@ export function registerSpartaPvpRoutes(app, helpers) {
     return null;
   }
 
-  function createChallengeResponse(rawName, rawMessage) {
-    const p1Name = truncateStr(String(rawName || 'Sparta-utmanare').replace(/[\r\n<>]/g, ' '), 40) || 'Sparta-utmanare';
+  function createChallengeResponse(rawName, rawMessage, rawGameType) {
+    const gcfg = getGameCfg(rawGameType);
+    const fallbackName = gcfg.gameType === 'salamis'
+      ? 'Salamis-amiral'
+      : (gcfg.gameType === 'marathon' ? 'Marathon-utmanare' : 'Sparta-utmanare');
+    const p1Name = truncateStr(String(rawName || fallbackName).replace(/[\r\n<>]/g, ' '), 40) || fallbackName;
     const message = truncateStr(String(rawMessage || '').replace(/[\r\n]/g, ' '), 240);
-    const id = 'sp-' + crypto.randomBytes(5).toString('hex');
+    const id = gcfg.idPrefix + crypto.randomBytes(5).toString('hex');
     const p1Token = crypto.randomBytes(16).toString('hex');
 
     const ch = {
       id,
+      gameType: gcfg.gameType,
       p1Name,
       p2Name: '',
       p1Token,
@@ -1059,7 +1335,7 @@ export function registerSpartaPvpRoutes(app, helpers) {
       updatedAt: Date.now(),
       p1LastSeen: Date.now(),
       p2LastSeen: 0,
-      world: createInitialMatchWorld(p1Name, 'Motståndare'),
+      world: createInitialMatchWorld(p1Name, gcfg.p2DefaultName, gcfg.gameType),
       clients: new Set()
     };
 
@@ -1069,30 +1345,31 @@ export function registerSpartaPvpRoutes(app, helpers) {
     return {
       ok: true,
       challengeId: id,
+      gameType: gcfg.gameType,
       role: 'p1',
       playerToken: p1Token,
       state: buildSnapshotForRole(ch, 'p1')
     };
   }
 
-  // Skapa ny 1v1-utmaning i Sparta (Fråga 37) - POST + GET-reserv
+  // Skapa ny 1v1-utmaning i Sparta/Marathon (Fråga 37/38) - POST + GET-reserv
   app.post('/api/sparta/challenges', (req, res) => {
     try {
       const body = req.body && typeof req.body === 'object' ? req.body : {};
-      return res.json(createChallengeResponse(body.challengerName, body.message));
+      return res.json(createChallengeResponse(body.challengerName, body.message, body.gameType));
     } catch (err) {
       console.error('Sparta create error (POST):', err);
-      return res.status(500).json({ ok: false, message: 'Serverfel vid skapande av Sparta-utmaning.' });
+      return res.status(500).json({ ok: false, message: 'Serverfel vid skapande av utmaning.' });
     }
   });
 
   app.get('/api/sparta/challenges/create', (req, res) => {
     try {
       res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
-      return res.json(createChallengeResponse(req.query.challengerName, req.query.message));
+      return res.json(createChallengeResponse(req.query.challengerName, req.query.message, req.query.gameType));
     } catch (err) {
       console.error('Sparta create error (GET):', err);
-      return res.status(500).json({ ok: false, message: 'Serverfel vid skapande av Sparta-utmaning.' });
+      return res.status(500).json({ ok: false, message: 'Serverfel vid skapande av utmaning.' });
     }
   });
 
@@ -1107,6 +1384,7 @@ export function registerSpartaPvpRoutes(app, helpers) {
     res.json({
       ok: true,
       challengeId: ch.id,
+      gameType: ch.gameType || ch.world?.gameType || 'sparta',
       p1Name: ch.p1Name,
       p2Name: ch.p2Name,
       p2Joined: Boolean(ch.p2Joined),
@@ -1121,17 +1399,19 @@ export function registerSpartaPvpRoutes(app, helpers) {
 
   function handleJoinChallenge(ch, params, res) {
     const existingRole = resolveRoleByToken(ch, params.playerToken);
+    const resolvedGameType = ch.gameType || ch.world?.gameType || 'sparta';
 
     if (existingRole === 'p1') {
       ch.p1LastSeen = Date.now();
-      return res.json({ ok: true, role: 'p1', playerToken: ch.p1Token, state: buildSnapshotForRole(ch, 'p1') });
+      return res.json({ ok: true, gameType: resolvedGameType, role: 'p1', playerToken: ch.p1Token, state: buildSnapshotForRole(ch, 'p1') });
     }
     if (existingRole === 'p2') {
       ch.p2LastSeen = Date.now();
-      return res.json({ ok: true, role: 'p2', playerToken: ch.p2Token, state: buildSnapshotForRole(ch, 'p2') });
+      return res.json({ ok: true, gameType: resolvedGameType, role: 'p2', playerToken: ch.p2Token, state: buildSnapshotForRole(ch, 'p2') });
     }
 
-    const p2Name = truncateStr(String(params.playerName || 'Motståndare').replace(/[\r\n<>]/g, ' '), 40) || 'Motståndare';
+    const gcfg = getGameCfg(resolvedGameType);
+    const p2Name = truncateStr(String(params.playerName || gcfg.p2DefaultName).replace(/[\r\n<>]/g, ' '), 40) || gcfg.p2DefaultName;
     if (!ch.p2Joined) {
       ch.p2Joined = true;
       ch.p2Name = p2Name;
@@ -1147,14 +1427,14 @@ export function registerSpartaPvpRoutes(app, helpers) {
       } else if (ch.aiSide === 'p2') {
         // Om värden övade mot AI medan den väntade: starta riktig 1v1 direkt!
         ch.aiSide = null;
-        ch.world = createInitialMatchWorld(ch.p1Name, p2Name);
+        ch.world = createInitialMatchWorld(ch.p1Name, p2Name, gcfg.gameType);
         ch.status = 'countdown';
         ch.countdownUntil = Date.now() + 2500;
       }
       ch.updatedAt = Date.now();
       persistChallengesToDisk();
       broadcastChallengeState(ch);
-      return res.json({ ok: true, role: 'p2', playerToken: ch.p2Token, state: buildSnapshotForRole(ch, 'p2') });
+      return res.json({ ok: true, gameType: resolvedGameType, role: 'p2', playerToken: ch.p2Token, state: buildSnapshotForRole(ch, 'p2') });
     }
 
     // Om p2 redan anslutit tidigare och inte skickade token (t.ex. omladdning), tillåt återanslutning om gamla p2 varit inaktiv > 30s
@@ -1166,7 +1446,7 @@ export function registerSpartaPvpRoutes(app, helpers) {
       ch.updatedAt = Date.now();
       persistChallengesToDisk();
       broadcastChallengeState(ch);
-      return res.json({ ok: true, role: 'p2', playerToken: ch.p2Token, state: buildSnapshotForRole(ch, 'p2') });
+      return res.json({ ok: true, gameType: resolvedGameType, role: 'p2', playerToken: ch.p2Token, state: buildSnapshotForRole(ch, 'p2') });
     }
 
     return res.status(409).json({ ok: false, message: 'Den här utmaningen har redan två aktiva spelare.' });
@@ -1275,25 +1555,26 @@ export function registerSpartaPvpRoutes(app, helpers) {
       return res.status(400).json({ ok: false, message: 'Ogiltig utmaningslänk.' });
     }
 
-    const subject = `⚔️ ${challengerName} utmanar dig i Sparta (Fråga 37) – Historiespelet!`;
+    const gcfg = getGameCfg(ch.gameType || ch.world?.gameType);
+    const subject = `⚔️ ${challengerName} utmanar dig i ${gcfg.inviteSubjectLabel} – Historiespelet!`;
     const textLines = [
       `Hej!`,
       '',
-      `${challengerName} utmanar dig på en riktig 1v1-duell i Sparta Warcraft II RTS (Fråga 37) i Historiespelet!`,
+      `${challengerName} utmanar dig på en riktig 1v1-duell i ${gcfg.inviteIntroName} i Historiespelet!`,
       customMsg ? `\nMeddelande från ${challengerName}: "${customMsg}"` : '',
       '',
       `Klicka på länken nedan för att gå direkt in i striden som motståndare:`,
       safeUrl,
       '',
-      'Tips: Samla guld och trä, bygg Gård & Vapensmedja, dra ruta för att välja trupper och krossa motståndarens rådhus!'
+      gcfg.inviteTips
     ].filter(l => l !== null);
     const textBody = textLines.join('\n');
 
     const htmlBody = `
-      <div style="font-family:Verdana,Arial,sans-serif;max-width:640px;margin:0 auto;padding:20px;background:#0f172a;color:#f8fafc;border-radius:14px;border:2px solid #dc2626;">
+      <div style="font-family:Verdana,Arial,sans-serif;max-width:640px;margin:0 auto;padding:20px;background:#0f172a;color:#f8fafc;border-radius:14px;border:2px solid ${gcfg.accentHex};">
         <div style="background:linear-gradient(135deg,#7f1d1d,#1e293b);padding:18px 20px;border-radius:10px;border-bottom:3px solid #fbbf24;margin-bottom:18px;">
-          <h2 style="margin:0 0 6px 0;color:#fde68a;font-size:20px;">⚔️ Sparta 1v1-utmaning i Historiespelet!</h2>
-          <div style="font-size:14px;color:#e2e8f0;">Fråga 37 • Sparta Warcraft II RTS</div>
+          <h2 style="margin:0 0 6px 0;color:#fde68a;font-size:20px;">${gcfg.inviteHeading}</h2>
+          <div style="font-size:14px;color:#e2e8f0;">${gcfg.questionLabel}</div>
         </div>
         <p style="font-size:15px;line-height:1.65;color:#f1f5f9;">
           <strong>${escapeHtml(challengerName)}</strong> utmanar dig på en direktsänd duell mot en riktig motståndare!
@@ -1304,7 +1585,7 @@ export function registerSpartaPvpRoutes(app, helpers) {
           </div>
         ` : ''}
         <div style="margin:22px 0;text-align:center;">
-          <a href="${escapeHtml(safeUrl)}" style="display:inline-block;padding:13px 24px;background:linear-gradient(135deg,#dc2626,#b91c1c);color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;border-radius:10px;border:1px solid #fca5a5;">
+          <a href="${escapeHtml(safeUrl)}" style="display:inline-block;padding:13px 24px;background:linear-gradient(135deg,${gcfg.accentHex},#b45309);color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;border-radius:10px;border:1px solid #fca5a5;">
             🛡️ Acceptera utmaningen &amp; spela nu
           </a>
         </div>
