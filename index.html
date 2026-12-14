@@ -36076,14 +36076,14 @@
             },
             40: {
                 mode: 'aten_academy_logic',
-                accent: '#8b5cf6',
-                badge: '🏛️ AGORA & AKADEMIN • LOGIK & STATSKUNSKAP',
+                accent: '#d97706',
+                badge: '🪵 AGORA & AKADEMIN • GIGAMIC LOGIKKUB',
                 scene: 'aten_filosofi',
                 compareOldTitle: '⚡ Enbart myter & gudaberättelser',
                 compareOld: ['Allt förklaras med gudars nycker', 'Inga kritiska frågor om moral och vetenskap', 'Ingen systematisk logik eller statskunskap'],
                 compareNewTitle: '🧠 Grekisk filosofi, logik & statskunskap',
                 compareNew: ['Sokrates ställer kritiska frågor & tömmer giftbägaren', 'Platon grundar Akademin & skriver om idévärlden', 'Aristoteles systematiserar logik, biologi & statskunskap'],
-                prompt: '<strong>Akademins Logik & Polisens Balans (400–300-talet f.Kr.):</strong><br><strong>Del 1 (Logik):</strong> Fyll 3×3-matrisen så varje rad och kolumn har alla 3 principer (🔍 Fråga, 💡 Idé, ⚖️ Lag) utan motsägelse! <strong>Del 2 (Statskunskap):</strong> Balansera Atens tre samhällspelare mot tyranni och skendebatt!',
+                prompt: '<strong>Akademins Gigamic-kub (400–300-talet f.Kr.):</strong><br><strong>Steg 1/2:</strong> Rotera den 3D-sammansatta bambukuben med musen och dra ut de <strong>6 sammanlänkade nyckelordsbitarna</strong> i rätt logisk ordning (börja med låsbiten)! <strong>Steg 2/2:</strong> Montera ihop kuben igen från kärnan till låsbiten i rätt axel (X, Y, Z)!',
                 doneSummary: 'I Aten lade <strong>Sokrates</strong> (kritiska frågor, tömde giftbägaren), <strong>Platon</strong> (grundade Akademin & idévärlden) och <strong>Aristoteles</strong> (systematiserade logik, biologi & statskunskap) grunden för västerländsk <strong>filosofi</strong> och <strong>förnuft</strong>.',
                 keywordsHint: 'sokrates, platon, aristoteles, filosofi, förnuft'
             },
@@ -39271,13 +39271,25 @@
         function drawRevCanvas(t) {
             const canvas = document.getElementById('rev-canvas');
             if (!canvas) return;
+            const rectW = canvas.clientWidth || 600;
+            const dpr = Math.min(3, Math.max(2, (window.devicePixelRatio || 1) * Math.max(1, rectW / 600)));
+            const targetW = Math.round(600 * dpr);
+            const targetH = Math.round(220 * dpr);
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
+            }
             const ctx = canvas.getContext('2d');
-            const W = canvas.width, H = canvas.height;
+            if (!ctx) return;
+            const W = 600, H = 220;
             const cfg = REV_GAMES[revGameState.cityId];
             if (!cfg) return;
             const a = revGameState.arcade;
 
             ctx.save();
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
             if (a && a.shake > 0) {
                 ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
             }
@@ -52408,94 +52420,189 @@
         }
 
         // =====================================================================
-        // Q40: ATEN (AGORA & AKADEMIN) – LOGIK-MATRIS & POLISENS BALANS (EJ STRID / EJ QUIZ)
+        // Q40: ATEN (AGORA & AKADEMIN) – GIGAMIC BAMBU LOGIKKUB (3D INTERLOCKING BURR)
         // =====================================================================
         const AKADEMIN_KWS = ['SOKRATES', 'PLATON', 'ARISTOTELES', 'FILOSOFI', 'FÖRNUFT'];
-        const AKADEMIN_SYMBOLS = [
-            null,
-            { id: 1, icon: '🔍', name: 'Fråga', color: '#38bdf8' },
-            { id: 2, icon: '💡', name: 'Idé', color: '#a855f7' },
-            { id: 3, icon: '⚖️', name: 'Lag', color: '#fbbf24' }
-        ];
-        const AKADEMIN_LOGIC_PUZZLES = [
+        const GIGAMIC_L = 1.72;
+        const GIGAMIC_PIECES = [
             {
-                title: 'Logik-matris 1/2 • Sokrates & Platon (Icke-motsägelse)',
-                desc: 'Varje rad & kolumn ska innehålla 🔍, 💡 och ⚖️ exakt en gång.',
-                grid: [1, 0, 3, 2, 3, 0, 0, 1, 0],
-                locked: [true, false, true, true, true, false, false, true, false],
-                kws: ['SOKRATES', 'PLATON']
+                id: 'akademin',
+                label: 'AKADEMIN',
+                kwUnlock: null,
+                axis: 'z',
+                axisLabel: 'Z-axel',
+                slideDir: [0, 0, 1],
+                blockedBy: null,
+                clue: 'Platons skola – nyckelbiten som låser hela kuben!',
+                center: [-0.5, 0.5, 0],
+                labelFaces: ['-x', '+y'],
+                boxes: [
+                    [-1, 0, 0, 1, -GIGAMIC_L, -1],
+                    [-1, 0, 0.5, 1, -1, 0],
+                    [-1, -0.5, 0, 1, 0, 1],
+                    [-1, 0, 0, 1, 1, GIGAMIC_L]
+                ]
             },
             {
-                title: 'Logik-matris 2/2 • Aristoteles Syllogism-kvadrat',
-                desc: 'Hitta den enda logiskt konsekventa uppsättningen utan motsägelse.',
-                grid: [2, 0, 1, 0, 1, 0, 0, 0, 3],
-                locked: [true, false, true, false, true, false, false, false, true],
-                kws: ['ARISTOTELES', 'FILOSOFI']
+                id: 'sokrates',
+                label: 'SOKRATES',
+                kwUnlock: 'SOKRATES',
+                axis: 'x',
+                axisLabel: 'X-axel',
+                slideDir: [-1, 0, 0],
+                blockedBy: 'akademin',
+                clue: 'Ställde kritiska frågor på Agora – föregick Platon!',
+                center: [0, 0.5, 0.5],
+                labelFaces: ['+z', '+y'],
+                boxes: [
+                    [-GIGAMIC_L, -1, 0, 1, 0, 1],
+                    [-0.5, 0, 0, 1, 0, 1],
+                    [0, 1, 0.5, 1, 0, 1],
+                    [1, GIGAMIC_L, 0, 1, 0, 1]
+                ]
+            },
+            {
+                id: 'platon',
+                label: 'PLATON',
+                kwUnlock: 'PLATON',
+                axis: 'y',
+                axisLabel: 'Y-axel',
+                slideDir: [0, 1, 0],
+                blockedBy: 'sokrates',
+                clue: 'Sokrates elev – grundade Akademin & idévärlden!',
+                center: [0.5, 0, 0.5],
+                labelFaces: ['+z', '+x'],
+                boxes: [
+                    [0, 1, -GIGAMIC_L, -1, 0, 1],
+                    [0, 1, -1, 0, 0.5, 1],
+                    [0, 1, 0, 0.5, 0, 1],
+                    [0, 1, 1, GIGAMIC_L, 0, 1]
+                ]
+            },
+            {
+                id: 'aristoteles',
+                label: 'ARISTOTELES',
+                kwUnlock: 'ARISTOTELES',
+                axis: 'z',
+                axisLabel: 'Z-axel',
+                slideDir: [0, 0, -1],
+                blockedBy: 'platon',
+                clue: 'Platons elev – systematiserade logik & statskunskap!',
+                center: [0.5, -0.5, 0],
+                labelFaces: ['+x', '-y'],
+                boxes: [
+                    [0, 1, -1, 0, -GIGAMIC_L, -1],
+                    [0.5, 1, -1, 0, -1, 0],
+                    [0, 1, -1, 0, 0, 0.5],
+                    [0, 1, -1, 0, 1, GIGAMIC_L]
+                ]
+            },
+            {
+                id: 'filosofi',
+                label: 'FILOSOFI',
+                kwUnlock: 'FILOSOFI',
+                axis: 'x',
+                axisLabel: 'X-axel',
+                slideDir: [1, 0, 0],
+                blockedBy: 'aristoteles',
+                clue: 'Kärlek till visdom – grundstenen under antikens tänkande!',
+                center: [0, -0.5, -0.5],
+                labelFaces: ['-y', '-z'],
+                boxes: [
+                    [-GIGAMIC_L, -1, -1, 0, -1, 0],
+                    [-1, 0, -1, -0.5, -1, 0],
+                    [0, 0.5, -1, 0, -1, 0],
+                    [1, GIGAMIC_L, -1, 0, -1, 0]
+                ]
+            },
+            {
+                id: 'fornuft',
+                label: 'FÖRNUFT',
+                kwUnlock: 'FÖRNUFT',
+                axis: 'y',
+                axisLabel: 'Y-axel',
+                slideDir: [0, 1, 0],
+                blockedBy: 'filosofi',
+                clue: 'Kritiskt tänkande & logik i stället för enbart myter!',
+                center: [-0.5, 0, -0.5],
+                labelFaces: ['-x', '-z'],
+                boxes: [
+                    [-1, 0, -GIGAMIC_L, -1, -1, 0],
+                    [-1, 0, -0.5, 0, -1, 0],
+                    [-1, 0, 0, 0.5, -1, 0],
+                    [-1, 0, 1, GIGAMIC_L, -1, 0]
+                ]
             }
         ];
-        const AKADEMIN_PILLARS = [
-            { id: 'law', icon: '⚖️', label: 'Lag (Nomos)', x: 246, color: '#fbbf24' },
-            { id: 'demos', icon: '🗣️', label: 'Medborgare', x: 387, color: '#38bdf8' },
-            { id: 'logos', icon: '🧠', label: 'Förnuft', x: 528, color: '#a855f7' }
-        ];
 
-        function evaluateAkademinMatrix(grid) {
-            const rowStatus = [0, 1, 2].map(r => {
-                const vals = [grid[r * 3], grid[r * 3 + 1], grid[r * 3 + 2]];
-                const filled = vals.filter(v => v > 0);
-                const uniq = new Set(filled);
-                if (uniq.size < filled.length) return 'conflict';
-                if (filled.length === 3) return 'ok';
-                return 'open';
-            });
-            const colStatus = [0, 1, 2].map(c => {
-                const vals = [grid[c], grid[3 + c], grid[6 + c]];
-                const filled = vals.filter(v => v > 0);
-                const uniq = new Set(filled);
-                if (uniq.size < filled.length) return 'conflict';
-                if (filled.length === 3) return 'ok';
-                return 'open';
-            });
-            const valid = rowStatus.every(s => s === 'ok') && colStatus.every(s => s === 'ok');
-            return { rowStatus, colStatus, valid };
+        const GIGAMIC_ASSEMBLE_ORDER = ['fornuft', 'filosofi', 'aristoteles', 'platon', 'sokrates', 'akademin'];
+        const GIGAMIC_TRAY_ORDER = ['filosofi', 'platon', 'fornuft', 'akademin', 'aristoteles', 'sokrates'];
+
+        function getGigamicPieceDef(id) {
+            return GIGAMIC_PIECES.find(p => p.id === id) || GIGAMIC_PIECES[0];
+        }
+
+        function isGigamicPieceFreeToExtract(ak, pieceId) {
+            if (!ak || !ak.inCube[pieceId]) return false;
+            const def = getGigamicPieceDef(pieceId);
+            if (!def.blockedBy) return true;
+            if (ak.inCube[def.blockedBy]) return false;
+            if (pieceId === 'fornuft' && ak.inCube['akademin']) return false;
+            return true;
+        }
+
+        function getNextGigamicAssembleId(ak) {
+            for (const id of GIGAMIC_ASSEMBLE_ORDER) {
+                if (!ak.inCube[id]) return id;
+            }
+            return null;
         }
 
         function createFreshAkademinState(prevBest = 0) {
-            const p0 = AKADEMIN_LOGIC_PUZZLES[0];
+            const inCube = {};
+            const animOffset = {};
+            const targetOffset = {};
+            const bumpT = {};
+            const bumpAttempts = {};
+            for (const p of GIGAMIC_PIECES) {
+                inCube[p.id] = true;
+                animOffset[p.id] = 0;
+                targetOffset[p.id] = 0;
+                bumpT[p.id] = 0;
+                bumpAttempts[p.id] = 0;
+            }
             return {
-                phase: 0, // 0 = Deduktiv Logik-matris, 1 = Statskunskap: Polisens Balans
-                puzzleIdx: 0,
-                grid: [...p0.grid],
-                locked: [...p0.locked],
-                cursorX: 1,
-                cursorY: 0,
-                pillars: [54, 54, 54], // [Lag, Medborgare, Förnuft] (målzon 28..80)
-                harmony: 16,
-                impulses: [],
-                spawnTimer: 1.4,
-                actionCd: [0, 0, 0],
-                dialogCd: 0,
-                dialogWave: 0,
+                phase: 0, // 0 = Steg 1/2: Ta isär Gigamic-kuben, 1 = Steg 2/2: Montera ihop kuben
+                yaw: -0.62,
+                pitch: 0.44,
+                dragging: false,
+                dragMoved: false,
+                dragStartX: 0,
+                dragStartY: 0,
+                lastDragX: 0,
+                lastDragY: 0,
+                hoverX: -1,
+                hoverY: -1,
+                hoverPieceId: null,
+                selectedId: 'akademin',
+                inCube,
+                animOffset,
+                targetOffset,
+                bumpT,
+                bumpAttempts,
+                extractedOrder: [],
+                trayOrder: [...GIGAMIC_TRAY_ORDER],
+                _hitQuads: [],
                 hearts: 3,
                 streak: 0,
                 bestStreak: prevBest || 0,
+                moves: 0,
                 elapsedRun: 0,
                 gameOver: false,
-                gameOverMsg: '',
                 shake: 0,
                 popups: [],
                 unlockedKws: []
             };
-        }
-
-        function loadAkademinPuzzle(ak, idx) {
-            const pz = AKADEMIN_LOGIC_PUZZLES[idx] || AKADEMIN_LOGIC_PUZZLES[0];
-            ak.puzzleIdx = idx;
-            ak.grid = [...pz.grid];
-            ak.locked = [...pz.locked];
-            const firstOpen = ak.locked.findIndex(l => !l);
-            ak.cursorX = firstOpen >= 0 ? (firstOpen % 3) : 1;
-            ak.cursorY = firstOpen >= 0 ? Math.floor(firstOpen / 3) : 0;
         }
 
         function initAkademinRound(keepBest = true) {
@@ -52503,206 +52610,269 @@
             revGameState.akademin = createFreshAkademinState(keepBest && prev ? prev.bestStreak : 0);
         }
 
-        function setAkademinMatrixCell(cx, cy, explicitSym = null) {
+        function syncAkademinPullBtnLabel() {
+            const ak = revGameState.akademin;
+            const btn = document.getElementById('akademin-pull-btn');
+            if (!ak || !btn) return;
+            const selDef = ak.selectedId ? getGigamicPieceDef(ak.selectedId) : null;
+            btn.textContent = `[Space] 📤 Dra ut ${selDef ? selDef.label : 'bit'}`;
+        }
+
+        function tryExtractGigamicPiece(pieceId) {
             const ak = revGameState.akademin;
             if (!ak || ak.gameOver || revGameState.completed || ak.phase !== 0) return;
-            if (cx < 0 || cx >= 3 || cy < 0 || cy >= 3) return;
-            ak.cursorX = cx;
-            ak.cursorY = cy;
-            const idx = cy * 3 + cx;
-            if (ak.locked[idx]) {
-                ak.popups.push({ x: 212 + cx * 56 + 26, y: 58 + cy * 44, text: '🔒 Fast premiss', color: '#cbd5e1', life: 0.7 });
-                return;
-            }
-            if (explicitSym !== null) {
-                ak.grid[idx] = ak.grid[idx] === explicitSym ? 0 : explicitSym;
-            } else {
-                ak.grid[idx] = (ak.grid[idx] + 1) % 4;
-            }
-            const ev = evaluateAkademinMatrix(ak.grid);
-            const cellX = 212 + cx * 56 + 26;
-            const cellY = 60 + cy * 44 + 20;
-            if (ev.rowStatus[cy] === 'conflict' || ev.colStatus[cx] === 'conflict') {
-                spawnRevParticles(cellX, cellY, '#f59e0b', 6);
-            } else if (ak.grid[idx] > 0) {
-                spawnRevParticles(cellX, cellY, AKADEMIN_SYMBOLS[ak.grid[idx]].color, 7);
-            }
+            const def = getGigamicPieceDef(pieceId);
+            if (!ak.inCube[pieceId]) return;
+            ak.selectedId = pieceId;
+            syncAkademinPullBtnLabel();
+            ak.moves += 1;
 
-            if (ev.valid) {
-                const pz = AKADEMIN_LOGIC_PUZZLES[ak.puzzleIdx];
-                if (pz && pz.kws) {
-                    pz.kws.forEach(k => { if (!ak.unlockedKws.includes(k)) ak.unlockedKws.push(k); });
-                }
-                ak.streak += 1;
-                if (ak.streak > ak.bestStreak) ak.bestStreak = ak.streak;
-                spawnRevParticles(296, 126, '#4ade80', 22);
-                ak.popups.push({ x: 387, y: 84, text: '✅ LOGISKT BEVIS KLART!', color: '#bbf7d0', life: 1.2 });
-                if (ak.puzzleIdx < AKADEMIN_LOGIC_PUZZLES.length - 1) {
-                    loadAkademinPuzzle(ak, ak.puzzleIdx + 1);
-                    revGameState.feedbackType = 'ok';
-                    revGameState.feedbackMsg = '💡 <strong>Syllogism 1 löst!</strong> Nu väntar Aristoteles logik-kvadrat (2/2)!';
-                    updateRevFeedbackDom('ok', revGameState.feedbackMsg);
-                    renderRevGame();
+            if (!isGigamicPieceFreeToExtract(ak, pieceId)) {
+                ak.streak = 0;
+                ak.shake = 0.16;
+                ak.bumpT[pieceId] = 0.36;
+                ak.bumpAttempts[pieceId] = (ak.bumpAttempts[pieceId] || 0) + 1;
+                const blocker = def.blockedBy && ak.inCube[def.blockedBy]
+                    ? getGigamicPieceDef(def.blockedBy)
+                    : (pieceId === 'fornuft' && ak.inCube['akademin'] ? getGigamicPieceDef('akademin') : null);
+                spawnRevParticles(300, 124, '#f87171', 8);
+                ak.popups.push({ x: 300, y: 82, text: `🔒 Klack! Hacket låst!`, color: '#fca5a5', life: 0.95 });
+                revGameState.feedbackType = 'info';
+                if (ak.bumpAttempts[pieceId] >= 2 && blocker) {
+                    revGameState.feedbackMsg = `🪵 <strong>Klack!</strong> Biten <strong>${def.label}</strong> spärras av <strong>${blocker.label}</strong>. Dra ut <strong>${blocker.label}</strong> först!`;
                 } else {
-                    ak.phase = 1;
-                    ak.pillars = [54, 54, 54];
-                    ak.harmony = 18;
-                    ak.impulses = [];
-                    ak.spawnTimer = 1.0;
-                    revGameState.feedbackType = 'ok';
-                    revGameState.feedbackMsg = '🏛️ <strong>Logiken bevisad!</strong> Nu i <strong>Del 2 (Statskunskap)</strong>: balansera Lag, Medborgare och Förnuft mot tyranni &amp; sofister till 100% harmoni!';
-                    updateRevFeedbackDom('ok', revGameState.feedbackMsg);
-                    renderRevGame();
+                    revGameState.feedbackMsg = `🪵 <strong>Klack!</strong> Biten <strong>${def.label}</strong> fastnar i ett korsande hack – rotera kuben eller välj den fria låsbiten först!`;
                 }
-            }
-        }
-
-        function triggerAkademinCivicAction(kindIdx) {
-            const ak = revGameState.akademin;
-            if (!ak || ak.gameOver || revGameState.completed || ak.phase !== 1) return;
-            if (ak.actionCd[kindIdx] > 0) {
-                ak.popups.push({ x: AKADEMIN_PILLARS[kindIdx].x, y: 158, text: `⏳ ${ak.actionCd[kindIdx].toFixed(1)}s`, color: '#fde68a', life: 0.55 });
+                updateRevFeedbackDom('info', revGameState.feedbackMsg);
                 return;
             }
-            ak.actionCd[kindIdx] = 0.9;
-            if (kindIdx === 0) {
-                // [1] Sokratisk Fråga: löser upp Sofism & lyfter Förnuft mot 58
-                let solved = 0;
-                const kept = [];
-                for (const imp of ak.impulses) {
-                    if (imp.kind === 'sofism' && solved < 2) {
-                        solved++;
-                        spawnRevParticles(imp.x, imp.y, '#38bdf8', 12);
-                    } else kept.push(imp);
-                }
-                ak.impulses = kept;
-                ak.pillars[2] = Math.min(82, ak.pillars[2] + (ak.pillars[2] < 58 ? 10 : 4));
-                const boost = 5 + solved * 5;
-                ak.harmony = Math.min(100, ak.harmony + boost);
-                ak.streak += solved;
-                if (ak.streak > ak.bestStreak) ak.bestStreak = ak.streak;
-                ak.popups.push({ x: 387, y: 150, text: solved > 0 ? `🔍 Sokratisk fråga löste ${solved} sofism!` : '🔍 Förnuft stärkt!', color: '#bae6fd', life: 0.95 });
-            } else if (kindIdx === 1) {
-                // [2] Platons Rättvisa: motar Tyranni & jämnar ut Lag ↔ Medborgare
-                let solved = 0;
-                const kept = [];
-                for (const imp of ak.impulses) {
-                    if (imp.kind === 'tyranni' && solved < 2) {
-                        solved++;
-                        spawnRevParticles(imp.x, imp.y, '#a855f7', 12);
-                    } else kept.push(imp);
-                }
-                ak.impulses = kept;
-                ak.pillars[0] += (55 - ak.pillars[0]) * 0.45;
-                ak.pillars[1] += (55 - ak.pillars[1]) * 0.45;
-                const boost = 5 + solved * 5;
-                ak.harmony = Math.min(100, ak.harmony + boost);
-                ak.streak += solved;
-                if (ak.streak > ak.bestStreak) ak.bestStreak = ak.streak;
-                ak.popups.push({ x: 387, y: 150, text: solved > 0 ? `🏛️ Rättvisa hejdade ${solved} tyranni!` : '🏛️ Lag & medborgare jämnade!', color: '#e9d5ff', life: 0.95 });
-            } else {
-                // [3] Aristoteles Medelväg: motar Pöbelvälde & för alla tre pelare mot 55
-                let solved = 0;
-                const kept = [];
-                for (const imp of ak.impulses) {
-                    if (imp.kind === 'mob' && solved < 2) {
-                        solved++;
-                        spawnRevParticles(imp.x, imp.y, '#fbbf24', 12);
-                    } else kept.push(imp);
-                }
-                ak.impulses = kept;
-                for (let i = 0; i < 3; i++) ak.pillars[i] += (55 - ak.pillars[i]) * 0.38;
-                const boost = 5 + solved * 5;
-                ak.harmony = Math.min(100, ak.harmony + boost);
-                ak.streak += solved;
-                if (ak.streak > ak.bestStreak) ak.bestStreak = ak.streak;
-                ak.popups.push({ x: 387, y: 150, text: solved > 0 ? `⚖️ Medelvägen stillade ${solved} oro!` : '⚖️ Gyllene medelväg!', color: '#fef08a', life: 0.95 });
-            }
-            if (ak.harmony >= 100) {
-                AKADEMIN_KWS.forEach(k => { if (!ak.unlockedKws.includes(k)) ak.unlockedKws.push(k); });
-                completeRevGame();
-            }
-        }
 
-        function triggerAkademinDialogWave() {
-            const ak = revGameState.akademin;
-            if (!ak || ak.gameOver || revGameState.completed || ak.phase !== 1) return;
-            if (ak.dialogCd > 0) {
-                ak.popups.push({ x: 387, y: 162, text: `⏳ Dialog ${ak.dialogCd.toFixed(1)}s`, color: '#fde68a', life: 0.6 });
-                return;
-            }
-            ak.dialogCd = 3.2;
-            ak.dialogWave = 0.75;
-            let cleared = 0;
-            ak.impulses.forEach(imp => {
-                if (imp.kind !== 'gnista') {
-                    cleared++;
-                    spawnRevParticles(imp.x, imp.y, '#c084fc', 10);
-                }
-            });
-            ak.impulses = ak.impulses.filter(imp => imp.kind === 'gnista');
-            for (let i = 0; i < 3; i++) ak.pillars[i] += (55 - ak.pillars[i]) * 0.52;
-            ak.harmony = Math.min(100, ak.harmony + 8 + cleared * 4);
-            ak.streak += Math.max(1, cleared);
+            ak.inCube[pieceId] = false;
+            ak.targetOffset[pieceId] = 2.9;
+            ak.extractedOrder.push(pieceId);
+            ak.streak += 1;
             if (ak.streak > ak.bestStreak) ak.bestStreak = ak.streak;
-            ak.popups.push({ x: 387, y: 112, text: `🦉 AKADEMINS DIALOGVÅG! (+${8 + cleared * 4}%)`, color: '#f3e8ff', life: 1.15 });
-            if (ak.harmony >= 100) {
+            if (def.kwUnlock && !ak.unlockedKws.includes(def.kwUnlock)) {
+                ak.unlockedKws.push(def.kwUnlock);
+            }
+            spawnRevParticles(300, 124, '#4ade80', 16);
+            ak.popups.push({ x: 300, y: 76, text: `✅ ${def.label} utdragen!`, color: '#bbf7d0', life: 1.0 });
+
+            // Välj nästa kvarvarande bit automatiskt som bekvämlighet
+            const nextRem = GIGAMIC_PIECES.find(p => ak.inCube[p.id]);
+            if (nextRem) {
+                ak.selectedId = nextRem.id;
+                syncAkademinPullBtnLabel();
+                revGameState.feedbackType = 'ok';
+                revGameState.feedbackMsg = `🪵 <strong>${def.label}</strong> gled ut! (${def.clue}) – <strong>${ak.extractedOrder.length}/6</strong> utplockade.`;
+                updateRevFeedbackDom('ok', revGameState.feedbackMsg);
+            } else {
+                ak.phase = 1;
+                ak.selectedId = ak.trayOrder[0];
+                ak.bumpAttempts = {};
+                revGameState.feedbackType = 'ok';
+                revGameState.feedbackMsg = '🎉 <strong>Steg 1 klart – Gigamic-kuben är isärplockad!</strong> Nu i <strong>Steg 2/2</strong>: välj en bit i brickan och klicka rätt spår på spökkuben (eller axelknapparna) i rätt ordning från kärnan till låsbiten!';
+                updateRevFeedbackDom('ok', revGameState.feedbackMsg);
+                renderRevGame();
+            }
+        }
+
+        function tryInsertGigamicPiece(pieceId, targetAxisOrSlotId = null, isAxisOnly = false) {
+            const ak = revGameState.akademin;
+            if (!ak || ak.gameOver || revGameState.completed || ak.phase !== 1) return;
+            if (!pieceId || ak.inCube[pieceId]) return;
+            const def = getGigamicPieceDef(pieceId);
+            const expectedId = getNextGigamicAssembleId(ak);
+            ak.selectedId = pieceId;
+            ak.moves += 1;
+
+            // Kontrollera axel eller spår
+            if (targetAxisOrSlotId) {
+                if (isAxisOnly) {
+                    if (def.axis !== targetAxisOrSlotId) {
+                        ak.streak = 0;
+                        ak.shake = 0.14;
+                        spawnRevParticles(300, 124, '#f59e0b', 8);
+                        ak.popups.push({ x: 300, y: 82, text: `📐 Fel axel!`, color: '#fde68a', life: 0.9 });
+                        revGameState.feedbackType = 'info';
+                        revGameState.feedbackMsg = `📐 <strong>Fel axel!</strong> Biten <strong>${def.label}</strong> hör till <strong>${def.axisLabel}</strong> (${def.axis === 'x' ? 'vågrät' : (def.axis === 'y' ? 'lodrät' : 'djupled')}), inte ${targetAxisOrSlotId.toUpperCase()}-axeln!`;
+                        updateRevFeedbackDom('info', revGameState.feedbackMsg);
+                        return;
+                    }
+                } else if (targetAxisOrSlotId !== pieceId) {
+                    const slotDef = getGigamicPieceDef(targetAxisOrSlotId);
+                    ak.streak = 0;
+                    ak.shake = 0.14;
+                    spawnRevParticles(300, 124, '#f59e0b', 8);
+                    ak.popups.push({ x: 300, y: 82, text: `📐 Fel spår!`, color: '#fde68a', life: 0.9 });
+                    revGameState.feedbackType = 'info';
+                    revGameState.feedbackMsg = `📐 Det spåret passar för <strong>${slotDef.label}</strong> (${slotDef.axisLabel}), medan du har valt <strong>${def.label}</strong> (${def.axisLabel})!`;
+                    updateRevFeedbackDom('info', revGameState.feedbackMsg);
+                    return;
+                }
+            }
+
+            // Kontrollera monteringsordning
+            if (expectedId && pieceId !== expectedId) {
+                const expDef = getGigamicPieceDef(expectedId);
+                ak.streak = 0;
+                ak.shake = 0.16;
+                ak.bumpAttempts[pieceId] = (ak.bumpAttempts[pieceId] || 0) + 1;
+                spawnRevParticles(300, 124, '#f87171', 8);
+                ak.popups.push({ x: 300, y: 82, text: `🔒 Fel låsordning!`, color: '#fca5a5', life: 0.95 });
+                revGameState.feedbackType = 'info';
+                if (ak.bumpAttempts[pieceId] >= 2) {
+                    revGameState.feedbackMsg = `🪵 <strong>Hacket spärrar!</strong> Sätt in <strong>${expDef.label}</strong> (${expDef.axisLabel}) först innan <strong>${def.label}</strong> kan låsa!`;
+                } else {
+                    revGameState.feedbackMsg = `🪵 <strong>Hacket spärrar!</strong> Du försöker sätta in <strong>${def.label}</strong> för tidigt – bygg kuben från innersta kärnan (<strong>Förnuft → Filosofi → Aristoteles → Platon → Sokrates → Akademin</strong>)!`;
+                }
+                updateRevFeedbackDom('info', revGameState.feedbackMsg);
+                return;
+            }
+
+            // Korrekt placering!
+            ak.inCube[pieceId] = true;
+            ak.animOffset[pieceId] = 2.7;
+            ak.targetOffset[pieceId] = 0;
+            ak.streak += 1;
+            if (ak.streak > ak.bestStreak) ak.bestStreak = ak.streak;
+            spawnRevParticles(300, 124, '#fbbf24', 18);
+            ak.popups.push({ x: 300, y: 76, text: `🪵 ${def.label} låst!`, color: '#fef08a', life: 1.0 });
+
+            const nextExp = getNextGigamicAssembleId(ak);
+            if (!nextExp) {
                 AKADEMIN_KWS.forEach(k => { if (!ak.unlockedKws.includes(k)) ak.unlockedKws.push(k); });
+                revGameState.feedbackType = 'ok';
+                revGameState.feedbackMsg = '🏆 <strong>GIGAMIC-KUBEN FÄRDIGMONTERAD!</strong> Alla 6 bambubitar och nyckelord låstes samman i full filosofisk harmoni!';
+                updateRevFeedbackDom('ok', revGameState.feedbackMsg);
                 completeRevGame();
+                return;
+            }
+
+            const firstRemaining = ak.trayOrder.find(id => !ak.inCube[id]);
+            if (firstRemaining) ak.selectedId = firstRemaining;
+            revGameState.feedbackType = 'ok';
+            revGameState.feedbackMsg = `✅ <strong>${def.label}</strong> klickade på plats i ${def.axisLabel}! (${GIGAMIC_PIECES.filter(p => ak.inCube[p.id]).length}/6 monterade)`;
+            updateRevFeedbackDom('ok', revGameState.feedbackMsg);
+        }
+
+        function gigamicRotateVec(vx, vy, vz, yaw, pitch) {
+            const cy = Math.cos(yaw), sy = Math.sin(yaw);
+            const cp = Math.cos(pitch), sp = Math.sin(pitch);
+            const x1 = vx * cy + vz * sy;
+            const z1 = -vx * sy + vz * cy;
+            const y2 = vy * cp - z1 * sp;
+            const z2 = vy * sp + z1 * cp;
+            return { x: x1, y: y2, z: z2 };
+        }
+
+        function gigamicProject(vx, vy, vz, yaw, pitch, cx, cy, scale) {
+            const r = gigamicRotateVec(vx, vy, vz, yaw, pitch);
+            const persp = 1 / (1 - r.z * 0.085);
+            return {
+                x: cx + r.x * scale * persp,
+                y: cy - r.y * scale * persp,
+                z: r.z,
+                rx: r.x,
+                ry: r.y
+            };
+        }
+
+        function pointInPoly2D(px, py, pts) {
+            let inside = false;
+            for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+                const xi = pts[i].x, yi = pts[i].y;
+                const xj = pts[j].x, yj = pts[j].y;
+                const intersect = ((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-6) + xi);
+                if (intersect) inside = !inside;
+            }
+            return inside;
+        }
+
+        function updateAkademinHover(x, y) {
+            const ak = revGameState.akademin;
+            if (!ak) return;
+            ak.hoverX = x;
+            ak.hoverY = y;
+            ak.hoverPieceId = null;
+            if (x >= 424 && x <= 584 && y >= 60 && y <= 198) {
+                const idx = Math.floor((y - 60) / 23);
+                const list = ak.phase === 0 ? GIGAMIC_PIECES.map(p => p.id) : ak.trayOrder;
+                if (idx >= 0 && idx < list.length) {
+                    ak.hoverPieceId = list[idx];
+                }
+                return;
+            }
+            if (Array.isArray(ak._hitQuads)) {
+                for (let i = ak._hitQuads.length - 1; i >= 0; i--) {
+                    const q = ak._hitQuads[i];
+                    if (pointInPoly2D(x, y, q.pts)) {
+                        ak.hoverPieceId = q.pieceId;
+                        return;
+                    }
+                }
             }
         }
 
         function handleAkademinBoardClick(x, y) {
             const ak = revGameState.akademin;
             if (!ak || ak.gameOver || revGameState.completed) return;
-            if (ak.phase === 0) {
-                // Klick i 3x3 matrisen (gx0=212, gy0=58, cw=56, ch=44)
-                const cx = Math.floor((x - 212) / 56);
-                const cy = Math.floor((y - 58) / 44);
-                if (cx >= 0 && cx < 3 && cy >= 0 && cy < 3) {
-                    setAkademinMatrixCell(cx, cy, null);
-                    return;
-                }
-                // Klick på symbolknapparna till höger (x=400..572)
-                for (let s = 1; s <= 3; s++) {
-                    const by = 88 + (s - 1) * 34;
-                    if (x >= 402 && x <= 574 && y >= by && y <= by + 28) {
-                        setAkademinMatrixCell(ak.cursorX, ak.cursorY, s);
-                        return;
-                    }
-                }
-            } else {
-                // Klick direkt på drivande samhällssignaler
-                for (let i = 0; i < ak.impulses.length; i++) {
-                    const imp = ak.impulses[i];
-                    if (Math.hypot(x - imp.x, y - imp.y) <= 20) {
-                        ak.impulses.splice(i, 1);
-                        if (imp.kind === 'gnista') {
-                            ak.harmony = Math.min(100, ak.harmony + 9);
-                            ak.pillars[imp.pillar] += (55 - ak.pillars[imp.pillar]) * 0.35;
-                            spawnRevParticles(imp.x, imp.y, '#4ade80', 12);
-                            ak.popups.push({ x: imp.x, y: imp.y - 8, text: '✨ +9% Harmoni!', color: '#bbf7d0', life: 0.9 });
+
+            // Klick i höger bricka (BITAR & NYCKELORD)
+            if (x >= 424 && x <= 584 && y >= 60 && y <= 198) {
+                const idx = Math.floor((y - 60) / 23);
+                const list = ak.phase === 0 ? GIGAMIC_PIECES.map(p => p.id) : ak.trayOrder;
+                if (idx >= 0 && idx < list.length) {
+                    const id = list[idx];
+                    if (ak.phase === 0) {
+                        if (!ak.inCube[id]) return;
+                        if (ak.selectedId === id) {
+                            tryExtractGigamicPiece(id);
                         } else {
-                            ak.harmony = Math.min(100, ak.harmony + 6);
-                            ak.streak += 1;
-                            if (ak.streak > ak.bestStreak) ak.bestStreak = ak.streak;
-                            spawnRevParticles(imp.x, imp.y, '#a855f7', 12);
-                            ak.popups.push({ x: imp.x, y: imp.y - 8, text: '🗣️ Upplöst av förnuft!', color: '#e9d5ff', life: 0.9 });
+                            ak.selectedId = id;
+                            syncAkademinPullBtnLabel();
+                            const d = getGigamicPieceDef(id);
+                            revGameState.feedbackType = 'info';
+                            revGameState.feedbackMsg = `🪵 Vald: <strong>${d.label}</strong> (${d.axisLabel}) – ${d.clue} Klicka igen eller tryck <strong>Dra ut</strong>!`;
+                            updateRevFeedbackDom('info', revGameState.feedbackMsg);
                         }
-                        if (ak.harmony >= 100) {
-                            AKADEMIN_KWS.forEach(k => { if (!ak.unlockedKws.includes(k)) ak.unlockedKws.push(k); });
-                            completeRevGame();
+                    } else {
+                        if (!ak.inCube[id]) {
+                            ak.selectedId = id;
+                            const d = getGigamicPieceDef(id);
+                            revGameState.feedbackType = 'info';
+                            revGameState.feedbackMsg = `🪵 Vald från brickan: <strong>${d.label}</strong> (${d.axisLabel}). Klicka dess spår i spökkuben eller välj axelknapp!`;
+                            updateRevFeedbackDom('info', revGameState.feedbackMsg);
                         }
-                        return;
                     }
                 }
-                // Klick på en pelare för att stärka/balansera den
-                for (let p = 0; p < 3; p++) {
-                    const pil = AKADEMIN_PILLARS[p];
-                    if (Math.abs(x - pil.x) <= 46 && y >= 72 && y <= 198) {
-                        ak.pillars[p] += (55 - ak.pillars[p]) * 0.42 + (ak.pillars[p] < 50 ? 5 : 0);
-                        spawnRevParticles(pil.x, 128, pil.color, 8);
-                        ak.popups.push({ x: pil.x, y: 92, text: `${pil.icon} Balanserad!`, color: '#fde68a', life: 0.75 });
+                return;
+            }
+
+            // Klick direkt på 3D-kuben / spökkuben
+            if (Array.isArray(ak._hitQuads)) {
+                for (let i = ak._hitQuads.length - 1; i >= 0; i--) {
+                    const q = ak._hitQuads[i];
+                    if (pointInPoly2D(x, y, q.pts)) {
+                        if (ak.phase === 0) {
+                            if (ak.selectedId === q.pieceId) {
+                                tryExtractGigamicPiece(q.pieceId);
+                            } else {
+                                ak.selectedId = q.pieceId;
+                                syncAkademinPullBtnLabel();
+                                const d = getGigamicPieceDef(q.pieceId);
+                                revGameState.feedbackType = 'info';
+                                revGameState.feedbackMsg = `🪵 Markerad bit: <strong>${d.label}</strong> (${d.axisLabel}) – ${d.clue} Klicka igen eller tryck <strong>Space</strong> för att dra ut!`;
+                                updateRevFeedbackDom('info', revGameState.feedbackMsg);
+                            }
+                        } else {
+                            if (q.isGhost && ak.selectedId && !ak.inCube[ak.selectedId]) {
+                                tryInsertGigamicPiece(ak.selectedId, q.pieceId, false);
+                            } else if (!q.isGhost) {
+                                const d = getGigamicPieceDef(q.pieceId);
+                                ak.popups.push({ x, y: y - 10, text: `✅ ${d.label} redan låst`, color: '#bbf7d0', life: 0.7 });
+                            }
+                        }
                         return;
                     }
                 }
@@ -52711,113 +52881,295 @@
 
         function updateAkademinMiniGame(dt) {
             const ak = revGameState.akademin;
-            if (!ak || ak.gameOver || revGameState.completed) return;
+            if (!ak || ak.gameOver) return;
             ak.elapsedRun += dt;
             if (ak.shake > 0) ak.shake = Math.max(0, ak.shake - dt);
-            if (ak.dialogCd > 0) ak.dialogCd = Math.max(0, ak.dialogCd - dt);
-            if (ak.dialogWave > 0) ak.dialogWave = Math.max(0, ak.dialogWave - dt);
-            for (let i = 0; i < 3; i++) {
-                if (ak.actionCd[i] > 0) ak.actionCd[i] = Math.max(0, ak.actionCd[i] - dt);
-            }
             ak.popups = ak.popups.filter(p => { p.y -= 24 * dt; p.life -= dt; return p.life > 0; });
 
-            if (ak.phase === 1) {
-                // Subtil spänning i stadsstaten + harmoni ökar när alla 3 pelare är i jämvikt
-                ak.pillars[0] += Math.sin(ak.elapsedRun * 0.9) * 2.4 * dt;
-                ak.pillars[1] += Math.cos(ak.elapsedRun * 1.1) * 2.8 * dt;
-                ak.pillars[2] -= 1.6 * dt;
+            for (const p of GIGAMIC_PIECES) {
+                const cur = ak.animOffset[p.id] || 0;
+                const tgt = ak.targetOffset[p.id] || 0;
+                if (Math.abs(tgt - cur) > 0.005) {
+                    ak.animOffset[p.id] = cur + (tgt - cur) * Math.min(1, dt * 10);
+                } else {
+                    ak.animOffset[p.id] = tgt;
+                }
+                if ((ak.bumpT[p.id] || 0) > 0) {
+                    ak.bumpT[p.id] = Math.max(0, ak.bumpT[p.id] - dt);
+                }
+            }
+        }
 
-                const balanced = ak.pillars.every(v => v >= 28 && v <= 80);
-                if (balanced) {
-                    ak.harmony = Math.min(100, ak.harmony + 4.8 * dt);
-                    if (ak.harmony >= 100) {
-                        AKADEMIN_KWS.forEach(k => { if (!ak.unlockedKws.includes(k)) ak.unlockedKws.push(k); });
-                        completeRevGame();
-                        return;
+        function drawBambooBarTextOnQuad(ctx, pieceDef, slideVec, yaw, pitch, cx, cy, scale, faceKey, clipPts, light, isVictory) {
+            const halfLen = GIGAMIC_L;
+            const c0 = pieceDef.center;
+            let fc = [c0[0], c0[1], c0[2]];
+            let uVec = [0, 0, 0];
+            let vVec = [0, 0, 0];
+
+            if (pieceDef.axis === 'x') {
+                uVec = [1, 0, 0];
+                if (faceKey === '+y') { fc = [0, c0[1] + 0.5, c0[2]]; vVec = [0, 0, 1]; }
+                else if (faceKey === '-y') { fc = [0, c0[1] - 0.5, c0[2]]; vVec = [0, 0, -1]; }
+                else if (faceKey === '+z') { fc = [0, c0[1], c0[2] + 0.5]; vVec = [0, -1, 0]; }
+                else if (faceKey === '-z') { fc = [0, c0[1], c0[2] - 0.5]; vVec = [0, 1, 0]; }
+            } else if (pieceDef.axis === 'y') {
+                uVec = [0, 1, 0];
+                if (faceKey === '+x') { fc = [c0[0] + 0.5, 0, c0[2]]; vVec = [0, 0, -1]; }
+                else if (faceKey === '-x') { fc = [c0[0] - 0.5, 0, c0[2]]; vVec = [0, 0, 1]; }
+                else if (faceKey === '+z') { fc = [c0[0], 0, c0[2] + 0.5]; vVec = [1, 0, 0]; }
+                else if (faceKey === '-z') { fc = [c0[0], 0, c0[2] - 0.5]; vVec = [-1, 0, 0]; }
+            } else {
+                uVec = [0, 0, 1];
+                if (faceKey === '+x') { fc = [c0[0] + 0.5, c0[1], 0]; vVec = [0, -1, 0]; }
+                else if (faceKey === '-x') { fc = [c0[0] - 0.5, c0[1], 0]; vVec = [0, 1, 0]; }
+                else if (faceKey === '+y') { fc = [c0[0], c0[1] + 0.5, 0]; vVec = [1, 0, 0]; }
+                else if (faceKey === '-y') { fc = [c0[0], c0[1] - 0.5, 0]; vVec = [-1, 0, 0]; }
+            }
+
+            const sx = slideVec[0], sy = slideVec[1], sz = slideVec[2];
+            const pC = gigamicProject(fc[0] + sx, fc[1] + sy, fc[2] + sz, yaw, pitch, cx, cy, scale);
+            const pU = gigamicProject(fc[0] + sx + uVec[0], fc[1] + sy + uVec[1], fc[2] + sz + uVec[2], yaw, pitch, cx, cy, scale);
+            const pV = gigamicProject(fc[0] + sx + vVec[0], fc[1] + sy + vVec[1], fc[2] + sz + vVec[2], yaw, pitch, cx, cy, scale);
+
+            let ux = pU.x - pC.x, uy = pU.y - pC.y;
+            let vx = pV.x - pC.x, vy = pV.y - pC.y;
+
+            // Vänd texten så den aldrig står upp-och-ner eller spegelvänt
+            if (ux < 0 || (Math.abs(ux) < 0.5 && uy < 0)) {
+                ux = -ux; uy = -uy;
+                vx = -vx; vy = -vy;
+            }
+            const det = ux * vy - uy * vx;
+            if (Math.abs(det) < 12) return;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(clipPts[0].x, clipPts[0].y);
+            for (let k = 1; k < clipPts.length; k++) ctx.lineTo(clipPts[k].x, clipPts[k].y);
+            ctx.closePath();
+            ctx.clip();
+
+            // Mappa lokal (x, y) där 1 enhet = 72 px för knivskarp textrasterisering i HiDPI
+            const unitPx = 72;
+            ctx.transform(ux / unitPx, uy / unitPx, vx / unitPx, vy / unitPx, pC.x, pC.y);
+
+            // Rita ljusa bambu-mittstrimman om det är en sidoyta
+            const stripeH = 0.36 * unitPx;
+            const barSpan = halfLen * unitPx * 2;
+            const cR = Math.min(255, Math.round(246 * light));
+            const cG = Math.min(255, Math.round(226 * light));
+            const cB = Math.min(255, Math.round(188 * light));
+            ctx.fillStyle = `rgb(${cR},${cG},${cB})`;
+            ctx.fillRect(-barSpan / 2, -stripeH / 2, barSpan, stripeH);
+
+            // Tunn skarvlinje mellan mörk och ljus bambu
+            ctx.strokeStyle = `rgba(110, 52, 14, ${0.32 * light})`;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(-barSpan / 2, -stripeH / 2); ctx.lineTo(barSpan / 2, -stripeH / 2);
+            ctx.moveTo(-barSpan / 2, stripeH / 2); ctx.lineTo(barSpan / 2, stripeH / 2);
+            ctx.stroke();
+
+            // Rita nyckelordet skarpt ingraverat längs den ljusa mittstrimman!
+            const lbl = pieceDef.label;
+            const fontSize = lbl.length >= 10 ? 20.5 : (lbl.length >= 8 ? 23 : 25.5);
+            ctx.font = `900 ${fontSize}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = 'rgba(255, 250, 235, 0.55)';
+            ctx.fillText(lbl, 0, 2.6);
+            ctx.fillStyle = isVictory ? '#78350f' : '#2c1203';
+            ctx.fillText(lbl, 0, 1.2);
+
+            ctx.restore();
+        }
+
+        function drawGigamicCube3D(ctx, ak, cx, cy, scale, yaw, pitch, isVictory) {
+            const faces = [];
+            const boxPad = 0.018;
+
+            const pushPieceFaces = (pieceDef, isGhost) => {
+                const off = isVictory ? 0 : (ak.animOffset[pieceDef.id] || 0);
+                const bt = isVictory ? 0 : (ak.bumpT[pieceDef.id] || 0);
+                const bumpAmt = bt > 0 ? Math.sin(bt * 42) * 0.16 * (bt / 0.36) : 0;
+                const totalSlide = off + bumpAmt;
+                if (!isGhost && !ak.inCube[pieceDef.id] && off >= 2.85) return;
+
+                const sx = pieceDef.slideDir[0] * totalSlide;
+                const sy = pieceDef.slideDir[1] * totalSlide;
+                const sz = pieceDef.slideDir[2] * totalSlide;
+
+                const isSelected = !isVictory && ak.selectedId === pieceDef.id;
+                const isHovered = !isVictory && ak.hoverPieceId === pieceDef.id;
+
+                const boxList = isGhost
+                    ? [[
+                        pieceDef.axis === 'x' ? -GIGAMIC_L : pieceDef.center[0] - 0.48,
+                        pieceDef.axis === 'x' ? GIGAMIC_L : pieceDef.center[0] + 0.48,
+                        pieceDef.axis === 'y' ? -GIGAMIC_L : pieceDef.center[1] - 0.48,
+                        pieceDef.axis === 'y' ? GIGAMIC_L : pieceDef.center[1] + 0.48,
+                        pieceDef.axis === 'z' ? -GIGAMIC_L : pieceDef.center[2] - 0.48,
+                        pieceDef.axis === 'z' ? GIGAMIC_L : pieceDef.center[2] + 0.48
+                    ]]
+                    : pieceDef.boxes;
+
+                for (const b of boxList) {
+                    const x0 = b[0] + boxPad + sx, x1 = b[1] - boxPad + sx;
+                    const y0 = b[2] + boxPad + sy, y1 = b[3] - boxPad + sy;
+                    const z0 = b[4] + boxPad + sz, z1 = b[5] - boxPad + sz;
+
+                    const quadDefs = [
+                        { key: '+x', n: [1, 0, 0], pts: [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]] },
+                        { key: '-x', n: [-1, 0, 0], pts: [[x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [x0, y0, z0]] },
+                        { key: '+y', n: [0, 1, 0], pts: [[x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]] },
+                        { key: '-y', n: [0, -1, 0], pts: [[x0, y0, z1], [x0, y0, z0], [x1, y0, z0], [x1, y0, z1]] },
+                        { key: '+z', n: [0, 0, 1], pts: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]] },
+                        { key: '-z', n: [0, 0, -1], pts: [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]] }
+                    ];
+
+                    for (const qd of quadDefs) {
+                        const rn = gigamicRotateVec(qd.n[0], qd.n[1], qd.n[2], yaw, pitch);
+                        if (rn.z <= 0.02) continue;
+                        const pts2d = qd.pts.map(pt => gigamicProject(pt[0], pt[1], pt[2], yaw, pitch, cx, cy, scale));
+                        const avgZ = (pts2d[0].z + pts2d[1].z + pts2d[2].z + pts2d[3].z) * 0.25;
+                        const light = Math.max(0.42, Math.min(1.16, 0.50 + rn.x * 0.26 + rn.y * 0.34 + rn.z * 0.26));
+                        const isSideAlongAxis =
+                            (pieceDef.axis === 'x' && (qd.key !== '+x' && qd.key !== '-x')) ||
+                            (pieceDef.axis === 'y' && (qd.key !== '+y' && qd.key !== '-y')) ||
+                            (pieceDef.axis === 'z' && (qd.key !== '+z' && qd.key !== '-z'));
+
+                        faces.push({
+                            pieceDef,
+                            slideVec: [sx, sy, sz],
+                            faceKey: qd.key,
+                            pts: pts2d,
+                            avgZ,
+                            light,
+                            isSideAlongAxis,
+                            isEndCap: !isSideAlongAxis,
+                            isGhost,
+                            isSelected,
+                            isHovered,
+                            isBumping: bt > 0,
+                            alpha: isGhost ? 1 : Math.max(0, Math.min(1, 1 - Math.max(0, off - 1.6) / 1.3))
+                        });
                     }
                 }
+            };
 
-                ak.spawnTimer -= dt;
-                if (ak.spawnTimer <= 0 && ak.impulses.length < 4) {
-                    ak.spawnTimer = Math.max(1.25, 2.0 - (ak.harmony / 150));
-                    const r = Math.random();
-                    let kind = 'sofism', pillar = 2, icon = '🎭', label = 'Sofism', color = '#fb923c';
-                    if (r < 0.28) { kind = 'sofism'; pillar = 2; icon = '🎭'; label = 'Sofism'; color = '#fb923c'; }
-                    else if (r < 0.56) { kind = 'tyranni'; pillar = 0; icon = '👑'; label = 'Tyranni'; color = '#ef4444'; }
-                    else if (r < 0.80) { kind = 'mob'; pillar = 1; icon = '🌪️'; label = 'Pöbelvälde'; color = '#f59e0b'; }
-                    else {
-                        kind = 'gnista';
-                        pillar = ak.pillars.indexOf(Math.min(...ak.pillars));
-                        icon = '✨'; label = 'Visdom'; color = '#4ade80';
-                    }
-                    const targetX = AKADEMIN_PILLARS[pillar].x;
-                    ak.impulses.push({
-                        kind, pillar, icon, label, color,
-                        x: Math.max(204, Math.min(570, targetX + (Math.random() - 0.5) * 44)),
-                        y: 48,
-                        spd: kind === 'gnista' ? 28 : (32 + ak.harmony * 0.14)
-                    });
+            for (const p of GIGAMIC_PIECES) {
+                if (isVictory || ak.inCube[p.id] || (ak.animOffset[p.id] || 0) < 2.85) {
+                    pushPieceFaces(p, false);
+                } else if (ak.phase === 1) {
+                    pushPieceFaces(p, true);
+                }
+            }
+
+            faces.sort((a, b) => a.avgZ - b.avgZ);
+            if (!isVictory) ak._hitQuads = [];
+
+            for (const f of faces) {
+                ctx.save();
+                if (f.isGhost) {
+                    const matchSel = ak.selectedId === f.pieceDef.id;
+                    const matchAx = ak.selectedId && getGigamicPieceDef(ak.selectedId).axis === f.pieceDef.axis;
+                    ctx.beginPath();
+                    ctx.moveTo(f.pts[0].x, f.pts[0].y);
+                    for (let k = 1; k < 4; k++) ctx.lineTo(f.pts[k].x, f.pts[k].y);
+                    ctx.closePath();
+                    ctx.fillStyle = f.isHovered
+                        ? 'rgba(251, 191, 36, 0.24)'
+                        : (matchSel ? 'rgba(56, 189, 248, 0.16)' : (matchAx ? 'rgba(148, 163, 184, 0.10)' : 'rgba(148, 163, 184, 0.05)'));
+                    ctx.fill();
+                    ctx.strokeStyle = f.isHovered
+                        ? '#fde047'
+                        : (matchAx ? 'rgba(56, 189, 248, 0.55)' : 'rgba(148, 163, 184, 0.28)');
+                    ctx.lineWidth = f.isHovered ? 1.5 : 0.8;
+                    ctx.setLineDash([3, 3]);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.restore();
+                    if (!isVictory) ak._hitQuads.push({ pieceId: f.pieceDef.id, pts: f.pts, isGhost: true });
+                    continue;
                 }
 
-                const nextImp = [];
-                for (const imp of ak.impulses) {
-                    const pil = AKADEMIN_PILLARS[imp.pillar];
-                    const dx = pil.x - imp.x;
-                    const dy = 136 - imp.y;
-                    const d = Math.hypot(dx, dy);
-                    if (d <= 14) {
-                        if (imp.kind === 'gnista') {
-                            ak.pillars[imp.pillar] += (55 - ak.pillars[imp.pillar]) * 0.3 + 4;
-                            ak.harmony = Math.min(100, ak.harmony + 5);
-                            spawnRevParticles(pil.x, 136, '#4ade80', 8);
-                        } else if (imp.kind === 'sofism') {
-                            ak.pillars[2] -= 15;
-                            ak.shake = Math.max(ak.shake, 0.14);
-                            spawnRevParticles(pil.x, 136, '#fb923c', 10);
-                            ak.popups.push({ x: pil.x, y: 120, text: '🎭 Sofism! (-Förnuft)', color: '#fed7aa', life: 0.9 });
-                        } else if (imp.kind === 'tyranni') {
-                            ak.pillars[0] += 18;
-                            ak.pillars[1] -= 10;
-                            ak.shake = Math.max(ak.shake, 0.14);
-                            spawnRevParticles(pil.x, 136, '#ef4444', 10);
-                            ak.popups.push({ x: pil.x, y: 120, text: '👑 Tyranni-tryck!', color: '#fca5a5', life: 0.9 });
-                        } else {
-                            ak.pillars[1] += 18;
-                            ak.pillars[0] -= 10;
-                            ak.shake = Math.max(ak.shake, 0.14);
-                            spawnRevParticles(pil.x, 136, '#f59e0b', 10);
-                            ak.popups.push({ x: pil.x, y: 120, text: '🌪️ Obalans!', color: '#fde68a', life: 0.9 });
-                        }
-                    } else {
-                        imp.x += (dx / d) * imp.spd * dt;
-                        imp.y += (dy / d) * imp.spd * dt;
-                        nextImp.push(imp);
-                    }
-                }
-                ak.impulses = nextImp;
+                ctx.globalAlpha = f.alpha;
+                ctx.beginPath();
+                ctx.moveTo(f.pts[0].x, f.pts[0].y);
+                for (let k = 1; k < 4; k++) ctx.lineTo(f.pts[k].x, f.pts[k].y);
+                ctx.closePath();
 
-                for (let p = 0; p < 3; p++) {
-                    if (ak.pillars[p] <= 6 || ak.pillars[p] >= 97) {
-                        const over = ak.pillars[p] >= 97;
-                        ak.hearts = Math.max(0, ak.hearts - 1);
-                        ak.streak = 0;
-                        ak.shake = 0.28;
-                        ak.pillars[p] = 52;
-                        ak.popups.push({ x: AKADEMIN_PILLARS[p].x, y: 98, text: over ? '⚠️ Tyranni! -1 ❤️' : '⚠️ Kaos! -1 ❤️', color: '#fca5a5', life: 1.1 });
-                        if (ak.hearts <= 0) {
-                            ak.gameOver = true;
-                            ak.gameOverMsg = over
-                                ? 'En maktpelare slog över i tyranni! Använd dialog och medelväg!'
-                                : 'Polisens jämvikt brast i kaos! Håll Lag, Medborgare och Förnuft i balans!';
-                            revGameState.feedbackType = 'info';
-                            revGameState.feedbackMsg = `⚖️ <strong>${ak.gameOverMsg}</strong> Tryck <em>"⚡ Kör igen direkt!"</em>`;
-                            updateRevFeedbackDom('info', revGameState.feedbackMsg);
-                            renderRevGame();
-                            startRevGameLoop();
-                            return;
-                        }
-                    }
+                // Varm bambubrun träfärg (som i Gigamic-kuben!)
+                const r = Math.min(255, Math.round((f.isBumping ? 215 : 172) * f.light));
+                const g = Math.min(255, Math.round((f.isBumping ? 95 : 96) * f.light));
+                const b = Math.min(255, Math.round((f.isBumping ? 75 : 38) * f.light));
+                ctx.fillStyle = `rgb(${r},${g},${b})`;
+                ctx.fill();
+
+                if (f.isSideAlongAxis) {
+                    drawBambooBarTextOnQuad(ctx, f.pieceDef, f.slideVec, yaw, pitch, cx, cy, scale, f.faceKey, f.pts, f.light, isVictory);
+                } else {
+                    // Ändträ i tre skikt (mörk | ljus | mörk) precis som på bilden
+                    const m01x = f.pts[0].x + (f.pts[1].x - f.pts[0].x) * 0.34;
+                    const m01y = f.pts[0].y + (f.pts[1].y - f.pts[0].y) * 0.34;
+                    const m02x = f.pts[0].x + (f.pts[1].x - f.pts[0].x) * 0.66;
+                    const m02y = f.pts[0].y + (f.pts[1].y - f.pts[0].y) * 0.66;
+                    const m31x = f.pts[3].x + (f.pts[2].x - f.pts[3].x) * 0.34;
+                    const m31y = f.pts[3].y + (f.pts[2].y - f.pts[3].y) * 0.34;
+                    const m32x = f.pts[3].x + (f.pts[2].x - f.pts[3].x) * 0.66;
+                    const m32y = f.pts[3].y + (f.pts[2].y - f.pts[3].y) * 0.66;
+                    ctx.beginPath();
+                    ctx.moveTo(m01x, m01y); ctx.lineTo(m02x, m02y); ctx.lineTo(m32x, m32y); ctx.lineTo(m31x, m31y);
+                    ctx.closePath();
+                    ctx.fillStyle = `rgb(${Math.min(255, Math.round(238 * f.light))},${Math.min(255, Math.round(215 * f.light))},${Math.min(255, Math.round(176 * f.light))})`;
+                    ctx.fill();
                 }
+
+                // Träkantlinjer
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(f.pts[0].x, f.pts[0].y);
+                for (let k = 1; k < 4; k++) ctx.lineTo(f.pts[k].x, f.pts[k].y);
+                ctx.closePath();
+                ctx.strokeStyle = f.isBumping
+                    ? '#f87171'
+                    : (f.isSelected ? '#fde047' : (f.isHovered ? '#fef08a' : 'rgba(54, 24, 5, 0.82)'));
+                ctx.lineWidth = f.isSelected ? 1.65 : (f.isHovered ? 1.3 : 0.9);
+                ctx.stroke();
+
+                ctx.restore();
+                if (!isVictory) ak._hitQuads.push({ pieceId: f.pieceDef.id, pts: f.pts, isGhost: false });
+            }
+
+            // Rita subtil utdragningspil för vald bit i Steg 1
+            if (!isVictory && ak.phase === 0 && ak.selectedId && ak.inCube[ak.selectedId]) {
+                const sd = getGigamicPieceDef(ak.selectedId);
+                const pStart = gigamicProject(
+                    sd.center[0] + sd.slideDir[0] * 1.65,
+                    sd.center[1] + sd.slideDir[1] * 1.65,
+                    sd.center[2] + sd.slideDir[2] * 1.65,
+                    yaw, pitch, cx, cy, scale
+                );
+                const pEnd = gigamicProject(
+                    sd.center[0] + sd.slideDir[0] * 2.45,
+                    sd.center[1] + sd.slideDir[1] * 2.45,
+                    sd.center[2] + sd.slideDir[2] * 2.45,
+                    yaw, pitch, cx, cy, scale
+                );
+                const ang = Math.atan2(pEnd.y - pStart.y, pEnd.x - pStart.x);
+                ctx.save();
+                ctx.strokeStyle = '#fde047';
+                ctx.fillStyle = '#fde047';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath(); ctx.moveTo(pStart.x, pStart.y); ctx.lineTo(pEnd.x, pEnd.y); ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(pEnd.x, pEnd.y);
+                ctx.lineTo(pEnd.x - Math.cos(ang - 0.5) * 6, pEnd.y - Math.sin(ang - 0.5) * 6);
+                ctx.lineTo(pEnd.x - Math.cos(ang + 0.5) * 6, pEnd.y - Math.sin(ang + 0.5) * 6);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
             }
         }
 
@@ -52825,182 +53177,136 @@
             const ak = revGameState.akademin || createFreshAkademinState();
 
             // Vänster Akademi-HUD
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
-            ctx.strokeStyle = 'rgba(139, 92, 246, 0.68)'; ctx.lineWidth = 1.4;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+            ctx.strokeStyle = 'rgba(217, 119, 6, 0.72)'; ctx.lineWidth = 1.4;
             ctx.beginPath(); ctx.roundRect(10, 38, 166, 170, 10); ctx.fill(); ctx.stroke();
             ctx.textAlign = 'center';
-            ctx.fillStyle = '#ddd6fe'; ctx.font = 'bold 8.8px Inter, sans-serif';
-            ctx.fillText('🦉 AKADEMIN • LOGIK & POLIS', 93, 54);
+            ctx.fillStyle = '#fde68a'; ctx.font = 'bold 8.8px Inter, sans-serif';
+            ctx.fillText('🪵 GIGAMIC • VISDOMSKUB', 93, 54);
 
             const unlocked = isVictory ? AKADEMIN_KWS : ak.unlockedKws;
             AKADEMIN_KWS.forEach((kw, idx) => {
                 const ok = unlocked.includes(kw);
                 const ry = 63 + idx * 23;
-                ctx.fillStyle = ok ? 'rgba(139, 92, 246, 0.26)' : 'rgba(30, 41, 59, 0.65)';
-                ctx.strokeStyle = ok ? '#a855f7' : 'rgba(148, 163, 184, 0.24)'; ctx.lineWidth = 1;
+                ctx.fillStyle = ok ? 'rgba(217, 119, 6, 0.25)' : 'rgba(30, 41, 59, 0.65)';
+                ctx.strokeStyle = ok ? '#f59e0b' : 'rgba(148, 163, 184, 0.24)'; ctx.lineWidth = 1;
                 ctx.beginPath(); ctx.roundRect(16, ry, 154, 18, 5); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = ok ? '#f3e8ff' : '#64748b'; ctx.font = 'bold 7.3px Inter, sans-serif';
+                ctx.fillStyle = ok ? '#fef3c7' : '#64748b'; ctx.font = 'bold 7.8px Inter, sans-serif';
                 ctx.fillText(ok ? `✅ ${kw}` : '🔒 ???', 93, ry + 12);
             });
 
             ctx.fillStyle = 'rgba(30, 41, 59, 0.92)';
             ctx.beginPath(); ctx.roundRect(16, 181, 154, 20, 999); ctx.fill();
-            const barPct = isVictory ? 1 : (ak.phase === 0 ? ((ak.puzzleIdx + 0.5) / 2) : (ak.harmony / 100));
-            ctx.fillStyle = ak.phase === 0 ? '#38bdf8' : '#a855f7';
+            const extractedCnt = ak.extractedOrder ? ak.extractedOrder.length : 0;
+            const assembledCnt = GIGAMIC_PIECES.filter(p => ak.inCube[p.id]).length;
+            const barPct = isVictory ? 1 : (ak.phase === 0 ? (extractedCnt / 6) * 0.5 : 0.5 + (assembledCnt / 6) * 0.5);
+            ctx.fillStyle = ak.phase === 0 ? '#f59e0b' : '#10b981';
             ctx.beginPath(); ctx.roundRect(18, 183, Math.max(8, 150 * Math.min(1, barPct)), 16, 999); ctx.fill();
             ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 8.2px Inter, sans-serif';
-            ctx.fillText(isVictory ? '🏆 Logik & Polis 100%' : (ak.phase === 0 ? `🧠 Pussel ${ak.puzzleIdx + 1}/2` : `⚖️ Polis-harmoni ${Math.floor(ak.harmony)}%`), 93, 194.5);
+            ctx.fillText(
+                isVictory ? '🏆 Gigamic-kub 100%' : (ak.phase === 0 ? `🔓 Steg 1/2: ${extractedCnt}/6 ut` : `🧩 Steg 2/2: ${assembledCnt}/6 i kub`),
+                93, 194.5
+            );
 
             if (isVictory) {
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-                ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 1.6;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+                ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.6;
                 ctx.beginPath(); ctx.roundRect(184, 38, W - 194, 170, 12); ctx.fill(); ctx.stroke();
-                const cxR = 184 + (W - 194) / 2;
-                ctx.fillStyle = '#fde68a'; ctx.font = 'bold 13.5px Cinzel, serif';
-                ctx.fillText('🏆 LOGIKEN & POLISEN I FULL HARMONI!', cxR, 70);
-                ctx.fillStyle = '#4ade80'; ctx.font = 'bold 10.2px Inter, sans-serif';
-                ctx.fillText('✅ Sokrates, Platon & Aristoteles arv bevarat! (+20 🪙)', cxR, 94);
-                AKADEMIN_KWS.slice(0, 3).forEach((k, i) => drawFilmPillChip(ctx, cxR - 122 + i * 122, 130 + Math.sin(t * 2.5 + i) * 2, k, '#a855f7', '#f3e8ff', 114));
-                AKADEMIN_KWS.slice(3).forEach((k, i) => drawFilmPillChip(ctx, cxR - 74 + i * 148, 162 + Math.sin(t * 2.5 + i + 3) * 2, k, '#fbbf24', '#fef3c7', 124));
+
+                // Snurrande färdigmonterad 3D Gigamic-kub till vänster i vinstpanelen!
+                drawGigamicCube3D(ctx, ak, 258, 126, 23.5, -0.62 + t * 0.55, 0.42 + Math.sin(t * 0.8) * 0.12, true);
+
+                const cxR = 456;
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fde68a'; ctx.font = 'bold 12px Cinzel, serif';
+                ctx.fillText('🏆 GIGAMIC-KUBEN LÖST!', cxR, 64);
+                ctx.fillStyle = '#4ade80'; ctx.font = 'bold 9.2px Inter, sans-serif';
+                ctx.fillText('✅ Alla 6 nyckelbitar i lås! (+20 🪙)', cxR, 84);
+                AKADEMIN_KWS.slice(0, 3).forEach((k, i) => drawFilmPillChip(ctx, 374 + i * 82, 122 + Math.sin(t * 2.5 + i) * 2, k, '#f59e0b', '#fef3c7', 78));
+                AKADEMIN_KWS.slice(3).forEach((k, i) => drawFilmPillChip(ctx, 412 + i * 92, 158 + Math.sin(t * 2.5 + i + 3) * 2, k, '#a855f7', '#f3e8ff', 84));
                 return;
             }
 
-            // Höger spelplan (Agora / Akademin)
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.68)';
-            ctx.strokeStyle = 'rgba(168, 85, 247, 0.56)'; ctx.lineWidth = 1.4;
+            // Höger spelplan (3D Gigamic-kub + Bambubricka)
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.56)'; ctx.lineWidth = 1.4;
             ctx.beginPath(); ctx.roundRect(184, 38, 406, 170, 10); ctx.fill(); ctx.stroke();
 
-            if (ak.phase === 0) {
-                const pz = AKADEMIN_LOGIC_PUZZLES[ak.puzzleIdx] || AKADEMIN_LOGIC_PUZZLES[0];
-                const ev = evaluateAkademinMatrix(ak.grid);
+            // Ljus varm bordsyta bakom 3D-kuben så träet kontrasterar skarpt
+            const cubeZoneGrad = ctx.createRadialGradient(303, 122, 14, 303, 122, 110);
+            cubeZoneGrad.addColorStop(0, 'rgba(251, 191, 36, 0.16)');
+            cubeZoneGrad.addColorStop(1, 'rgba(15, 23, 42, 0.25)');
+            ctx.fillStyle = cubeZoneGrad;
+            ctx.beginPath(); ctx.roundRect(190, 44, 228, 158, 8); ctx.fill();
 
-                ctx.textAlign = 'center';
-                ctx.fillStyle = '#fde68a'; ctx.font = 'bold 9.3px Inter, sans-serif';
-                ctx.fillText(pz.title, 387, 52);
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#fde68a'; ctx.font = 'bold 8.2px Inter, sans-serif';
+            ctx.fillText(
+                ak.phase === 0 ? '🖱️ Dra för 3D-rotation • Klicka bit 2x för att dra ut' : '🖱️ Välj bit i brickan → Klicka rätt spår i kuben',
+                304, 54
+            );
 
-                // 3x3 Aristoteles Logik-matris (x: 212..380, y: 58..190)
-                for (let r = 0; r < 3; r++) {
-                    const rs = ev.rowStatus[r];
-                    ctx.fillStyle = rs === 'ok' ? '#4ade80' : (rs === 'conflict' ? '#ef4444' : '#64748b');
-                    ctx.font = 'bold 9px Inter, sans-serif';
-                    ctx.fillText(rs === 'ok' ? '✓' : (rs === 'conflict' ? '!' : '•'), 201, 84 + r * 44);
-                }
-                for (let c = 0; c < 3; c++) {
-                    const cs = ev.colStatus[c];
-                    ctx.fillStyle = cs === 'ok' ? '#4ade80' : (cs === 'conflict' ? '#ef4444' : '#64748b');
-                    ctx.font = 'bold 9px Inter, sans-serif';
-                    ctx.fillText(cs === 'ok' ? '✓' : (cs === 'conflict' ? '!' : '•'), 238 + c * 56, 198);
-                }
+            // Rita 3D Gigamic Bambu-kub
+            drawGigamicCube3D(ctx, ak, 304, 120, 25.5, ak.yaw, ak.pitch, false);
 
-                for (let r = 0; r < 3; r++) {
-                    for (let c = 0; c < 3; c++) {
-                        const idx = r * 3 + c;
-                        const x = 212 + c * 56;
-                        const y = 58 + r * 44;
-                        const val = ak.grid[idx];
-                        const locked = ak.locked[idx];
-                        const isCur = ak.cursorX === c && ak.cursorY === r;
-                        const hasConf = ev.rowStatus[r] === 'conflict' || ev.colStatus[c] === 'conflict';
-                        const rowOk = ev.rowStatus[r] === 'ok' && ev.colStatus[c] === 'ok';
-
-                        ctx.fillStyle = locked
-                            ? 'rgba(51, 65, 85, 0.92)'
-                            : (hasConf ? 'rgba(127, 29, 29, 0.55)' : (rowOk ? 'rgba(20, 83, 45, 0.52)' : 'rgba(30, 41, 59, 0.85)'));
-                        ctx.strokeStyle = isCur ? '#fde047' : (hasConf ? '#f87171' : (locked ? '#94a3b8' : '#a855f7'));
-                        ctx.lineWidth = isCur ? 2.4 : 1.2;
-                        ctx.beginPath(); ctx.roundRect(x, y, 50, 38, 7); ctx.fill(); ctx.stroke();
-
-                        if (val > 0) {
-                            const sym = AKADEMIN_SYMBOLS[val];
-                            ctx.font = '16px sans-serif';
-                            ctx.fillText(sym.icon, x + 25, y + 22);
-                            ctx.fillStyle = locked ? '#cbd5e1' : sym.color;
-                            ctx.font = 'bold 6.8px Inter, sans-serif';
-                            ctx.fillText(locked ? `${sym.name} 🔒` : sym.name, x + 25, y + 34);
-                        } else {
-                            ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11px Inter, sans-serif';
-                            ctx.fillText('?', x + 25, y + 24);
-                        }
-                    }
-                }
-
-                // Höger panel bredvid matrisen: principnyckel & snabbval
-                ctx.fillStyle = 'rgba(30, 27, 75, 0.72)';
-                ctx.strokeStyle = 'rgba(139, 92, 246, 0.42)'; ctx.lineWidth = 1;
-                ctx.beginPath(); ctx.roundRect(394, 58, 186, 134, 8); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 8.1px Inter, sans-serif';
-                ctx.fillText('VÄLJ PRINCIP (1–3 / KLICK):', 487, 76);
-
-                for (let s = 1; s <= 3; s++) {
-                    const sym = AKADEMIN_SYMBOLS[s];
-                    const by = 88 + (s - 1) * 34;
-                    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-                    ctx.strokeStyle = sym.color; ctx.lineWidth = 1.2;
-                    ctx.beginPath(); ctx.roundRect(402, by, 170, 27, 6); ctx.fill(); ctx.stroke();
-                    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 8.6px Inter, sans-serif';
-                    ctx.fillText(`[${s}] ${sym.icon} ${sym.name}`, 487, by + 17);
-                }
-            } else {
-                // DEL 2: STATSKUNSKAP — POLISENS BALANS (Lag, Medborgare, Förnuft)
-                // Akademins dialogvåg
-                if (ak.dialogWave > 0) {
-                    const p = 1 - ak.dialogWave / 0.75;
-                    ctx.strokeStyle = `rgba(192, 132, 252, ${(1 - p).toFixed(2)})`;
-                    ctx.lineWidth = 3;
-                    ctx.beginPath(); ctx.arc(387, 132, 24 + p * 170, 0, Math.PI * 2); ctx.stroke();
-                }
-
-                // Harmoni-toppmätare
-                ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
-                ctx.beginPath(); ctx.roundRect(212, 46, 350, 14, 999); ctx.fill();
-                ctx.fillStyle = '#10b981';
-                ctx.beginPath(); ctx.roundRect(214, 48, Math.max(8, 346 * (ak.harmony / 100)), 10, 999); ctx.fill();
-                ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 7.8px Inter, sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText(`🏛️ POLISENS HARMONI: ${Math.floor(ak.harmony)}% / 100% (Håll pelarna i gröna zonen!)`, 387, 56);
-
-                // De 3 pelarna i Aten
-                AKADEMIN_PILLARS.forEach((pil, pIdx) => {
-                    const val = Math.max(0, Math.min(100, ak.pillars[pIdx]));
-                    const inZone = val >= 28 && val <= 80;
-                    const px = pil.x;
-                    // Pelarsockel & kapitel
-                    ctx.fillStyle = inZone ? 'rgba(30, 41, 59, 0.84)' : 'rgba(127, 29, 29, 0.65)';
-                    ctx.strokeStyle = inZone ? pil.color : '#ef4444'; ctx.lineWidth = 1.6;
-                    ctx.beginPath(); ctx.roundRect(px - 42, 74, 84, 118, 8); ctx.fill(); ctx.stroke();
-
-                    // Mätare inne i pelaren
-                    ctx.fillStyle = '#0f172a';
-                    ctx.fillRect(px - 14, 94, 28, 72);
-                    // Grön målzon (28..80)
-                    ctx.fillStyle = 'rgba(16, 185, 129, 0.20)';
-                    ctx.fillRect(px - 14, 94 + 72 * 0.2, 28, 72 * 0.52);
-                    // Pelarens aktuella nivå
-                    const barH = (val / 100) * 72;
-                    ctx.fillStyle = inZone ? pil.color : '#ef4444';
-                    ctx.fillRect(px - 12, 94 + 72 - barH, 24, barH);
-
-                    ctx.textAlign = 'center';
-                    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 8.5px Inter, sans-serif';
-                    ctx.fillText(`${pil.icon} ${pil.label}`, px, 86);
-                    ctx.fillStyle = inZone ? '#bbf7d0' : '#fca5a5'; ctx.font = 'bold 8px Inter, sans-serif';
-                    ctx.fillText(`${Math.round(val)}% ${inZone ? '✓' : '⚠️'}`, px, 182);
-                });
-
-                // Drivande impulser / idéer
-                for (const imp of ak.impulses) {
-                    ctx.fillStyle = imp.kind === 'gnista' ? 'rgba(20, 83, 45, 0.92)' : 'rgba(127, 29, 29, 0.92)';
-                    ctx.strokeStyle = imp.color; ctx.lineWidth = 1.5;
-                    ctx.beginPath(); ctx.roundRect(imp.x - 32, imp.y - 11, 64, 22, 999); ctx.fill(); ctx.stroke();
-                    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 8px Inter, sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText(`${imp.icon} ${imp.label}`, imp.x, imp.y + 3);
-                }
+            // Vald bit-info längst ner i kubrutan
+            const selDef = ak.selectedId ? getGigamicPieceDef(ak.selectedId) : null;
+            if (selDef) {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.48)'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.roundRect(194, 182, 220, 18, 5); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 7.6px Inter, sans-serif';
+                ctx.fillText(trimCanvasText(ctx, `🪵 ${selDef.label} (${selDef.axisLabel}) • ${selDef.clue}`, 212), 304, 194);
             }
 
-            drawRevArcadeHud(ctx, W, ak.phase === 0 ? '🧠 Klicka rutor / 1–3 för att lösa logiken utan motsägelse!' : '⚖️ Klicka bort hot / använd [1–3] & [Space] Dialogvåg!', ak);
+            // Höger Bambubricka (6 bitar med nyckelord)
+            ctx.fillStyle = 'rgba(30, 27, 24, 0.84)';
+            ctx.strokeStyle = 'rgba(217, 119, 6, 0.45)'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.roundRect(422, 44, 162, 158, 8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fde68a'; ctx.font = 'bold 8.0px Inter, sans-serif';
+            ctx.fillText(ak.phase === 0 ? '🪵 BITAR I KUBEN (1–6)' : '🧩 BYGG IN I KUBEN (1–6)', 503, 55.5);
+
+            const listIds = ak.phase === 0 ? GIGAMIC_PIECES.map(p => p.id) : ak.trayOrder;
+            listIds.forEach((pid, idx) => {
+                const def = getGigamicPieceDef(pid);
+                const ry = 60 + idx * 23;
+                const inCube = Boolean(ak.inCube[pid]);
+                const isSel = ak.selectedId === pid;
+                const isHov = ak.hoverPieceId === pid;
+                const activeItem = ak.phase === 0 ? inCube : !inCube;
+
+                // Mini-bambubit i brickan
+                ctx.fillStyle = activeItem
+                    ? (isSel ? 'rgba(180, 83, 9, 0.88)' : (isHov ? 'rgba(146, 64, 14, 0.78)' : 'rgba(120, 53, 15, 0.62)'))
+                    : 'rgba(20, 83, 45, 0.45)';
+                ctx.strokeStyle = isSel ? '#fde047' : (activeItem ? '#d97706' : '#4ade80');
+                ctx.lineWidth = isSel ? 1.6 : 1;
+                ctx.beginPath(); ctx.roundRect(428, ry, 150, 20, 5); ctx.fill(); ctx.stroke();
+
+                // Liten ljus bamburand i mitten av brickknappen
+                if (activeItem) {
+                    ctx.fillStyle = 'rgba(245, 224, 186, 0.22)';
+                    ctx.fillRect(430, ry + 6, 146, 8);
+                }
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = activeItem ? '#fffbeb' : '#bbf7d0';
+                ctx.font = 'bold 8.0px Inter, sans-serif';
+                const statusIcon = ak.phase === 0 ? (inCube ? '🪵' : '✓') : (inCube ? '✅' : '🧩');
+                ctx.fillText(`${idx + 1}. ${statusIcon} ${def.label}`, 433, ry + 13);
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = activeItem ? '#fde68a' : '#86efac';
+                ctx.font = 'bold 7.2px Inter, sans-serif';
+                ctx.fillText(def.axis.toUpperCase(), 573, ry + 13);
+            });
+
+            drawRevArcadeHud(
+                ctx, W,
+                ak.phase === 0 ? '🪵 Steg 1/2: Dra ut bitar från Gigamic-kuben i rätt ordning!' : '🧩 Steg 2/2: Montera ihop kuben från kärnan till låsbiten!',
+                ak
+            );
             drawRevPopups(ctx, ak);
-            if (ak.gameOver && !revGameState.completed) {
-                drawRevGameOverOverlay(ctx, W, H, '🏛️ POLISENS BALANS BRAST!', ak);
-            }
         }
 
         function startRevGameLoop() {
@@ -53535,25 +53841,25 @@
                 `;
             } else if (cfg.mode === 'aten_academy_logic') {
                 const ak = revGameState.akademin || createFreshAkademinState();
+                const selDef = ak.selectedId ? getGigamicPieceDef(ak.selectedId) : null;
                 promptHtml = cfg.prompt;
                 controlsHtml = ak.phase === 0 ? `
                     <div class="rev-controls-row" style="gap:5px;flex-wrap:wrap;">
-                        <button type="button" class="rev-btn" data-ak-dir="left">◀️</button>
-                        <button type="button" class="rev-btn" data-ak-dir="up">🔼</button>
-                        <button type="button" class="rev-btn" data-ak-dir="down">🔽</button>
-                        <button type="button" class="rev-btn" data-ak-dir="right">▶️</button>
-                        <button type="button" class="rev-btn primary" data-ak-sym="1">[1] 🔍 Fråga</button>
-                        <button type="button" class="rev-btn primary" data-ak-sym="2">[2] 💡 Idé</button>
-                        <button type="button" class="rev-btn gold" data-ak-sym="3">[3] ⚖️ Lag</button>
-                        <button type="button" class="rev-btn ${ak.gameOver ? 'primary' : 'gold'}" id="akademin-instant-restart">⚡ ${ak.gameOver ? 'Kör igen direkt! (0 ms)' : 'Starta om runda'}</button>
+                        <button type="button" class="rev-btn" data-ak-rot="left" title="Rotera vänster (← / A)">↺ Rotera V</button>
+                        <button type="button" class="rev-btn" data-ak-rot="up" title="Luta upp (↑ / W)">🔼 Upp</button>
+                        <button type="button" class="rev-btn" data-ak-rot="down" title="Luta ner (↓ / S)">🔽 Ner</button>
+                        <button type="button" class="rev-btn" data-ak-rot="right" title="Rotera höger (→ / D)">↻ Rotera H</button>
+                        <button type="button" class="rev-btn primary" id="akademin-pull-btn">[Space] 📤 Dra ut ${selDef ? selDef.label : 'bit'}</button>
+                        <button type="button" class="rev-btn gold" id="akademin-instant-restart">⚡ Starta om kub</button>
                     </div>
                 ` : `
-                    <div class="rev-controls-row" style="gap:6px;flex-wrap:wrap;">
-                        <button type="button" class="rev-btn primary" data-ak-civic="0">[1] 🔍 Sokratisk fråga</button>
-                        <button type="button" class="rev-btn primary" data-ak-civic="1">[2] 🏛️ Platons rättvisa</button>
-                        <button type="button" class="rev-btn gold" data-ak-civic="2">[3] ⚖️ Aristoteles medelväg</button>
-                        <button type="button" class="rev-btn gold" id="akademin-dialog-btn">[Space] 🦉 Dialogvåg</button>
-                        <button type="button" class="rev-btn ${ak.gameOver ? 'primary' : 'gold'}" id="akademin-instant-restart">⚡ ${ak.gameOver ? 'Kör igen direkt! (0 ms)' : 'Starta om runda'}</button>
+                    <div class="rev-controls-row" style="gap:5px;flex-wrap:wrap;">
+                        <button type="button" class="rev-btn" data-ak-rot="left">↺ Rotera V</button>
+                        <button type="button" class="rev-btn" data-ak-rot="right">↻ Rotera H</button>
+                        <button type="button" class="rev-btn primary" data-ak-axis="x">[X] ↔️ Montera i X-axel</button>
+                        <button type="button" class="rev-btn primary" data-ak-axis="y">[Y] ↕️ Montera i Y-axel</button>
+                        <button type="button" class="rev-btn primary" data-ak-axis="z">[Z] ⤢ Montera i Z-axel</button>
+                        <button type="button" class="rev-btn gold" id="akademin-instant-restart">⚡ Starta om kub</button>
                     </div>
                 `;
             } else if (cfg.mode === 'sparta_warcraft_battle' || cfg.mode === 'marathon_warcraft_battle' || cfg.mode === 'salamis_naval_battle') {
@@ -54326,21 +54632,63 @@
                         }
                     });
                 } else if (cfg.mode === 'aten_academy_logic') {
+                    const toAkCoords = (ev) => {
+                        const rect = canvas.getBoundingClientRect();
+                        if (!rect.width || !rect.height) return { x: 300, y: 110 };
+                        return {
+                            x: ((ev.clientX - rect.left) / rect.width) * 600,
+                            y: ((ev.clientY - rect.top) / rect.height) * 220
+                        };
+                    };
                     canvas.addEventListener('pointerdown', (e) => {
                         const ak = revGameState.akademin;
                         if (!ak || revGameState.completed) return;
-                        if (ak.gameOver) {
-                            initAkademinRound(true);
-                            revGameState.feedbackType = 'info';
-                            revGameState.feedbackMsg = '⚡ Ny runda i Akademin startad direkt!';
-                            renderRevGame(); startRevGameLoop();
-                            return;
+                        const { x, y } = toAkCoords(e);
+                        ak.dragging = x < 420;
+                        ak.dragMoved = false;
+                        ak.dragStartX = x;
+                        ak.dragStartY = y;
+                        ak.lastDragX = x;
+                        ak.lastDragY = y;
+                        if (canvas.setPointerCapture && e.pointerId !== undefined) {
+                            try { canvas.setPointerCapture(e.pointerId); } catch (_err) {}
                         }
-                        const rect = canvas.getBoundingClientRect();
-                        if (!rect.width || !rect.height) return;
-                        const x = ((e.clientX - rect.left) / rect.width) * 600;
-                        const y = ((e.clientY - rect.top) / rect.height) * 220;
-                        handleAkademinBoardClick(x, y);
+                    });
+                    canvas.addEventListener('pointermove', (e) => {
+                        const ak = revGameState.akademin;
+                        if (!ak || revGameState.completed) return;
+                        const { x, y } = toAkCoords(e);
+                        if (ak.dragging) {
+                            const dx = x - ak.lastDragX;
+                            const dy = y - ak.lastDragY;
+                            if (Math.hypot(x - ak.dragStartX, y - ak.dragStartY) > 5) {
+                                ak.dragMoved = true;
+                            }
+                            if (ak.dragMoved) {
+                                ak.yaw += dx * 0.014;
+                                ak.pitch = Math.max(-1.25, Math.min(1.25, ak.pitch + dy * 0.014));
+                            }
+                            ak.lastDragX = x;
+                            ak.lastDragY = y;
+                        } else {
+                            updateAkademinHover(x, y);
+                        }
+                    });
+                    const endAkDrag = (e) => {
+                        const ak = revGameState.akademin;
+                        if (!ak || revGameState.completed) return;
+                        const wasDrag = ak.dragging && ak.dragMoved;
+                        ak.dragging = false;
+                        ak.dragMoved = false;
+                        if (!wasDrag) {
+                            const { x, y } = toAkCoords(e);
+                            handleAkademinBoardClick(x, y);
+                        }
+                    };
+                    canvas.addEventListener('pointerup', endAkDrag);
+                    canvas.addEventListener('pointercancel', () => {
+                        const ak = revGameState.akademin;
+                        if (ak) { ak.dragging = false; ak.dragMoved = false; }
                     });
                 } else if (cfg.mode === 'sparta_warcraft_battle' || cfg.mode === 'marathon_warcraft_battle' || cfg.mode === 'salamis_naval_battle') {
                     const isMarMode = cfg.mode === 'marathon_warcraft_battle';
@@ -54901,34 +55249,35 @@
                     renderRevGame(); startRevGameLoop();
                 });
             } else if (cfg.mode === 'aten_academy_logic') {
-                container.querySelectorAll('[data-ak-dir]').forEach(btn => {
+                container.querySelectorAll('[data-ak-rot]').forEach(btn => {
                     btn.addEventListener('click', () => {
                         const ak = revGameState.akademin;
-                        if (!ak || ak.gameOver || revGameState.completed || ak.phase !== 0) return;
-                        const dir = btn.getAttribute('data-ak-dir');
-                        if (dir === 'left') ak.cursorX = (ak.cursorX + 2) % 3;
-                        else if (dir === 'right') ak.cursorX = (ak.cursorX + 1) % 3;
-                        else if (dir === 'up') ak.cursorY = (ak.cursorY + 2) % 3;
-                        else if (dir === 'down') ak.cursorY = (ak.cursorY + 1) % 3;
+                        if (!ak || revGameState.completed) return;
+                        const dir = btn.getAttribute('data-ak-rot');
+                        if (dir === 'left') ak.yaw -= 0.42;
+                        else if (dir === 'right') ak.yaw += 0.42;
+                        else if (dir === 'up') ak.pitch = Math.max(-1.25, ak.pitch - 0.32);
+                        else if (dir === 'down') ak.pitch = Math.min(1.25, ak.pitch + 0.32);
                     });
                 });
-                container.querySelectorAll('[data-ak-sym]').forEach(btn => {
+                const akPullBtn = document.getElementById('akademin-pull-btn');
+                if (akPullBtn) akPullBtn.addEventListener('click', () => {
+                    const ak = revGameState.akademin;
+                    if (!ak || revGameState.completed || ak.phase !== 0 || !ak.selectedId) return;
+                    tryExtractGigamicPiece(ak.selectedId);
+                });
+                container.querySelectorAll('[data-ak-axis]').forEach(btn => {
                     btn.addEventListener('click', () => {
                         const ak = revGameState.akademin;
-                        if (!ak || ak.gameOver || revGameState.completed || ak.phase !== 0) return;
-                        setAkademinMatrixCell(ak.cursorX, ak.cursorY, Number(btn.getAttribute('data-ak-sym')));
+                        if (!ak || revGameState.completed || ak.phase !== 1 || !ak.selectedId) return;
+                        tryInsertGigamicPiece(ak.selectedId, btn.getAttribute('data-ak-axis'), true);
                     });
                 });
-                container.querySelectorAll('[data-ak-civic]').forEach(btn => {
-                    btn.addEventListener('click', () => triggerAkademinCivicAction(Number(btn.getAttribute('data-ak-civic'))));
-                });
-                const akDialogBtn = document.getElementById('akademin-dialog-btn');
-                if (akDialogBtn) akDialogBtn.addEventListener('click', triggerAkademinDialogWave);
                 const akRestart = document.getElementById('akademin-instant-restart');
                 if (akRestart) akRestart.addEventListener('click', () => {
                     initAkademinRound(true);
                     revGameState.feedbackType = 'info';
-                    revGameState.feedbackMsg = '⚡ Ny runda i Akademin startad direkt!';
+                    revGameState.feedbackMsg = '🪵 Gigamic-kuben återställd! Rotera i 3D och dra ut bitarna i rätt ordning!';
                     renderRevGame(); startRevGameLoop();
                 });
             } else if (cfg.mode === 'sparta_warcraft_battle' || cfg.mode === 'marathon_warcraft_battle' || cfg.mode === 'salamis_naval_battle') {
@@ -55383,27 +55732,36 @@
                 if (revGameState.cityId === 40) {
                     const ak = revGameState.akademin;
                     if (!ak || revGameState.completed) return;
-                    if (ak.gameOver && key === 'r') {
+                    if (key === 'r') {
                         e.preventDefault();
                         initAkademinRound(true);
                         revGameState.feedbackType = 'info';
-                        revGameState.feedbackMsg = '⚡ Ny runda i Akademin startad direkt!';
+                        revGameState.feedbackMsg = '🪵 Gigamic-kuben återställd!';
                         renderRevGame(); startRevGameLoop();
                         return;
                     }
-                    if (ak.gameOver) return;
-                    if (ak.phase === 0) {
-                        if (key === 'arrowleft' || key === 'a') { e.preventDefault(); ak.cursorX = (ak.cursorX + 2) % 3; }
-                        else if (key === 'arrowright' || key === 'd') { e.preventDefault(); ak.cursorX = (ak.cursorX + 1) % 3; }
-                        else if (key === 'arrowup' || key === 'w') { e.preventDefault(); ak.cursorY = (ak.cursorY + 2) % 3; }
-                        else if (key === 'arrowdown' || key === 's') { e.preventDefault(); ak.cursorY = (ak.cursorY + 1) % 3; }
-                        else if (key === '1' || key === '2' || key === '3') { e.preventDefault(); setAkademinMatrixCell(ak.cursorX, ak.cursorY, Number(key)); }
-                        else if (key === ' ' || key === 'enter') { e.preventDefault(); setAkademinMatrixCell(ak.cursorX, ak.cursorY, null); }
-                    } else {
-                        if (key === '1') { e.preventDefault(); triggerAkademinCivicAction(0); }
-                        else if (key === '2') { e.preventDefault(); triggerAkademinCivicAction(1); }
-                        else if (key === '3') { e.preventDefault(); triggerAkademinCivicAction(2); }
-                        else if (key === ' ' || key === 'enter') { e.preventDefault(); triggerAkademinDialogWave(); }
+                    if (key === 'arrowleft' || key === 'a') { e.preventDefault(); ak.yaw -= 0.25; }
+                    else if (key === 'arrowright' || key === 'd') { e.preventDefault(); ak.yaw += 0.25; }
+                    else if (key === 'arrowup' || key === 'w') { e.preventDefault(); ak.pitch = Math.max(-1.25, ak.pitch - 0.2); }
+                    else if (key === 'arrowdown' || key === 's') { e.preventDefault(); ak.pitch = Math.min(1.25, ak.pitch + 0.2); }
+                    else if (['1', '2', '3', '4', '5', '6'].includes(key)) {
+                        e.preventDefault();
+                        const list = ak.phase === 0 ? GIGAMIC_PIECES.map(p => p.id) : ak.trayOrder;
+                        const id = list[Number(key) - 1];
+                        if (id) {
+                            ak.selectedId = id;
+                            syncAkademinPullBtnLabel();
+                            const d = getGigamicPieceDef(id);
+                            revGameState.feedbackType = 'info';
+                            revGameState.feedbackMsg = `🪵 Vald bit: <strong>${d.label}</strong> (${d.axisLabel}) – ${d.clue}`;
+                            updateRevFeedbackDom('info', revGameState.feedbackMsg);
+                        }
+                    } else if (ak.phase === 0 && (key === ' ' || key === 'enter')) {
+                        e.preventDefault();
+                        if (ak.selectedId) tryExtractGigamicPiece(ak.selectedId);
+                    } else if (ak.phase === 1 && (key === 'x' || key === 'y' || key === 'z')) {
+                        e.preventDefault();
+                        if (ak.selectedId) tryInsertGigamicPiece(ak.selectedId, key, true);
                     }
                     return;
                 }
