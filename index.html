@@ -7737,7 +7737,9 @@
                                                                                                                         ? '⛵ Perserriket landstiger vid Marathon 490 f.Kr.'
                                                                                                                         : city.id === 39
                                                                                                                             ? '🔥 Thermopyle 480 f.Kr. • Leonidas & 300 spartaner'
-                                                                                                                            : (revCfg && revCfg.compareOldTitle) || (indCfg && indCfg.oldTitle) || `📍 ${city.city} (${city.year})`;
+                                                                                                                            : city.id === 40
+                                                                                                                                ? '🗣️ Sokrates på Agora • Kritiska frågor & unga elever'
+                                                                                                                                : (revCfg && revCfg.compareOldTitle) || (indCfg && indCfg.oldTitle) || `📍 ${city.city} (${city.year})`;
             const act2Heading = city.id === 2
                 ? '🌾 Tämja djur & odla vete och korn'
                 : city.id === 3
@@ -7796,7 +7798,9 @@
                                                                                                                         ? '🛡️ Hopliternas språngmarsch & Feidippides lopp (42 km)'
                                                                                                                         : city.id === 39
                                                                                                                             ? '⚓ Sjöslaget vid Salamis • Triremer krossar Xerxes flotta'
-                                                                                                                            : (revCfg && revCfg.compareNewTitle) || (indCfg && indCfg.newTitle) || `⚡ ${city.title}`;
+                                                                                                                            : city.id === 40
+                                                                                                                                ? '🍷 Giftbägaren 399 f.Kr. • Platon & Aristoteles för arvet vidare'
+                                                                                                                                : (revCfg && revCfg.compareNewTitle) || (indCfg && indCfg.newTitle) || `⚡ ${city.title}`;
             const act3Heading = city.id === 1
                 ? `✨ Följd & slutsats i bakgrunden`
                 : city.id === 2
@@ -7857,7 +7861,9 @@
                                                                                                                                 ? '❓ Vilka atenarna besegrade 490 f.Kr. & sporten som fick namn därifrån'
                                                                                                                                 : city.id === 39
                                                                                                                                     ? '❓ Hur grekerna stoppade kung Xerxes invasion år 480 f.Kr.'
-                                                                                                                                    : `❓ Koppling mellan bakgrund & fråga`;
+                                                                                                                                    : city.id === 40
+                                                                                                                                        ? '❓ Sokrates, Platon & Aristoteles – filosofi, logik & statskunskap'
+                                                                                                                                        : `❓ Koppling mellan bakgrund & fråga`;
 
             const act1Cap = city.id === 2
                 ? 'I den bördiga halvmånen i Mellanöstern levde människor först som kringvandrande jägare och samlare.'
@@ -7917,7 +7923,9 @@
                                                                                                                             ? 'Perserrikets storkung Dareios I sände en stor invasionsflotta över Egeiska havet och landsteg på kustslätten vid Marathon år 490 f.Kr. för att straffa Aten.'
                                                                                                                             : city.id === 39
                                                                                                                                 ? 'Tio år efter Marathon återvände kung Xerxes med en gigantisk armé. I det smala bergspasset Thermopyle höll Leonidas och 300 spartaner stånd till sista man.'
-                                                                                                                                : sents[0];
+                                                                                                                                : city.id === 40
+                                                                                                                                    ? 'På torget Agora i Aten samlade Sokrates unga elever som Platon omkring sig. Genom kritiska frågor i stället för färdiga svar fick han människor att våga tänka själva.'
+                                                                                                                                    : sents[0];
             const act2Cap = city.id === 2
                 ? 'Under den neolitiska revolutionen övergick människor till att tämja djur och odla vete och korn.'
                 : city.id === 3
@@ -7976,7 +7984,9 @@
                                                                                                                             ? 'Trots underläge anföll Atens tunga hopliter i språngmarsch mellan träsken, omslöt perserna och drev dem tillbaka till skeppen – varefter Feidippides sprang till Aten!'
                                                                                                                             : city.id === 39
                                                                                                                                 ? 'Trots att Aten brändes lockade Themistokles Xerxes väldiga flotta in i det trånga sundet vid Salamis, där smidiga grekiska triremer rammade och sänkte fiendeskeppen!'
-                                                                                                                                : (sents[1] || summaryText || `${city.title} (${city.year}) i ${city.country}.`);
+                                                                                                                                : city.id === 40
+                                                                                                                                    ? 'Makthavarna dömde Sokrates till döden för hans frågor. Lugnt tog han farväl av sina gråtande elever och tömde giftbägaren – men Platon grundade Akademin och Aristoteles systematiserade logik och statskunskap.'
+                                                                                                                                    : (sents[1] || summaryText || `${city.title} (${city.year}) i ${city.country}.`);
             const act3Cap = city.id === 2
                 ? 'I oasen Jeriko uppstod en av världens allra äldsta bofasta städer skyddad av en massiv stenmur och ett vakttorn.'
                 : city.id === 3
@@ -8035,7 +8045,9 @@
                                                                                                                             ? 'Vid Marathon 490 f.Kr. besegrade Atens tunga hopliter den persiska invasionsarmén (Perserriket), och budbärarens språngmarsch gav namn åt dagens maratonlopp.'
                                                                                                                             : city.id === 39
                                                                                                                                 ? 'Kung Leonidas och 300 spartaner fördröjde kung Xerxes vid Thermopyle, innan grekerna i det avgörande sjöslaget vid Salamis krossade hans flotta.'
-                                                                                                                                : (sents[2] || summaryText || sents[0]);
+                                                                                                                                : city.id === 40
+                                                                                                                                    ? 'I Aten lade Sokrates (kritiska frågor, tömde giftbägaren), hans elev Platon (grundade Akademin och idévärlden) samt Aristoteles (systematiserade logik, biologi och statskunskap) grunden för filosofi och förnuft.'
+                                                                                                                                    : (sents[2] || summaryText || sents[0]);
 
             const srcOld = (revCfg && Array.isArray(revCfg.compareOld) && revCfg.compareOld)
                 || (indCfg && Array.isArray(indCfg.compareOld) && indCfg.compareOld)
@@ -8056,9 +8068,9 @@
                 act1Facts: srcOld.slice(0, 3),
                 act2Facts: srcNew.slice(0, 3),
                 acts: [
-                    { label: city.id === 2 ? 'Akt 1/3 • Före revolutionen' : city.id === 3 ? 'Akt 1/3 • Tvåflodslandet' : city.id === 4 ? 'Akt 1/3 • Stadsstaten Ur' : city.id === 5 ? 'Akt 1/3 • Riket & stenpelaren' : city.id === 6 ? 'Akt 1/3 • Ishtarporten' : city.id === 7 ? 'Akt 1/3 • Fruktat krigarimperium' : city.id === 8 ? 'Akt 1/3 • Nilens sommarflod' : city.id === 9 ? 'Akt 1/3 • Grav & solguden Ra' : city.id === 10 ? 'Akt 1/3 • Mumifiering & dödsriket' : city.id === 11 ? 'Akt 1/3 • Amon-Ra, Osiris & farao' : city.id === 12 ? 'Akt 1/3 • Ramses II & Abu Simbel' : city.id === 13 ? 'Akt 1/3 • Solskivan Aton' : city.id === 14 ? 'Akt 1/3 • Hieroglyfer & papyrus' : city.id === 15 ? 'Akt 1/3 • Rutnät & tegel vid Indus' : city.id === 16 ? 'Akt 1/3 • Gula floden & brons' : city.id === 18 ? 'Akt 1/3 • Kreta vs Mykene' : city.id === 19 ? 'Akt 1/3 • Iliaden & 10 års belägring' : city.id === 20 ? 'Akt 1/3 • Purpurhandel till havs' : city.id === 28 ? 'Akt 1/3 • Peru ca 3000 f.Kr.' : city.id === 30 ? 'Akt 1/3 • Bronsålder ca 1800 f.Kr.' : city.id === 31 ? 'Akt 1/3 • Folkvandringstiden' : city.id === 32 ? 'Akt 1/3 • Elam & Perserriket' : city.id === 33 ? 'Akt 1/3 • Babylon 539 f.Kr.' : city.id === 34 ? 'Akt 1/3 • Före mynten (ca 600 f.Kr.)' : city.id === 35 ? 'Akt 1/3 • Flodkulturerna 3500 f.Kr.' : city.id === 36 ? 'Akt 1/3 • Folkförsamlingen på Pnyx' : city.id === 37 ? 'Akt 1/3 • Aten vs Sparta' : city.id === 38 ? 'Akt 1/3 • Perserriket landstiger' : city.id === 39 ? 'Akt 1/3 • Thermopyle & 300 spartaner' : 'Akt 1/3 • Bakgrunden', heading: act1Heading, caption: act1Cap },
-                    { label: city.id === 1 ? 'Akt 2/3 • Händelsen' : city.id === 2 ? 'Akt 2/3 • Neolitiska revolutionen' : city.id === 3 ? 'Akt 2/3 • Storstaden Uruk' : city.id === 4 ? 'Akt 2/3 • Kungagravar & klasser' : city.id === 5 ? 'Akt 2/3 • Öga för öga & klasser' : city.id === 6 ? 'Akt 2/3 • Underverk & fångenskap' : city.id === 7 ? 'Akt 2/3 • Erövring & Ashurbanipal' : city.id === 8 ? 'Akt 2/3 • Narmer & Sakkara' : city.id === 9 ? 'Akt 2/3 • 2 miljoner block' : city.id === 10 ? 'Akt 2/3 • Klippgrav & Carter 1922' : city.id === 11 ? 'Akt 2/3 • Karnak & prästernas makt' : city.id === 12 ? 'Akt 2/3 • Kadesh & fredsfördraget' : city.id === 13 ? 'Akt 2/3 • Amarna & monoteism' : city.id === 14 ? 'Akt 2/3 • Rosettastenen & Champollion' : city.id === 15 ? 'Akt 2/3 • Avlopp & Stora badet' : city.id === 16 ? 'Akt 2/3 • Orakelbenen & skrivtecken' : city.id === 18 ? 'Akt 2/3 • Borgar, Linear B & Troja' : city.id === 19 ? 'Akt 2/3 • Trojanska hästen & 1870' : city.id === 20 ? 'Akt 2/3 • 22 bokstäver → Grekerna' : city.id === 28 ? 'Akt 2/3 • Fredlig byteshandel' : city.id === 30 ? 'Akt 2/3 • Hällristningar i Bohuslän' : city.id === 31 ? 'Akt 2/3 • Ringborg & befäst by' : city.id === 32 ? 'Akt 2/3 • Krigsbyte & fynd 1901' : city.id === 33 ? 'Akt 2/3 • Tolerans & hemvändande' : city.id === 34 ? 'Akt 2/3 • Kroisos myntverk i Sardes' : city.id === 35 ? 'Akt 2/3 • 5 000 års idéhistoria' : city.id === 36 ? 'Akt 2/3 • Vilka fick rösta?' : city.id === 37 ? 'Akt 2/3 • Agoge & heloterna' : city.id === 38 ? 'Akt 2/3 • Hopliternas anfall & maratonloppet' : city.id === 39 ? 'Akt 2/3 • Sjöslaget vid Salamis' : 'Akt 2/3 • Orsak & vändpunkt', heading: act2Heading, caption: act2Cap },
-                    { label: city.id === 1 ? 'Akt 3/3 • Sista meningen' : city.id === 2 ? 'Akt 3/3 • Oasen Jeriko' : city.id === 3 ? 'Akt 3/3 • Kilskrift på lertavlor' : city.id === 4 ? 'Akt 3/3 • Svarar på frågan' : city.id === 5 ? 'Akt 3/3 • Svarar på frågan' : city.id === 6 ? 'Akt 3/3 • Svarar på frågan' : city.id === 7 ? 'Akt 3/3 • Svarar på frågan' : city.id === 8 ? 'Akt 3/3 • Svarar på frågan' : city.id === 9 ? 'Akt 3/3 • Svarar på frågan' : city.id === 10 ? 'Akt 3/3 • Svarar på frågan' : city.id === 11 ? 'Akt 3/3 • Svarar på frågan' : city.id === 12 ? 'Akt 3/3 • Svarar på frågan' : city.id === 13 ? 'Akt 3/3 • Svarar på frågan' : city.id === 14 ? 'Akt 3/3 • Svarar på frågan' : city.id === 15 ? 'Akt 3/3 • Svarar på frågan' : city.id === 16 ? 'Akt 3/3 • Svarar på frågan' : city.id === 18 ? 'Akt 3/3 • Svarar på frågan' : city.id === 19 ? 'Akt 3/3 • Svarar på frågan' : city.id === 20 ? 'Akt 3/3 • Svarar på frågan' : city.id === 28 ? 'Akt 3/3 • Svarar på frågan' : city.id === 30 ? 'Akt 3/3 • Svarar på frågan' : city.id === 31 ? 'Akt 3/3 • Svarar på frågan' : city.id === 32 ? 'Akt 3/3 • Svarar på frågan' : city.id === 33 ? 'Akt 3/3 • Svarar på frågan' : city.id === 34 ? 'Akt 3/3 • Svarar på frågan' : city.id === 35 ? 'Akt 3/3 • Svarar på frågan' : city.id === 36 ? 'Akt 3/3 • Svarar på frågan' : city.id === 37 ? 'Akt 3/3 • Svarar på frågan' : city.id === 38 ? 'Akt 3/3 • Svarar på frågan' : city.id === 39 ? 'Akt 3/3 • Svarar på frågan' : 'Akt 3/3 • Svarar på frågan', heading: act3Heading, caption: act3Cap }
+                    { label: city.id === 2 ? 'Akt 1/3 • Före revolutionen' : city.id === 3 ? 'Akt 1/3 • Tvåflodslandet' : city.id === 4 ? 'Akt 1/3 • Stadsstaten Ur' : city.id === 5 ? 'Akt 1/3 • Riket & stenpelaren' : city.id === 6 ? 'Akt 1/3 • Ishtarporten' : city.id === 7 ? 'Akt 1/3 • Fruktat krigarimperium' : city.id === 8 ? 'Akt 1/3 • Nilens sommarflod' : city.id === 9 ? 'Akt 1/3 • Grav & solguden Ra' : city.id === 10 ? 'Akt 1/3 • Mumifiering & dödsriket' : city.id === 11 ? 'Akt 1/3 • Amon-Ra, Osiris & farao' : city.id === 12 ? 'Akt 1/3 • Ramses II & Abu Simbel' : city.id === 13 ? 'Akt 1/3 • Solskivan Aton' : city.id === 14 ? 'Akt 1/3 • Hieroglyfer & papyrus' : city.id === 15 ? 'Akt 1/3 • Rutnät & tegel vid Indus' : city.id === 16 ? 'Akt 1/3 • Gula floden & brons' : city.id === 18 ? 'Akt 1/3 • Kreta vs Mykene' : city.id === 19 ? 'Akt 1/3 • Iliaden & 10 års belägring' : city.id === 20 ? 'Akt 1/3 • Purpurhandel till havs' : city.id === 28 ? 'Akt 1/3 • Peru ca 3000 f.Kr.' : city.id === 30 ? 'Akt 1/3 • Bronsålder ca 1800 f.Kr.' : city.id === 31 ? 'Akt 1/3 • Folkvandringstiden' : city.id === 32 ? 'Akt 1/3 • Elam & Perserriket' : city.id === 33 ? 'Akt 1/3 • Babylon 539 f.Kr.' : city.id === 34 ? 'Akt 1/3 • Före mynten (ca 600 f.Kr.)' : city.id === 35 ? 'Akt 1/3 • Flodkulturerna 3500 f.Kr.' : city.id === 36 ? 'Akt 1/3 • Folkförsamlingen på Pnyx' : city.id === 37 ? 'Akt 1/3 • Aten vs Sparta' : city.id === 38 ? 'Akt 1/3 • Perserriket landstiger' : city.id === 39 ? 'Akt 1/3 • Thermopyle & 300 spartaner' : city.id === 40 ? 'Akt 1/3 • Sokrates undervisar' : 'Akt 1/3 • Bakgrunden', heading: act1Heading, caption: act1Cap },
+                    { label: city.id === 1 ? 'Akt 2/3 • Händelsen' : city.id === 2 ? 'Akt 2/3 • Neolitiska revolutionen' : city.id === 3 ? 'Akt 2/3 • Storstaden Uruk' : city.id === 4 ? 'Akt 2/3 • Kungagravar & klasser' : city.id === 5 ? 'Akt 2/3 • Öga för öga & klasser' : city.id === 6 ? 'Akt 2/3 • Underverk & fångenskap' : city.id === 7 ? 'Akt 2/3 • Erövring & Ashurbanipal' : city.id === 8 ? 'Akt 2/3 • Narmer & Sakkara' : city.id === 9 ? 'Akt 2/3 • 2 miljoner block' : city.id === 10 ? 'Akt 2/3 • Klippgrav & Carter 1922' : city.id === 11 ? 'Akt 2/3 • Karnak & prästernas makt' : city.id === 12 ? 'Akt 2/3 • Kadesh & fredsfördraget' : city.id === 13 ? 'Akt 2/3 • Amarna & monoteism' : city.id === 14 ? 'Akt 2/3 • Rosettastenen & Champollion' : city.id === 15 ? 'Akt 2/3 • Avlopp & Stora badet' : city.id === 16 ? 'Akt 2/3 • Orakelbenen & skrivtecken' : city.id === 18 ? 'Akt 2/3 • Borgar, Linear B & Troja' : city.id === 19 ? 'Akt 2/3 • Trojanska hästen & 1870' : city.id === 20 ? 'Akt 2/3 • 22 bokstäver → Grekerna' : city.id === 28 ? 'Akt 2/3 • Fredlig byteshandel' : city.id === 30 ? 'Akt 2/3 • Hällristningar i Bohuslän' : city.id === 31 ? 'Akt 2/3 • Ringborg & befäst by' : city.id === 32 ? 'Akt 2/3 • Krigsbyte & fynd 1901' : city.id === 33 ? 'Akt 2/3 • Tolerans & hemvändande' : city.id === 34 ? 'Akt 2/3 • Kroisos myntverk i Sardes' : city.id === 35 ? 'Akt 2/3 • 5 000 års idéhistoria' : city.id === 36 ? 'Akt 2/3 • Vilka fick rösta?' : city.id === 37 ? 'Akt 2/3 • Agoge & heloterna' : city.id === 38 ? 'Akt 2/3 • Hopliternas anfall & maratonloppet' : city.id === 39 ? 'Akt 2/3 • Sjöslaget vid Salamis' : city.id === 40 ? 'Akt 2/3 • Giftbägaren & Akademin' : 'Akt 2/3 • Orsak & vändpunkt', heading: act2Heading, caption: act2Cap },
+                    { label: city.id === 1 ? 'Akt 3/3 • Sista meningen' : city.id === 2 ? 'Akt 3/3 • Oasen Jeriko' : city.id === 3 ? 'Akt 3/3 • Kilskrift på lertavlor' : city.id === 4 ? 'Akt 3/3 • Svarar på frågan' : city.id === 5 ? 'Akt 3/3 • Svarar på frågan' : city.id === 6 ? 'Akt 3/3 • Svarar på frågan' : city.id === 7 ? 'Akt 3/3 • Svarar på frågan' : city.id === 8 ? 'Akt 3/3 • Svarar på frågan' : city.id === 9 ? 'Akt 3/3 • Svarar på frågan' : city.id === 10 ? 'Akt 3/3 • Svarar på frågan' : city.id === 11 ? 'Akt 3/3 • Svarar på frågan' : city.id === 12 ? 'Akt 3/3 • Svarar på frågan' : city.id === 13 ? 'Akt 3/3 • Svarar på frågan' : city.id === 14 ? 'Akt 3/3 • Svarar på frågan' : city.id === 15 ? 'Akt 3/3 • Svarar på frågan' : city.id === 16 ? 'Akt 3/3 • Svarar på frågan' : city.id === 18 ? 'Akt 3/3 • Svarar på frågan' : city.id === 19 ? 'Akt 3/3 • Svarar på frågan' : city.id === 20 ? 'Akt 3/3 • Svarar på frågan' : city.id === 28 ? 'Akt 3/3 • Svarar på frågan' : city.id === 30 ? 'Akt 3/3 • Svarar på frågan' : city.id === 31 ? 'Akt 3/3 • Svarar på frågan' : city.id === 32 ? 'Akt 3/3 • Svarar på frågan' : city.id === 33 ? 'Akt 3/3 • Svarar på frågan' : city.id === 34 ? 'Akt 3/3 • Svarar på frågan' : city.id === 35 ? 'Akt 3/3 • Svarar på frågan' : city.id === 36 ? 'Akt 3/3 • Svarar på frågan' : city.id === 37 ? 'Akt 3/3 • Svarar på frågan' : city.id === 38 ? 'Akt 3/3 • Svarar på frågan' : city.id === 39 ? 'Akt 3/3 • Svarar på frågan' : city.id === 40 ? 'Akt 3/3 • Svarar på frågan' : 'Akt 3/3 • Svarar på frågan', heading: act3Heading, caption: act3Cap }
                 ]
             };
         }
@@ -14637,6 +14649,323 @@
             }
         }
 
+        function drawCustomAtenFilosofiFilm(ctx, W, H, bp, actIdx, actProg, t) {
+            const ease = actProg < 0.5 ? 2 * actProg * actProg : 1 - Math.pow(-2 * actProg + 2, 2) / 2;
+
+            // Stämningsfull himmel: Gyllene eftermiddag på Agora -> Källarcellens skymning & ljus -> Stjärnklara Aten
+            const sky = ctx.createLinearGradient(0, 0, 0, H);
+            if (actIdx === 0) {
+                sky.addColorStop(0, '#1e1b4b');
+                sky.addColorStop(0.45, '#7c2d12');
+                sky.addColorStop(0.85, '#b45309');
+                sky.addColorStop(1, '#451a03');
+            } else if (actIdx === 1) {
+                sky.addColorStop(0, '#090d16');
+                sky.addColorStop(0.55, '#1e1b2e');
+                sky.addColorStop(1, '#0f172a');
+            } else {
+                sky.addColorStop(0, '#0f172a');
+                sky.addColorStop(0.5, '#1e1b4b');
+                sky.addColorStop(1, '#312e81');
+            }
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, W, H);
+
+            // Hjälpfunktion för att rita grekisk filosof/elev med mjuk dräkt (himation), huvud & gester
+            const drawPhilosopherFig = (px, py, opts = {}) => {
+                const { scale = 1, beard = false, robe = '#f8fafc', sash = '#f59e0b', facing = 1, armRaise = 0, bowed = false, holdingCup = false, cupProgress = 0, glow = false } = opts;
+                ctx.save();
+                ctx.translate(px, py);
+                ctx.scale(scale * facing, scale);
+                if (glow) {
+                    const g = ctx.createRadialGradient(0, -24, 2, 0, -24, 34);
+                    g.addColorStop(0, 'rgba(253, 224, 71, 0.36)');
+                    g.addColorStop(1, 'rgba(253, 224, 71, 0)');
+                    ctx.fillStyle = g;
+                    ctx.beginPath(); ctx.arc(0, -24, 34, 0, Math.PI * 2); ctx.fill();
+                }
+                // Skugga på marken
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.36)';
+                ctx.beginPath(); ctx.ellipse(0, 2, 11, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+                // Dräkt (Chiton/Himation)
+                ctx.fillStyle = robe;
+                ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(-9, 0); ctx.lineTo(-7, -25); ctx.lineTo(7, -25); ctx.lineTo(9, 0);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+                // Axelsvep / toga-bård
+                ctx.strokeStyle = sash; ctx.lineWidth = 2.4;
+                ctx.beginPath(); ctx.moveTo(-6, -24); ctx.quadraticCurveTo(0, -14, 7, -6); ctx.stroke();
+                // Huvud & ev. böjd nacke i sorg
+                const headX = bowed ? 2.5 : 0;
+                const headY = bowed ? -28.5 : -32;
+                ctx.fillStyle = '#f1c27d';
+                ctx.beginPath(); ctx.arc(headX, headY, 6.2, 0, Math.PI * 2); ctx.fill();
+                // Hår / skägg
+                ctx.fillStyle = beard ? '#e2e8f0' : '#451a03';
+                ctx.beginPath(); ctx.arc(headX - 0.8, headY - 1.5, 6.1, Math.PI, Math.PI * 2); ctx.fill();
+                if (beard) {
+                    ctx.fillStyle = '#f1f5f9';
+                    ctx.beginPath(); ctx.moveTo(headX - 4, headY + 1); ctx.quadraticCurveTo(headX + 2, headY + 11, headX + 5.5, headY + 2); ctx.closePath(); ctx.fill();
+                }
+                // Armar
+                ctx.strokeStyle = '#f1c27d'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+                if (holdingCup) {
+                    const lift = Math.max(0, Math.min(1, cupProgress));
+                    const handX = 8 - lift * 3.5;
+                    const handY = -16 - lift * 13;
+                    ctx.beginPath(); ctx.moveTo(5, -21); ctx.lineTo(handX, handY); ctx.stroke();
+                    // Giftbägaren (Kylix av brons/keramik) + svag grön dimma ur odört
+                    ctx.fillStyle = '#b45309';
+                    ctx.beginPath();
+                    ctx.moveTo(handX - 4.5, handY - 5);
+                    ctx.lineTo(handX + 4.5, handY - 5);
+                    ctx.lineTo(handX + 2, handY);
+                    ctx.lineTo(handX - 2, handY);
+                    ctx.closePath(); ctx.fill();
+                    ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.moveTo(handX, handY); ctx.lineTo(handX, handY + 3.5); ctx.stroke();
+                    ctx.fillStyle = `rgba(74, 222, 128, ${(0.35 + Math.sin(t * 6) * 0.2).toFixed(2)})`;
+                    ctx.beginPath(); ctx.arc(handX, handY - 8 - ((t * 9) % 7), 2.5, 0, Math.PI * 2); ctx.fill();
+                    // Vänstra handen vilar lugnt i undervisande gest
+                    ctx.strokeStyle = '#f1c27d'; ctx.lineWidth = 2.4;
+                    ctx.beginPath(); ctx.moveTo(-5, -21); ctx.lineTo(-10, -24 - Math.sin(t * 2) * 1.5); ctx.stroke();
+                } else if (bowed) {
+                    ctx.beginPath(); ctx.moveTo(4, -20); ctx.lineTo(headX + 3, headY + 2); ctx.stroke();
+                } else {
+                    ctx.beginPath(); ctx.moveTo(5, -21); ctx.lineTo(13, -24 - armRaise * 8); ctx.stroke();
+                }
+                ctx.restore();
+            };
+
+            if (actIdx === 0) {
+                // AKT 1: SOKRATES UNDERVISAR PÅ AGORA — Akropolis i solnedgång, marmorkolonner & unga elever
+                const sunGlow = ctx.createRadialGradient(486, 68, 6, 486, 68, 130);
+                sunGlow.addColorStop(0, 'rgba(254, 240, 138, 0.72)');
+                sunGlow.addColorStop(0.45, 'rgba(251, 146, 60, 0.28)');
+                sunGlow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+                ctx.fillStyle = sunGlow;
+                ctx.fillRect(0, 0, W, H);
+
+                // Akropolisklippan & Parthenon i fjärran
+                ctx.fillStyle = '#332520';
+                ctx.beginPath(); ctx.moveTo(350, 118); ctx.lineTo(415, 76); ctx.lineTo(548, 76); ctx.lineTo(W, 118); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#fde68a';
+                ctx.fillRect(448, 56, 64, 20);
+                ctx.beginPath(); ctx.moveTo(444, 56); ctx.lineTo(480, 44); ctx.lineTo(516, 56); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#78350f';
+                for (let c = 0; c < 6; c++) ctx.fillRect(452 + c * 10, 58, 3, 18);
+
+                // Marmortorg & kolonnad (Stoa) till vänster
+                ctx.fillStyle = '#d6d3d1';
+                ctx.fillRect(26, 48, 128, 8);
+                for (let sc = 0; sc < 5; sc++) {
+                    ctx.fillStyle = '#e7e5e4';
+                    ctx.fillRect(34 + sc * 26, 56, 8, 76);
+                    ctx.fillStyle = '#a8a29e';
+                    ctx.fillRect(36 + sc * 26, 56, 2, 76);
+                }
+                // Olivetrad över Sokrates
+                ctx.fillStyle = '#57361c';
+                ctx.fillRect(198, 74, 10, 62);
+                ctx.fillStyle = 'rgba(77, 124, 15, 0.82)';
+                ctx.beginPath(); ctx.ellipse(204, 62, 48, 22, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(132, 204, 22, 0.35)';
+                ctx.beginPath(); ctx.ellipse(196, 56, 32, 13, -0.1, 0, Math.PI * 2); ctx.fill();
+
+                // Torgstenar i Agora
+                ctx.fillStyle = '#78716c';
+                ctx.fillRect(0, 132, W, H - 132);
+                ctx.strokeStyle = 'rgba(231, 229, 228, 0.16)'; ctx.lineWidth = 1;
+                for (let gx = 20; gx < W; gx += 46) {
+                    ctx.beginPath(); ctx.moveTo(gx, 132); ctx.lineTo(gx - 18, H); ctx.stroke();
+                }
+
+                // Sokrates undervisar sina elever i halvcirkel
+                const talkBob = Math.max(0, Math.sin(t * 4.5));
+                drawPhilosopherFig(205, 144, { scale: 1.06, beard: true, robe: '#f8fafc', sash: '#f59e0b', facing: 1, armRaise: 0.4 + talkBob * 0.5, glow: true });
+
+                // Tre lyssnande elever (inkl. unga Platon med skriftrulle!)
+                const students = [
+                    { x: 274, y: 146, sash: '#8b5cf6', label: 'Platon', phase: 0 },
+                    { x: 320, y: 148, sash: '#38bdf8', label: 'Kriton', phase: 1.4 },
+                    { x: 364, y: 145, sash: '#10b981', label: 'Xenofon', phase: 2.5 }
+                ];
+                students.forEach((st, idx) => {
+                    const nod = Math.max(0, Math.sin(t * 3 + st.phase)) * 0.35;
+                    drawPhilosopherFig(st.x, st.y, { scale: 0.94, beard: false, robe: '#e2e8f0', sash: st.sash, facing: -1, armRaise: idx === 0 ? 0.3 + nod : nod });
+                });
+                ctx.fillStyle = '#fde68a'; ctx.font = 'bold 8px Inter, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('Sokrates', 205, 158);
+                ctx.fillStyle = '#ddd6fe';
+                ctx.fillText('Platon & elever', 318, 160);
+
+                // Svängande Sokratiska frågor & ljusgnistor som vandrar mellan lärare och elev!
+                const qBubbles = ['"Varför?"', '"Vad är rättvisa?"', '"Tänk själv!"'];
+                qBubbles.forEach((qb, qi) => {
+                    const p = (t * 0.35 + qi * 0.33) % 1;
+                    const qx = 224 + p * 124;
+                    const qy = 98 - Math.sin(p * Math.PI) * 26 + qi * 7;
+                    ctx.globalAlpha = Math.sin(p * Math.PI);
+                    drawFilmPillChip(ctx, qx, qy, qb, '#38bdf8', '#e0f2fe', 96, 'rgba(15, 23, 42, 0.82)');
+                });
+                ctx.globalAlpha = 1;
+
+                drawFilmPillChip(ctx, 134, 38, '🗣️ Sokrates dialog på Agora', '#f59e0b', '#fef3c7', 208);
+                drawFilmPillChip(ctx, 474, 38, '🧠 Kritiskt tänkande föds', '#a855f7', '#f3e8ff', 186);
+            } else if (actIdx === 1) {
+                // AKT 2: FÄNGELSECELLEN 399 F.KR. — Sokrates tömmer giftbägaren omgiven av gråtande elever + facklan går vidare till Platon & Aristoteles
+                // Stenmur i fängelset & högt gallerfönster med månsken
+                ctx.fillStyle = '#18181b';
+                ctx.fillRect(0, 0, W, H);
+                ctx.strokeStyle = 'rgba(71, 85, 105, 0.24)'; ctx.lineWidth = 1;
+                for (let ry = 28; ry < 145; ry += 22) {
+                    ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(395, ry); ctx.stroke();
+                }
+
+                // Högt fängelsefönster med kallt silvermånsken
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(72, 34, 42, 34);
+                ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+                ctx.strokeRect(72, 34, 42, 34);
+                for (let bx = 82; bx <= 104; bx += 11) {
+                    ctx.beginPath(); ctx.moveTo(bx, 34); ctx.lineTo(bx, 68); ctx.stroke();
+                }
+                ctx.fillStyle = 'rgba(186, 230, 253, 0.08)';
+                ctx.beginPath();
+                ctx.moveTo(72, 68); ctx.lineTo(114, 68); ctx.lineTo(224, 166); ctx.lineTo(42, 166);
+                ctx.closePath(); ctx.fill();
+
+                // Varm fladdrande oljelampa bredvid Sokrates
+                const lampFlicker = 0.82 + Math.sin(t * 14) * 0.14;
+                const lampGlow = ctx.createRadialGradient(204, 126, 4, 204, 126, 118);
+                lampGlow.addColorStop(0, `rgba(251, 146, 60, ${(0.42 * lampFlicker).toFixed(2)})`);
+                lampGlow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+                ctx.fillStyle = lampGlow;
+                ctx.fillRect(70, 32, 290, 140);
+
+                // Golv & stenbänk i cellen
+                ctx.fillStyle = '#27272a';
+                ctx.fillRect(0, 146, W, H - 146);
+                ctx.fillStyle = '#3f3f46';
+                ctx.beginPath(); ctx.roundRect(142, 128, 72, 22, 4); ctx.fill();
+
+                // Sokrates reser giftbägaren mot läpparna med stilla värdighet
+                const cupLift = Math.min(1, actProg * 1.45);
+                drawPhilosopherFig(176, 134, { scale: 1.08, beard: true, robe: '#f1f5f9', sash: '#fbbf24', facing: 1, holdingCup: true, cupProgress: cupLift, glow: true });
+
+                // Oljelampa på golvet
+                ctx.fillStyle = '#b45309';
+                ctx.beginPath(); ctx.ellipse(216, 145, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath(); ctx.arc(221, 140, 3 + Math.sin(t * 16) * 0.7, 0, Math.PI * 2); ctx.fill();
+
+                // Tre gråtande, sörjande elever kring Sokrates med glimmande tårar!
+                const mourners = [
+                    { x: 112, y: 147, facing: 1, sash: '#60a5fa' },
+                    { x: 256, y: 148, facing: -1, sash: '#a78bfa' },
+                    { x: 302, y: 147, facing: -1, sash: '#34d399' }
+                ];
+                mourners.forEach((m, mi) => {
+                    drawPhilosopherFig(m.x, m.y, { scale: 0.94, beard: false, robe: '#cbd5e1', sash: m.sash, facing: m.facing, bowed: true });
+                    // Fallande tårdroppe i lampljuset
+                    const dropP = (t * 1.1 + mi * 0.35) % 1;
+                    const tx = m.x + m.facing * 6;
+                    const ty = 120 + dropP * 16;
+                    ctx.fillStyle = `rgba(125, 211, 252, ${(1 - dropP).toFixed(2)})`;
+                    ctx.beginPath(); ctx.arc(tx, ty, 1.4, 0, Math.PI * 2); ctx.fill();
+                });
+
+                ctx.fillStyle = 'rgba(254, 243, 199, 0.88)';
+                ctx.font = 'italic 600 8px Cinzel, serif'; ctx.textAlign = 'center';
+                ctx.fillText('"Sanningen består även när kroppen faller"', 190, 162);
+
+                // Höger halva: Arvet dör inte — Platons Akademi & Aristoteles logik/statskunskap lyser upp!
+                const legacyAlpha = Math.max(0.25, Math.min(1, (actProg - 0.15) * 1.4));
+                ctx.save();
+                ctx.globalAlpha = legacyAlpha;
+                ctx.fillStyle = 'rgba(30, 27, 75, 0.86)';
+                ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.roundRect(356, 36, 228, 126, 10); ctx.fill(); ctx.stroke();
+
+                // Gyllene gnista som svävar från Sokrates bort mot Akademin
+                const sparkP = (t * 0.55) % 1;
+                const sx = 200 + sparkP * 190;
+                const sy = 104 - Math.sin(sparkP * Math.PI) * 28;
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath(); ctx.arc(sx, sy, 3.2, 0, Math.PI * 2); ctx.fill();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fde68a'; ctx.font = 'bold 9.2px Inter, sans-serif';
+                ctx.fillText('✨ IDÉERNA LEVER VIDARE:', 470, 56);
+
+                drawFilmPillChip(ctx, 470, 82, '🏛️ Platon grundar Akademin (Idévärlden)', '#8b5cf6', '#f3e8ff', 210);
+                drawFilmPillChip(ctx, 470, 112, '⚖️ Aristoteles: Logik & Statskunskap', '#f59e0b', '#fef3c7', 210);
+                ctx.fillStyle = '#bae6fd'; ctx.font = '600 8px Inter, sans-serif';
+                ctx.fillText('Dödsdomen 399 f.Kr. blev filosofins startskott', 470, 146);
+                ctx.restore();
+
+                drawFilmPillChip(ctx, 178, 38, '🍷 Sokrates tömmer giftbägaren', '#ef4444', '#fee2e2', 208);
+            } else {
+                // AKT 3: DE TRE ATENSKA FILOSOFERNA — Filosofi, Logik & Förnuft som svar på frågan
+                // Stjärnhimmel & strålande visdomsljus över Aten
+                for (let st = 0; st < 18; st++) {
+                    const sx = (st * 47 + 22) % W;
+                    const sy = 26 + ((st * 23) % 72);
+                    ctx.fillStyle = `rgba(254, 240, 138, ${(0.3 + Math.sin(t * 2.5 + st) * 0.25).toFixed(2)})`;
+                    ctx.beginPath(); ctx.arc(sx, sy, 1.3, 0, Math.PI * 2); ctx.fill();
+                }
+
+                // Tre tydliga tänkarkort: Sokrates, Platon, Aristoteles
+                const thinkers = [
+                    { x: 14, col: '#38bdf8', icon: '🗣️', title: 'SOKRATES', line1: 'Kritiska frågor på Agora', line2: 'Tömde giftbägaren 399 f.Kr.' },
+                    { x: 206, col: '#a855f7', icon: '🏛️', title: 'PLATON', line1: 'Sokrates elev', line2: 'Grundade Akademin & idévärlden' },
+                    { x: 398, col: '#fbbf24', icon: '⚖️', title: 'ARISTOTELES', line1: 'Systematisk forskning', line2: 'Logik, biologi & statskunskap' }
+                ];
+                thinkers.forEach((th, idx) => {
+                    const app = Math.max(0, Math.min(1, actProg * 2.1 - idx * 0.16));
+                    ctx.save();
+                    ctx.globalAlpha = app;
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                    ctx.strokeStyle = th.col; ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.roundRect(th.x, 30, 186, 76, 10); ctx.fill(); ctx.stroke();
+                    ctx.textAlign = 'center';
+                    ctx.font = '18px sans-serif';
+                    ctx.fillText(th.icon, th.x + 93, 52 + Math.sin(t * 2.8 + idx) * 1.5);
+                    ctx.fillStyle = th.col; ctx.font = 'bold 9.5px Cinzel, serif';
+                    ctx.fillText(th.title, th.x + 93, 67);
+                    ctx.fillStyle = '#f8fafc'; ctx.font = '600 7.9px Inter, sans-serif';
+                    ctx.fillText(th.line1, th.x + 93, 81);
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillText(th.line2, th.x + 93, 94);
+                    ctx.restore();
+                });
+
+                const kws = (bp.city.keywords || []).slice(0, 5);
+                const rows = kws.length > 3 ? [kws.slice(0, 3), kws.slice(3)] : [kws];
+                rows.forEach((row, rIdx) => {
+                    ctx.font = 'bold 9px Inter, sans-serif';
+                    const widths = row.map(kw => Math.min(220, ctx.measureText(kw.toUpperCase()).width + 18));
+                    const gap = 10;
+                    const totalW = widths.reduce((a, b) => a + b, 0) + gap * (row.length - 1);
+                    let curX = (W - totalW) / 2;
+                    const rowY = rIdx === 0 ? 123 : 148;
+                    row.forEach((kw, cIdx) => {
+                        const globalIdx = rIdx * 3 + cIdx;
+                        const appear = Math.max(0, Math.min(1, (actProg * 1.7) - globalIdx * 0.11));
+                        const bob = Math.sin(t * 3.2 + globalIdx) * 1.4;
+                        const pw = widths[cIdx];
+                        if (appear > 0) {
+                            ctx.globalAlpha = appear;
+                            drawFilmPillChip(ctx, curX + pw / 2, rowY + (1 - appear) * 5 + bob, kw.toUpperCase(), '#8b5cf6', '#f3e8ff', pw);
+                        }
+                        curX += pw + gap;
+                    });
+                });
+                ctx.globalAlpha = 1;
+            }
+        }
+
         function drawFilmMotifStage(ctx, bp, actIdx, ease, t) {
             const cx = 132, cy = 92;
             const [iOld, iAct, iMid, iLeg] = bp.icons;
@@ -15044,6 +15373,8 @@
                 drawCustomMarathonFilm(ctx, W, H, bp, actIdx, actProg, t);
             } else if (bp.id === 39) {
                 drawCustomSalamisFilm(ctx, W, H, bp, actIdx, actProg, t);
+            } else if (bp.id === 40) {
+                drawCustomAtenFilosofiFilm(ctx, W, H, bp, actIdx, actProg, t);
             } else {
                 drawRevSceneBackdrop(ctx, W, H, { scene: bp.scene, accent: bp.accent }, t);
                 drawIndExtraBackdrop(ctx, W, H, bp.scene, t);
@@ -35744,20 +36075,16 @@
                 keywordsHint: 'leonidas, 300 spartaner, salamis, sjöslag, xerxes'
             },
             40: {
-                mode: 'scroll_and_crown',
+                mode: 'aten_academy_logic',
                 accent: '#8b5cf6',
-                badge: '🏛️ AGORA & AKADEMIN • SOKRATES, PLATON & ARISTOTELES',
+                badge: '🏛️ AGORA & AKADEMIN • LOGIK & STATSKUNSKAP',
                 scene: 'aten_filosofi',
                 compareOldTitle: '⚡ Enbart myter & gudaberättelser',
-                compareOld: ['Allt förklaras med gudars nycker', 'Inga kritiska frågor om moral och vetenskap', 'Ingen systematisk logik eller forskning'],
-                compareNewTitle: '🧠 Grekisk filosofi & förnuft',
-                compareNew: ['Sokrates ställer kritiska frågor på Agora', 'Platon grundar Akademin & skriver om idévärlden', 'Aristoteles systematiserar logik, biologi & statskunskap'],
-                phase1Prompt: '<strong>Steg 1/2 – Samla 4 pelare i den atenska filosofin:</strong><br>Fånga gröna kort om <strong>Sokrates</strong>, <strong>Platon</strong>, <strong>Aristoteles</strong>, <strong>filosofi</strong> & <strong>förnuft</strong>!',
-                goodClauses: ['🗣️ Sokrates kritiska frågor', '🏛️ Platon & Akademin', '🔬 Aristoteles logik & vetenskap', '🧠 Filosofi byggd på förnuft'],
-                badClauses: ['🚂 Ångmaskinen 1769', '⚛️ Atombomben 1945', '🗼 Eiffeltornet i Paris'],
-                phase2Prompt: '<strong>Steg 2/2 – För vidare förnuftets och vetenskapens fackla från Akademin:</strong><br>Klicka i den <strong>gröna zonen</strong>!',
-                phase2Btn: '🏛️ Grunda västerländsk filosofi!',
-                doneSummary: 'I Aten lade <strong>Sokrates</strong>, <strong>Platon</strong> och <strong>Aristoteles</strong> grunden för västerländsk <strong>filosofi</strong> och vetenskap genom kritiska frågor, systematik och tilltro till mänskligt <strong>förnuft</strong>.',
+                compareOld: ['Allt förklaras med gudars nycker', 'Inga kritiska frågor om moral och vetenskap', 'Ingen systematisk logik eller statskunskap'],
+                compareNewTitle: '🧠 Grekisk filosofi, logik & statskunskap',
+                compareNew: ['Sokrates ställer kritiska frågor & tömmer giftbägaren', 'Platon grundar Akademin & skriver om idévärlden', 'Aristoteles systematiserar logik, biologi & statskunskap'],
+                prompt: '<strong>Akademins Logik & Polisens Balans (400–300-talet f.Kr.):</strong><br><strong>Del 1 (Logik):</strong> Fyll 3×3-matrisen så varje rad och kolumn har alla 3 principer (🔍 Fråga, 💡 Idé, ⚖️ Lag) utan motsägelse! <strong>Del 2 (Statskunskap):</strong> Balansera Atens tre samhällspelare mot tyranni och skendebatt!',
+                doneSummary: 'I Aten lade <strong>Sokrates</strong> (kritiska frågor, tömde giftbägaren), <strong>Platon</strong> (grundade Akademin & idévärlden) och <strong>Aristoteles</strong> (systematiserade logik, biologi & statskunskap) grunden för västerländsk <strong>filosofi</strong> och <strong>förnuft</strong>.',
                 keywordsHint: 'sokrates, platon, aristoteles, filosofi, förnuft'
             },
             41: {
@@ -37440,6 +37767,7 @@
             sparta: null,
             marathon: null,
             salamis: null,
+            akademin: null,
             arcade: null
         };
 
@@ -37917,7 +38245,7 @@
 
         function initArcadeForCity(cityId, keepRecords = true) {
             const cfg = REV_GAMES[cityId];
-            if (!cfg || cfg.mode === 'jeriko_oasis_builder' || cfg.mode === 'uruk_cuneiform_city' || cfg.mode === 'babylon_hammurabi_code' || cfg.mode === 'nineve_castle_siege' || cfg.mode === 'tutankhamun_tomb_quest' || cfg.mode === 'karnak_temple_keeper' || cfg.mode === 'ramses_kadesh_arena' || cfg.mode === 'amarna_aton_dash' || cfg.mode === 'mohenjo_grid_rush' || cfg.mode === 'anyang_oracle_rhythm' || cfg.mode === 'mykene_warlords_rts' || cfg.mode === 'troja_horse_heist' || cfg.mode === 'byblos_trade_slice' || cfg.mode === 'caral_peace_trade' || cfg.mode === 'hattusa_iron_forge' || cfg.mode === 'ugarit_collapse_defense' || cfg.mode === 'eketorp_ring_defense' || cfg.mode === 'susa_double_history' || cfg.mode === 'cyrus_80s_maze' || cfg.mode === 'lydia_coin_trade' || cfg.mode === 'delphi_canal_builder' || cfg.mode === 'aten_pnyx_democracy' || cfg.mode === 'sparta_warcraft_battle' || cfg.mode === 'marathon_warcraft_battle' || cfg.mode === 'salamis_naval_battle') {
+            if (!cfg || cfg.mode === 'jeriko_oasis_builder' || cfg.mode === 'uruk_cuneiform_city' || cfg.mode === 'babylon_hammurabi_code' || cfg.mode === 'nineve_castle_siege' || cfg.mode === 'tutankhamun_tomb_quest' || cfg.mode === 'karnak_temple_keeper' || cfg.mode === 'ramses_kadesh_arena' || cfg.mode === 'amarna_aton_dash' || cfg.mode === 'mohenjo_grid_rush' || cfg.mode === 'anyang_oracle_rhythm' || cfg.mode === 'mykene_warlords_rts' || cfg.mode === 'troja_horse_heist' || cfg.mode === 'byblos_trade_slice' || cfg.mode === 'caral_peace_trade' || cfg.mode === 'hattusa_iron_forge' || cfg.mode === 'ugarit_collapse_defense' || cfg.mode === 'eketorp_ring_defense' || cfg.mode === 'susa_double_history' || cfg.mode === 'cyrus_80s_maze' || cfg.mode === 'lydia_coin_trade' || cfg.mode === 'delphi_canal_builder' || cfg.mode === 'aten_pnyx_democracy' || cfg.mode === 'sparta_warcraft_battle' || cfg.mode === 'marathon_warcraft_battle' || cfg.mode === 'salamis_naval_battle' || cfg.mode === 'aten_academy_logic') {
                 revGameState.arcade = null;
                 return;
             }
@@ -38027,7 +38355,7 @@
             revGameState.scenePhase = 0;
 
             const clearAllExcept = (activeKey) => {
-                ['jeriko', 'uruk', 'babylon', 'nineve', 'tomb', 'karnak', 'kadesh', 'amarna', 'mohenjo', 'anyang', 'mykene', 'troja', 'byblos', 'caral', 'eketorp', 'susa', 'cyrus', 'lydia', 'delphi', 'aten', 'sparta', 'marathon', 'salamis', 'arcade'].forEach(k => {
+                ['jeriko', 'uruk', 'babylon', 'nineve', 'tomb', 'karnak', 'kadesh', 'amarna', 'mohenjo', 'anyang', 'mykene', 'troja', 'byblos', 'caral', 'eketorp', 'susa', 'cyrus', 'lydia', 'delphi', 'aten', 'sparta', 'marathon', 'salamis', 'akademin', 'arcade'].forEach(k => {
                     if (k !== activeKey) revGameState[k] = null;
                 });
             };
@@ -38055,6 +38383,7 @@
             else if (cityId === 37) { clearAllExcept('sparta'); initSpartaRound(true); }
             else if (cityId === 38) { clearAllExcept('marathon'); initMarathonRound(true); }
             else if (cityId === 39) { clearAllExcept('salamis'); initSalamisRound(true); }
+            else if (cityId === 40) { clearAllExcept('akademin'); initAkademinRound(true); }
             else {
                 clearAllExcept('arcade');
                 initArcadeForCity(cityId, false);
@@ -39078,7 +39407,8 @@
                 aten_pnyx_democracy: { st: revGameState.aten, draw: drawAtenMiniGameCanvas },
                 sparta_warcraft_battle: { st: revGameState.sparta, draw: drawSpartaMiniGameCanvas },
                 marathon_warcraft_battle: { st: revGameState.marathon, draw: drawMarathonMiniGameCanvas },
-                salamis_naval_battle: { st: revGameState.salamis, draw: drawSalamisMiniGameCanvas }
+                salamis_naval_battle: { st: revGameState.salamis, draw: drawSalamisMiniGameCanvas },
+                aten_academy_logic: { st: revGameState.akademin, draw: drawAkademinMiniGameCanvas }
             };
             if (customHandlers[cfg.mode]) {
                 const ch = customHandlers[cfg.mode];
@@ -39647,6 +39977,7 @@
             if (cfg.mode === 'sparta_warcraft_battle') { updateSpartaMiniGame(dt); return; }
             if (cfg.mode === 'marathon_warcraft_battle') { updateMarathonMiniGame(dt); return; }
             if (cfg.mode === 'salamis_naval_battle') { updateSalamisMiniGame(dt); return; }
+            if (cfg.mode === 'aten_academy_logic') { updateAkademinMiniGame(dt); return; }
 
             const a = revGameState.arcade;
             if (!a || revGameState.completed || a.gameOver) return;
@@ -52076,6 +52407,602 @@
             }
         }
 
+        // =====================================================================
+        // Q40: ATEN (AGORA & AKADEMIN) – LOGIK-MATRIS & POLISENS BALANS (EJ STRID / EJ QUIZ)
+        // =====================================================================
+        const AKADEMIN_KWS = ['SOKRATES', 'PLATON', 'ARISTOTELES', 'FILOSOFI', 'FÖRNUFT'];
+        const AKADEMIN_SYMBOLS = [
+            null,
+            { id: 1, icon: '🔍', name: 'Fråga', color: '#38bdf8' },
+            { id: 2, icon: '💡', name: 'Idé', color: '#a855f7' },
+            { id: 3, icon: '⚖️', name: 'Lag', color: '#fbbf24' }
+        ];
+        const AKADEMIN_LOGIC_PUZZLES = [
+            {
+                title: 'Logik-matris 1/2 • Sokrates & Platon (Icke-motsägelse)',
+                desc: 'Varje rad & kolumn ska innehålla 🔍, 💡 och ⚖️ exakt en gång.',
+                grid: [1, 0, 3, 2, 3, 0, 0, 1, 0],
+                locked: [true, false, true, true, true, false, false, true, false],
+                kws: ['SOKRATES', 'PLATON']
+            },
+            {
+                title: 'Logik-matris 2/2 • Aristoteles Syllogism-kvadrat',
+                desc: 'Hitta den enda logiskt konsekventa uppsättningen utan motsägelse.',
+                grid: [2, 0, 1, 0, 1, 0, 0, 0, 3],
+                locked: [true, false, true, false, true, false, false, false, true],
+                kws: ['ARISTOTELES', 'FILOSOFI']
+            }
+        ];
+        const AKADEMIN_PILLARS = [
+            { id: 'law', icon: '⚖️', label: 'Lag (Nomos)', x: 246, color: '#fbbf24' },
+            { id: 'demos', icon: '🗣️', label: 'Medborgare', x: 387, color: '#38bdf8' },
+            { id: 'logos', icon: '🧠', label: 'Förnuft', x: 528, color: '#a855f7' }
+        ];
+
+        function evaluateAkademinMatrix(grid) {
+            const rowStatus = [0, 1, 2].map(r => {
+                const vals = [grid[r * 3], grid[r * 3 + 1], grid[r * 3 + 2]];
+                const filled = vals.filter(v => v > 0);
+                const uniq = new Set(filled);
+                if (uniq.size < filled.length) return 'conflict';
+                if (filled.length === 3) return 'ok';
+                return 'open';
+            });
+            const colStatus = [0, 1, 2].map(c => {
+                const vals = [grid[c], grid[3 + c], grid[6 + c]];
+                const filled = vals.filter(v => v > 0);
+                const uniq = new Set(filled);
+                if (uniq.size < filled.length) return 'conflict';
+                if (filled.length === 3) return 'ok';
+                return 'open';
+            });
+            const valid = rowStatus.every(s => s === 'ok') && colStatus.every(s => s === 'ok');
+            return { rowStatus, colStatus, valid };
+        }
+
+        function createFreshAkademinState(prevBest = 0) {
+            const p0 = AKADEMIN_LOGIC_PUZZLES[0];
+            return {
+                phase: 0, // 0 = Deduktiv Logik-matris, 1 = Statskunskap: Polisens Balans
+                puzzleIdx: 0,
+                grid: [...p0.grid],
+                locked: [...p0.locked],
+                cursorX: 1,
+                cursorY: 0,
+                pillars: [54, 54, 54], // [Lag, Medborgare, Förnuft] (målzon 28..80)
+                harmony: 16,
+                impulses: [],
+                spawnTimer: 1.4,
+                actionCd: [0, 0, 0],
+                dialogCd: 0,
+                dialogWave: 0,
+                hearts: 3,
+                streak: 0,
+                bestStreak: prevBest || 0,
+                elapsedRun: 0,
+                gameOver: false,
+                gameOverMsg: '',
+                shake: 0,
+                popups: [],
+                unlockedKws: []
+            };
+        }
+
+        function loadAkademinPuzzle(ak, idx) {
+            const pz = AKADEMIN_LOGIC_PUZZLES[idx] || AKADEMIN_LOGIC_PUZZLES[0];
+            ak.puzzleIdx = idx;
+            ak.grid = [...pz.grid];
+            ak.locked = [...pz.locked];
+            const firstOpen = ak.locked.findIndex(l => !l);
+            ak.cursorX = firstOpen >= 0 ? (firstOpen % 3) : 1;
+            ak.cursorY = firstOpen >= 0 ? Math.floor(firstOpen / 3) : 0;
+        }
+
+        function initAkademinRound(keepBest = true) {
+            const prev = revGameState.akademin;
+            revGameState.akademin = createFreshAkademinState(keepBest && prev ? prev.bestStreak : 0);
+        }
+
+        function setAkademinMatrixCell(cx, cy, explicitSym = null) {
+            const ak = revGameState.akademin;
+            if (!ak || ak.gameOver || revGameState.completed || ak.phase !== 0) return;
+            if (cx < 0 || cx >= 3 || cy < 0 || cy >= 3) return;
+            ak.cursorX = cx;
+            ak.cursorY = cy;
+            const idx = cy * 3 + cx;
+            if (ak.locked[idx]) {
+                ak.popups.push({ x: 212 + cx * 56 + 26, y: 58 + cy * 44, text: '🔒 Fast premiss', color: '#cbd5e1', life: 0.7 });
+                return;
+            }
+            if (explicitSym !== null) {
+                ak.grid[idx] = ak.grid[idx] === explicitSym ? 0 : explicitSym;
+            } else {
+                ak.grid[idx] = (ak.grid[idx] + 1) % 4;
+            }
+            const ev = evaluateAkademinMatrix(ak.grid);
+            const cellX = 212 + cx * 56 + 26;
+            const cellY = 60 + cy * 44 + 20;
+            if (ev.rowStatus[cy] === 'conflict' || ev.colStatus[cx] === 'conflict') {
+                spawnRevParticles(cellX, cellY, '#f59e0b', 6);
+            } else if (ak.grid[idx] > 0) {
+                spawnRevParticles(cellX, cellY, AKADEMIN_SYMBOLS[ak.grid[idx]].color, 7);
+            }
+
+            if (ev.valid) {
+                const pz = AKADEMIN_LOGIC_PUZZLES[ak.puzzleIdx];
+                if (pz && pz.kws) {
+                    pz.kws.forEach(k => { if (!ak.unlockedKws.includes(k)) ak.unlockedKws.push(k); });
+                }
+                ak.streak += 1;
+                if (ak.streak > ak.bestStreak) ak.bestStreak = ak.streak;
+                spawnRevParticles(296, 126, '#4ade80', 22);
+                ak.popups.push({ x: 387, y: 84, text: '✅ LOGISKT BEVIS KLART!', color: '#bbf7d0', life: 1.2 });
+                if (ak.puzzleIdx < AKADEMIN_LOGIC_PUZZLES.length - 1) {
+                    loadAkademinPuzzle(ak, ak.puzzleIdx + 1);
+                    revGameState.feedbackType = 'ok';
+                    revGameState.feedbackMsg = '💡 <strong>Syllogism 1 löst!</strong> Nu väntar Aristoteles logik-kvadrat (2/2)!';
+                    updateRevFeedbackDom('ok', revGameState.feedbackMsg);
+                    renderRevGame();
+                } else {
+                    ak.phase = 1;
+                    ak.pillars = [54, 54, 54];
+                    ak.harmony = 18;
+                    ak.impulses = [];
+                    ak.spawnTimer = 1.0;
+                    revGameState.feedbackType = 'ok';
+                    revGameState.feedbackMsg = '🏛️ <strong>Logiken bevisad!</strong> Nu i <strong>Del 2 (Statskunskap)</strong>: balansera Lag, Medborgare och Förnuft mot tyranni &amp; sofister till 100% harmoni!';
+                    updateRevFeedbackDom('ok', revGameState.feedbackMsg);
+                    renderRevGame();
+                }
+            }
+        }
+
+        function triggerAkademinCivicAction(kindIdx) {
+            const ak = revGameState.akademin;
+            if (!ak || ak.gameOver || revGameState.completed || ak.phase !== 1) return;
+            if (ak.actionCd[kindIdx] > 0) {
+                ak.popups.push({ x: AKADEMIN_PILLARS[kindIdx].x, y: 158, text: `⏳ ${ak.actionCd[kindIdx].toFixed(1)}s`, color: '#fde68a', life: 0.55 });
+                return;
+            }
+            ak.actionCd[kindIdx] = 0.9;
+            if (kindIdx === 0) {
+                // [1] Sokratisk Fråga: löser upp Sofism & lyfter Förnuft mot 58
+                let solved = 0;
+                const kept = [];
+                for (const imp of ak.impulses) {
+                    if (imp.kind === 'sofism' && solved < 2) {
+                        solved++;
+                        spawnRevParticles(imp.x, imp.y, '#38bdf8', 12);
+                    } else kept.push(imp);
+                }
+                ak.impulses = kept;
+                ak.pillars[2] = Math.min(82, ak.pillars[2] + (ak.pillars[2] < 58 ? 10 : 4));
+                const boost = 5 + solved * 5;
+                ak.harmony = Math.min(100, ak.harmony + boost);
+                ak.streak += solved;
+                if (ak.streak > ak.bestStreak) ak.bestStreak = ak.streak;
+                ak.popups.push({ x: 387, y: 150, text: solved > 0 ? `🔍 Sokratisk fråga löste ${solved} sofism!` : '🔍 Förnuft stärkt!', color: '#bae6fd', life: 0.95 });
+            } else if (kindIdx === 1) {
+                // [2] Platons Rättvisa: motar Tyranni & jämnar ut Lag ↔ Medborgare
+                let solved = 0;
+                const kept = [];
+                for (const imp of ak.impulses) {
+                    if (imp.kind === 'tyranni' && solved < 2) {
+                        solved++;
+                        spawnRevParticles(imp.x, imp.y, '#a855f7', 12);
+                    } else kept.push(imp);
+                }
+                ak.impulses = kept;
+                ak.pillars[0] += (55 - ak.pillars[0]) * 0.45;
+                ak.pillars[1] += (55 - ak.pillars[1]) * 0.45;
+                const boost = 5 + solved * 5;
+                ak.harmony = Math.min(100, ak.harmony + boost);
+                ak.streak += solved;
+                if (ak.streak > ak.bestStreak) ak.bestStreak = ak.streak;
+                ak.popups.push({ x: 387, y: 150, text: solved > 0 ? `🏛️ Rättvisa hejdade ${solved} tyranni!` : '🏛️ Lag & medborgare jämnade!', color: '#e9d5ff', life: 0.95 });
+            } else {
+                // [3] Aristoteles Medelväg: motar Pöbelvälde & för alla tre pelare mot 55
+                let solved = 0;
+                const kept = [];
+                for (const imp of ak.impulses) {
+                    if (imp.kind === 'mob' && solved < 2) {
+                        solved++;
+                        spawnRevParticles(imp.x, imp.y, '#fbbf24', 12);
+                    } else kept.push(imp);
+                }
+                ak.impulses = kept;
+                for (let i = 0; i < 3; i++) ak.pillars[i] += (55 - ak.pillars[i]) * 0.38;
+                const boost = 5 + solved * 5;
+                ak.harmony = Math.min(100, ak.harmony + boost);
+                ak.streak += solved;
+                if (ak.streak > ak.bestStreak) ak.bestStreak = ak.streak;
+                ak.popups.push({ x: 387, y: 150, text: solved > 0 ? `⚖️ Medelvägen stillade ${solved} oro!` : '⚖️ Gyllene medelväg!', color: '#fef08a', life: 0.95 });
+            }
+            if (ak.harmony >= 100) {
+                AKADEMIN_KWS.forEach(k => { if (!ak.unlockedKws.includes(k)) ak.unlockedKws.push(k); });
+                completeRevGame();
+            }
+        }
+
+        function triggerAkademinDialogWave() {
+            const ak = revGameState.akademin;
+            if (!ak || ak.gameOver || revGameState.completed || ak.phase !== 1) return;
+            if (ak.dialogCd > 0) {
+                ak.popups.push({ x: 387, y: 162, text: `⏳ Dialog ${ak.dialogCd.toFixed(1)}s`, color: '#fde68a', life: 0.6 });
+                return;
+            }
+            ak.dialogCd = 3.2;
+            ak.dialogWave = 0.75;
+            let cleared = 0;
+            ak.impulses.forEach(imp => {
+                if (imp.kind !== 'gnista') {
+                    cleared++;
+                    spawnRevParticles(imp.x, imp.y, '#c084fc', 10);
+                }
+            });
+            ak.impulses = ak.impulses.filter(imp => imp.kind === 'gnista');
+            for (let i = 0; i < 3; i++) ak.pillars[i] += (55 - ak.pillars[i]) * 0.52;
+            ak.harmony = Math.min(100, ak.harmony + 8 + cleared * 4);
+            ak.streak += Math.max(1, cleared);
+            if (ak.streak > ak.bestStreak) ak.bestStreak = ak.streak;
+            ak.popups.push({ x: 387, y: 112, text: `🦉 AKADEMINS DIALOGVÅG! (+${8 + cleared * 4}%)`, color: '#f3e8ff', life: 1.15 });
+            if (ak.harmony >= 100) {
+                AKADEMIN_KWS.forEach(k => { if (!ak.unlockedKws.includes(k)) ak.unlockedKws.push(k); });
+                completeRevGame();
+            }
+        }
+
+        function handleAkademinBoardClick(x, y) {
+            const ak = revGameState.akademin;
+            if (!ak || ak.gameOver || revGameState.completed) return;
+            if (ak.phase === 0) {
+                // Klick i 3x3 matrisen (gx0=212, gy0=58, cw=56, ch=44)
+                const cx = Math.floor((x - 212) / 56);
+                const cy = Math.floor((y - 58) / 44);
+                if (cx >= 0 && cx < 3 && cy >= 0 && cy < 3) {
+                    setAkademinMatrixCell(cx, cy, null);
+                    return;
+                }
+                // Klick på symbolknapparna till höger (x=400..572)
+                for (let s = 1; s <= 3; s++) {
+                    const by = 88 + (s - 1) * 34;
+                    if (x >= 402 && x <= 574 && y >= by && y <= by + 28) {
+                        setAkademinMatrixCell(ak.cursorX, ak.cursorY, s);
+                        return;
+                    }
+                }
+            } else {
+                // Klick direkt på drivande samhällssignaler
+                for (let i = 0; i < ak.impulses.length; i++) {
+                    const imp = ak.impulses[i];
+                    if (Math.hypot(x - imp.x, y - imp.y) <= 20) {
+                        ak.impulses.splice(i, 1);
+                        if (imp.kind === 'gnista') {
+                            ak.harmony = Math.min(100, ak.harmony + 9);
+                            ak.pillars[imp.pillar] += (55 - ak.pillars[imp.pillar]) * 0.35;
+                            spawnRevParticles(imp.x, imp.y, '#4ade80', 12);
+                            ak.popups.push({ x: imp.x, y: imp.y - 8, text: '✨ +9% Harmoni!', color: '#bbf7d0', life: 0.9 });
+                        } else {
+                            ak.harmony = Math.min(100, ak.harmony + 6);
+                            ak.streak += 1;
+                            if (ak.streak > ak.bestStreak) ak.bestStreak = ak.streak;
+                            spawnRevParticles(imp.x, imp.y, '#a855f7', 12);
+                            ak.popups.push({ x: imp.x, y: imp.y - 8, text: '🗣️ Upplöst av förnuft!', color: '#e9d5ff', life: 0.9 });
+                        }
+                        if (ak.harmony >= 100) {
+                            AKADEMIN_KWS.forEach(k => { if (!ak.unlockedKws.includes(k)) ak.unlockedKws.push(k); });
+                            completeRevGame();
+                        }
+                        return;
+                    }
+                }
+                // Klick på en pelare för att stärka/balansera den
+                for (let p = 0; p < 3; p++) {
+                    const pil = AKADEMIN_PILLARS[p];
+                    if (Math.abs(x - pil.x) <= 46 && y >= 72 && y <= 198) {
+                        ak.pillars[p] += (55 - ak.pillars[p]) * 0.42 + (ak.pillars[p] < 50 ? 5 : 0);
+                        spawnRevParticles(pil.x, 128, pil.color, 8);
+                        ak.popups.push({ x: pil.x, y: 92, text: `${pil.icon} Balanserad!`, color: '#fde68a', life: 0.75 });
+                        return;
+                    }
+                }
+            }
+        }
+
+        function updateAkademinMiniGame(dt) {
+            const ak = revGameState.akademin;
+            if (!ak || ak.gameOver || revGameState.completed) return;
+            ak.elapsedRun += dt;
+            if (ak.shake > 0) ak.shake = Math.max(0, ak.shake - dt);
+            if (ak.dialogCd > 0) ak.dialogCd = Math.max(0, ak.dialogCd - dt);
+            if (ak.dialogWave > 0) ak.dialogWave = Math.max(0, ak.dialogWave - dt);
+            for (let i = 0; i < 3; i++) {
+                if (ak.actionCd[i] > 0) ak.actionCd[i] = Math.max(0, ak.actionCd[i] - dt);
+            }
+            ak.popups = ak.popups.filter(p => { p.y -= 24 * dt; p.life -= dt; return p.life > 0; });
+
+            if (ak.phase === 1) {
+                // Subtil spänning i stadsstaten + harmoni ökar när alla 3 pelare är i jämvikt
+                ak.pillars[0] += Math.sin(ak.elapsedRun * 0.9) * 2.4 * dt;
+                ak.pillars[1] += Math.cos(ak.elapsedRun * 1.1) * 2.8 * dt;
+                ak.pillars[2] -= 1.6 * dt;
+
+                const balanced = ak.pillars.every(v => v >= 28 && v <= 80);
+                if (balanced) {
+                    ak.harmony = Math.min(100, ak.harmony + 4.8 * dt);
+                    if (ak.harmony >= 100) {
+                        AKADEMIN_KWS.forEach(k => { if (!ak.unlockedKws.includes(k)) ak.unlockedKws.push(k); });
+                        completeRevGame();
+                        return;
+                    }
+                }
+
+                ak.spawnTimer -= dt;
+                if (ak.spawnTimer <= 0 && ak.impulses.length < 4) {
+                    ak.spawnTimer = Math.max(1.25, 2.0 - (ak.harmony / 150));
+                    const r = Math.random();
+                    let kind = 'sofism', pillar = 2, icon = '🎭', label = 'Sofism', color = '#fb923c';
+                    if (r < 0.28) { kind = 'sofism'; pillar = 2; icon = '🎭'; label = 'Sofism'; color = '#fb923c'; }
+                    else if (r < 0.56) { kind = 'tyranni'; pillar = 0; icon = '👑'; label = 'Tyranni'; color = '#ef4444'; }
+                    else if (r < 0.80) { kind = 'mob'; pillar = 1; icon = '🌪️'; label = 'Pöbelvälde'; color = '#f59e0b'; }
+                    else {
+                        kind = 'gnista';
+                        pillar = ak.pillars.indexOf(Math.min(...ak.pillars));
+                        icon = '✨'; label = 'Visdom'; color = '#4ade80';
+                    }
+                    const targetX = AKADEMIN_PILLARS[pillar].x;
+                    ak.impulses.push({
+                        kind, pillar, icon, label, color,
+                        x: Math.max(204, Math.min(570, targetX + (Math.random() - 0.5) * 44)),
+                        y: 48,
+                        spd: kind === 'gnista' ? 28 : (32 + ak.harmony * 0.14)
+                    });
+                }
+
+                const nextImp = [];
+                for (const imp of ak.impulses) {
+                    const pil = AKADEMIN_PILLARS[imp.pillar];
+                    const dx = pil.x - imp.x;
+                    const dy = 136 - imp.y;
+                    const d = Math.hypot(dx, dy);
+                    if (d <= 14) {
+                        if (imp.kind === 'gnista') {
+                            ak.pillars[imp.pillar] += (55 - ak.pillars[imp.pillar]) * 0.3 + 4;
+                            ak.harmony = Math.min(100, ak.harmony + 5);
+                            spawnRevParticles(pil.x, 136, '#4ade80', 8);
+                        } else if (imp.kind === 'sofism') {
+                            ak.pillars[2] -= 15;
+                            ak.shake = Math.max(ak.shake, 0.14);
+                            spawnRevParticles(pil.x, 136, '#fb923c', 10);
+                            ak.popups.push({ x: pil.x, y: 120, text: '🎭 Sofism! (-Förnuft)', color: '#fed7aa', life: 0.9 });
+                        } else if (imp.kind === 'tyranni') {
+                            ak.pillars[0] += 18;
+                            ak.pillars[1] -= 10;
+                            ak.shake = Math.max(ak.shake, 0.14);
+                            spawnRevParticles(pil.x, 136, '#ef4444', 10);
+                            ak.popups.push({ x: pil.x, y: 120, text: '👑 Tyranni-tryck!', color: '#fca5a5', life: 0.9 });
+                        } else {
+                            ak.pillars[1] += 18;
+                            ak.pillars[0] -= 10;
+                            ak.shake = Math.max(ak.shake, 0.14);
+                            spawnRevParticles(pil.x, 136, '#f59e0b', 10);
+                            ak.popups.push({ x: pil.x, y: 120, text: '🌪️ Obalans!', color: '#fde68a', life: 0.9 });
+                        }
+                    } else {
+                        imp.x += (dx / d) * imp.spd * dt;
+                        imp.y += (dy / d) * imp.spd * dt;
+                        nextImp.push(imp);
+                    }
+                }
+                ak.impulses = nextImp;
+
+                for (let p = 0; p < 3; p++) {
+                    if (ak.pillars[p] <= 6 || ak.pillars[p] >= 97) {
+                        const over = ak.pillars[p] >= 97;
+                        ak.hearts = Math.max(0, ak.hearts - 1);
+                        ak.streak = 0;
+                        ak.shake = 0.28;
+                        ak.pillars[p] = 52;
+                        ak.popups.push({ x: AKADEMIN_PILLARS[p].x, y: 98, text: over ? '⚠️ Tyranni! -1 ❤️' : '⚠️ Kaos! -1 ❤️', color: '#fca5a5', life: 1.1 });
+                        if (ak.hearts <= 0) {
+                            ak.gameOver = true;
+                            ak.gameOverMsg = over
+                                ? 'En maktpelare slog över i tyranni! Använd dialog och medelväg!'
+                                : 'Polisens jämvikt brast i kaos! Håll Lag, Medborgare och Förnuft i balans!';
+                            revGameState.feedbackType = 'info';
+                            revGameState.feedbackMsg = `⚖️ <strong>${ak.gameOverMsg}</strong> Tryck <em>"⚡ Kör igen direkt!"</em>`;
+                            updateRevFeedbackDom('info', revGameState.feedbackMsg);
+                            renderRevGame();
+                            startRevGameLoop();
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+
+        function drawAkademinMiniGameCanvas(ctx, W, H, t, isVictory) {
+            const ak = revGameState.akademin || createFreshAkademinState();
+
+            // Vänster Akademi-HUD
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+            ctx.strokeStyle = 'rgba(139, 92, 246, 0.68)'; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.roundRect(10, 38, 166, 170, 10); ctx.fill(); ctx.stroke();
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#ddd6fe'; ctx.font = 'bold 8.8px Inter, sans-serif';
+            ctx.fillText('🦉 AKADEMIN • LOGIK & POLIS', 93, 54);
+
+            const unlocked = isVictory ? AKADEMIN_KWS : ak.unlockedKws;
+            AKADEMIN_KWS.forEach((kw, idx) => {
+                const ok = unlocked.includes(kw);
+                const ry = 63 + idx * 23;
+                ctx.fillStyle = ok ? 'rgba(139, 92, 246, 0.26)' : 'rgba(30, 41, 59, 0.65)';
+                ctx.strokeStyle = ok ? '#a855f7' : 'rgba(148, 163, 184, 0.24)'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.roundRect(16, ry, 154, 18, 5); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = ok ? '#f3e8ff' : '#64748b'; ctx.font = 'bold 7.3px Inter, sans-serif';
+                ctx.fillText(ok ? `✅ ${kw}` : '🔒 ???', 93, ry + 12);
+            });
+
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.92)';
+            ctx.beginPath(); ctx.roundRect(16, 181, 154, 20, 999); ctx.fill();
+            const barPct = isVictory ? 1 : (ak.phase === 0 ? ((ak.puzzleIdx + 0.5) / 2) : (ak.harmony / 100));
+            ctx.fillStyle = ak.phase === 0 ? '#38bdf8' : '#a855f7';
+            ctx.beginPath(); ctx.roundRect(18, 183, Math.max(8, 150 * Math.min(1, barPct)), 16, 999); ctx.fill();
+            ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 8.2px Inter, sans-serif';
+            ctx.fillText(isVictory ? '🏆 Logik & Polis 100%' : (ak.phase === 0 ? `🧠 Pussel ${ak.puzzleIdx + 1}/2` : `⚖️ Polis-harmoni ${Math.floor(ak.harmony)}%`), 93, 194.5);
+
+            if (isVictory) {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.roundRect(184, 38, W - 194, 170, 12); ctx.fill(); ctx.stroke();
+                const cxR = 184 + (W - 194) / 2;
+                ctx.fillStyle = '#fde68a'; ctx.font = 'bold 13.5px Cinzel, serif';
+                ctx.fillText('🏆 LOGIKEN & POLISEN I FULL HARMONI!', cxR, 70);
+                ctx.fillStyle = '#4ade80'; ctx.font = 'bold 10.2px Inter, sans-serif';
+                ctx.fillText('✅ Sokrates, Platon & Aristoteles arv bevarat! (+20 🪙)', cxR, 94);
+                AKADEMIN_KWS.slice(0, 3).forEach((k, i) => drawFilmPillChip(ctx, cxR - 122 + i * 122, 130 + Math.sin(t * 2.5 + i) * 2, k, '#a855f7', '#f3e8ff', 114));
+                AKADEMIN_KWS.slice(3).forEach((k, i) => drawFilmPillChip(ctx, cxR - 74 + i * 148, 162 + Math.sin(t * 2.5 + i + 3) * 2, k, '#fbbf24', '#fef3c7', 124));
+                return;
+            }
+
+            // Höger spelplan (Agora / Akademin)
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.68)';
+            ctx.strokeStyle = 'rgba(168, 85, 247, 0.56)'; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.roundRect(184, 38, 406, 170, 10); ctx.fill(); ctx.stroke();
+
+            if (ak.phase === 0) {
+                const pz = AKADEMIN_LOGIC_PUZZLES[ak.puzzleIdx] || AKADEMIN_LOGIC_PUZZLES[0];
+                const ev = evaluateAkademinMatrix(ak.grid);
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fde68a'; ctx.font = 'bold 9.3px Inter, sans-serif';
+                ctx.fillText(pz.title, 387, 52);
+
+                // 3x3 Aristoteles Logik-matris (x: 212..380, y: 58..190)
+                for (let r = 0; r < 3; r++) {
+                    const rs = ev.rowStatus[r];
+                    ctx.fillStyle = rs === 'ok' ? '#4ade80' : (rs === 'conflict' ? '#ef4444' : '#64748b');
+                    ctx.font = 'bold 9px Inter, sans-serif';
+                    ctx.fillText(rs === 'ok' ? '✓' : (rs === 'conflict' ? '!' : '•'), 201, 84 + r * 44);
+                }
+                for (let c = 0; c < 3; c++) {
+                    const cs = ev.colStatus[c];
+                    ctx.fillStyle = cs === 'ok' ? '#4ade80' : (cs === 'conflict' ? '#ef4444' : '#64748b');
+                    ctx.font = 'bold 9px Inter, sans-serif';
+                    ctx.fillText(cs === 'ok' ? '✓' : (cs === 'conflict' ? '!' : '•'), 238 + c * 56, 198);
+                }
+
+                for (let r = 0; r < 3; r++) {
+                    for (let c = 0; c < 3; c++) {
+                        const idx = r * 3 + c;
+                        const x = 212 + c * 56;
+                        const y = 58 + r * 44;
+                        const val = ak.grid[idx];
+                        const locked = ak.locked[idx];
+                        const isCur = ak.cursorX === c && ak.cursorY === r;
+                        const hasConf = ev.rowStatus[r] === 'conflict' || ev.colStatus[c] === 'conflict';
+                        const rowOk = ev.rowStatus[r] === 'ok' && ev.colStatus[c] === 'ok';
+
+                        ctx.fillStyle = locked
+                            ? 'rgba(51, 65, 85, 0.92)'
+                            : (hasConf ? 'rgba(127, 29, 29, 0.55)' : (rowOk ? 'rgba(20, 83, 45, 0.52)' : 'rgba(30, 41, 59, 0.85)'));
+                        ctx.strokeStyle = isCur ? '#fde047' : (hasConf ? '#f87171' : (locked ? '#94a3b8' : '#a855f7'));
+                        ctx.lineWidth = isCur ? 2.4 : 1.2;
+                        ctx.beginPath(); ctx.roundRect(x, y, 50, 38, 7); ctx.fill(); ctx.stroke();
+
+                        if (val > 0) {
+                            const sym = AKADEMIN_SYMBOLS[val];
+                            ctx.font = '16px sans-serif';
+                            ctx.fillText(sym.icon, x + 25, y + 22);
+                            ctx.fillStyle = locked ? '#cbd5e1' : sym.color;
+                            ctx.font = 'bold 6.8px Inter, sans-serif';
+                            ctx.fillText(locked ? `${sym.name} 🔒` : sym.name, x + 25, y + 34);
+                        } else {
+                            ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11px Inter, sans-serif';
+                            ctx.fillText('?', x + 25, y + 24);
+                        }
+                    }
+                }
+
+                // Höger panel bredvid matrisen: principnyckel & snabbval
+                ctx.fillStyle = 'rgba(30, 27, 75, 0.72)';
+                ctx.strokeStyle = 'rgba(139, 92, 246, 0.42)'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.roundRect(394, 58, 186, 134, 8); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 8.1px Inter, sans-serif';
+                ctx.fillText('VÄLJ PRINCIP (1–3 / KLICK):', 487, 76);
+
+                for (let s = 1; s <= 3; s++) {
+                    const sym = AKADEMIN_SYMBOLS[s];
+                    const by = 88 + (s - 1) * 34;
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                    ctx.strokeStyle = sym.color; ctx.lineWidth = 1.2;
+                    ctx.beginPath(); ctx.roundRect(402, by, 170, 27, 6); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 8.6px Inter, sans-serif';
+                    ctx.fillText(`[${s}] ${sym.icon} ${sym.name}`, 487, by + 17);
+                }
+            } else {
+                // DEL 2: STATSKUNSKAP — POLISENS BALANS (Lag, Medborgare, Förnuft)
+                // Akademins dialogvåg
+                if (ak.dialogWave > 0) {
+                    const p = 1 - ak.dialogWave / 0.75;
+                    ctx.strokeStyle = `rgba(192, 132, 252, ${(1 - p).toFixed(2)})`;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.arc(387, 132, 24 + p * 170, 0, Math.PI * 2); ctx.stroke();
+                }
+
+                // Harmoni-toppmätare
+                ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
+                ctx.beginPath(); ctx.roundRect(212, 46, 350, 14, 999); ctx.fill();
+                ctx.fillStyle = '#10b981';
+                ctx.beginPath(); ctx.roundRect(214, 48, Math.max(8, 346 * (ak.harmony / 100)), 10, 999); ctx.fill();
+                ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 7.8px Inter, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(`🏛️ POLISENS HARMONI: ${Math.floor(ak.harmony)}% / 100% (Håll pelarna i gröna zonen!)`, 387, 56);
+
+                // De 3 pelarna i Aten
+                AKADEMIN_PILLARS.forEach((pil, pIdx) => {
+                    const val = Math.max(0, Math.min(100, ak.pillars[pIdx]));
+                    const inZone = val >= 28 && val <= 80;
+                    const px = pil.x;
+                    // Pelarsockel & kapitel
+                    ctx.fillStyle = inZone ? 'rgba(30, 41, 59, 0.84)' : 'rgba(127, 29, 29, 0.65)';
+                    ctx.strokeStyle = inZone ? pil.color : '#ef4444'; ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.roundRect(px - 42, 74, 84, 118, 8); ctx.fill(); ctx.stroke();
+
+                    // Mätare inne i pelaren
+                    ctx.fillStyle = '#0f172a';
+                    ctx.fillRect(px - 14, 94, 28, 72);
+                    // Grön målzon (28..80)
+                    ctx.fillStyle = 'rgba(16, 185, 129, 0.20)';
+                    ctx.fillRect(px - 14, 94 + 72 * 0.2, 28, 72 * 0.52);
+                    // Pelarens aktuella nivå
+                    const barH = (val / 100) * 72;
+                    ctx.fillStyle = inZone ? pil.color : '#ef4444';
+                    ctx.fillRect(px - 12, 94 + 72 - barH, 24, barH);
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 8.5px Inter, sans-serif';
+                    ctx.fillText(`${pil.icon} ${pil.label}`, px, 86);
+                    ctx.fillStyle = inZone ? '#bbf7d0' : '#fca5a5'; ctx.font = 'bold 8px Inter, sans-serif';
+                    ctx.fillText(`${Math.round(val)}% ${inZone ? '✓' : '⚠️'}`, px, 182);
+                });
+
+                // Drivande impulser / idéer
+                for (const imp of ak.impulses) {
+                    ctx.fillStyle = imp.kind === 'gnista' ? 'rgba(20, 83, 45, 0.92)' : 'rgba(127, 29, 29, 0.92)';
+                    ctx.strokeStyle = imp.color; ctx.lineWidth = 1.5;
+                    ctx.beginPath(); ctx.roundRect(imp.x - 32, imp.y - 11, 64, 22, 999); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 8px Inter, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(`${imp.icon} ${imp.label}`, imp.x, imp.y + 3);
+                }
+            }
+
+            drawRevArcadeHud(ctx, W, ak.phase === 0 ? '🧠 Klicka rutor / 1–3 för att lösa logiken utan motsägelse!' : '⚖️ Klicka bort hot / använd [1–3] & [Space] Dialogvåg!', ak);
+            drawRevPopups(ctx, ak);
+            if (ak.gameOver && !revGameState.completed) {
+                drawRevGameOverOverlay(ctx, W, H, '🏛️ POLISENS BALANS BRAST!', ak);
+            }
+        }
+
         function startRevGameLoop() {
             stopRevGameTimer();
             revGameState.lastTime = performance.now();
@@ -52152,6 +53079,8 @@
                 initMarathonRound(true);
             } else if (cfg.mode === 'salamis_naval_battle') {
                 initSalamisRound(true);
+            } else if (cfg.mode === 'aten_academy_logic') {
+                initAkademinRound(true);
             } else {
                 initArcadeForCity(revGameState.cityId, true);
             }
@@ -52602,6 +53531,29 @@
                         <button type="button" class="rev-btn gold" id="aten-debate-btn">[2] ⚖️ Bemöt rykte</button>
                         <button type="button" class="rev-btn primary" id="aten-vote-btn">[3] 🗳️ Kalla till omröstning!</button>
                         <button type="button" class="rev-btn ${at.gameOver ? 'primary' : 'gold'}" id="aten-instant-restart">⚡ ${at.gameOver ? 'Kör igen direkt! (0 ms)' : 'Starta om runda'}</button>
+                    </div>
+                `;
+            } else if (cfg.mode === 'aten_academy_logic') {
+                const ak = revGameState.akademin || createFreshAkademinState();
+                promptHtml = cfg.prompt;
+                controlsHtml = ak.phase === 0 ? `
+                    <div class="rev-controls-row" style="gap:5px;flex-wrap:wrap;">
+                        <button type="button" class="rev-btn" data-ak-dir="left">◀️</button>
+                        <button type="button" class="rev-btn" data-ak-dir="up">🔼</button>
+                        <button type="button" class="rev-btn" data-ak-dir="down">🔽</button>
+                        <button type="button" class="rev-btn" data-ak-dir="right">▶️</button>
+                        <button type="button" class="rev-btn primary" data-ak-sym="1">[1] 🔍 Fråga</button>
+                        <button type="button" class="rev-btn primary" data-ak-sym="2">[2] 💡 Idé</button>
+                        <button type="button" class="rev-btn gold" data-ak-sym="3">[3] ⚖️ Lag</button>
+                        <button type="button" class="rev-btn ${ak.gameOver ? 'primary' : 'gold'}" id="akademin-instant-restart">⚡ ${ak.gameOver ? 'Kör igen direkt! (0 ms)' : 'Starta om runda'}</button>
+                    </div>
+                ` : `
+                    <div class="rev-controls-row" style="gap:6px;flex-wrap:wrap;">
+                        <button type="button" class="rev-btn primary" data-ak-civic="0">[1] 🔍 Sokratisk fråga</button>
+                        <button type="button" class="rev-btn primary" data-ak-civic="1">[2] 🏛️ Platons rättvisa</button>
+                        <button type="button" class="rev-btn gold" data-ak-civic="2">[3] ⚖️ Aristoteles medelväg</button>
+                        <button type="button" class="rev-btn gold" id="akademin-dialog-btn">[Space] 🦉 Dialogvåg</button>
+                        <button type="button" class="rev-btn ${ak.gameOver ? 'primary' : 'gold'}" id="akademin-instant-restart">⚡ ${ak.gameOver ? 'Kör igen direkt! (0 ms)' : 'Starta om runda'}</button>
                     </div>
                 `;
             } else if (cfg.mode === 'sparta_warcraft_battle' || cfg.mode === 'marathon_warcraft_battle' || cfg.mode === 'salamis_naval_battle') {
@@ -53373,6 +54325,23 @@
                             }
                         }
                     });
+                } else if (cfg.mode === 'aten_academy_logic') {
+                    canvas.addEventListener('pointerdown', (e) => {
+                        const ak = revGameState.akademin;
+                        if (!ak || revGameState.completed) return;
+                        if (ak.gameOver) {
+                            initAkademinRound(true);
+                            revGameState.feedbackType = 'info';
+                            revGameState.feedbackMsg = '⚡ Ny runda i Akademin startad direkt!';
+                            renderRevGame(); startRevGameLoop();
+                            return;
+                        }
+                        const rect = canvas.getBoundingClientRect();
+                        if (!rect.width || !rect.height) return;
+                        const x = ((e.clientX - rect.left) / rect.width) * 600;
+                        const y = ((e.clientY - rect.top) / rect.height) * 220;
+                        handleAkademinBoardClick(x, y);
+                    });
                 } else if (cfg.mode === 'sparta_warcraft_battle' || cfg.mode === 'marathon_warcraft_battle' || cfg.mode === 'salamis_naval_battle') {
                     const isMarMode = cfg.mode === 'marathon_warcraft_battle';
                     const isSalMode = cfg.mode === 'salamis_naval_battle';
@@ -53931,6 +54900,37 @@
                     revGameState.feedbackMsg = '⚡ Ny omröstning på Pnyx startad direkt!';
                     renderRevGame(); startRevGameLoop();
                 });
+            } else if (cfg.mode === 'aten_academy_logic') {
+                container.querySelectorAll('[data-ak-dir]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const ak = revGameState.akademin;
+                        if (!ak || ak.gameOver || revGameState.completed || ak.phase !== 0) return;
+                        const dir = btn.getAttribute('data-ak-dir');
+                        if (dir === 'left') ak.cursorX = (ak.cursorX + 2) % 3;
+                        else if (dir === 'right') ak.cursorX = (ak.cursorX + 1) % 3;
+                        else if (dir === 'up') ak.cursorY = (ak.cursorY + 2) % 3;
+                        else if (dir === 'down') ak.cursorY = (ak.cursorY + 1) % 3;
+                    });
+                });
+                container.querySelectorAll('[data-ak-sym]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const ak = revGameState.akademin;
+                        if (!ak || ak.gameOver || revGameState.completed || ak.phase !== 0) return;
+                        setAkademinMatrixCell(ak.cursorX, ak.cursorY, Number(btn.getAttribute('data-ak-sym')));
+                    });
+                });
+                container.querySelectorAll('[data-ak-civic]').forEach(btn => {
+                    btn.addEventListener('click', () => triggerAkademinCivicAction(Number(btn.getAttribute('data-ak-civic'))));
+                });
+                const akDialogBtn = document.getElementById('akademin-dialog-btn');
+                if (akDialogBtn) akDialogBtn.addEventListener('click', triggerAkademinDialogWave);
+                const akRestart = document.getElementById('akademin-instant-restart');
+                if (akRestart) akRestart.addEventListener('click', () => {
+                    initAkademinRound(true);
+                    revGameState.feedbackType = 'info';
+                    revGameState.feedbackMsg = '⚡ Ny runda i Akademin startad direkt!';
+                    renderRevGame(); startRevGameLoop();
+                });
             } else if (cfg.mode === 'sparta_warcraft_battle' || cfg.mode === 'marathon_warcraft_battle' || cfg.mode === 'salamis_naval_battle') {
                 const isMarMode = cfg.mode === 'marathon_warcraft_battle';
                 const isSalMode = cfg.mode === 'salamis_naval_battle';
@@ -54376,6 +55376,34 @@
                         if (key === '1') { e.preventDefault(); triggerAtenSpeech(); }
                         else if (key === '2') { e.preventDefault(); triggerAtenDebate(); }
                         else if (key === '3' || key === ' ' || key === 'enter') { e.preventDefault(); triggerAtenCallVote(); }
+                    }
+                    return;
+                }
+
+                if (revGameState.cityId === 40) {
+                    const ak = revGameState.akademin;
+                    if (!ak || revGameState.completed) return;
+                    if (ak.gameOver && key === 'r') {
+                        e.preventDefault();
+                        initAkademinRound(true);
+                        revGameState.feedbackType = 'info';
+                        revGameState.feedbackMsg = '⚡ Ny runda i Akademin startad direkt!';
+                        renderRevGame(); startRevGameLoop();
+                        return;
+                    }
+                    if (ak.gameOver) return;
+                    if (ak.phase === 0) {
+                        if (key === 'arrowleft' || key === 'a') { e.preventDefault(); ak.cursorX = (ak.cursorX + 2) % 3; }
+                        else if (key === 'arrowright' || key === 'd') { e.preventDefault(); ak.cursorX = (ak.cursorX + 1) % 3; }
+                        else if (key === 'arrowup' || key === 'w') { e.preventDefault(); ak.cursorY = (ak.cursorY + 2) % 3; }
+                        else if (key === 'arrowdown' || key === 's') { e.preventDefault(); ak.cursorY = (ak.cursorY + 1) % 3; }
+                        else if (key === '1' || key === '2' || key === '3') { e.preventDefault(); setAkademinMatrixCell(ak.cursorX, ak.cursorY, Number(key)); }
+                        else if (key === ' ' || key === 'enter') { e.preventDefault(); setAkademinMatrixCell(ak.cursorX, ak.cursorY, null); }
+                    } else {
+                        if (key === '1') { e.preventDefault(); triggerAkademinCivicAction(0); }
+                        else if (key === '2') { e.preventDefault(); triggerAkademinCivicAction(1); }
+                        else if (key === '3') { e.preventDefault(); triggerAkademinCivicAction(2); }
+                        else if (key === ' ' || key === 'enter') { e.preventDefault(); triggerAkademinDialogWave(); }
                     }
                     return;
                 }
