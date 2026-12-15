@@ -7622,6 +7622,7 @@
             if (city.id === 36 || /aten \(akropolis\)|direktdemokrati|pnyx/.test(txt)) return ['🏛️', '🗳️', '👨', '🚫'];
             if (city.id === 37 || /sparta|agoge|heloter|krigarstat/.test(txt)) return ['🛡️', '⚔️', '👦', '🌾'];
             if (city.id === 50 || /pompeji|vesuvius/.test(txt)) return ['🏛️', '🌋', '🌫️', '🏺'];
+            if (city.id === 55 || /västroms fall|romulus augustulus/.test(txt)) return ['🐎', '🛒', '👨‍👩‍👧‍👦', '👑'];
             if (city.id === 80 || /digerdöden/.test(txt)) return ['⛵', '🦠', '🕯️', '⚖️'];
             if (city.id === 110 || /montesquieu/.test(txt)) return ['👑', '⚖️', '🏛️', '📜'];
             if (city.id === 128 || /bastiljen/.test(txt)) return ['🏰', '💣', '💥', '🗽'];
@@ -16593,8 +16594,8 @@
                 52: { kind: 'clash', l1: 'Akt 1/3 • Kohorter i marschkolonn', l2: 'Akt 2/3 • Bakhåll! Germanhorder stormar skogen', l3: 'Akt 3/3 • Rhen blir fast gräns', h1: '🦅 Varus tre legioner tågar i trång kolonn av kohorter genom regn & snår', h2: '🌲 9 e.Kr.: En enorm massa germaner stormar ur skogen – kohorterna omringas!', h3: '❓ Slaget i Teutoburgerskogen 9 e.Kr.', actors: ['🌲', '🛡️', '🦅'], ev1: 'Kohorterna trängs ihop mellan träd & träsk utan plats för slagordning', ev2: 'Tre legioner krossas i bakhållet – floden Rhen förblir Romarrikets gräns!' },
                 53: { kind: 'faith_council', l1: 'Akt 1/3 • Förföljelser & katakomber', l2: 'Akt 2/3 • Budskapet sprids på Roms vägar', l3: 'Akt 3/3 • Från sekt till massrörelse', h1: '✝️ Jesus förkunnar i Judéen • Kristna möts i hemlighet', h2: '🛣️ Apostlar färdas längs romerska vägar till städerna', h3: '❓ Kristendomens framväxt i Romarriket', actors: ['✝️', '🕯️', '🛣️'], ev1: 'Kristna vägrar dyrka kejsaren som gud & förföljs', ev2: 'Hopp & gemenskap lockar fattiga, kvinnor & slavar!' },
                 54: { kind: 'faith_council', l1: 'Akt 1/3 • Flykt i skuggorna undan kejsaren', l2: 'Akt 2/3 • Milanoediktet 313 & statsreligion', l3: 'Akt 3/3 • Från förföljda till statsreligion', h1: '🕯️ Kristna flyr genom mörka gränder undan kejsarens fackelvakter!', h2: '✝️ Kejsar Konstantin utfärdar Milanoediktet 313 → Theodosius: statsreligion!', h3: '❓ Konstantin den store & statsreligionen', actors: ['🥷', '🔥', '✝️'], ev1: 'Facklorna sveper över gränderna – bara katakombens skuggor ger skydd', ev2: '313 blir kristendomen tillåten & 380–391 Romarrikets enda statsreligion!' },
-                55: { kind: 'clash', l1: 'Akt 1/3 • Delat imperium & kris', l2: 'Akt 2/3 • Folkvandring & Västroms fall 476', l3: 'Akt 3/3 • Östrom lever kvar', h1: '⚖️ 395 e.Kr.: Rom delas i Västrom & rikare Östrom (Bysans)', h2: '🔥 476 e.Kr.: Germanska folk stormar – siste västromerske kejsaren faller!', h3: '❓ Folkvandringarna & Västroms fall 476 e.Kr.', actors: ['⚔️', '🔥', '👑'], ev1: 'Hunner driver goter & vandaler över gränserna', ev2: '476 e.Kr. avsätts Romulus Augustulus – medeltiden börjar!' },
-                56: { kind: 'faith_council', l1: 'Akt 1/3 • Världsimperiet styrs', l2: 'Akt 2/3 • Satraper, kungsväg & tolerans', l3: 'Akt 3/3 • Persepolis & Perserriket', h1: '🏛️ Kyros & Dareios skapar världens största rike i Persien', h2: '🐎 20 satraper, kungsväg, post & respekt för lokala religioner', h3: '❓ Kyros den store & Perserrikets styre', actors: ['🏛️', '🐎', '📜'], ev1: 'Väldiga avstånd kräver smart organisation från Indus till Egeiska havet', ev2: 'Satraper, gemensamt mynt & kunglig kurirpost håller riket samman!' },
+                55: { kind: 'clash', l1: 'Akt 1/3 • Delat Rom & folkvandringens tryck', l2: 'Akt 2/3 • Hela folk vandrar västerut → 476 e.Kr.', l3: 'Akt 3/3 • Antiken slutar – Medeltiden tar vid', h1: '⚖️ 395: Rom delas! Hunner driver hela folk (vagnar & familjer) mot gränsen!', h2: '🛒💨 Folkvandringar väller in över Västrom i kris → kejsaren faller 476 e.Kr.!', h3: '❓ Folkvandringarna, krisen & Västroms fall 476 e.Kr.', actors: ['🐎', '🛒', '👑'], ev1: 'Ekonomisk kris & rikets delning försvagar Västrom när stammar vandrar västerut', ev2: '476 e.Kr. avsätts siste västromerske kejsaren – medeltiden inleds!' },
+                56: { kind: 'faith_council', l1: 'Akt 1/3 • Kyros enar världsriket', l2: 'Akt 2/3 • Tolerans, satraper & Kungsvägen', l3: 'Akt 3/3 • Hur Perserriket höll ihop', h1: '👑 Kyros den store skapar världens största rike (Egypten → Indus)', h2: '🕊️ Religiös tolerans • 🏛️ Satraper i provinser • 🐎 Kungsvägen', h3: '❓ Hur höll Perserriket ihop så många folk?', actors: ['👑', '🐎', '🕊️'], ev1: 'På 500-talet f.Kr. förenar Kyros från Egypten & Mindre Asien till Centralasien & Indus', ev2: 'Judarna återvänder till Jerusalem • 20 satraper & snabba ridande kurirer!' },
                 57: { kind: 'imperial_wall', l1: 'Akt 1/3 • Qin Shi Huangdi enar Kina', l2: 'Akt 2/3 • Terrakottaarmén & Kinesiska muren', l3: 'Akt 3/3 • Förste kejsarens arv', h1: '👑 221 f.Kr.: Qin Shi Huangdi enar stridande stater till Kina', h2: '🛡️ 8 000 unika terrakottakrigare vaktar graven + mur mot norr!', h3: '❓ Kejsar Qin Shi Huangdi & Terrakottaarmén', actors: ['🛡️', '🧱', '👑'], ev1: 'Samma skrift, mått, mynt & vägar införs i hela Kina', ev2: 'Gigantisk leraarmé skulpteras i Xi’an för evigheten!' },
                 58: { kind: 'faith_council', l1: 'Akt 1/3 • Krigande stater i Kina', l2: 'Akt 2/3 • Konfucius lär om ordning & plikt', l3: 'Akt 3/3 • Kinas grundfilosofi', h1: '📜 Kaos & krig får filosofen Konfucius i Qufu att söka harmoni', h2: '🙏 Respekt för föräldrar, härskare, utbildning & goda ämbetsmän!', h3: '❓ Konfucius & konfucianismen', actors: ['📜', '🎓', '⚖️'], ev1: 'Samhället behöver moral, utbildning & fasta roller', ev2: 'Ämbetsmän väljs efter kunskapsprov under tvåtusen år!' },
                 59: { kind: 'caravan_route', l1: 'Akt 1/3 • Ökenporten Dunhuang', l2: 'Akt 2/3 • Sidenvägen: Siden, glas & idéer', l3: 'Akt 3/3 • Bro mellan Öst & Väst', h1: '🐪 Kamelkaravaner samlas i oasstaden Dunhuang väster om Kina', h2: '✨ Siden, kryddor, papper, krut & religioner vandrar 7 000 km!', h3: '❓ Sidenvägen mellan Kina & Medelhavet', actors: ['🐪', '🧶', '🕌'], ev1: 'Kinesiskt siden möter romerskt guld & glas via oaser', ev2: 'Buddhism, papper & uppfinningar sprids mellan kontinenterna!' },
@@ -16840,6 +16841,145 @@
                     }
                     ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
                     ctx.fillText('🌊 Rhen →', 536, 108);
+                } else if (bp.id === 55) {
+                    // Q55: TYDLIG FOLKVANDRING – Hunner från öster driver hela folkslag (goter & vandaler) med vagnar, familjer & boskap västerut in i ett delat, krisande Västrom!
+                    // Vänster: Västrom (försvagat av kris & delning), Söder-höger: Östrom (står kvar), Öster: Stäppen
+                    ctx.fillStyle = '#1c1917';
+                    ctx.fillRect(0, 34, 248, 114);
+                    ctx.fillStyle = '#292524';
+                    ctx.fillRect(248, 34, W - 248, 114);
+
+                    // Delningslinje mellan Väst- & Östrom (395 e.Kr.)
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+                    ctx.setLineDash([4, 4]); ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.moveTo(230, 108); ctx.lineTo(290, 146); ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Rhen/Donau-gränsen (flod + gränsmur som brister i Akt 2)
+                    ctx.fillStyle = 'rgba(14, 165, 233, 0.52)';
+                    ctx.beginPath();
+                    ctx.moveTo(238, 34); ctx.quadraticCurveTo(256, 86, 242, 148);
+                    ctx.lineTo(258, 148); ctx.quadraticCurveTo(272, 86, 254, 34); ctx.closePath(); ctx.fill();
+
+                    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 7.6px Inter, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('RHEN / DONAU', 250, 142);
+
+                    // Gränsmur – hel/sprucken i Akt 1, genombruten i Akt 2
+                    if (!isAct2) {
+                        ctx.fillStyle = '#64748b';
+                        ctx.fillRect(232, 54, 7, 72);
+                    } else {
+                        ctx.fillStyle = '#64748b';
+                        ctx.fillRect(232, 54, 7, 16);
+                        ctx.fillRect(232, 112, 7, 14);
+                        ctx.font = '13px sans-serif';
+                        ctx.fillText('💥', 238, 92 + Math.sin(t * 10) * 2);
+                    }
+
+                    // VÄSTROM (Rom till vänster + ekonomisk kris-skylt)
+                    ctx.fillStyle = 'rgba(127, 29, 29, 0.35)';
+                    ctx.strokeStyle = isAct2 ? '#ef4444' : '#f59e0b'; ctx.lineWidth = 1.2;
+                    ctx.beginPath(); ctx.roundRect(14, 48, 122, 82, 7); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 8.5px Inter, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('VÄSTROM (Kris 📉)', 75, 61);
+                    ctx.fillStyle = '#cbd5e1'; ctx.font = '600 7.2px Inter, sans-serif';
+                    ctx.fillText('Tom kassa • Inre strid', 75, 72);
+                    ctx.fillText('Rom 🏛️', 48, 96);
+                    // Fallande krona i Rom 476 e.Kr. (Akt 2)
+                    const crownDrop = isAct2 ? clamp01((actProg - 0.35) * 1.8) : 0;
+                    ctx.save();
+                    ctx.translate(94, 93 + crownDrop * 16);
+                    ctx.rotate(crownDrop * 0.85);
+                    ctx.font = '15px sans-serif';
+                    ctx.fillText('👑', 0, 0);
+                    ctx.restore();
+                    if (isAct2 && crownDrop > 0.5) {
+                        ctx.fillStyle = '#fde047'; ctx.font = 'bold 7.6px Inter, sans-serif';
+                        ctx.fillText('476 → Medeltid 🏰', 76, 122);
+                    } else {
+                        ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 7.4px Inter, sans-serif';
+                        ctx.fillText('🪙 -Skatt & svag armé', 75, 122);
+                    }
+
+                    // ÖSTROM (Konstantinopel nere i mitten-höger, skyddat & rikt)
+                    ctx.fillStyle = 'rgba(234, 179, 8, 0.18)';
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)'; ctx.lineWidth = 1.1;
+                    ctx.beginPath(); ctx.roundRect(284, 114, 126, 28, 6); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 7.4px Inter, sans-serif';
+                    ctx.fillText('🏛️ ÖSTROM (Lever kvar)', 347, 131);
+
+                    // Stora FOLKVANDRINGSPILAR västerut så det tydligt syns att folkslag flyttar!
+                    const arrowPulse = (t * 0.9) % 1;
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)'; ctx.lineWidth = 2.2;
+                    [68, 98].forEach((ay, idx) => {
+                        const axStart = isAct2 ? 430 : 492;
+                        const axEnd = isAct2 ? 148 : 272;
+                        ctx.setLineDash([7, 5]);
+                        ctx.lineDashOffset = t * 44;
+                        ctx.beginPath(); ctx.moveTo(axStart, ay); ctx.lineTo(axEnd, ay); ctx.stroke();
+                        ctx.setLineDash([]);
+                        const tipX = axStart - ((arrowPulse + idx * 0.35) % 1) * (axStart - axEnd);
+                        ctx.fillStyle = '#fde047';
+                        ctx.beginPath();
+                        ctx.moveTo(tipX - 8, ay); ctx.lineTo(tipX + 2, ay - 5); ctx.lineTo(tipX + 2, ay + 5);
+                        ctx.closePath(); ctx.fill();
+                    });
+
+                    // Helper: rita täckt folkvandringsvagn (oxkärra med familj & hjul!)
+                    const drawMigrationWagon = (wx, wy, labelCol) => {
+                        const roll = t * 6;
+                        // Dragdjur / oxe framför vagnen
+                        ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillText('🐂', wx - 16, wy + 5);
+                        // Tälttak på vagnen
+                        ctx.fillStyle = '#e7e5e4'; ctx.strokeStyle = labelCol; ctx.lineWidth = 1.1;
+                        ctx.beginPath();
+                        ctx.arc(wx + 2, wy - 2, 10, Math.PI, 0);
+                        ctx.lineTo(wx + 12, wy + 4); ctx.lineTo(wx - 8, wy + 4); ctx.closePath();
+                        ctx.fill(); ctx.stroke();
+                        // Vagnsram + rullande hjul
+                        ctx.fillStyle = '#92400e';
+                        ctx.fillRect(wx - 9, wy + 2, 22, 5);
+                        [wx - 5, wx + 9].forEach(hx => {
+                            ctx.fillStyle = '#451a03'; ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 0.9;
+                            ctx.beginPath(); ctx.arc(hx, wy + 8, 3.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                            ctx.beginPath(); ctx.moveTo(hx, wy + 8);
+                            ctx.lineTo(hx + Math.cos(roll) * 3, wy + 8 + Math.sin(roll) * 3); ctx.stroke();
+                        });
+                    };
+
+                    // HUNNER från öster som driver stammarna framför sig!
+                    const hunBaseX = isAct2 ? (468 - clamp01(actProg) * 95) : (522 - Math.sin(t * 1.4) * 14);
+                    ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 7.8px Inter, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('HUNNER ⬅️', hunBaseX + 12, 53);
+                    for (let h = 0; h < 3; h++) {
+                        const hx = hunBaseX + (h % 2) * 18;
+                        const hy = 66 + h * 17 + Math.sin(t * 9 + h) * 1.5;
+                        ctx.font = '13px sans-serif';
+                        ctx.fillText('🐎', hx, hy);
+                    }
+
+                    // FOLKVANDRANDE STAMMAR (Goter & Vandaler): vagnar, familjer, boskap & krigare rör sig västerut!
+                    const flowProgress = isAct2 ? clamp01(actProg * 1.15) : ((t * 0.16) % 1);
+                    const caravanSpan = isAct2 ? 238 : 112;
+                    const caravanStart = isAct2 ? 418 : 422;
+                    const wx1 = caravanStart - flowProgress * caravanSpan;
+                    const wx2 = caravanStart - ((flowProgress + 0.48) % 1) * caravanSpan;
+                    drawMigrationWagon(wx1, 64, '#fbbf24');
+                    drawMigrationWagon(wx2, 96, '#86efac');
+
+                    // Familjer, barn, boskap & krigare som vandrar tillsammans i karavanen
+                    for (let p = 0; p < 7; p++) {
+                        const shift = ((flowProgress + p * 0.14) % 1);
+                        const px = (isAct2 ? 416 : 420) - shift * (isAct2 ? 248 : 122);
+                        const py = 62 + (p % 3) * 19 + Math.abs(Math.sin(t * 7 + p)) * 1.8;
+                        ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+                        const folkIcons = ['👨‍👩‍👧', '⚔️', '🐑', '🧳', '🛡️', '🐄', '👩‍👦'];
+                        ctx.fillText(folkIcons[p % folkIcons.length], px, py);
+                    }
+
+                    ctx.fillStyle = '#fef08a'; ctx.font = 'bold 7.6px Inter, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('GOTER & VANDALER (hela folk)', isAct2 ? 290 : 352, 52);
                 } else {
                     // Stridsfält / flodövergång / belägring med två rörliga formationer & projektilskurar
                     ctx.fillStyle = '#292524';
@@ -17527,6 +17667,131 @@
                     ctx.fillText('Theodosius (380–391 e.Kr.)', 460, 102);
                     ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 8.5px Inter, sans-serif';
                     ctx.fillText('Enda tillåtna statsreligion!', 460, 118);
+                }
+            } else if (k === 'faith_council' && bp.id === 56) {
+                // Q56: KYROS DEN STORE & PERSERRIKETS STYRE (PERSEPOLIS)
+                const desG = ctx.createLinearGradient(0, 44, 0, 146);
+                desG.addColorStop(0, '#1e1b4b');
+                desG.addColorStop(0.38, '#78350f');
+                desG.addColorStop(1, '#451a03');
+                ctx.fillStyle = desG;
+                ctx.fillRect(0, 44, W, 102);
+
+                // Persiska berg i fjärran & gyllene solskiva (Faravahar-glans)
+                ctx.fillStyle = '#292524';
+                ctx.beginPath();
+                ctx.moveTo(0, 108); ctx.lineTo(84, 78); ctx.lineTo(176, 104); ctx.lineTo(290, 70);
+                ctx.lineTo(408, 102); ctx.lineTo(504, 74); ctx.lineTo(W, 106); ctx.lineTo(W, 146); ctx.lineTo(0, 146);
+                ctx.closePath(); ctx.fill();
+
+                const sunG = ctx.createRadialGradient(290, 82, 4, 290, 82, 76);
+                sunG.addColorStop(0, 'rgba(251, 191, 36, 0.44)');
+                sunG.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                ctx.fillStyle = sunG;
+                ctx.beginPath(); ctx.arc(290, 82, 76, 0, Math.PI * 2); ctx.fill();
+
+                if (!isAct2) {
+                    // AKT 1: Kyros den store grundar riket från Egypten/Mindre Asien till Centralasien/Indus & visar religiös tolerans
+                    // Apadana-palatset i Persepolis reser sig i mitten
+                    ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.1;
+                    ctx.fillRect(236, 114, 108, 12); ctx.strokeRect(236, 114, 108, 12);
+                    for (let c = 0; c < 5; c++) {
+                        const px = 246 + c * 22;
+                        ctx.fillStyle = '#e7e5e4';
+                        ctx.fillRect(px - 3, 78, 6, 36);
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.fillRect(px - 5, 74, 10, 4);
+                    }
+                    ctx.fillStyle = '#92400e';
+                    ctx.fillRect(232, 69, 116, 5);
+                    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 7.6px Inter, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('PERSEPOLIS', 290, 134);
+
+                    // Gyllene riksbågar från Persepolis västerut (Egypten/Mindre Asien) & österut (Centralasien/Indus)
+                    const reach = clamp01(0.2 + actProg * 1.15);
+                    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.2; ctx.setLineDash([5, 4]);
+                    ctx.beginPath(); ctx.moveTo(234, 96); ctx.quadraticCurveTo(148, 62, 234 - reach * 168, 96); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(346, 96); ctx.quadraticCurveTo(432, 62, 346 + reach * 168, 96); ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Vänster: Egypten, Mindre Asien & judarnas fria återkomst till Jerusalem
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.8)'; ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 1.1;
+                    ctx.beginPath(); ctx.roundRect(18, 60, 184, 72, 7); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#bbf7d0'; ctx.font = 'bold 7.6px Inter, sans-serif';
+                    ctx.fillText('VÄST: Egypten • Mindre Asien', 110, 72);
+                    const walkX = 48 + clamp01(actProg * 1.1) * 96;
+                    ctx.font = '14px sans-serif';
+                    ctx.fillText('📜', 38, 95);
+                    ctx.fillText('🚶‍♂️🚶‍♀️', walkX, 98 + Math.abs(Math.sin(t * 7)) * 1.5);
+                    ctx.fillText('✡️🏛️', 176, 97);
+                    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 7.2px Inter, sans-serif';
+                    ctx.fillText('🕊️ Judarna återvänder till Jerusalem!', 110, 121);
+
+                    // Höger: Centralasien & Indus förenas under Kyros den store
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.8)'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.1;
+                    ctx.beginPath(); ctx.roundRect(378, 60, 184, 72, 7); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 7.6px Inter, sans-serif';
+                    ctx.fillText('ÖST: Centralasien • Indus', 470, 72);
+                    ctx.font = '16px sans-serif';
+                    ctx.fillText('👑', 416, 97 + Math.sin(t * 3) * 2);
+                    ctx.fillText('🐪', 470, 97);
+                    ctx.fillText('🌾', 524, 97);
+                    ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 7.2px Inter, sans-serif';
+                    ctx.fillText('Världsrike utan terrorstyrning', 470, 121);
+                } else {
+                    // AKT 2: Satraper i provinser + Kungsvägen med snabba ridande kurirer + Religiös tolerans
+                    // 3 färgade provinsblock (Satrapier) med kunglig gräns
+                    const provs = [
+                        { x: 24, w: 168, title: 'SATRAPI I • SARDES', sub: '🏛️ Ståthållare + 🕊️ Tolerans', col: 'rgba(56, 189, 248, 0.22)', br: '#38bdf8' },
+                        { x: 206, w: 168, title: 'SATRAPI II • BABYLON', sub: '✡️ Tempel • 🏛️ Satrap', col: 'rgba(74, 222, 128, 0.22)', br: '#4ade80' },
+                        { x: 388, w: 168, title: 'SATRAPI III • PERSEPOLIS', sub: '👑 Kung Dareios • 🪙 Dareik', col: 'rgba(251, 191, 36, 0.22)', br: '#fbbf24' }
+                    ];
+                    provs.forEach(p => {
+                        ctx.fillStyle = p.col; ctx.strokeStyle = p.br; ctx.lineWidth = 1.2;
+                        ctx.beginPath(); ctx.roundRect(p.x, 54, p.w, 46, 7); ctx.fill(); ctx.stroke();
+                        ctx.fillStyle = '#fef08a'; ctx.font = 'bold 7.4px Inter, sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillText(p.title, p.x + p.w / 2, 67);
+                        ctx.fillStyle = '#f8fafc'; ctx.font = '600 7.1px Inter, sans-serif';
+                        ctx.fillText(p.sub, p.x + p.w / 2, 81);
+                        ctx.fillStyle = '#bbf7d0'; ctx.font = 'bold 6.8px Inter, sans-serif';
+                        ctx.fillText('🕊️ Lokal tro respekteras', p.x + p.w / 2, 93);
+                    });
+
+                    // KUNGSVÄGEN tvärs över hela riket (y = 114..134)
+                    ctx.fillStyle = '#78350f';
+                    ctx.fillRect(16, 112, W - 32, 16);
+                    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.6;
+                    ctx.strokeRect(16, 112, W - 32, 16);
+                    ctx.strokeStyle = 'rgba(254, 240, 138, 0.55)'; ctx.setLineDash([8, 6]);
+                    ctx.beginPath(); ctx.moveTo(22, 120); ctx.lineTo(W - 22, 120); ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Stafettstationer längs Kungsvägen
+                    [70, 215, 365, 510].forEach((sx, si) => {
+                        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.2;
+                        ctx.beginPath(); ctx.roundRect(sx - 11, 106, 22, 12, 3); ctx.fill(); ctx.stroke();
+                        ctx.font = '8.5px sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillText('⛺', sx, 115);
+                        if (si === 1 || si === 2) {
+                            ctx.fillStyle = '#fde68a'; ctx.font = 'bold 6.8px Inter, sans-serif';
+                            ctx.fillText('Poststation', sx, 136);
+                        }
+                    });
+
+                    // Två snabba ridande kurirer som galopperar i stafett längs Kungsvägen!
+                    for (let r = 0; r < 2; r++) {
+                        const rp = (t * 0.42 + r * 0.5) % 1;
+                        const rx = 44 + rp * (W - 88);
+                        const ry = 122 + Math.sin(t * 18 + r) * 1.4;
+                        ctx.fillStyle = 'rgba(251, 191, 36, 0.35)';
+                        ctx.beginPath(); ctx.ellipse(rx - 12, ry + 2, 10, 3, 0, 0, Math.PI * 2); ctx.fill();
+                        ctx.font = '15px sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillText('🐎', rx, ry);
+                        ctx.font = '9px sans-serif';
+                        ctx.fillText('📜', rx + 8, ry - 6);
+                    }
+                    ctx.fillStyle = '#fde047'; ctx.font = 'bold 7.4px Inter, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('KUNGSVÄGEN • Snabba ridande kurirer', 290, 137);
                 }
             } else {
                 // 'faith_council' & 'africa_americas_monument': Piligrimer, lysande symboler, spiror & kungliga edikt!
@@ -38932,42 +39197,28 @@
                 keywordsHint: 'konstantin, milanoediktet, tillåten, statsreligion, theodosius'
             },
             55: {
-                mode: 'balance_constitution',
-                accent: '#64748b',
-                badge: '🏚️ ROM 476 E.KR. • VÄSTROMS FALL & MEDELTIDENS BÖRJAN',
+                mode: 'vastrom_kingshot_defense',
+                accent: '#f59e0b',
+                badge: '👑 ROM 476 E.KR. • KINGSHOT: FOLKVANDRING & GRÄNSFÖRSVAR',
                 scene: 'vastrom_476',
                 compareOldTitle: '🏛️ Enat starkt Västromarrike',
                 compareOld: ['Välordnade skatter, handel & stark armé', 'Säkra gränser längs Rhen och Donau', 'Städer blomstrar under Pax Romana'],
                 compareNewTitle: '⏳ Västroms fall 476 → Medeltiden',
                 compareNew: ['Rikets delning i Väst- & Östrom 395 e.Kr.', 'Ekonomisk kris, inbördesstrider & arbetskraftsbrist', 'Folkvandringar (goter, hunner, vandaler) → kejsaren avsätts 476'],
-                prompt: '<strong>Kartlägg orsakerna till Västromerska rikets fall 476 e.Kr.:</strong><br>Placera ut de 4 historiska krafter som avslutade antiken i Västeuropa!',
-                items: [
-                    { id: 'del', label: '✂️ Rikets delning (Väst & Öst)', side: 'left', msg: '✅ Delningen försvagade den fattigare västra halvan som miste Östroms rika skattebas!' },
-                    { id: 'kris', label: '📉 Ekonomisk kris & inre strider', side: 'right', msg: '✅ Höga skatter, inflation, inbördeskrig och brist på arbetare urholkade staten!' },
-                    { id: 'folk', label: '⚔️ Stora folkvandringar', side: 'left', msg: '✅ Hunner, goter och vandaler trängde över gränserna och plundrade provinserna!' },
-                    { id: '476', label: '⏳ 476 e.Kr. → Medeltiden börjar', side: 'right', msg: '✅ När Romulus Augustulus avsattes 476 e.Kr. räknas det som början på medeltiden!' }
-                ],
-                sealBtn: '⏳ Markera antikens slut 476 e.Kr.!',
+                prompt: '<strong>Kingshot: Försvara Västroms gränsstad mot folkvandringarna (8 nivåer)!</strong><br>Slakta enorma drivor med <strong>[WASD / Pilar]</strong> eller <strong>klick/drag</strong> (skjuter själv &amp; plockar upp 🪙/🪵). Uppgradera upp till Lv.8: <strong>[1] 🧱 Mur</strong>, <strong>[2] 🏹 Torn</strong>, <strong>[3] ⚔️ Kasern</strong>, <strong>[4] 🪙 Skatthus</strong> &amp; <strong>[5] 🛡️ Eget försvar</strong> + <strong>[Space] 🔥 Pilregn</strong>!',
                 doneSummary: '<strong>Ekonomisk kris</strong>, <strong>delning</strong> och stora <strong>folkvandringar</strong> ledde till att den siste västromerske kejsaren avsattes <strong>476 e.Kr.</strong>, vilket inledde <strong>medeltiden</strong> i Västeuropa.',
                 keywordsHint: 'folkvandringar, 476 e.kr., medeltiden, ekonomisk kris, delning'
             },
             56: {
-                mode: 'balance_constitution',
-                accent: '#d97706',
-                badge: '👑 PERSEPOLIS 550–330 F.KR. • PERSERRIKETS STYRE',
+                mode: 'persepolis_simcity',
+                accent: '#f59e0b',
+                badge: '👑 PERSEPOLIS 550–330 F.KR. • SIMCITY 2000: PERSERRIKET',
                 scene: 'persepolis_satraper',
-                compareOldTitle: '🔥 Brutal terrorstyrning i äldre riken',
-                compareOld: ['Underkuvade folks religioner förbjöds', 'Tvångsförflyttningar skapade ständiga uppror', 'Långsamma meddelanden i stora riken'],
+                compareOldTitle: '🔥 Terrorstyrning i äldre riken',
+                compareOld: ['Underkuvade folks religioner förbjöds', 'Tvångsförflyttningar skapade ständiga uppror', 'Långsamma meddelanden i väldiga riken'],
                 compareNewTitle: '🕊️ Kyros & Dareios smarta världsrike',
                 compareNew: ['Religiös tolerans skapar lojalitet (t.ex. judarna)', 'Provinser styrda av kungliga satraper', 'Kungsvägen med snabba ridande kurirer'],
-                prompt: '<strong>Håll ihop världsimperiet från Egypten till Indus i Persepolis:</strong><br>Placera ut de 4 redskapen som gjorde Perserriket framgångsrikt!',
-                items: [
-                    { id: 'kyros', label: '👑 Kyros den store grundar riket', side: 'left', msg: '✅ På 500-talet f.Kr. förenade Kyros den store enorma områden till Perserriket!' },
-                    { id: 'tol', label: '🕊️ Religiös tolerans', side: 'right', msg: '✅ Genom att respektera lokala religioner och seder minskade risken för uppror!' },
-                    { id: 'sat', label: '🏛️ Provinser & satraper', side: 'left', msg: '✅ Riket delades i provinser där ståthållare (satraper) styrde under kungens kontroll!' },
-                    { id: 'vag', label: '🐎 Kungsvägen & snabba kurirer', side: 'right', msg: '✅ Längs den långa Kungsvägen red kurirer i stafett med färska hästar dygnet runt!' }
-                ],
-                sealBtn: '👑 Samla Perserriket i Persepolis!',
+                prompt: '<strong>SimCity 2000 – Perserrikets Stads- &amp; Provinsbygge (Egypten till Indus):</strong><br>Bygg isometriskt! Dra <strong>[1] 🛣️ Kungsväg</strong> ut till riksprovinserna, gräv <strong>[2] 💧 Qanat-kanaler</strong> så <strong>[3] 🌾 Kvarter</strong> växer till metropoler, anlägg <strong>[4] 🏺 Bazarer</strong>, utse <strong>[5] 🏛️ Satraper</strong>, res <strong>[6] 🕊️ Toleranstempel</strong> &amp; bygg <strong>[7] 🐎 Kurirstationer</strong>. Styr även <strong>Skatt [T]</strong>, <strong>Edikt [P]</strong> &amp; <strong>Vattenlager [V]</strong>!',
                 doneSummary: 'Under <strong>Kyros den store</strong> höll Perserriket ihop genom <strong>religiös tolerans</strong>, indelning i <strong>provinser</strong> styrda av <strong>satraper</strong> samt snabba kurirer längs <strong>Kungsvägen</strong>.',
                 keywordsHint: 'kyros den store, religiös tolerans, satraper, kungsvägen, provinser'
             },
@@ -40353,6 +40604,8 @@
             teutoburg: null,
             kristendom: null,
             nicaea: null,
+            vastrom: null,
+            persepolis: null,
             arcade: null
         };
 
@@ -40834,7 +41087,7 @@
 
         function initArcadeForCity(cityId, keepRecords = true) {
             const cfg = REV_GAMES[cityId];
-            if (!cfg || cfg.mode === 'jeriko_oasis_builder' || cfg.mode === 'uruk_cuneiform_city' || cfg.mode === 'babylon_hammurabi_code' || cfg.mode === 'nineve_castle_siege' || cfg.mode === 'tutankhamun_tomb_quest' || cfg.mode === 'karnak_temple_keeper' || cfg.mode === 'ramses_kadesh_arena' || cfg.mode === 'amarna_aton_dash' || cfg.mode === 'mohenjo_grid_rush' || cfg.mode === 'anyang_oracle_rhythm' || cfg.mode === 'mykene_warlords_rts' || cfg.mode === 'troja_horse_heist' || cfg.mode === 'byblos_trade_slice' || cfg.mode === 'caral_peace_trade' || cfg.mode === 'hattusa_iron_forge' || cfg.mode === 'ugarit_collapse_defense' || cfg.mode === 'eketorp_ring_defense' || cfg.mode === 'susa_double_history' || cfg.mode === 'cyrus_80s_maze' || cfg.mode === 'lydia_coin_trade' || cfg.mode === 'delphi_canal_builder' || cfg.mode === 'aten_pnyx_democracy' || cfg.mode === 'sparta_warcraft_battle' || cfg.mode === 'marathon_warcraft_battle' || cfg.mode === 'salamis_naval_battle' || cfg.mode === 'aten_academy_logic' || cfg.mode === 'olympia_track_and_field' || cfg.mode === 'delfi_oracle_riddles' || cfg.mode === 'pella_alexander_battle' || cfg.mode === 'karthago_alps_maze' || cfg.mode === 'rubicon_caesar_battle' || cfg.mode === 'actium_naval_battle' || cfg.mode === 'colosseum_tekken_battle' || cfg.mode === 'pompeji_lava_escape' || cfg.mode === 'hadrianus_ice_climber' || cfg.mode === 'teutoburg_totalwar_battle' || cfg.mode === 'kristendom_guitar_hero' || cfg.mode === 'nicaea_thief_stealth') {
+            if (!cfg || cfg.mode === 'jeriko_oasis_builder' || cfg.mode === 'uruk_cuneiform_city' || cfg.mode === 'babylon_hammurabi_code' || cfg.mode === 'nineve_castle_siege' || cfg.mode === 'tutankhamun_tomb_quest' || cfg.mode === 'karnak_temple_keeper' || cfg.mode === 'ramses_kadesh_arena' || cfg.mode === 'amarna_aton_dash' || cfg.mode === 'mohenjo_grid_rush' || cfg.mode === 'anyang_oracle_rhythm' || cfg.mode === 'mykene_warlords_rts' || cfg.mode === 'troja_horse_heist' || cfg.mode === 'byblos_trade_slice' || cfg.mode === 'caral_peace_trade' || cfg.mode === 'hattusa_iron_forge' || cfg.mode === 'ugarit_collapse_defense' || cfg.mode === 'eketorp_ring_defense' || cfg.mode === 'susa_double_history' || cfg.mode === 'cyrus_80s_maze' || cfg.mode === 'lydia_coin_trade' || cfg.mode === 'delphi_canal_builder' || cfg.mode === 'aten_pnyx_democracy' || cfg.mode === 'sparta_warcraft_battle' || cfg.mode === 'marathon_warcraft_battle' || cfg.mode === 'salamis_naval_battle' || cfg.mode === 'aten_academy_logic' || cfg.mode === 'olympia_track_and_field' || cfg.mode === 'delfi_oracle_riddles' || cfg.mode === 'pella_alexander_battle' || cfg.mode === 'karthago_alps_maze' || cfg.mode === 'rubicon_caesar_battle' || cfg.mode === 'actium_naval_battle' || cfg.mode === 'colosseum_tekken_battle' || cfg.mode === 'pompeji_lava_escape' || cfg.mode === 'hadrianus_ice_climber' || cfg.mode === 'teutoburg_totalwar_battle' || cfg.mode === 'kristendom_guitar_hero' || cfg.mode === 'nicaea_thief_stealth' || cfg.mode === 'vastrom_kingshot_defense' || cfg.mode === 'persepolis_simcity') {
                 revGameState.arcade = null;
                 return;
             }
@@ -40927,6 +41180,9 @@
             if (revGameState.nicaea) {
                 revGameState.nicaea.keys = { left: false, right: false, up: false, down: false, crouch: false };
             }
+            if (revGameState.vastrom) {
+                revGameState.vastrom.keys = { left: false, right: false, up: false, down: false };
+            }
             if (revGameState.arcade && revGameState.arcade.aim) {
                 revGameState.arcade.aim.keys = { up: false, down: false, left: false, right: false };
             }
@@ -40959,7 +41215,7 @@
             revGameState.scenePhase = 0;
 
             const clearAllExcept = (activeKey) => {
-                ['jeriko', 'uruk', 'babylon', 'nineve', 'tomb', 'karnak', 'kadesh', 'amarna', 'mohenjo', 'anyang', 'mykene', 'troja', 'byblos', 'caral', 'eketorp', 'susa', 'cyrus', 'lydia', 'delphi', 'aten', 'sparta', 'marathon', 'salamis', 'akademin', 'olympia', 'delfi', 'pella', 'karthago', 'rubicon', 'actium', 'colosseum', 'pompeji', 'hadrianus', 'teutoburg', 'kristendom', 'nicaea', 'arcade'].forEach(k => {
+                ['jeriko', 'uruk', 'babylon', 'nineve', 'tomb', 'karnak', 'kadesh', 'amarna', 'mohenjo', 'anyang', 'mykene', 'troja', 'byblos', 'caral', 'eketorp', 'susa', 'cyrus', 'lydia', 'delphi', 'aten', 'sparta', 'marathon', 'salamis', 'akademin', 'olympia', 'delfi', 'pella', 'karthago', 'rubicon', 'actium', 'colosseum', 'pompeji', 'hadrianus', 'teutoburg', 'kristendom', 'nicaea', 'vastrom', 'persepolis', 'arcade'].forEach(k => {
                     if (k !== activeKey) revGameState[k] = null;
                 });
             };
@@ -41000,6 +41256,8 @@
             else if (cityId === 52) { clearAllExcept('teutoburg'); initTeutoburgRound(true); }
             else if (cityId === 53) { clearAllExcept('kristendom'); initKristendomRound(true); }
             else if (cityId === 54) { clearAllExcept('nicaea'); initNicaeaRound(true); }
+            else if (cityId === 55) { clearAllExcept('vastrom'); initVastromRound(true); }
+            else if (cityId === 56) { clearAllExcept('persepolis'); initPersepolisRound(true); }
             else {
                 clearAllExcept('arcade');
                 initArcadeForCity(cityId, false);
@@ -41070,11 +41328,11 @@
             if (!a || !a.popups) return;
             for (const pop of a.popups) {
                 ctx.save();
-                ctx.globalAlpha = Math.max(0, Math.min(1, pop.life / 0.85));
-                ctx.font = 'bold 11.5px Inter, sans-serif';
+                ctx.globalAlpha = Math.max(0, Math.min(1, pop.life / (pop.isWord ? 0.55 : 0.85)));
                 ctx.textAlign = 'center';
                 const txt = String(pop.text || '');
                 if (txt.startsWith('🔑')) {
+                    ctx.font = 'bold 11.5px Inter, sans-serif';
                     const tw = Math.min(250, ctx.measureText(txt).width + 16);
                     ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
                     ctx.strokeStyle = pop.color || '#fbbf24';
@@ -41085,7 +41343,20 @@
                     ctx.stroke();
                     ctx.fillStyle = pop.color || '#fef08a';
                     ctx.fillText(txt, pop.x, pop.y);
+                } else if (pop.isWord) {
+                    ctx.font = 'bold 9px Inter, sans-serif';
+                    const tw = Math.min(170, ctx.measureText(txt).width + 12);
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                    ctx.strokeStyle = pop.color || '#fbbf24';
+                    ctx.lineWidth = 1.3;
+                    ctx.beginPath();
+                    ctx.roundRect(pop.x - tw / 2, pop.y - 10, tw, 14, 4);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = pop.color || '#fef08a';
+                    ctx.fillText(txt, pop.x, pop.y);
                 } else {
+                    ctx.font = 'bold 11.5px Inter, sans-serif';
                     ctx.lineWidth = 3;
                     ctx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
                     ctx.strokeText(txt, pop.x, pop.y);
@@ -41931,7 +42202,7 @@
             if (!canvas) return;
             const cfg = REV_GAMES[revGameState.cityId];
             if (!cfg) return;
-            const isPellaWide = cfg.mode === 'pella_alexander_battle' || cfg.mode === 'rubicon_caesar_battle';
+            const isPellaWide = cfg.mode === 'pella_alexander_battle' || cfg.mode === 'rubicon_caesar_battle' || cfg.mode === 'persepolis_simcity';
             const W = isPellaWide ? 900 : 600;
             const H = isPellaWide ? 350 : 220;
             const rectW = canvas.clientWidth || W;
@@ -42092,7 +42363,9 @@
                 hadrianus_ice_climber: { st: revGameState.hadrianus, draw: drawHadrianusMiniGameCanvas },
                 teutoburg_totalwar_battle: { st: revGameState.teutoburg, draw: drawTeutoburgMiniGameCanvas },
                 kristendom_guitar_hero: { st: revGameState.kristendom, draw: drawKristendomMiniGameCanvas },
-                nicaea_thief_stealth: { st: revGameState.nicaea, draw: drawNicaeaMiniGameCanvas }
+                nicaea_thief_stealth: { st: revGameState.nicaea, draw: drawNicaeaMiniGameCanvas },
+                vastrom_kingshot_defense: { st: revGameState.vastrom, draw: drawVastromMiniGameCanvas },
+                persepolis_simcity: { st: revGameState.persepolis, draw: drawPersepolisMiniGameCanvas }
             };
             if (customHandlers[cfg.mode]) {
                 const ch = customHandlers[cfg.mode];
@@ -42720,6 +42993,8 @@
             if (cfg.mode === 'teutoburg_totalwar_battle') { updateTeutoburgMiniGame(dt); return; }
             if (cfg.mode === 'kristendom_guitar_hero') { updateKristendomMiniGame(dt); return; }
             if (cfg.mode === 'nicaea_thief_stealth') { updateNicaeaMiniGame(dt); return; }
+            if (cfg.mode === 'vastrom_kingshot_defense') { updateVastromMiniGame(dt); return; }
+            if (cfg.mode === 'persepolis_simcity') { updatePersepolisMiniGame(dt); return; }
 
             const a = revGameState.arcade;
             if (!a || revGameState.completed || a.gameOver) return;
@@ -62447,6 +62722,2242 @@
             if (ni.gameOver && !isVictory) drawRevGameOverOverlay(ctx, W, H, '🚨 KEJSARENS VAKTER TOG DIG!', ni);
         }
 
+        // =====================================================================
+        // Q55: VÄSTROMS FALL 476 E.KR. – KINGSHOT-INSPIRERAT FOLKVANDRINGSFÖRSVAR
+        // =====================================================================
+        const VASTROM_KWS = ['DELNING', 'FOLKVANDRINGAR', 'EKONOMISK KRIS', '476 E.KR.', 'MEDELTIDEN'];
+        const VASTROM_SLOTS = [
+            { idx: 0, key: '1', x: 252, y: 124, icon: '🧱', name: 'Mur & Port', costs: [20, 32, 46, 62, 80, 102, 128, 158] },
+            { idx: 1, key: '2', x: 234, y: 62, icon: '🏹', name: 'Bågtorn', costs: [22, 34, 48, 64, 84, 106, 132, 162] },
+            { idx: 2, key: '3', x: 234, y: 180, icon: '⚔️', name: 'Vaktkasern', costs: [24, 36, 50, 66, 86, 108, 134, 166] },
+            { idx: 3, key: '4', x: 202, y: 66, icon: '🪙', name: 'Skatthus', costs: [18, 28, 42, 58, 76, 98, 124, 154] },
+            { idx: 4, key: '5', x: 202, y: 176, icon: '🛡️', name: 'Hjältegarde', costs: [20, 32, 46, 62, 82, 104, 130, 160] }
+        ];
+        const VASTROM_LEVEL_INFO = [
+            { wave: 1, title: 'NIVÅ 1/8: RIKETS DELNING (395)', sub: 'Drivor av goter & vandaler korsar gränsen!', count: 30 },
+            { wave: 2, title: 'NIVÅ 2/8: VISIGOTERNAS ANFALL (410)', sub: 'Snabba ryttarhorder & bågskyttar anfaller!', count: 42 },
+            { wave: 3, title: 'NIVÅ 3/8: HUNNERNAS STORM (451)', sub: 'Steppryttare, pilskurar & germansk hövding!', count: 54 },
+            { wave: 4, title: 'NIVÅ 4/8: EKONOMISK KRIS', sub: 'Skattekris! Bygg [4] Skatthus mot inflationen!', count: 68 },
+            { wave: 5, title: 'NIVÅ 5/8: VANDALERNAS PLUNDRING (455)', sub: 'Drivor av plundrare & germansk hövding!', count: 82 },
+            { wave: 6, title: 'NIVÅ 6/8: INBÖRDESKRIG & BRIST', sub: 'Västroms armé sviktar – täta drivor stormar!', count: 96 },
+            { wave: 7, title: 'NIVÅ 7/8: STORA FOLKVANDRINGEN', sub: 'Enorma horder, murbräckor & elit-hövding!', count: 112 },
+            { wave: 8, title: 'NIVÅ 8/8: VÄSTROMS FALL 476 E.KR.', sub: 'Odovakars jättehär stormar – starta medeltiden!', count: 130 }
+        ];
+        const VASTROM_KILL_WORDS = {
+            raider: ['FOLKVANDRING!', 'GOTER!', 'VANDALER!', 'DELNING 395!', 'FLODGRÄNS!'],
+            rider: ['HUNNER!', 'STEPPRYTTARE!', 'GRÄNSPRESS!', 'RYTTARVÅG!'],
+            archer: ['PILSKUR!', 'HUNNERBÅGE!', 'BELÄGRING!', 'INBÖRDESKRIG!'],
+            wagon: ['OXVAGN!', 'BOSÄTTNING!', 'FOLK PÅ FLYKT!', 'MURBRÄCKA!'],
+            champion: ['HÖVDING FALLER!', 'ARBETSKRAFTSBRIST!', 'ROM SVIKTAR!'],
+            boss: ['476 E.KR.!', 'KEJSAREN AVSATT!', 'MEDELTIDEN!']
+        };
+
+        function createFreshVastromState(prevBest = 0) {
+            return {
+                keys: { left: false, right: false, up: false, down: false },
+                hero: { x: 294, y: 124, tx: null, ty: null, aimAng: 0, fireCd: 0, volleyCd: 0, volleyFlash: 0, facing: 1, hp: 100, maxHp: 100, downTimer: 0, hurtCd: 0 },
+                gold: 22,
+                wood: 14,
+                wallX: 252,
+                wallHp: 90,
+                wallMaxHp: 90,
+                slots: [
+                    { idx: 0, lvl: 1, cd: 0 },
+                    { idx: 1, lvl: 0, cd: 0 },
+                    { idx: 2, lvl: 0, cd: 0 },
+                    { idx: 3, lvl: 0, cd: 0 },
+                    { idx: 4, lvl: 1, cd: 0 }
+                ],
+                wave: 1,
+                maxWaves: 8,
+                toSpawn: 30,
+                spawnTimer: 0.32,
+                champWaves: {},
+                bossSpawned: false,
+                enemies: [],
+                allies: [],
+                bolts: [],
+                enemyBolts: [],
+                drops: [],
+                slainMarks: [],
+                hearts: 3,
+                invuln: 0,
+                streak: 0,
+                bestStreak: prevBest || 0,
+                killIdx: 0,
+                elapsedRun: 0,
+                shake: 0,
+                waveBanner: { title: VASTROM_LEVEL_INFO[0].title, sub: VASTROM_LEVEL_INFO[0].sub, timer: 2.6 },
+                gameOver: false,
+                gameOverMsg: '',
+                popups: [],
+                unlockedKws: ['DELNING']
+            };
+        }
+
+        function initVastromRound(keepBest = true) {
+            const prev = revGameState.vastrom;
+            revGameState.vastrom = createFreshVastromState(keepBest && prev ? prev.bestStreak : 0);
+            revGameState.feedbackType = 'info';
+            revGameState.feedbackMsg = '👑 <strong>Kingshot (8 nivåer): Försvara Västrom!</strong> Slakta drivor, uppgradera eget försvar <strong>[5] 🛡️</strong> &amp; mur/torn <strong>[1–4]</strong> upp till Lv.8!';
+        }
+
+        function unlockVastromKw(va, kw) {
+            if (kw && !va.unlockedKws.includes(kw)) va.unlockedKws.push(kw);
+        }
+
+        function spawnVastromEnemyReward(va, en) {
+            const goldGain = en.isBoss ? 30 : (en.isChampion ? 14 : (en.isTank ? 5 : 3));
+            const woodGain = en.isBoss ? 20 : (en.isChampion ? 10 : 2);
+            va.gold = Math.min(999, va.gold + goldGain);
+            va.wood = Math.min(999, va.wood + woodGain);
+            va.streak += 1;
+            if (va.streak > va.bestStreak) va.bestStreak = va.streak;
+            if (va.slainMarks) {
+                va.slainMarks.push({ x: Math.max(262, Math.min(580, en.x)), y: Math.max(52, Math.min(192, en.y)), kind: en.kind, life: 4.5, maxLife: 4.5 });
+                if (va.slainMarks.length > 36) va.slainMarks.shift();
+            }
+            if (va.drops.length < 15 && (en.isBoss || en.isChampion || Math.random() < 0.38)) {
+                va.drops.push({
+                    x: Math.max(268, Math.min(568, en.x)),
+                    y: Math.max(54, Math.min(190, en.y)),
+                    kind: Math.random() < 0.56 ? 'gold' : 'wood',
+                    val: en.isBoss ? 18 : (en.isChampion ? 10 : 5),
+                    life: 8.5
+                });
+            }
+            spawnRevParticles(en.x, en.y, en.isBoss ? '#fde047' : (en.isChampion ? '#fb923c' : '#fbbf24'), en.isBoss ? 28 : 9);
+            const popX = Math.max(276, Math.min(538, en.x));
+            const popY = Math.max(64, Math.min(182, en.y));
+            const bank = VASTROM_KILL_WORDS[en.kind] || VASTROM_KILL_WORDS.raider;
+            const killWord = bank[va.killIdx % bank.length];
+            va.killIdx = (va.killIdx + 1) % 9999;
+            const wordColor = en.isBoss ? '#fde047' : (en.isChampion ? '#fb923c' : (en.isArcher ? '#d8b4fe' : (en.kind === 'wagon' ? '#93c5fd' : '#fca5a5')));
+            if (va.popups.length < 24 || en.isBoss || en.isChampion) {
+                va.popups.push({ x: popX, y: popY - 12, text: killWord, color: wordColor, life: en.isBoss ? 1.8 : 1.15, isWord: true });
+            }
+            if (va.popups.length < 28) {
+                va.popups.push({ x: popX, y: popY + 3, text: `+${goldGain}🪙 +${woodGain}🪵`, color: '#fef08a', life: 0.65 });
+            }
+            if (en.isBoss) {
+                unlockVastromKw(va, '476 E.KR.');
+            }
+        }
+
+        function upgradeVastromSlot(slotIdx) {
+            const va = revGameState.vastrom;
+            if (!va || va.gameOver || revGameState.completed) return;
+            const sl = VASTROM_SLOTS[slotIdx];
+            const st = va.slots[slotIdx];
+            if (!sl || !st) return;
+            if (st.lvl >= 8) {
+                if (slotIdx === 0 && va.wallHp < va.wallMaxHp && va.gold >= 16) {
+                    va.gold -= 16;
+                    va.wallHp = Math.min(va.wallMaxHp, va.wallHp + 60);
+                    spawnRevParticles(sl.x, sl.y, '#4ade80', 14);
+                    va.popups.push({ x: sl.x, y: sl.y - 16, text: '🧱 Mur lagad +60!', color: '#86efac', life: 1.0 });
+                    renderRevGame();
+                    return;
+                }
+                if (slotIdx === 4 && va.hero.hp < va.hero.maxHp && va.gold >= 14) {
+                    va.gold -= 14;
+                    va.hero.hp = Math.min(va.hero.maxHp, va.hero.hp + 70);
+                    spawnRevParticles(va.hero.x, va.hero.y, '#4ade80', 14);
+                    va.popups.push({ x: va.hero.x, y: va.hero.y - 16, text: '🛡️ Läkt +70 HP!', color: '#86efac', life: 1.0 });
+                    renderRevGame();
+                    return;
+                }
+                va.popups.push({ x: sl.x, y: sl.y - 14, text: 'MAX nivå 8!', color: '#fde68a', life: 0.75 });
+                return;
+            }
+            const goldCost = sl.costs[st.lvl];
+            const woodCost = Math.round(goldCost * 0.55);
+            if (va.gold < goldCost || va.wood < woodCost) {
+                va.popups.push({ x: sl.x, y: sl.y - 14, text: `Kräver ${goldCost}🪙 ${woodCost}🪵`, color: '#fca5a5', life: 0.85 });
+                return;
+            }
+            va.gold -= goldCost;
+            va.wood -= woodCost;
+            st.lvl += 1;
+            if (slotIdx === 0) {
+                va.wallMaxHp += 40;
+                va.wallHp = Math.min(va.wallMaxHp, va.wallHp + 60);
+            } else if (slotIdx === 2) {
+                const aHp = 6.5 + st.lvl * 3.0;
+                va.allies.push({ x: 262, y: 98, hp: aHp, maxHp: aHp, spd: 36 + st.lvl * 3, atkCd: 0 });
+                va.allies.push({ x: 262, y: 148, hp: aHp, maxHp: aHp, spd: 36 + st.lvl * 3, atkCd: 0 });
+            } else if (slotIdx === 3) {
+                unlockVastromKw(va, 'EKONOMISK KRIS');
+            } else if (slotIdx === 4) {
+                va.hero.maxHp += 25;
+                va.hero.hp = Math.min(va.hero.maxHp, va.hero.hp + 45);
+                va.hero.downTimer = 0;
+                spawnRevParticles(va.hero.x, va.hero.y, '#fde047', 16);
+            }
+            spawnRevParticles(sl.x, sl.y, '#fbbf24', 16);
+            va.popups.push({ x: sl.x, y: sl.y - 16, text: `${sl.icon} ${sl.name} Lv.${st.lvl}!`, color: '#bbf7d0', life: 1.05 });
+            revGameState.feedbackType = 'ok';
+            revGameState.feedbackMsg = `🏰 <strong>${sl.icon} ${sl.name} uppgraderad till nivå ${st.lvl}/8!</strong> (${Math.floor(va.gold)}🪙, ${Math.floor(va.wood)}🪵 kvar)`;
+            updateRevFeedbackDom('ok', revGameState.feedbackMsg);
+            renderRevGame();
+        }
+
+        function triggerVastromVolley() {
+            const va = revGameState.vastrom;
+            if (!va || va.gameOver || revGameState.completed) return;
+            const h = va.hero;
+            if (h.downTimer > 0) {
+                va.popups.push({ x: h.x, y: h.y - 16, text: '❤️‍🩹 Återhämtar sig!', color: '#fca5a5', life: 0.7 });
+                return;
+            }
+            if (h.volleyCd > 0) {
+                va.popups.push({ x: h.x, y: h.y - 18, text: `⏳ ${h.volleyCd.toFixed(1)}s`, color: '#fde68a', life: 0.7 });
+                return;
+            }
+            const heroLvl = (va.slots[4] && va.slots[4].lvl) || 1;
+            h.volleyCd = Math.max(3.8, 5.4 - (heroLvl - 1) * 0.2);
+            h.volleyFlash = 0.55;
+            spawnRevParticles(h.x, h.y, '#fde047', 22);
+            va.popups.push({ x: h.x, y: h.y - 22, text: '🔥 KEJSARGARDETS PILREGN!', color: '#fef08a', life: 1.05, isWord: true });
+            const fan = heroLvl >= 5 ? 5 : 4;
+            for (let i = -fan; i <= fan; i++) {
+                const ang = i * 0.13;
+                va.bolts.push({
+                    x: h.x + 8, y: h.y,
+                    vx: Math.cos(ang) * 305,
+                    vy: Math.sin(ang) * 305,
+                    dmg: 2.3 + heroLvl * 0.35,
+                    pierce: heroLvl >= 4 ? 3 : 2,
+                    col: heroLvl >= 5 ? '#fb923c' : '#fde047',
+                    life: 0.90
+                });
+            }
+            for (const en of va.enemies) {
+                if (Math.hypot(en.x - h.x, en.y - h.y) < 82) {
+                    en.x = Math.min(582, en.x + (en.isBoss ? 12 : 30));
+                    en.hp -= 1.5 + heroLvl * 0.25;
+                }
+            }
+        }
+
+        function updateVastromMiniGame(dt) {
+            const va = revGameState.vastrom;
+            if (!va || va.gameOver || revGameState.completed) return;
+            va.elapsedRun += dt;
+            if (va.invuln > 0) va.invuln = Math.max(0, va.invuln - dt);
+            if (va.shake > 0) va.shake = Math.max(0, va.shake - dt);
+            if (va.waveBanner && va.waveBanner.timer > 0) va.waveBanner.timer = Math.max(0, va.waveBanner.timer - dt);
+            if (va.slainMarks) va.slainMarks = va.slainMarks.filter(m => { m.life -= dt; return m.life > 0; });
+            va.popups = va.popups.filter(p => { p.y -= (p.isWord ? 18 : 22) * dt; p.life -= dt; return p.life > 0; });
+
+            // Passiv inkomst (skarp ekonomisk kris i Nivå 4–8 om Skatthus saknas!)
+            const taxLv = va.slots[3].lvl;
+            const heroLvl = (va.slots[4] && va.slots[4].lvl) || 1;
+            const crisisDrain = va.wave === 4 && taxLv === 0 ? 0.25 : (va.wave >= 4 && taxLv === 0 ? 0.50 : 1.0);
+            va.gold = Math.min(999, va.gold + (1.55 + taxLv * 2.35) * crisisDrain * dt);
+            va.wood = Math.min(999, va.wood + (1.1 + taxLv * 1.55) * dt);
+
+            // Guvernör / Hero (skalas med [5] Hjältegarde!)
+            const h = va.hero;
+            h.fireCd = Math.max(0, h.fireCd - dt);
+            h.volleyCd = Math.max(0, h.volleyCd - dt);
+            h.volleyFlash = Math.max(0, h.volleyFlash - dt);
+            h.hurtCd = Math.max(0, h.hurtCd - dt);
+
+            if (h.downTimer > 0) {
+                h.downTimer = Math.max(0, h.downTimer - dt);
+                h.x += (226 - h.x) * Math.min(1, dt * 6);
+                h.y += (124 - h.y) * Math.min(1, dt * 6);
+                h.hp = Math.min(h.maxHp, h.hp + (h.maxHp / 2.8) * dt);
+                if (h.downTimer <= 0) {
+                    h.hp = h.maxHp;
+                    h.x = 282;
+                    va.popups.push({ x: h.x, y: h.y - 18, text: '⚔️ Guvernören tillbaka!', color: '#86efac', life: 1.0 });
+                }
+            } else {
+                let vx = (va.keys.right ? 1 : 0) - (va.keys.left ? 1 : 0);
+                let vy = (va.keys.down ? 1 : 0) - (va.keys.up ? 1 : 0);
+                if (vx !== 0 || vy !== 0) {
+                    h.tx = null; h.ty = null;
+                    const nrm = Math.hypot(vx, vy);
+                    vx /= nrm; vy /= nrm;
+                } else if (h.tx != null && h.ty != null) {
+                    const dx = h.tx - h.x, dy = h.ty - h.y, d = Math.hypot(dx, dy);
+                    if (d > 5) { vx = dx / d; vy = dy / d; }
+                    else { h.tx = null; h.ty = null; }
+                }
+                if (vx !== 0) h.facing = vx >= 0 ? 1 : -1;
+                const heroSpd = 120 + (heroLvl - 1) * 4;
+                h.x = Math.max(264, Math.min(576, h.x + vx * heroSpd * dt));
+                h.y = Math.max(52, Math.min(194, h.y + vy * heroSpd * dt));
+
+                if (h.x <= 274 && h.hp < h.maxHp) {
+                    h.hp = Math.min(h.maxHp, h.hp + (11 + heroLvl * 2) * dt);
+                }
+
+                const nextDrops = [];
+                for (const dr of va.drops) {
+                    dr.life -= dt;
+                    if (dr.life <= 0) continue;
+                    if (Math.hypot(dr.x - h.x, dr.y - h.y) <= 24) {
+                        if (dr.kind === 'gold') va.gold = Math.min(999, va.gold + dr.val);
+                        else va.wood = Math.min(999, va.wood + dr.val);
+                        spawnRevParticles(dr.x, dr.y, dr.kind === 'gold' ? '#fbbf24' : '#a16207', 7);
+                        va.popups.push({ x: dr.x, y: dr.y - 10, text: `+${dr.val} ${dr.kind === 'gold' ? '🪙' : '🪵'}`, color: '#fef08a', life: 0.75 });
+                        continue;
+                    }
+                    nextDrops.push(dr);
+                }
+                va.drops = nextDrops;
+
+                let best = null, bestD = 130 + (heroLvl - 1) * 6;
+                for (const en of va.enemies) {
+                    const d = Math.hypot(en.x - h.x, en.y - h.y);
+                    if (d < bestD) { bestD = d; best = en; }
+                }
+                if (best) {
+                    h.aimAng = Math.atan2(best.y - h.y, best.x - h.x);
+                    if (h.fireCd <= 0) {
+                        h.fireCd = Math.max(0.17, 0.38 - (heroLvl - 1) * 0.028);
+                        va.bolts.push({
+                            x: h.x + Math.cos(h.aimAng) * 10,
+                            y: h.y + Math.sin(h.aimAng) * 10,
+                            vx: Math.cos(h.aimAng) * 288,
+                            vy: Math.sin(h.aimAng) * 288,
+                            dmg: 1.25 + (heroLvl - 1) * 0.38,
+                            pierce: heroLvl >= 7 ? 2 : (heroLvl >= 4 ? 1 : 0),
+                            col: heroLvl >= 5 ? '#fbbf24' : '#fef08a',
+                            life: 0.76
+                        });
+                    }
+                } else {
+                    h.aimAng = 0;
+                }
+            }
+
+            // Bågtorn (Slot 1, Lv.1–8)
+            const towerSt = va.slots[1];
+            if (towerSt.lvl > 0) {
+                towerSt.cd = Math.max(0, towerSt.cd - dt);
+                if (towerSt.cd <= 0 && va.enemies.length > 0) {
+                    const sl = VASTROM_SLOTS[1];
+                    const range = 190 + towerSt.lvl * 34;
+                    let best = null, bestD = range;
+                    for (const en of va.enemies) {
+                        const d = Math.hypot(en.x - sl.x, en.y - sl.y);
+                        if (d < bestD) { bestD = d; best = en; }
+                    }
+                    if (best) {
+                        towerSt.cd = Math.max(0.14, 0.88 - towerSt.lvl * 0.105);
+                        const ang = Math.atan2(best.y - sl.y, best.x - sl.x);
+                        va.bolts.push({
+                            x: sl.x, y: sl.y,
+                            vx: Math.cos(ang) * 286,
+                            vy: Math.sin(ang) * 286,
+                            dmg: 1.1 + towerSt.lvl * 0.45,
+                            pierce: towerSt.lvl >= 7 ? 3 : (towerSt.lvl >= 5 ? 2 : (towerSt.lvl >= 3 ? 1 : 0)),
+                            col: towerSt.lvl >= 6 ? '#facc15' : (towerSt.lvl >= 3 ? '#fb923c' : '#93c5fd'),
+                            life: 1.35
+                        });
+                    }
+                }
+            }
+
+            // Vaktkasern (Slot 2, Lv.1–8)
+            const barrackSt = va.slots[2];
+            if (barrackSt.lvl > 0) {
+                barrackSt.cd = Math.max(0, barrackSt.cd - dt);
+                const maxAllies = 1 + barrackSt.lvl * 2;
+                if (barrackSt.cd <= 0 && va.allies.length < maxAllies) {
+                    barrackSt.cd = Math.max(1.1, 4.2 - barrackSt.lvl * 0.42);
+                    const laneY = 72 + Math.random() * 104;
+                    const maxHp = 6.5 + barrackSt.lvl * 3.0;
+                    va.allies.push({ x: 262, y: laneY, hp: maxHp, maxHp, spd: 34 + barrackSt.lvl * 3.2, atkCd: 0 });
+                }
+            }
+
+            // Allierade romerska vakter
+            const nextAllies = [];
+            for (const al of va.allies) {
+                if (al.hp <= 0) continue;
+                al.atkCd = Math.max(0, al.atkCd - dt);
+                let target = null, bestD = 999;
+                for (const en of va.enemies) {
+                    const d = Math.hypot(en.x - al.x, en.y - al.y);
+                    if (d < bestD) { bestD = d; target = en; }
+                }
+                if (target && bestD <= 18) {
+                    if (al.atkCd <= 0) {
+                        al.atkCd = 0.60;
+                        target.hp -= 1.2 + barrackSt.lvl * 0.42;
+                        spawnRevParticles((al.x + target.x) / 2, (al.y + target.y) / 2, '#93c5fd', 4);
+                    }
+                } else if (target) {
+                    const ang = Math.atan2(target.y - al.y, target.x - al.x);
+                    al.x = Math.min(544, al.x + Math.cos(ang) * al.spd * dt);
+                    al.y += Math.sin(ang) * al.spd * dt;
+                } else if (al.x < 332) {
+                    al.x += al.spd * 0.6 * dt;
+                }
+                nextAllies.push(al);
+            }
+            va.allies = nextAllies;
+
+            // Spawna ännu tätare & tuffare drivor i 8 folkvandringsnivåer!
+            if (va.toSpawn > 0) {
+                va.spawnTimer -= dt;
+                if (va.spawnTimer <= 0) {
+                    const batch = Math.min(va.toSpawn, (va.wave >= 6 ? 4 : (va.wave >= 3 ? 3 : 2)) + (Math.random() < 0.7 ? 1 : 0) + (va.wave >= 7 && Math.random() < 0.55 ? 1 : 0));
+                    va.spawnTimer = Math.max(0.22, 0.78 - va.wave * 0.072);
+                    const clusterY = 58 + Math.random() * 128;
+                    const hpBase = 2.55 + (va.wave - 1) * 0.76;
+
+                    for (let bi = 0; bi < batch; bi++) {
+                        va.toSpawn -= 1;
+                        const sy = Math.max(52, Math.min(190, clusterY + (Math.random() - 0.5) * 46));
+                        const sx = 582 + Math.random() * 16;
+                        const roll = Math.random();
+                        const isArcher = va.wave >= 2 && roll < (va.wave >= 6 ? 0.26 : 0.21);
+                        const isTank = !isArcher && roll < (va.wave >= 6 ? 0.50 : (va.wave >= 4 ? 0.42 : (va.wave >= 2 ? 0.31 : 0.24)));
+                        const isFast = !isArcher && !isTank && (va.wave >= 2 ? roll < 0.79 : roll < 0.50);
+                        const tribe = Math.random() < 0.5 ? 'goth' : 'vandal';
+                        va.enemies.push({
+                            x: sx,
+                            y: sy,
+                            hp: isTank ? hpBase * 2.35 : (isArcher ? hpBase * 0.85 : (isFast ? hpBase * 0.85 : hpBase * 0.98)),
+                            maxHp: isTank ? hpBase * 2.35 : (isArcher ? hpBase * 0.85 : (isFast ? hpBase * 0.85 : hpBase * 0.98)),
+                            spd: isFast ? (47 + va.wave * 2.9) : (isTank ? 22 + va.wave * 1.0 : (isArcher ? 31 : 34 + va.wave * 2.0)),
+                            dmg: isTank ? 24 + va.wave * 1.7 : 15 + va.wave * 1.2,
+                            kind: isArcher ? 'archer' : (isTank ? 'wagon' : (isFast ? 'rider' : 'raider')),
+                            tribe,
+                            isTank,
+                            isArcher,
+                            isChampion: false,
+                            isBoss: false,
+                            atkCd: 0,
+                            shotCd: 0.9 + Math.random() * 0.6,
+                            boostTimer: 0
+                        });
+
+                        // Nivå 3, 5 & 7: Germansk Hövding (Mini-boss)
+                        if ((va.wave === 3 || va.wave === 5 || va.wave === 7) && va.toSpawn <= 8 && !va.champWaves[va.wave]) {
+                            va.champWaves[va.wave] = true;
+                            const cHp = va.wave === 7 ? 46 : (va.wave === 5 ? 34 : 24);
+                            va.enemies.push({
+                                x: 586, y: 124,
+                                hp: cHp, maxHp: cHp,
+                                spd: 26, dmg: 30,
+                                kind: 'champion', tribe: 'goth',
+                                isTank: true, isArcher: false, isChampion: true, isBoss: false,
+                                atkCd: 0, shotCd: 2.0, hornCd: 5.0, boostTimer: 0
+                            });
+                            va.popups.push({ x: 472, y: 74, text: '⚔️ GERMANSK HÖVDING!', color: '#fb923c', life: 1.5, isWord: true });
+                        }
+
+                        // Nivå 8: Boss Odovakar 476 e.Kr.
+                        if (va.wave === 8 && va.toSpawn === 0 && !va.bossSpawned) {
+                            va.bossSpawned = true;
+                            va.enemies.push({
+                                x: 586,
+                                y: 124,
+                                hp: 98,
+                                maxHp: 98,
+                                spd: 21,
+                                dmg: 42,
+                                kind: 'boss',
+                                tribe: 'goth',
+                                isTank: true,
+                                isArcher: false,
+                                isChampion: false,
+                                isBoss: true,
+                                atkCd: 0,
+                                shotCd: 1.15,
+                                hornCd: 3.5,
+                                boostTimer: 0
+                            });
+                            va.popups.push({ x: 468, y: 74, text: '👑 BOSS: ODOVAKAR 476!', color: '#fca5a5', life: 1.8, isWord: true });
+                        }
+                    }
+                }
+            }
+
+            // Vänliga pilar (stöd för genomslag vid Pilregn & uppgraderat torn!)
+            const nextBolts = [];
+            for (const b of va.bolts) {
+                b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+                if (b.life <= 0 || b.x < 184 || b.x > 594 || b.y < 38 || b.y > 208) continue;
+                let removeBolt = false;
+                for (const en of va.enemies) {
+                    if (b.hitSet && b.hitSet.includes(en)) continue;
+                    const hitR = en.isBoss ? 18 : (en.isChampion ? 15 : 12);
+                    if (Math.hypot(en.x - b.x, en.y - b.y) <= hitR) {
+                        en.hp -= b.dmg;
+                        spawnRevParticles(b.x, b.y, b.col, 4);
+                        if ((b.pierce || 0) > 0) {
+                            b.pierce -= 1;
+                            if (!b.hitSet) b.hitSet = [];
+                            b.hitSet.push(en);
+                        } else {
+                            removeBolt = true;
+                            break;
+                        }
+                    }
+                }
+                if (!removeBolt) nextBolts.push(b);
+            }
+            va.bolts = nextBolts;
+
+            // Fiendepilar & Boss-yxor!
+            const nextEnemyBolts = [];
+            for (const eb of va.enemyBolts) {
+                eb.x += eb.vx * dt; eb.y += eb.vy * dt; eb.life -= dt;
+                if (eb.life <= 0 || eb.x < 244 || eb.x > 594 || eb.y < 38 || eb.y > 208) continue;
+                if (h.downTimer <= 0 && h.hurtCd <= 0 && Math.hypot(h.x - eb.x, h.y - eb.y) <= 13) {
+                    h.hp = Math.max(0, h.hp - eb.dmg);
+                    h.hurtCd = 0.55;
+                    va.shake = Math.max(va.shake, 0.14);
+                    spawnRevParticles(h.x, h.y, '#ef4444', 7);
+                    va.popups.push({ x: h.x, y: h.y - 16, text: `-${eb.dmg} ❤️‍🩹`, color: '#fca5a5', life: 0.7 });
+                    if (h.hp <= 0) {
+                        h.downTimer = 2.8;
+                        va.popups.push({ x: h.x, y: h.y - 24, text: '😵 Skadad! Vilar 2.8s', color: '#fca5a5', life: 1.4 });
+                    }
+                    continue;
+                }
+                if (eb.x <= va.wallX + 8) {
+                    const wallLvl = va.slots[0].lvl;
+                    const armorReduce = 1 - Math.min(0.65, (wallLvl - 1) * 0.09);
+                    va.wallHp = Math.max(0, va.wallHp - (eb.wallDmg || 8) * armorReduce);
+                    spawnRevParticles(va.wallX + 6, eb.y, '#f87171', 5);
+                    continue;
+                }
+                nextEnemyBolts.push(eb);
+            }
+            va.enemyBolts = nextEnemyBolts;
+
+            // Fiendelogik
+            const wallLvl = va.slots[0].lvl;
+            const aliveEnemies = [];
+            for (const en of va.enemies) {
+                if (en.hp <= 0) {
+                    spawnVastromEnemyReward(va, en);
+                    continue;
+                }
+                en.atkCd = Math.max(0, en.atkCd - dt);
+                en.boostTimer = Math.max(0, (en.boostTimer || 0) - dt);
+
+                if (en.isBoss || en.isChampion) {
+                    en.hornCd = Math.max(0, en.hornCd - dt);
+                    if (en.hornCd <= 0) {
+                        en.hornCd = en.isBoss ? 5.0 : 6.2;
+                        va.popups.push({ x: en.x, y: en.y - 24, text: en.isBoss ? '📣 STORMNING!' : '📣 ANFALL!', color: '#fde047', life: 1.1, isWord: true });
+                        for (const f of va.enemies) f.boostTimer = 2.6;
+                    }
+                    if (en.isBoss) {
+                        en.shotCd = Math.max(0, en.shotCd - dt);
+                        if (en.shotCd <= 0) {
+                            en.shotCd = 1.95;
+                            const tx = h.downTimer <= 0 ? h.x : va.wallX;
+                            const ty = h.downTimer <= 0 ? h.y : 124;
+                            const ang = Math.atan2(ty - en.y, tx - en.x);
+                            va.enemyBolts.push({
+                                x: en.x - 8, y: en.y,
+                                vx: Math.cos(ang) * 176,
+                                vy: Math.sin(ang) * 176,
+                                dmg: 26,
+                                wallDmg: 15,
+                                isAxe: true,
+                                life: 2.4
+                            });
+                        }
+                    }
+                }
+
+                if (en.isArcher) {
+                    en.shotCd = Math.max(0, en.shotCd - dt);
+                    const stopX = 352 + (en.y % 48);
+                    if (en.x > stopX) {
+                        en.x -= en.spd * (en.boostTimer > 0 ? 1.35 : 1) * dt;
+                    } else if (en.shotCd <= 0) {
+                        en.shotCd = Math.max(1.45, 2.15 - va.wave * 0.12);
+                        const targetHero = h.downTimer <= 0 && Math.hypot(h.x - en.x, h.y - en.y) < 185;
+                        const tx = targetHero ? h.x : va.wallX;
+                        const ty = targetHero ? h.y : (84 + Math.random() * 82);
+                        const ang = Math.atan2(ty - en.y, tx - en.x);
+                        va.enemyBolts.push({
+                            x: en.x - 6, y: en.y,
+                            vx: Math.cos(ang) * 165,
+                            vy: Math.sin(ang) * 165,
+                            dmg: 18 + va.wave,
+                            wallDmg: 7.5,
+                            isAxe: false,
+                            life: 2.3
+                        });
+                    }
+                }
+
+                let blocker = null, bd = 18;
+                for (const al of va.allies) {
+                    const d = Math.hypot(al.x - en.x, al.y - en.y);
+                    if (d < bd) { bd = d; blocker = al; }
+                }
+                const hitHeroMelee = h.downTimer <= 0 && Math.hypot(h.x - en.x, h.y - en.y) <= (en.isBoss ? 21 : 14);
+                if (hitHeroMelee && h.hurtCd <= 0) {
+                    const md = en.isBoss ? 28 : (en.isChampion ? 22 : 17);
+                    h.hp = Math.max(0, h.hp - md);
+                    h.hurtCd = 0.70;
+                    va.shake = Math.max(va.shake, 0.16);
+                    spawnRevParticles(h.x, h.y, '#ef4444', 7);
+                    va.popups.push({ x: h.x, y: h.y - 16, text: `-${md} ❤️‍🩹`, color: '#fca5a5', life: 0.7 });
+                    if (h.hp <= 0) {
+                        h.downTimer = 2.8;
+                        va.popups.push({ x: h.x, y: h.y - 24, text: '😵 Skadad! Vilar 2.8s', color: '#fca5a5', life: 1.4 });
+                    }
+                }
+
+                if (blocker) {
+                    if (en.atkCd <= 0) {
+                        en.atkCd = 0.70;
+                        blocker.hp -= en.isBoss ? 2.8 : (en.isChampion ? 2.0 : 1.25);
+                    }
+                } else if (!en.isArcher && en.x > va.wallX + 12) {
+                    const spdMul = en.boostTimer > 0 ? 1.38 : 1;
+                    const dHero = h.downTimer <= 0 ? Math.hypot(h.x - en.x, h.y - en.y) : 999;
+                    if (dHero < 60 && h.x < en.x) {
+                        const angH = Math.atan2(h.y - en.y, h.x - en.x);
+                        en.x += Math.cos(angH) * en.spd * spdMul * dt;
+                        en.y += Math.sin(angH) * en.spd * spdMul * dt;
+                    } else {
+                        en.x -= en.spd * spdMul * dt;
+                        en.y += Math.sign(124 - en.y) * Math.min(Math.abs(124 - en.y), 8 * dt);
+                    }
+                } else if (!en.isArcher) {
+                    if (en.atkCd <= 0) {
+                        en.atkCd = 0.78;
+                        const thornDmg = wallLvl * 0.52;
+                        en.hp -= thornDmg;
+                        const armorReduce = 1 - Math.min(0.65, (wallLvl - 1) * 0.09);
+                        va.wallHp -= en.dmg * armorReduce;
+                        va.shake = Math.max(va.shake, 0.14);
+                        spawnRevParticles(va.wallX + 6, en.y, '#ef4444', 6);
+                    }
+                }
+
+                if (va.wallHp <= 0) {
+                    if (va.invuln <= 0) {
+                        va.hearts = Math.max(0, va.hearts - 1);
+                        va.invuln = 0.95;
+                        va.streak = 0;
+                        va.shake = 0.32;
+                        va.popups.push({ x: va.wallX + 28, y: 92, text: '💔 Muren bräcktes! -1 ❤️', color: '#fca5a5', life: 1.3 });
+                        if (va.hearts <= 0) {
+                            va.gameOver = true;
+                            va.gameOverMsg = 'Folkvandrarna & Odovakar bröt igenom Västroms försvar 476 e.Kr.!';
+                            revGameState.feedbackType = 'info';
+                            revGameState.feedbackMsg = `💥 <strong>${va.gameOverMsg}</strong>`;
+                            updateRevFeedbackDom('info', revGameState.feedbackMsg);
+                            renderRevGame(); startRevGameLoop();
+                            return;
+                        }
+                    }
+                    va.wallHp = Math.round(va.wallMaxHp * 0.55);
+                    for (const f of va.enemies) f.x = Math.min(578, f.x + 54);
+                }
+
+                if (en.hp <= 0) {
+                    spawnVastromEnemyReward(va, en);
+                    continue;
+                }
+                aliveEnemies.push(en);
+            }
+            va.enemies = aliveEnemies;
+
+            // Nivå / Våg klar? (8 nivåer)
+            if (va.toSpawn <= 0 && va.enemies.length === 0) {
+                if (va.wave < va.maxWaves) {
+                    if (va.wave === 1) unlockVastromKw(va, 'FOLKVANDRINGAR');
+                    else if (va.wave === 4) unlockVastromKw(va, 'EKONOMISK KRIS');
+                    else if (va.wave === 6) unlockVastromKw(va, '476 E.KR.');
+                    va.wave += 1;
+                    const info = VASTROM_LEVEL_INFO[va.wave - 1] || VASTROM_LEVEL_INFO[7];
+                    va.toSpawn = info.count;
+                    va.spawnTimer = 0.65;
+                    va.gold = Math.min(999, va.gold + 10 + va.wave * 2);
+                    va.wood = Math.min(999, va.wood + 7 + va.wave);
+                    va.waveBanner = { title: info.title, sub: info.sub, timer: 2.8 };
+                    va.popups.push({ x: 416, y: 74, text: info.title, color: '#fde047', life: 1.7, isWord: true });
+                    revGameState.feedbackType = va.wave === 8 ? 'ok' : 'info';
+                    revGameState.feedbackMsg = `⚔️ <strong>${info.title}:</strong> ${info.sub}`;
+                    updateRevFeedbackDom(revGameState.feedbackType, revGameState.feedbackMsg);
+                } else {
+                    VASTROM_KWS.forEach(k => unlockVastromKw(va, k));
+                    revGameState.feedbackType = 'ok';
+                    revGameState.feedbackMsg = '🏆 <strong>Alla 8 nivåer i Kingshot: Västroms fall 476 e.Kr. klarade!</strong> Delning, ekonomisk kris &amp; folkvandringar ledde till medeltiden (+20 🪙)!';
+                    completeRevGame();
+                    return;
+                }
+            }
+        }
+
+        function drawVastromEnemyUnit(ctx, en, t) {
+            const bob = Math.sin(t * 11 + en.x * 0.22) * 1.3;
+            const stride = Math.sin(t * 15 + en.x * 0.25);
+
+            // Markskugga
+            ctx.fillStyle = 'rgba(0,0,0,0.38)';
+            const shW = en.isBoss ? 15 : (en.kind === 'wagon' || en.kind === 'rider' ? 12 : 8.5);
+            ctx.beginPath(); ctx.ellipse(en.x, en.y + (en.isBoss ? 13 : 9), shW, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+
+            // Damm-moln bakom snabba/tunga anfallare
+            if (en.kind === 'rider' || en.kind === 'wagon' || en.isBoss) {
+                const dustA = 0.22 + Math.sin(t * 12 + en.x) * 0.1;
+                ctx.fillStyle = `rgba(180, 155, 120, ${dustA.toFixed(2)})`;
+                ctx.beginPath(); ctx.arc(en.x + 11, en.y + 7, 3.8, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(en.x + 15, en.y + 6, 2.4, 0, Math.PI * 2); ctx.fill();
+            }
+
+            if (en.boostTimer > 0) {
+                ctx.strokeStyle = 'rgba(251, 146, 60, 0.72)'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.arc(en.x, en.y, en.isBoss ? 17 : 13, 0, Math.PI * 2); ctx.stroke();
+            }
+
+            if (en.kind === 'wagon') {
+                // Täckt folkvandringsvagn / murbräcka med roterande ekerhjul & fana
+                const wy = en.y + bob * 0.7;
+                // Träram & murbräckespets framåt (vänster)
+                ctx.fillStyle = '#451a03';
+                ctx.fillRect(en.x - 14, wy + 1, 8, 3.5);
+                ctx.fillStyle = '#94a3b8';
+                ctx.beginPath(); ctx.moveTo(en.x - 16, wy + 2.8); ctx.lineTo(en.x - 12, wy); ctx.lineTo(en.x - 12, wy + 5.5); ctx.closePath(); ctx.fill();
+                // Tygvalv med träbågar
+                ctx.fillStyle = '#e7e5e4'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.2;
+                ctx.beginPath(); ctx.arc(en.x + 1, wy - 1, 9.5, Math.PI, 0);
+                ctx.lineTo(en.x + 10.5, wy + 4); ctx.lineTo(en.x - 8.5, wy + 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(en.x - 3, wy - 9); ctx.lineTo(en.x - 3, wy + 3); ctx.moveTo(en.x + 5, wy - 9); ctx.lineTo(en.x + 5, wy + 3); ctx.stroke();
+                // Vagnskorg
+                ctx.fillStyle = '#78350f'; ctx.fillRect(en.x - 9, wy + 3, 21, 4.5);
+                // Roterande ekerhjul
+                [-5, 7].forEach(wx => {
+                    ctx.save();
+                    ctx.translate(en.x + wx, wy + 8);
+                    ctx.rotate(-en.x * 0.16);
+                    ctx.fillStyle = '#292524'; ctx.strokeStyle = '#a16207'; ctx.lineWidth = 1.2;
+                    ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(-3, 0); ctx.lineTo(3, 0); ctx.moveTo(0, -3); ctx.lineTo(0, 3); ctx.stroke();
+                    ctx.restore();
+                });
+                // Vimpel
+                ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(en.x + 9, wy - 5); ctx.lineTo(en.x + 9, wy - 14); ctx.stroke();
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath(); ctx.moveTo(en.x + 9, wy - 14); ctx.lineTo(en.x + 16, wy - 11.5); ctx.lineTo(en.x + 9, wy - 9); ctx.closePath(); ctx.fill();
+            } else if (en.kind === 'rider') {
+                // Galopperande Hunner-ryttare!
+                const hy = en.y + bob;
+                // Hästens ben
+                ctx.strokeStyle = '#5c2d16'; ctx.lineWidth = 1.7;
+                ctx.beginPath();
+                ctx.moveTo(en.x - 6, hy + 4); ctx.lineTo(en.x - 9 - stride * 2.5, hy + 9);
+                ctx.moveTo(en.x + 6, hy + 4); ctx.lineTo(en.x + 9 + stride * 2.5, hy + 9);
+                ctx.stroke();
+                // Svans
+                ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(en.x + 8, hy + 1); ctx.quadraticCurveTo(en.x + 14, hy - 2 + stride, en.x + 15, hy + 4); ctx.stroke();
+                // Hästkropp & huvud
+                ctx.fillStyle = '#854d27'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.ellipse(en.x, hy + 2, 9, 4.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(en.x - 6, hy); ctx.lineTo(en.x - 11, hy - 5); ctx.lineTo(en.x - 14, hy - 2); ctx.lineTo(en.x - 8, hy + 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+                // Ryttare med pälsmössa & kroksabel
+                ctx.fillStyle = '#991b1b';
+                ctx.beginPath(); ctx.roundRect(en.x - 3, hy - 7, 7, 8, 2); ctx.fill();
+                ctx.fillStyle = '#f5d0a9'; ctx.beginPath(); ctx.arc(en.x, hy - 9, 3, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#451a03'; ctx.beginPath(); ctx.arc(en.x, hy - 10.5, 3.4, Math.PI, 0); ctx.fill();
+                ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.moveTo(en.x - 4, hy - 4); ctx.quadraticCurveTo(en.x - 10, hy - 11, en.x - 5, hy - 14); ctx.stroke();
+            } else if (en.kind === 'archer') {
+                // Hunner-bågskytt med spänd kompositbåge & koger
+                const ay = en.y + bob;
+                ctx.strokeStyle = '#312e81'; ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(en.x - 2, ay + 4); ctx.lineTo(en.x - 3 + stride * 1.5, ay + 9);
+                ctx.moveTo(en.x + 2, ay + 4); ctx.lineTo(en.x + 3 - stride * 1.5, ay + 9);
+                ctx.stroke();
+                // Koger på ryggen
+                ctx.fillStyle = '#78350f'; ctx.fillRect(en.x + 3, ay - 6, 3.5, 8);
+                // Stäppkaftan
+                ctx.fillStyle = '#581c87'; ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 1.1;
+                ctx.beginPath(); ctx.roundRect(en.x - 5, ay - 5, 10, 10, 3); ctx.fill(); ctx.stroke();
+                // Huvud & spetsig huva
+                ctx.fillStyle = '#f5d0a9'; ctx.beginPath(); ctx.arc(en.x, ay - 7.5, 3.3, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#3b0764';
+                ctx.beginPath(); ctx.moveTo(en.x - 4, ay - 8); ctx.lineTo(en.x + 1, ay - 14); ctx.lineTo(en.x + 4, ay - 8); ctx.closePath(); ctx.fill();
+                // Spänd båge mot vänster
+                ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.7;
+                ctx.beginPath(); ctx.arc(en.x - 4, ay - 1, 6.5, Math.PI * 0.65, Math.PI * 1.35); ctx.stroke();
+                if (en.shotCd < 0.45) {
+                    ctx.strokeStyle = '#f87171'; ctx.lineWidth = 1.4;
+                    ctx.beginPath(); ctx.moveTo(en.x - 3, ay - 1); ctx.lineTo(en.x - 12, ay - 1); ctx.stroke();
+                }
+            } else if (en.isBoss || en.isChampion) {
+                // Odovakar Boss / Germansk Hövding med mantel, guldhorn, yxa & sköld!
+                const r = en.isBoss ? 11.5 : 9;
+                const by = en.y + bob;
+                // Fladdrande mantel
+                ctx.fillStyle = en.isBoss ? '#7f1d1d' : '#9a3412';
+                ctx.beginPath();
+                ctx.moveTo(en.x + 2, by - 5);
+                ctx.lineTo(en.x + (en.isBoss ? 16 : 12), by + 7 + Math.sin(t * 9) * 2);
+                ctx.lineTo(en.x - 2, by + 8);
+                ctx.closePath(); ctx.fill();
+                // Kropp & harnesk
+                ctx.fillStyle = en.isBoss ? '#991b1b' : '#b45309';
+                ctx.strokeStyle = en.isBoss ? '#fde047' : '#fdba74';
+                ctx.lineWidth = en.isBoss ? 2 : 1.4;
+                ctx.beginPath(); ctx.roundRect(en.x - r * 0.65, by - 5, r * 1.3, r * 1.25, 4); ctx.fill(); ctx.stroke();
+                // Hjälm & guldhorn
+                ctx.fillStyle = '#cbd5e1';
+                ctx.beginPath(); ctx.arc(en.x, by - 8, en.isBoss ? 5.2 : 4.2, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(en.x - 4, by - 10); ctx.quadraticCurveTo(en.x - 8, by - 15, en.x - 5, by - 17);
+                ctx.moveTo(en.x + 4, by - 10); ctx.quadraticCurveTo(en.x + 8, by - 15, en.x + 5, by - 17);
+                ctx.stroke();
+                if (en.isBoss) {
+                    ctx.fillStyle = '#fde047';
+                    ctx.beginPath(); ctx.moveTo(en.x - 3, by - 11); ctx.lineTo(en.x, by - 15); ctx.lineTo(en.x + 3, by - 11); ctx.closePath(); ctx.fill();
+                }
+                // Stridsyxa (vänster) & rundsköld
+                ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(en.x - 5, by + 2); ctx.lineTo(en.x - 13, by - 10); ctx.stroke();
+                ctx.fillStyle = '#e2e8f0';
+                ctx.beginPath(); ctx.arc(en.x - 13, by - 10, en.isBoss ? 4.5 : 3.5, Math.PI * 0.7, Math.PI * 1.8); ctx.fill();
+                ctx.fillStyle = '#b91c1c'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.arc(en.x - 6, by + 2, en.isBoss ? 6 : 4.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            } else {
+                // Goter & Vandaler (fotfolk med spjut, rundsköld & järnhjälm)
+                const ry = en.y + bob;
+                const isGoth = en.tribe === 'goth';
+                ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(en.x - 2, ry + 4); ctx.lineTo(en.x - 3 + stride * 1.8, ry + 9);
+                ctx.moveTo(en.x + 2, ry + 4); ctx.lineTo(en.x + 3 - stride * 1.8, ry + 9);
+                ctx.stroke();
+                // Tunika & pälskrage
+                ctx.fillStyle = isGoth ? '#166534' : '#1e40af';
+                ctx.strokeStyle = isGoth ? '#86efac' : '#93c5fd';
+                ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.roundRect(en.x - 5, ry - 4, 10, 9, 3); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#78350f'; ctx.fillRect(en.x - 5, ry - 5, 10, 2.5);
+                // Huvud & hjälm
+                ctx.fillStyle = '#f5d0a9'; ctx.beginPath(); ctx.arc(en.x, ry - 7.5, 3.2, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.arc(en.x, ry - 8.5, 3.5, Math.PI, 0); ctx.fill();
+                // Spjut framåt
+                ctx.strokeStyle = '#a16207'; ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.moveTo(en.x + 3, ry + 1); ctx.lineTo(en.x - 13, ry - 5); ctx.stroke();
+                ctx.fillStyle = '#e2e8f0';
+                ctx.beginPath(); ctx.moveTo(en.x - 15, ry - 5.8); ctx.lineTo(en.x - 11, ry - 6.8); ctx.lineTo(en.x - 11.5, ry - 3.6); ctx.closePath(); ctx.fill();
+                // Målad rundsköld
+                ctx.fillStyle = isGoth ? '#b91c1c' : '#d97706';
+                ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.1;
+                ctx.beginPath(); ctx.arc(en.x - 4.5, ry + 1, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(en.x - 4.5, ry + 1, 1.4, 0, Math.PI * 2); ctx.fill();
+            }
+
+            const hpPct = Math.max(0, en.hp / en.maxHp);
+            const bw = en.isBoss ? 36 : (en.isChampion ? 26 : 18);
+            const yOff = en.isBoss ? -21 : (en.isChampion ? -18 : -15);
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(en.x - bw / 2, en.y + yOff, bw, 3);
+            ctx.fillStyle = en.isBoss ? '#fbbf24' : (en.isChampion ? '#fb923c' : '#ef4444');
+            ctx.fillRect(en.x - bw / 2, en.y + yOff, bw * hpPct, 3);
+        }
+
+        function drawVastromMiniGameCanvas(ctx, W, H, t, isVictory) {
+            const va = revGameState.vastrom || createFreshVastromState();
+            const h = va.hero;
+            ctx.fillStyle = '#070b14';
+            ctx.fillRect(0, 0, W, H);
+
+            // =====================================================
+            // VÄNSTER KINGSHOT-KONTROLLPANEL (10..176, 38..208)
+            // =====================================================
+            const sideGrad = ctx.createLinearGradient(10, 38, 10, 208);
+            sideGrad.addColorStop(0, '#172033');
+            sideGrad.addColorStop(1, '#0b1120');
+            ctx.fillStyle = sideGrad;
+            ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.roundRect(10, 38, 166, 170, 9); ctx.fill(); ctx.stroke();
+
+            const hdrGrad = ctx.createLinearGradient(16, 42, 170, 42);
+            hdrGrad.addColorStop(0, '#92400e'); hdrGrad.addColorStop(0.5, '#f59e0b'); hdrGrad.addColorStop(1, '#92400e');
+            ctx.fillStyle = hdrGrad;
+            ctx.beginPath(); ctx.roundRect(16, 43, 154, 15, 5); ctx.fill();
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#0f172a'; ctx.font = 'bold 8.2px Inter, sans-serif';
+            ctx.fillText('👑 KINGSHOT • VÄSTROM 476', 93, 53.5);
+
+            const unlocked = isVictory ? VASTROM_KWS : va.unlockedKws;
+            VASTROM_KWS.forEach((kw, idx) => {
+                const ok = unlocked.includes(kw);
+                const ry = 62 + idx * 21;
+                ctx.fillStyle = ok ? 'rgba(21, 128, 61, 0.34)' : 'rgba(30, 41, 59, 0.72)';
+                ctx.strokeStyle = ok ? '#4ade80' : 'rgba(148, 163, 184, 0.25)'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.roundRect(16, ry, 154, 17.5, 5); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = ok ? '#dcfce7' : '#64748b'; ctx.font = 'bold 7.2px Inter, sans-serif';
+                ctx.fillText(ok ? `✅ ${kw}` : '🔒 ???', 93, ry + 11.5);
+            });
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.95)';
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.roundRect(16, 170, 154, 33, 6); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fef08a'; ctx.font = 'bold 8px Inter, sans-serif';
+            ctx.fillText(`🪙 ${Math.floor(va.gold)}   🪵 ${Math.floor(va.wood)}   Nivå ${isVictory ? 8 : va.wave}/8`, 93, 182);
+            const wallPct = Math.max(0, Math.min(1, va.wallHp / va.wallMaxHp));
+            ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(22, 188, 142, 9, 4); ctx.fill();
+            ctx.fillStyle = wallPct > 0.5 ? '#22c55e' : (wallPct > 0.25 ? '#f59e0b' : '#ef4444');
+            ctx.beginPath(); ctx.roundRect(22, 188, Math.max(4, 142 * wallPct), 9, 4); ctx.fill();
+            ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 6.5px Inter, sans-serif';
+            ctx.fillText(`MUR ${Math.ceil(va.wallHp)}/${va.wallMaxHp}`, 93, 195);
+
+            // =====================================================
+            // HÖGER KINGSHOT-SLAGFÄLT (184..590, 38..208)
+            // =====================================================
+            ctx.save();
+            ctx.beginPath(); ctx.roundRect(184, 38, 406, 170, 9); ctx.clip();
+
+            const fieldGrad = ctx.createLinearGradient(184, 38, 590, 208);
+            fieldGrad.addColorStop(0, '#1e242b');
+            fieldGrad.addColorStop(0.22, '#283121');
+            fieldGrad.addColorStop(0.7, '#342c22');
+            fieldGrad.addColorStop(1, '#261c18');
+            ctx.fillStyle = fieldGrad;
+            ctx.fillRect(184, 38, 406, 170);
+
+            // Stadskvarterets stenläggning
+            ctx.fillStyle = '#282320';
+            ctx.fillRect(184, 38, 68, 170);
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)'; ctx.lineWidth = 1;
+            for (let sx = 192; sx < 252; sx += 14) {
+                ctx.beginPath(); ctx.moveTo(sx, 38); ctx.lineTo(sx, 208); ctx.stroke();
+            }
+            for (let sy = 48; sy < 208; sy += 14) {
+                ctx.beginPath(); ctx.moveTo(184, sy); ctx.lineTo(252, sy); ctx.stroke();
+            }
+
+            // Norra skogsbrynet
+            for (let tx = 272; tx < 584; tx += 36) {
+                ctx.fillStyle = '#14331e';
+                ctx.beginPath(); ctx.arc(tx, 43, 9, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#1b4728';
+                ctx.beginPath(); ctx.arc(tx - 4, 41, 6, 0, Math.PI * 2); ctx.fill();
+            }
+
+            // Södra gränsfloden (Donau/Rhen-bryn)
+            const riverG = ctx.createLinearGradient(0, 194, 0, 208);
+            riverG.addColorStop(0, 'rgba(14, 116, 144, 0.65)');
+            riverG.addColorStop(1, 'rgba(8, 47, 73, 0.92)');
+            ctx.fillStyle = riverG;
+            ctx.fillRect(252, 195, 338, 15);
+            ctx.strokeStyle = 'rgba(125, 211, 252, 0.45)'; ctx.lineWidth = 1;
+            for (let wx = 264; wx < 580; wx += 34) {
+                const waveShift = (wx + t * 18) % 338 + 252;
+                ctx.beginPath(); ctx.moveTo(waveShift, 201); ctx.lineTo(waveShift + 12, 201); ctx.stroke();
+            }
+
+            // Romersk kullerstensväg mot stadsporten
+            ctx.fillStyle = 'rgba(120, 102, 82, 0.45)';
+            ctx.beginPath();
+            ctx.moveTo(252, 108); ctx.lineTo(590, 96); ctx.lineTo(590, 152); ctx.lineTo(252, 140);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(214, 186, 140, 0.22)'; ctx.lineWidth = 1.2; ctx.setLineDash([8, 8]);
+            ctx.beginPath(); ctx.moveTo(252, 124); ctx.lineTo(590, 124); ctx.stroke();
+            ctx.setLineDash([]);
+
+            if (isVictory) {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                ctx.fillRect(184, 38, 406, 170);
+                ctx.fillStyle = '#fde68a'; ctx.font = 'bold 13px Cinzel, serif'; ctx.textAlign = 'center';
+                ctx.fillText('👑 476 E.KR. – VÄSTROM → MEDELTIDEN!', 387, 88);
+                ctx.fillStyle = '#86efac'; ctx.font = 'bold 10.2px Inter, sans-serif';
+                ctx.fillText('✅ Alla 8 folkvandringsnivåer klarade (+20 🪙)', 387, 114);
+                ctx.restore();
+                ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.7;
+                ctx.beginPath(); ctx.roundRect(184, 38, 406, 170, 9); ctx.stroke();
+                drawRevArcadeHud(ctx, W, '👑 Kingshot: Västrom 476 e.Kr. • Alla 8 nivåer besegrade!', va);
+                return;
+            }
+
+            // Romerskt Citadell
+            ctx.fillStyle = '#78716c';
+            ctx.fillRect(191, 114, 24, 22);
+            ctx.fillStyle = '#991b1b';
+            ctx.beginPath(); ctx.moveTo(188, 114); ctx.lineTo(203, 101); ctx.lineTo(218, 114); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1; ctx.stroke();
+            ctx.fillStyle = '#1c1917';
+            ctx.beginPath(); ctx.roundRect(199, 124, 8, 12, [4, 4, 0, 0]); ctx.fill();
+            ctx.fillStyle = '#fef08a'; ctx.font = 'bold 6.2px Inter, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('VÄSTROM', 203, 145);
+
+            // Fackelglöd vid porten
+            [102, 146].forEach(fy => {
+                const fg = ctx.createRadialGradient(246, fy, 1, 246, fy, 16 + Math.sin(t * 10 + fy) * 2);
+                fg.addColorStop(0, 'rgba(251, 146, 60, 0.7)');
+                fg.addColorStop(1, 'rgba(251, 146, 60, 0)');
+                ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(246, fy, 18, 0, Math.PI * 2); ctx.fill();
+            });
+
+            // Försvarsmur med tinnar & uppgraderingsskalning (Lv.1–8)
+            const wallLvl = va.slots[0].lvl;
+            const heroLvl = (va.slots[4] && va.slots[4].lvl) || 1;
+            ctx.fillStyle = wallLvl >= 6 ? '#fde047' : (wallLvl >= 4 ? '#f59e0b' : (wallLvl === 3 ? '#d97706' : (wallLvl === 2 ? '#94a3b8' : '#78350f')));
+            ctx.fillRect(245, 40, 12, 166);
+            ctx.strokeStyle = wallLvl >= 3 ? '#fde68a' : '#334155'; ctx.lineWidth = 1.2;
+            ctx.strokeRect(245, 40, 12, 166);
+            ctx.fillStyle = wallLvl >= 3 ? '#fbbf24' : '#cbd5e1';
+            for (let wy = 44; wy < 198; wy += 14) {
+                ctx.fillRect(244, wy, 5, 7);
+            }
+            ctx.fillStyle = '#451a03';
+            ctx.fillRect(246, 110, 10, 28);
+            ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1;
+            ctx.strokeRect(246, 110, 10, 28);
+
+            // Ekonomisk kris varningsflagga i Nivå 4 om Skatthus saknas
+            if (va.wave === 4 && va.slots[3].lvl === 0 && Math.floor(t * 2.5) % 2 === 0) {
+                ctx.fillStyle = 'rgba(185, 28, 28, 0.85)';
+                ctx.beginPath(); ctx.roundRect(268, 42, 164, 14, 4); ctx.fill();
+                ctx.fillStyle = '#fef08a'; ctx.font = 'bold 7.2px Inter, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('📉 SKATTEKRIS! Bygg [4] Skatthus!', 350, 51.5);
+            }
+
+            // 5 Kingshot Bygg- & Uppgraderingsplattor (Lv.1–8, inkl. eget försvar [5])
+            VASTROM_SLOTS.forEach((sl, idx) => {
+                const st = va.slots[idx];
+                const lvl = st ? st.lvl : 0;
+                const cost = lvl < 8 ? sl.costs[lvl] : 0;
+                const wCost = lvl < 8 ? Math.round(cost * 0.55) : 0;
+                const canAfford = lvl < 8 && va.gold >= cost && va.wood >= wCost;
+
+                if (canAfford) {
+                    ctx.strokeStyle = `rgba(74, 222, 128, ${(0.45 + Math.sin(t * 6) * 0.3).toFixed(2)})`;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.arc(sl.x, sl.y, 17, 0, Math.PI * 2); ctx.stroke();
+                }
+
+                ctx.fillStyle = lvl > 0 ? '#1e293b' : (canAfford ? 'rgba(22, 163, 74, 0.32)' : 'rgba(15, 23, 42, 0.84)');
+                ctx.strokeStyle = canAfford ? '#4ade80' : (lvl > 0 ? '#fbbf24' : '#64748b');
+                ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.arc(sl.x, sl.y, 13.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+                if (idx === 1 && lvl > 0) {
+                    ctx.fillStyle = '#78350f'; ctx.fillRect(sl.x - 6, sl.y - 4, 12, 10);
+                    ctx.fillStyle = lvl >= 3 ? '#f59e0b' : '#dc2626';
+                    ctx.beginPath(); ctx.moveTo(sl.x - 9, sl.y - 4); ctx.lineTo(sl.x, sl.y - 12); ctx.lineTo(sl.x + 9, sl.y - 4); ctx.closePath(); ctx.fill();
+                }
+                ctx.font = '11.5px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(sl.icon, sl.x, sl.y + 4);
+
+                ctx.fillStyle = canAfford ? '#bbf7d0' : '#cbd5e1';
+                ctx.font = 'bold 6.4px Inter, sans-serif';
+                ctx.fillText(lvl < 8 ? `[${sl.key}] ${cost}🪙` : `Lv.${lvl}`, sl.x, sl.y + 20.5);
+                if (lvl > 0) {
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillText(lvl <= 4 ? '★'.repeat(lvl) : `★×${lvl}`, sl.x, sl.y - 15.5);
+                }
+            });
+
+            // Slagfältsspår efter slaktade drivor (fällda sköldar & damm)
+            if (va.slainMarks) {
+                for (const mk of va.slainMarks) {
+                    const ma = Math.min(0.65, (mk.life / mk.maxLife) * 0.65);
+                    ctx.save();
+                    ctx.globalAlpha = ma;
+                    ctx.fillStyle = mk.kind === 'wagon' ? '#78350f' : '#991b1b';
+                    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 0.9;
+                    ctx.beginPath(); ctx.ellipse(mk.x, mk.y + 4, mk.kind === 'wagon' ? 6 : 3.8, 2.2, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            // Resursdropp
+            for (const dr of va.drops) {
+                const bob = Math.sin(t * 5 + dr.x) * 2;
+                ctx.fillStyle = dr.kind === 'gold' ? 'rgba(251, 191, 36, 0.28)' : 'rgba(161, 98, 7, 0.28)';
+                ctx.beginPath(); ctx.arc(dr.x, dr.y + bob, 9.5, 0, Math.PI * 2); ctx.fill();
+                ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(dr.kind === 'gold' ? '🪙' : '🪵', dr.x, dr.y + 4 + bob);
+            }
+
+            // Allierade romerska legionärer från Kasern
+            for (const al of va.allies) {
+                ctx.fillStyle = 'rgba(0,0,0,0.34)';
+                ctx.beginPath(); ctx.ellipse(al.x, al.y + 8, 7.5, 3, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#1d4ed8'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.2;
+                ctx.beginPath(); ctx.roundRect(al.x - 5.5, al.y - 5.5, 11, 11, 2.5); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(al.x + 1, al.y, 1.8, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(al.x, al.y - 6.5, 3.2, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#ef4444'; ctx.fillRect(al.x - 2, al.y - 10.5, 4, 2);
+                ctx.fillStyle = '#0f172a'; ctx.fillRect(al.x - 8, al.y - 13, 16, 2.5);
+                ctx.fillStyle = '#60a5fa'; ctx.fillRect(al.x - 8, al.y - 13, 16 * Math.max(0, al.hp / al.maxHp), 2.5);
+            }
+
+            // Hero Pilregn chockvåg
+            if (h.volleyFlash > 0) {
+                const rV = 16 + (0.55 - h.volleyFlash) * 130;
+                ctx.strokeStyle = `rgba(253, 224, 71, ${(h.volleyFlash * 1.6).toFixed(2)})`;
+                ctx.lineWidth = 2.8;
+                ctx.beginPath(); ctx.arc(h.x, h.y, rV, 0, Math.PI * 2); ctx.stroke();
+            }
+
+            // Guvernör / Hero (skalar räckvidd & kejserlig gloria med [5] Hjältegarde!)
+            if (h.downTimer <= 0) {
+                ctx.strokeStyle = heroLvl >= 4 ? 'rgba(250, 204, 21, 0.25)' : 'rgba(251, 191, 36, 0.17)';
+                ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.arc(h.x, h.y, 130 + (heroLvl - 1) * 6, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+                if (heroLvl >= 2) {
+                    ctx.strokeStyle = heroLvl >= 5 ? 'rgba(250, 204, 21, 0.55)' : 'rgba(96, 165, 250, 0.45)';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.arc(h.x, h.y, 12, 0, Math.PI * 2); ctx.stroke();
+                }
+            }
+            const heroBlink = h.hurtCd > 0 && Math.floor(t * 16) % 2 === 0;
+            if (!heroBlink) {
+                ctx.fillStyle = 'rgba(0,0,0,0.4)';
+                ctx.beginPath(); ctx.ellipse(h.x, h.y + 10, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = h.downTimer > 0 ? '#64748b' : '#b91c1c';
+                ctx.beginPath();
+                ctx.moveTo(h.x - 4 * h.facing, h.y - 3);
+                ctx.lineTo(h.x - 13 * h.facing, h.y + 8 + Math.sin(t * 9) * 2);
+                ctx.lineTo(h.x + 2 * h.facing, h.y + 8);
+                ctx.closePath(); ctx.fill();
+                ctx.fillStyle = heroLvl >= 5 ? '#f59e0b' : '#d97706';
+                ctx.strokeStyle = heroLvl >= 3 ? '#fef08a' : '#fde68a'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.arc(h.x, h.y, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(h.x - 4, h.y - 11, 8, 3);
+                ctx.save();
+                ctx.translate(h.x, h.y); ctx.rotate(h.aimAng || 0);
+                ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.8;
+                ctx.beginPath(); ctx.arc(7, 0, 6, -1.1, 1.1); ctx.stroke();
+                ctx.restore();
+                const hPct = Math.max(0, h.hp / h.maxHp);
+                ctx.fillStyle = '#0f172a'; ctx.fillRect(h.x - 12, h.y - 17, 24, 3.2);
+                ctx.fillStyle = hPct > 0.4 ? '#4ade80' : '#ef4444';
+                ctx.fillRect(h.x - 12, h.y - 17, 24 * hPct, 3.2);
+            }
+
+            // Vänliga pilar
+            for (const b of va.bolts) {
+                const ang = Math.atan2(b.vy, b.vx);
+                ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(ang);
+                ctx.strokeStyle = b.col; ctx.lineWidth = 2.2;
+                ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(4, 0); ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(1, -2.5); ctx.lineTo(1, 2.5); ctx.closePath(); ctx.fill();
+                ctx.restore();
+            }
+
+            // Fiendepilar & Boss-yxor
+            for (const eb of va.enemyBolts) {
+                if (eb.isAxe) {
+                    ctx.save(); ctx.translate(eb.x, eb.y); ctx.rotate(t * 14);
+                    ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('🪓', 0, 4);
+                    ctx.restore();
+                } else {
+                    const ang = Math.atan2(eb.vy, eb.vx);
+                    ctx.save(); ctx.translate(eb.x, eb.y); ctx.rotate(ang);
+                    ctx.strokeStyle = '#f87171'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(-7, 0); ctx.lineTo(4, 0); ctx.stroke();
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath(); ctx.arc(4, 0, 1.8, 0, Math.PI * 2); ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            // Sortera fiender efter Y för snyggt djup & rita varje anfallande enhet med specialgrafik!
+            let activeBoss = null;
+            const sortedEnemies = [...va.enemies].sort((a, b) => a.y - b.y);
+            for (const en of sortedEnemies) {
+                if (en.isBoss) activeBoss = en;
+                drawVastromEnemyUnit(ctx, en, t);
+            }
+
+            // Nivå-banderoll vid vågstart
+            if (va.waveBanner && va.waveBanner.timer > 0) {
+                const alpha = Math.min(1, va.waveBanner.timer * 1.4);
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.roundRect(276, 44, 240, 26, 6); ctx.fill(); ctx.stroke();
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fde047'; ctx.font = 'bold 8.2px Inter, sans-serif';
+                ctx.fillText(va.waveBanner.title, 396, 55);
+                ctx.fillStyle = '#e2e8f0'; ctx.font = '6.8px Inter, sans-serif';
+                ctx.fillText(va.waveBanner.sub, 396, 65.5);
+                ctx.restore();
+            }
+
+            // Kingshot Boss-mätare längst upp till höger när Odovakar anfaller!
+            if (activeBoss) {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.roundRect(410, 42, 174, 21, 6); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fef08a'; ctx.font = 'bold 7.2px Inter, sans-serif'; ctx.textAlign = 'left';
+                ctx.fillText('👑 BOSS: ODOVAKAR 476', 416, 51.5);
+                const bPct = Math.max(0, activeBoss.hp / activeBoss.maxHp);
+                ctx.fillStyle = '#1e293b'; ctx.fillRect(416, 55, 162, 4.5);
+                ctx.fillStyle = '#ef4444'; ctx.fillRect(416, 55, 162 * bPct, 4.5);
+            }
+
+            ctx.restore();
+            ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.7;
+            ctx.beginPath(); ctx.roundRect(184, 38, 406, 170, 9); ctx.stroke();
+
+            const skillTxt = h.downTimer > 0
+                ? `😵 Återhämtar sig ${h.downTimer.toFixed(1)}s`
+                : (h.volleyCd > 0 ? `⏳ Pilregn ${h.volleyCd.toFixed(1)}s` : '🔥 [Space] Pilregn REDO!');
+            drawRevArcadeHud(ctx, W, `👑 [WASD/Klick] Styr • [1–5] Bygg • ${skillTxt}`, va);
+            drawRevPopups(ctx, va);
+            if (va.gameOver && !isVictory) drawRevGameOverOverlay(ctx, W, H, '💥 VÄSTROMS MUR BRÖTS 476!', va);
+        }
+
+        // =====================================================================
+        // Q56: PERSEPOLIS – SIMCITY 2000-INSPIRERAT PERSERRIKESBYGGE
+        // =====================================================================
+        const PERSEPOLIS_COLS = 9;
+        const PERSEPOLIS_ROWS = 8;
+        const PERSEPOLIS_OX = 562;
+        const PERSEPOLIS_OY = 80;
+        const PERSEPOLIS_TW = 56;
+        const PERSEPOLIS_TH = 28;
+        const PERSEPOLIS_KWS = ['KYROS DEN STORE', 'RELIGIÖS TOLERANS', 'SATRAPER', 'KUNGSVÄGEN', 'PROVINSER'];
+        const PERSEPOLIS_TOOLS = [
+            { id: 'road', key: '1', icon: '🛣️', name: 'Kungsväg', cost: 6, desc: 'Binder Persepolis & provinser' },
+            { id: 'qanat', key: '2', icon: '💧', name: 'Qanat', cost: 8, desc: 'Vattenkanal från flod/oas' },
+            { id: 'house', key: '3', icon: '🌾', name: 'Kvarter', cost: 14, desc: 'Växer Lv.1→3 med vatten & väg' },
+            { id: 'bazaar', key: '4', icon: '🏺', name: 'Bazar', cost: 22, desc: 'Handel & skatt intill kvarter' },
+            { id: 'satrap', key: '5', icon: '🏛️', name: 'Satrap', cost: 30, desc: '3×3 Provinsstyre & ordning' },
+            { id: 'temple', key: '6', icon: '🕊️', name: 'Tolerans', cost: 24, desc: '3×3 Helgedom höjer lojalitet' },
+            { id: 'courier', key: '7', icon: '🐎', name: 'Kurir', cost: 18, desc: 'Poststation – ridande kurirer' },
+            { id: 'bulldoze', key: '8', icon: '💣', name: 'Riv/Kväs', cost: 4, desc: 'Röj sten/hus eller kväs uppror (10🪙)' }
+        ];
+        const PERSEPOLIS_PROVINCES = [
+            { c: 0, r: 1, name: 'Sardes', sub: 'Mindre Asien', icon: '🏛️', ruined: false },
+            { c: 0, r: 6, name: 'Jerusalem', sub: 'Levanten & Egypten', icon: '✡️', ruined: true },
+            { c: 8, r: 1, name: 'Baktrien', sub: 'Centralasien', icon: '⛰️', ruined: false },
+            { c: 8, r: 6, name: 'Indus', sub: 'Indusdalen', icon: '🌾', ruined: false }
+        ];
+
+        function persepolisIsoToScreen(c, r) {
+            return {
+                x: PERSEPOLIS_OX + (c - r) * (PERSEPOLIS_TW * 0.5),
+                y: PERSEPOLIS_OY + (c + r) * (PERSEPOLIS_TH * 0.5)
+            };
+        }
+
+        function persepolisScreenToIso(mx, my) {
+            if (mx < 252 || mx > 892 || my < 36 || my > 344) return null;
+            const u = (mx - PERSEPOLIS_OX) / (PERSEPOLIS_TW * 0.5);
+            const v = (my - PERSEPOLIS_OY) / (PERSEPOLIS_TH * 0.5);
+            const c = Math.round((u + v) * 0.5);
+            const r = Math.round((v - u) * 0.5);
+            if (c < 0 || c >= PERSEPOLIS_COLS || r < 0 || r >= PERSEPOLIS_ROWS) return null;
+            return { c, r };
+        }
+
+        function createFreshPersepolisState(prevBest = 0) {
+            const grid = [];
+            for (let r = 0; r < PERSEPOLIS_ROWS; r++) {
+                const row = [];
+                for (let c = 0; c < PERSEPOLIS_COLS; c++) {
+                    row.push({
+                        c, r,
+                        type: 'empty',
+                        lvl: 1,
+                        watered: false,
+                        connectedRoad: false,
+                        nearRoad: false,
+                        satrapCov: false,
+                        templeCov: false,
+                        revolt: false,
+                        provName: '',
+                        provSub: '',
+                        provIcon: '',
+                        ruinedTemple: false,
+                        roadPath: null
+                    });
+                }
+                grid.push(row);
+            }
+            // Flod-/Oaslinjer (vattenkällor för Qanat-nätet)
+            [[2, 2], [2, 3], [6, 4], [6, 5]].forEach(([c, r]) => { grid[r][c].type = 'river'; });
+            // Sten/klippor som kan rundas eller sprängas med [8]
+            [[3, 1], [5, 5], [1, 4]].forEach(([c, r]) => { grid[r][c].type = 'rock'; });
+            // Huvudstaden Persepolis (Apadana) i mitten
+            grid[3][4].type = 'palace';
+            // Startväg + startkvarter för direkt inkomst & spelkänsla
+            grid[3][3].type = 'road';
+            grid[4][3].type = 'house';
+            // De 4 yttre riksprovinserna (Egypten/Jerusalem, Mindre Asien/Sardes, Centralasien/Baktrien, Indus)
+            PERSEPOLIS_PROVINCES.forEach(p => {
+                const t = grid[p.r][p.c];
+                t.type = 'province';
+                t.provName = p.name;
+                t.provSub = p.sub;
+                t.provIcon = p.icon;
+                t.ruinedTemple = p.ruined;
+            });
+
+            const st = {
+                grid,
+                selectedTool: 0,
+                hover: { c: 4, r: 3 },
+                cursor: { c: 4, r: 3 },
+                gold: 165,
+                taxRate: 10, // 5, 10, 15
+                policy: 'tolerance', // 'tolerance' | 'terror'
+                simSpeed: 1, // 0, 1, 2
+                waterOverlay: false,
+                year: 550,
+                quarterTimer: 0,
+                quarterLen: 3.6,
+                pop: 44,
+                loyalty: 72,
+                targetLoyalty: 74,
+                estTax: 18,
+                estUpkeep: 4,
+                estNet: 14,
+                connectedProvinces: 0,
+                connectedSatraps: 0,
+                templeCount: 0,
+                courierCount: 0,
+                activeRevolts: 0,
+                jerusalemBlessed: false,
+                roadTiles: 0,
+                wateredHouses: 0,
+                couriers: [],
+                courierSpawnCd: 1.4,
+                revoltCd: 14,
+                advisorMsg: '📜 Kyros krönika: Dra 🛣️ Kungsväg mot provinserna, gräv 💧 Qanat från oaserna & bygg 🏛️ Satrap + 🕊️ Tolerans!',
+                hearts: 3,
+                crisisTicks: 0,
+                streak: 0,
+                bestStreak: prevBest || 0,
+                shake: 0,
+                winHoldTimer: 0,
+                gameOver: false,
+                gameOverMsg: '',
+                popups: [],
+                unlockedKws: ['KYROS DEN STORE']
+            };
+            recomputePersepolisNetwork(st, false);
+            return st;
+        }
+
+        function initPersepolisRound(keepBest = true) {
+            const prev = revGameState.persepolis;
+            revGameState.persepolis = createFreshPersepolisState(keepBest && prev ? prev.bestStreak : 0);
+            revGameState.feedbackType = 'info';
+            revGameState.feedbackMsg = '👑 <strong>SimCity 2000 – Perserriket:</strong> Förbind alla 4 riksprovinser med <strong>🛣️ Kungsväg</strong>, bevattna kvarter med <strong>💧 Qanat</strong>, utse <strong>🏛️ 3 Satraper</strong> &amp; säkra <strong>🕊️ Religiös tolerans (80%+)</strong>!';
+        }
+
+        function recomputePersepolisNetwork(ps, allowTriggers = true) {
+            const g = ps.grid;
+            const inB = (c, r) => c >= 0 && c < PERSEPOLIS_COLS && r >= 0 && r < PERSEPOLIS_ROWS;
+            const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+            for (let r = 0; r < PERSEPOLIS_ROWS; r++) {
+                for (let c = 0; c < PERSEPOLIS_COLS; c++) {
+                    const t = g[r][c];
+                    t.watered = false;
+                    t.connectedRoad = false;
+                    t.nearRoad = false;
+                    t.satrapCov = false;
+                    t.templeCov = false;
+                    t.roadPath = null;
+                }
+            }
+
+            // 1) Kungsvägen BFS från Persepolis (4, 3) med kortaste väg sparad för ridande kurirer!
+            const roadPassable = (t) => t.type === 'palace' || t.type === 'road' || t.type === 'courier' || t.type === 'province';
+            const rq = [{ c: 4, r: 3, path: [{ c: 4, r: 3 }] }];
+            g[3][4].connectedRoad = true;
+            g[3][4].roadPath = [{ c: 4, r: 3 }];
+            while (rq.length > 0) {
+                const cur = rq.shift();
+                for (const [dc, dr] of dirs) {
+                    const nc = cur.c + dc, nr = cur.r + dr;
+                    if (!inB(nc, nr)) continue;
+                    const nt = g[nr][nc];
+                    if (!nt.connectedRoad && roadPassable(nt)) {
+                        nt.connectedRoad = true;
+                        nt.roadPath = [...cur.path, { c: nc, r: nr }];
+                        rq.push({ c: nc, r: nr, path: nt.roadPath });
+                    }
+                }
+            }
+            for (let r = 0; r < PERSEPOLIS_ROWS; r++) {
+                for (let c = 0; c < PERSEPOLIS_COLS; c++) {
+                    if (g[r][c].connectedRoad) {
+                        g[r][c].nearRoad = true;
+                        for (const [dc, dr] of dirs) {
+                            if (inB(c + dc, r + dr)) g[r + dr][c + dc].nearRoad = true;
+                        }
+                    }
+                }
+            }
+
+            // 2) Qanat-bevattning BFS från floder/oaser (river) & Persepolis
+            const wq = [];
+            const wVisited = new Set();
+            for (let r = 0; r < PERSEPOLIS_ROWS; r++) {
+                for (let c = 0; c < PERSEPOLIS_COLS; c++) {
+                    const t = g[r][c];
+                    if (t.type === 'river' || t.type === 'palace') {
+                        wq.push({ c, r });
+                        wVisited.add(`${c},${r}`);
+                    }
+                }
+            }
+            while (wq.length > 0) {
+                const cur = wq.shift();
+                // Bevattna 3x3 runt vattenkälla/qanat (som SimCity 2000 vattenrör-radie!)
+                for (let dr = -1; dr <= 1; dr++) {
+                    for (let dc = -1; dc <= 1; dc++) {
+                        if (inB(cur.c + dc, cur.r + dr)) g[cur.r + dr][cur.c + dc].watered = true;
+                    }
+                }
+                for (const [dc, dr] of dirs) {
+                    const nc = cur.c + dc, nr = cur.r + dr;
+                    if (!inB(nc, nr)) continue;
+                    const key = `${nc},${nr}`;
+                    if (wVisited.has(key)) continue;
+                    const nt = g[nr][nc];
+                    if (nt.type === 'qanat' || nt.type === 'river') {
+                        wVisited.add(key);
+                        wq.push({ c: nc, r: nr });
+                    }
+                }
+            }
+
+            // 3) Satrap & Toleranstempel 3x3 provinstäckning + statistik
+            let pop = 0, connectedProvinces = 0, connectedSatraps = 0, templeCount = 0, courierCount = 0;
+            let activeRevolts = 0, roadTiles = 0, wateredHouses = 0, houseLvSum = 0;
+            let bazaarIncome = 0, upkeep = 2;
+
+            for (let r = 0; r < PERSEPOLIS_ROWS; r++) {
+                for (let c = 0; c < PERSEPOLIS_COLS; c++) {
+                    const t = g[r][c];
+                    if (t.type === 'satrap') {
+                        for (let dr = -1; dr <= 1; dr++) {
+                            for (let dc = -1; dc <= 1; dc++) {
+                                if (inB(c + dc, r + dr)) g[r + dr][c + dc].satrapCov = true;
+                            }
+                        }
+                    } else if (t.type === 'temple') {
+                        for (let dr = -1; dr <= 1; dr++) {
+                            for (let dc = -1; dc <= 1; dc++) {
+                                if (inB(c + dc, r + dr)) g[r + dr][c + dc].templeCov = true;
+                            }
+                        }
+                    }
+                }
+            }
+
+            for (let r = 0; r < PERSEPOLIS_ROWS; r++) {
+                for (let c = 0; c < PERSEPOLIS_COLS; c++) {
+                    const t = g[r][c];
+                    if (t.revolt) activeRevolts += 1;
+                    if (t.type === 'palace') pop += 30;
+                    else if (t.type === 'province') {
+                        pop += t.connectedRoad ? 22 : 12;
+                        if (t.connectedRoad) connectedProvinces += 1;
+                        if (t.ruinedTemple && t.templeCov && t.connectedRoad) {
+                            t.ruinedTemple = false;
+                            ps.jerusalemBlessed = true;
+                            if (allowTriggers) {
+                                ps.loyalty = Math.min(100, ps.loyalty + 12);
+                                ps.gold += 18;
+                                const pt = persepolisIsoToScreen(c, r);
+                                ps.popups.push({ x: pt.x, y: pt.y - 18, text: '✡️ JERUSALEMS TEMPEL ÅTERBYGGT!', color: '#86efac', life: 1.8, isWord: true });
+                                ps.advisorMsg = '✡️ Kyros edikt: Judarna återvände till Jerusalem & byggde upp sitt tempel (+12% lojalitet, +18🪙)!';
+                                spawnRevParticles(pt.x, pt.y - 8, '#fde047', 22);
+                            }
+                        } else if (!t.ruinedTemple && t.provName === 'Jerusalem') {
+                            ps.jerusalemBlessed = true;
+                        }
+                    } else if (t.type === 'house') {
+                        const lvPop = t.lvl === 3 ? 52 : (t.lvl === 2 ? 30 : 14);
+                        pop += t.revolt ? Math.round(lvPop * 0.4) : lvPop;
+                        houseLvSum += t.lvl;
+                        if (t.watered) wateredHouses += 1;
+                    } else if (t.type === 'bazaar') {
+                        let adjHouses = 0;
+                        for (const [dc, dr] of dirs) {
+                            if (inB(c + dc, r + dr) && g[r + dr][c + dc].type === 'house') adjHouses += g[r + dr][c + dc].lvl;
+                        }
+                        if (!t.revolt) {
+                            let earn = 4 + adjHouses * 2.4;
+                            if (t.nearRoad) earn *= 1.35;
+                            if (t.satrapCov) earn *= 1.25;
+                            bazaarIncome += earn;
+                        }
+                        upkeep += 1.5;
+                    } else if (t.type === 'satrap') {
+                        if (t.nearRoad || t.connectedRoad) connectedSatraps += 1;
+                        upkeep += 3.5;
+                    } else if (t.type === 'temple') {
+                        templeCount += 1;
+                        upkeep += ps.policy === 'tolerance' ? 1.5 : 3.5;
+                    } else if (t.type === 'courier') {
+                        courierCount += 1;
+                        upkeep += 2;
+                    } else if (t.type === 'road') {
+                        roadTiles += 1;
+                    } else if (t.type === 'qanat') {
+                        upkeep += 0.6;
+                    }
+                }
+            }
+
+            // Skatt & Lojalitet-mål
+            const taxMult = ps.taxRate === 5 ? 0.055 : (ps.taxRate === 15 ? 0.145 : 0.095);
+            const satrapBonus = 1 + Math.min(4, connectedSatraps) * 0.14;
+            const policyGoldBoost = ps.policy === 'terror' ? 1.22 : 1.0;
+            const estTax = Math.round((pop * taxMult * satrapBonus + bazaarIncome) * policyGoldBoost);
+            const estUpkeep = Math.round(upkeep);
+
+            let tgtLoy = 52;
+            tgtLoy += ps.policy === 'tolerance' ? 22 : -26;
+            tgtLoy += ps.taxRate === 5 ? 11 : (ps.taxRate === 15 ? -18 : 0);
+            tgtLoy += Math.min(24, templeCount * 8);
+            tgtLoy += connectedProvinces * 3;
+            tgtLoy += Math.min(12, connectedSatraps * 4);
+            tgtLoy -= activeRevolts * 12;
+            if (ps.jerusalemBlessed) tgtLoy += 6;
+            ps.targetLoyalty = Math.max(0, Math.min(100, Math.round(tgtLoy)));
+
+            ps.pop = pop;
+            ps.connectedProvinces = connectedProvinces;
+            ps.connectedSatraps = connectedSatraps;
+            ps.templeCount = templeCount;
+            ps.courierCount = courierCount;
+            ps.activeRevolts = activeRevolts;
+            ps.roadTiles = roadTiles;
+            ps.wateredHouses = wateredHouses;
+            ps.houseLvSum = houseLvSum;
+            ps.estTax = estTax;
+            ps.estUpkeep = estUpkeep;
+            ps.estNet = estTax - estUpkeep;
+
+            // Uppdatera de 5 riksmilstolparna (nyckelorden!)
+            const kws = [];
+            if (ps.pop >= 200) kws.push('KYROS DEN STORE');
+            if (ps.loyalty >= 80 && ps.templeCount >= 2 && ps.jerusalemBlessed) kws.push('RELIGIÖS TOLERANS');
+            if (ps.connectedSatraps >= 3) kws.push('SATRAPER');
+            if (ps.connectedProvinces >= 3 && ps.courierCount >= 2) kws.push('KUNGSVÄGEN');
+            if (ps.connectedProvinces >= 4 && ps.activeRevolts === 0 && ps.estNet >= 0) kws.push('PROVINSER');
+            const prevLen = ps.unlockedKws.length;
+            ps.unlockedKws = kws;
+            if (allowTriggers && kws.length > prevLen) {
+                ps.streak += 1;
+                if (ps.streak > ps.bestStreak) ps.bestStreak = ps.streak;
+                ps.popups.push({ x: 562, y: 74, text: `🔑 ${kws[kws.length - 1]}!`, color: '#fde047', life: 1.7 });
+            }
+        }
+
+        function applyPersepolisToolAt(c, r, forceDemolish = false) {
+            const ps = revGameState.persepolis;
+            if (!ps || ps.gameOver || revGameState.completed) return;
+            if (c < 0 || c >= PERSEPOLIS_COLS || r < 0 || r >= PERSEPOLIS_ROWS) return;
+            const tile = ps.grid[r][c];
+            const toolIdx = forceDemolish ? 7 : ps.selectedTool;
+            const tool = PERSEPOLIS_TOOLS[toolIdx];
+            if (!tool) return;
+            const pt = persepolisIsoToScreen(c, r);
+
+            if (tool.id === 'bulldoze') {
+                if (tile.revolt) {
+                    if (ps.gold < 10) {
+                        ps.popups.push({ x: pt.x, y: pt.y - 12, text: 'Kräver 10🪙 att kväsa!', color: '#fca5a5', life: 0.9 });
+                        return;
+                    }
+                    ps.gold -= 10;
+                    tile.revolt = false;
+                    spawnRevParticles(pt.x, pt.y, '#4ade80', 14);
+                    ps.popups.push({ x: pt.x, y: pt.y - 14, text: '🕊️ Uppror stillat!', color: '#86efac', life: 1.1, isWord: true });
+                    recomputePersepolisNetwork(ps, true);
+                    return;
+                }
+                if (tile.type === 'palace' || tile.type === 'province' || tile.type === 'river' || tile.type === 'empty') {
+                    ps.popups.push({ x: pt.x, y: pt.y - 10, text: tile.type === 'empty' ? 'Tom ruta' : 'Kan ej rivas', color: '#94a3b8', life: 0.7 });
+                    return;
+                }
+                const cost = tile.type === 'rock' ? 6 : 4;
+                if (ps.gold < cost) {
+                    ps.popups.push({ x: pt.x, y: pt.y - 12, text: `Kräver ${cost}🪙`, color: '#fca5a5', life: 0.85 });
+                    return;
+                }
+                ps.gold -= cost;
+                tile.type = 'empty';
+                tile.lvl = 1;
+                spawnRevParticles(pt.x, pt.y, '#cbd5e1', 10);
+                ps.popups.push({ x: pt.x, y: pt.y - 12, text: '💣 Röjd!', color: '#fde68a', life: 0.8 });
+                recomputePersepolisNetwork(ps, true);
+                return;
+            }
+
+            if (tile.revolt) {
+                ps.popups.push({ x: pt.x, y: pt.y - 12, text: '🔥 Kväs upproret först [8]!', color: '#fca5a5', life: 1.0 });
+                return;
+            }
+            if (tile.type === 'palace' || tile.type === 'province' || tile.type === 'river' || tile.type === 'rock') {
+                ps.popups.push({ x: pt.x, y: pt.y - 12, text: tile.type === 'rock' ? '⛰️ Röj sten med [8]!' : 'Fast riksplats', color: '#fde68a', life: 0.85 });
+                return;
+            }
+            if (tile.type === tool.id) {
+                ps.popups.push({ x: pt.x, y: pt.y - 12, text: 'Redan byggd här', color: '#94a3b8', life: 0.7 });
+                return;
+            }
+            if (tool.id === 'courier' && tile.type !== 'road' && !tile.nearRoad) {
+                ps.popups.push({ x: pt.x, y: pt.y - 14, text: '🛣️ Måste ligga på/vid väg!', color: '#fca5a5', life: 1.0 });
+                return;
+            }
+            if (tile.type !== 'empty' && !(tool.id === 'courier' && tile.type === 'road')) {
+                ps.popups.push({ x: pt.x, y: pt.y - 12, text: 'Riv först med [8]!', color: '#fca5a5', life: 0.85 });
+                return;
+            }
+            if (ps.gold < tool.cost) {
+                ps.popups.push({ x: pt.x, y: pt.y - 12, text: `Kräver ${tool.cost}🪙`, color: '#fca5a5', life: 0.9 });
+                return;
+            }
+
+            ps.gold -= tool.cost;
+            tile.type = tool.id;
+            tile.lvl = 1;
+            ps.streak += 1;
+            if (ps.streak > ps.bestStreak) ps.bestStreak = ps.streak;
+            spawnRevParticles(pt.x, pt.y - 4, tool.id === 'qanat' ? '#38bdf8' : '#fbbf24', 14);
+            ps.popups.push({ x: pt.x, y: pt.y - 14, text: `${tool.icon} ${tool.name}!`, color: '#bbf7d0', life: 0.95 });
+
+            if (tool.id === 'satrap') {
+                ps.advisorMsg = '🏛️ Ny satrap utsedd! Ståthållaren samlar skatt & skapar ordning i 3×3-provinsen.';
+            } else if (tool.id === 'temple') {
+                ps.advisorMsg = '🕊️ Toleranstempel rest! Lokala religioner respekteras – upprorsrisken sjunker!';
+            } else if (tool.id === 'courier') {
+                ps.advisorMsg = '🐎 Kurirstation invigd! Ridande stafettkurirer flyger fram längs Kungsvägen!';
+            } else if (tool.id === 'qanat') {
+                ps.advisorMsg = '💧 Qanat-vattenkanal grävd! Kvarter med vatten + väg växer till metropoler!';
+            }
+            recomputePersepolisNetwork(ps, true);
+        }
+
+        function cyclePersepolisTax() {
+            const ps = revGameState.persepolis;
+            if (!ps || ps.gameOver || revGameState.completed) return;
+            ps.taxRate = ps.taxRate === 5 ? 10 : (ps.taxRate === 10 ? 15 : 5);
+            recomputePersepolisNetwork(ps, true);
+            ps.advisorMsg = ps.taxRate === 15
+                ? '⚠️ Hög skatt (15%): Mer guld nu, men provinsernas lojalitet faller!'
+                : (ps.taxRate === 5 ? '🕊️ Låg skatt (5%): Folket jublar & lojaliteten stiger!' : '⚖️ Balanserad riksskatt (10%) vald.');
+            renderRevGame();
+        }
+
+        function togglePersepolisPolicy() {
+            const ps = revGameState.persepolis;
+            if (!ps || ps.gameOver || revGameState.completed) return;
+            ps.policy = ps.policy === 'tolerance' ? 'terror' : 'tolerance';
+            recomputePersepolisNetwork(ps, true);
+            ps.advisorMsg = ps.policy === 'tolerance'
+                ? '🕊️ Kyros tolerans-edikt aktivt: Religionsfrihet & billigare helgedomar!'
+                : '🔥 Tvångsskatt/terror aktiv: Äldre rikens metod – skapar snabbare uppror!';
+            renderRevGame();
+        }
+
+        function togglePersepolisWaterOverlay() {
+            const ps = revGameState.persepolis;
+            if (!ps) return;
+            ps.waterOverlay = !ps.waterOverlay;
+            renderRevGame();
+        }
+
+        function togglePersepolisSpeed() {
+            const ps = revGameState.persepolis;
+            if (!ps) return;
+            ps.simSpeed = ps.simSpeed === 1 ? 2 : (ps.simSpeed === 2 ? 0 : 1);
+            renderRevGame();
+        }
+
+        function updatePersepolisMiniGame(dt) {
+            const ps = revGameState.persepolis;
+            if (!ps || ps.gameOver || revGameState.completed) return;
+            if (ps.shake > 0) ps.shake = Math.max(0, ps.shake - dt);
+            ps.popups = ps.popups.filter(p => { p.y -= (p.isWord ? 16 : 20) * dt; p.life -= dt; return p.life > 0; });
+
+            if (ps.unlockedKws.length >= 5) {
+                ps.winHoldTimer += dt;
+                if (ps.winHoldTimer >= 1.1) {
+                    completeRevGame();
+                }
+                return;
+            } else {
+                ps.winHoldTimer = 0;
+            }
+
+            if (ps.simSpeed === 0) return;
+            const simDt = dt * ps.simSpeed;
+
+            // Mjuk lojalitetsutveckling mot målvärdet
+            const loyDiff = ps.targetLoyalty - ps.loyalty;
+            ps.loyalty = Math.max(0, Math.min(100, ps.loyalty + Math.sign(loyDiff) * Math.min(Math.abs(loyDiff), 4.5 * simDt)));
+
+            // Ridande kurirer längs Kungsvägen!
+            if (ps.courierCount > 0 && ps.connectedProvinces > 0) {
+                ps.courierSpawnCd -= simDt;
+                if (ps.courierSpawnCd <= 0 && ps.couriers.length < Math.min(4, ps.courierCount + 1)) {
+                    const targets = [];
+                    for (let r = 0; r < PERSEPOLIS_ROWS; r++) {
+                        for (let c = 0; c < PERSEPOLIS_COLS; c++) {
+                            const t = ps.grid[r][c];
+                            if (t.connectedRoad && t.roadPath && t.roadPath.length >= 3 && (t.type === 'province' || t.revolt)) {
+                                targets.push(t);
+                            }
+                        }
+                    }
+                    if (targets.length > 0) {
+                        const dst = targets[Math.floor(Math.random() * targets.length)];
+                        ps.couriers.push({
+                            path: [...dst.roadPath, ...dst.roadPath.slice(0, -1).reverse()],
+                            seg: 0,
+                            t: 0,
+                            spd: 2.2 + Math.min(2.4, ps.courierCount * 0.7),
+                            dstC: dst.c,
+                            dstR: dst.r
+                        });
+                    }
+                    ps.courierSpawnCd = Math.max(1.2, 3.2 - ps.courierCount * 0.55);
+                }
+            }
+            for (let i = ps.couriers.length - 1; i >= 0; i--) {
+                const cr = ps.couriers[i];
+                cr.t += cr.spd * simDt;
+                while (cr.t >= 1 && cr.seg < cr.path.length - 1) {
+                    cr.t -= 1;
+                    cr.seg += 1;
+                    // Vid vändpunkt i provinsen: leverera kurirbonus & stilla ev. uppror!
+                    if (cr.seg === Math.floor(cr.path.length / 2)) {
+                        const dstTile = ps.grid[cr.dstR][cr.dstC];
+                        const bonus = ps.courierCount >= 2 ? 7 : 4;
+                        ps.gold = Math.min(999, ps.gold + bonus);
+                        const pt = persepolisIsoToScreen(cr.dstC, cr.dstR);
+                        ps.popups.push({ x: pt.x, y: pt.y - 16, text: `🐎 Kurir +${bonus}🪙`, color: '#fde047', life: 0.9 });
+                        if (dstTile && dstTile.revolt) {
+                            dstTile.revolt = false;
+                            ps.popups.push({ x: pt.x, y: pt.y - 26, text: '🐎 Kurir kväste oro!', color: '#86efac', life: 1.2, isWord: true });
+                            recomputePersepolisNetwork(ps, true);
+                        }
+                    }
+                }
+                if (cr.seg >= cr.path.length - 1) ps.couriers.splice(i, 1);
+            }
+
+            // Upprorsrisk om lojalitet < 55% eller terror-politik
+            ps.revoltCd -= simDt * (ps.policy === 'terror' ? 1.8 : 1);
+            if (ps.revoltCd <= 0) {
+                ps.revoltCd = ps.loyalty < 45 ? 7.5 : 13.5;
+                if (ps.loyalty < 54 || ps.policy === 'terror') {
+                    const cands = [];
+                    for (let r = 0; r < PERSEPOLIS_ROWS; r++) {
+                        for (let c = 0; c < PERSEPOLIS_COLS; c++) {
+                            const t = ps.grid[r][c];
+                            if (!t.revolt && !t.templeCov && (t.type === 'house' || t.type === 'bazaar' || (t.type === 'province' && !t.connectedRoad))) {
+                                cands.push(t);
+                            }
+                        }
+                    }
+                    if (cands.length > 0 && ps.activeRevolts < 3) {
+                        const pick = cands[Math.floor(Math.random() * cands.length)];
+                        pick.revolt = true;
+                        ps.shake = 0.22;
+                        const pt = persepolisIsoToScreen(pick.c, pick.r);
+                        ps.popups.push({ x: pt.x, y: pt.y - 16, text: '🔥 UPPROR!', color: '#ef4444', life: 1.4, isWord: true });
+                        ps.advisorMsg = '🚨 Uppror utbröt! Kväs med [8] 💣 eller skicka 🐎 Kurir + bygg 🕊️ Tolerans!';
+                        recomputePersepolisNetwork(ps, true);
+                    }
+                }
+            }
+
+            // Kvartal / Årsticks (SimCity 2000-ekonomi & zon-uppgradering!)
+            ps.quarterTimer += simDt;
+            if (ps.quarterTimer >= ps.quarterLen) {
+                ps.quarterTimer -= ps.quarterLen;
+                ps.year = Math.max(330, ps.year - 1);
+
+                // Uppgradera eller nedgradera Kvarter (Zones) beroende på Qanat-vatten, Kungsväg & Tolerans!
+                let grew = 0;
+                for (let r = 0; r < PERSEPOLIS_ROWS; r++) {
+                    for (let c = 0; c < PERSEPOLIS_COLS; c++) {
+                        const t = ps.grid[r][c];
+                        if (t.type === 'house' && !t.revolt) {
+                            const wantLv = (t.watered && t.nearRoad && ps.loyalty >= 65 && (t.satrapCov || t.templeCov))
+                                ? 3
+                                : ((t.watered || t.nearRoad) ? 2 : 1);
+                            if (t.lvl < wantLv && grew < 2) {
+                                t.lvl += 1;
+                                grew += 1;
+                                const pt = persepolisIsoToScreen(c, r);
+                                spawnRevParticles(pt.x, pt.y - 8, '#4ade80', 10);
+                                ps.popups.push({ x: pt.x, y: pt.y - 16, text: `🏘️ Kvarter Lv.${t.lvl}!`, color: '#bbf7d0', life: 1.0 });
+                            }
+                        }
+                    }
+                }
+
+                recomputePersepolisNetwork(ps, true);
+                ps.gold = Math.max(-60, Math.min(999, ps.gold + ps.estNet));
+                ps.popups.push({
+                    x: 130, y: 102,
+                    text: `${ps.estNet >= 0 ? '+' : ''}${ps.estNet}🪙 Netto`,
+                    color: ps.estNet >= 0 ? '#bbf7d0' : '#fca5a5',
+                    life: 1.1
+                });
+
+                // Krischeck (konkurs eller totalt uppror)
+                if (ps.gold <= -30 || ps.loyalty <= 12) {
+                    ps.hearts = Math.max(0, ps.hearts - 1);
+                    ps.shake = 0.28;
+                    if (ps.hearts <= 0) {
+                        ps.gameOver = true;
+                        ps.gameOverMsg = ps.gold <= -30
+                            ? 'Rikets statskassa gick i konkurs!'
+                            : 'Upproren splittrade riket – sänk skatten & bygg tolerans!';
+                        revGameState.feedbackType = 'info';
+                        revGameState.feedbackMsg = `💥 <strong>${ps.gameOverMsg}</strong> Klicka eller tryck <strong>[R]</strong> för ny runda!`;
+                        updateRevFeedbackDom('info', revGameState.feedbackMsg);
+                        renderRevGame();
+                        return;
+                    }
+                    ps.advisorMsg = `⚠️ RIKSKRIS (${ps.hearts} ❤️ kvar)! Säkra positiv budget & tolerans!`;
+                } else if (ps.hearts < 3 && ps.loyalty >= 75 && ps.gold >= 20) {
+                    ps.hearts = Math.min(3, ps.hearts + 1);
+                }
+            }
+        }
+
+        function drawPersepolisIsoDiamond(ctx, cx, cy, w, h, topCol, sideColL, sideColR, strokeCol, depth = 6) {
+            const hw = w * 0.5, hh = h * 0.5;
+            // Vänster & höger platåkantsidor
+            if (depth > 0) {
+                ctx.fillStyle = sideColL;
+                ctx.beginPath();
+                ctx.moveTo(cx - hw, cy); ctx.lineTo(cx, cy + hh); ctx.lineTo(cx, cy + hh + depth); ctx.lineTo(cx - hw, cy + depth);
+                ctx.closePath(); ctx.fill();
+                ctx.fillStyle = sideColR;
+                ctx.beginPath();
+                ctx.moveTo(cx + hw, cy); ctx.lineTo(cx, cy + hh); ctx.lineTo(cx, cy + hh + depth); ctx.lineTo(cx + hw, cy + depth);
+                ctx.closePath(); ctx.fill();
+            }
+            // Ovansida
+            ctx.fillStyle = topCol;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - hh);
+            ctx.lineTo(cx + hw, cy);
+            ctx.lineTo(cx, cy + hh);
+            ctx.lineTo(cx - hw, cy);
+            ctx.closePath();
+            ctx.fill();
+            if (strokeCol) {
+                ctx.strokeStyle = strokeCol;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+        }
+
+        function drawPersepolisIsoBox(ctx, cx, cy, bw, bd, bh, topCol, leftCol, rightCol, strokeCol) {
+            const hw = bw * 0.5, hh = bd * 0.5;
+            // Vänster vägg (skuggad)
+            ctx.fillStyle = leftCol;
+            ctx.beginPath();
+            ctx.moveTo(cx - hw, cy); ctx.lineTo(cx, cy + hh);
+            ctx.lineTo(cx, cy + hh - bh); ctx.lineTo(cx - hw, cy - bh);
+            ctx.closePath(); ctx.fill();
+            // Höger vägg (belyst)
+            ctx.fillStyle = rightCol;
+            ctx.beginPath();
+            ctx.moveTo(cx + hw, cy); ctx.lineTo(cx, cy + hh);
+            ctx.lineTo(cx, cy + hh - bh); ctx.lineTo(cx + hw, cy - bh);
+            ctx.closePath(); ctx.fill();
+            // Tak
+            ctx.fillStyle = topCol;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - hh - bh); ctx.lineTo(cx + hw, cy - bh);
+            ctx.lineTo(cx, cy + hh - bh); ctx.lineTo(cx - hw, cy - bh);
+            ctx.closePath(); ctx.fill();
+            if (strokeCol) {
+                ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.85; ctx.stroke();
+            }
+        }
+
+        function drawPersepolisMiniGameCanvas(ctx, W, H, t, isVictory) {
+            const ps = revGameState.persepolis || createFreshPersepolisState();
+            ctx.fillStyle = '#070b14';
+            ctx.fillRect(0, 0, W, H);
+
+            // =========================================================
+            // VÄNSTER SIMCITY 2000 KOMMANDO- & BUDGETPANEL (10..248, 38..340)
+            // =========================================================
+            const panG = ctx.createLinearGradient(10, 38, 10, 340);
+            panG.addColorStop(0, '#131d31');
+            panG.addColorStop(1, '#0b1120');
+            ctx.fillStyle = panG;
+            ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.roundRect(10, 38, 238, 302, 9); ctx.fill(); ctx.stroke();
+
+            // SC2K-header
+            const hdrG = ctx.createLinearGradient(16, 43, 242, 43);
+            hdrG.addColorStop(0, '#92400e'); hdrG.addColorStop(0.5, '#f59e0b'); hdrG.addColorStop(1, '#92400e');
+            ctx.fillStyle = hdrG;
+            ctx.beginPath(); ctx.roundRect(16, 43, 226, 17, 5); ctx.fill();
+            ctx.fillStyle = '#0f172a'; ctx.font = 'bold 8.8px Inter, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(`👑 PERSERRIKET • ${ps.year} F.KR. • ${ps.simSpeed === 0 ? 'PAUS' : ps.simSpeed + 'x'}`, 129, 54.5);
+
+            // Budget & Riksmätare (2x2 SC2K-rutor)
+            const stats = [
+                { x: 16, y: 65, lbl: 'STATSKASSA', val: `${Math.floor(ps.gold)}🪙 (${ps.estNet >= 0 ? '+' : ''}${ps.estNet})`, col: ps.estNet >= 0 ? '#fde047' : '#fca5a5' },
+                { x: 131, y: 65, lbl: 'BEFOLKNING', val: `👥 ${ps.pop}k / 200k`, col: ps.pop >= 200 ? '#86efac' : '#e2e8f0' },
+                { x: 16, y: 97, lbl: 'TOLERANS / LOJALITET', val: `🕊️ ${Math.round(ps.loyalty)}%`, col: ps.loyalty >= 80 ? '#4ade80' : (ps.loyalty >= 55 ? '#fde047' : '#ef4444') },
+                { x: 131, y: 97, lbl: 'SKATT & EDIKT', val: `${ps.taxRate}% • ${ps.policy === 'tolerance' ? '🕊️ Tolerans' : '🔥 Terror'}`, col: ps.policy === 'tolerance' ? '#7dd3fc' : '#fca5a5' }
+            ];
+            stats.forEach(st => {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.roundRect(st.x, st.y, 111, 28, 5); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 6.5px Inter, sans-serif'; ctx.textAlign = 'left';
+                ctx.fillText(st.lbl, st.x + 6, st.y + 10);
+                ctx.fillStyle = st.col; ctx.font = 'bold 8.5px Inter, sans-serif';
+                ctx.fillText(st.val, st.x + 6, st.y + 22.5);
+            });
+
+            // SimCity 2000-inspirerade RCI / Riks-staplar
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.3)';
+            ctx.beginPath(); ctx.roundRect(16, 130, 226, 36, 6); ctx.fill(); ctx.stroke();
+            const bars = [
+                { lbl: '🌾 Bostad', pct: Math.min(1, ps.pop / 200), col: '#22c55e' },
+                { lbl: '🛣️ Väg', pct: ps.connectedProvinces / 4, col: '#fbbf24' },
+                { lbl: '🏛️ Satrap', pct: Math.min(1, ps.connectedSatraps / 3), col: '#38bdf8' },
+                { lbl: '🕊️ Tolerans', pct: ps.loyalty / 100, col: '#a855f7' }
+            ];
+            bars.forEach((b, bi) => {
+                const bx = 22 + bi * 55;
+                ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 6.6px Inter, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(b.lbl, bx + 24, 141);
+                ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(bx + 2, 145, 44, 7, 3); ctx.fill();
+                ctx.fillStyle = b.col; ctx.beginPath(); ctx.roundRect(bx + 2, 145, Math.max(3, 44 * b.pct), 7, 3); ctx.fill();
+                ctx.fillStyle = '#94a3b8'; ctx.font = '600 6.2px Inter, sans-serif';
+                ctx.fillText(`${Math.round(b.pct * 100)}%`, bx + 24, 161);
+            });
+
+            // 5 Riksmilstolpar (Nyckelord)
+            const doneKws = isVictory ? PERSEPOLIS_KWS : ps.unlockedKws;
+            const milestoneLabels = [
+                { kw: 'KYROS DEN STORE', hint: `👥 ${ps.pop}/200k` },
+                { kw: 'RELIGIÖS TOLERANS', hint: `${Math.round(ps.loyalty)}%/80% • 🕊️${ps.templeCount}/2${ps.jerusalemBlessed ? ' ✡️' : ''}` },
+                { kw: 'SATRAPER', hint: `🏛️ ${ps.connectedSatraps}/3` },
+                { kw: 'KUNGSVÄGEN', hint: `🛣️ ${ps.connectedProvinces}/3 • 🐎${ps.courierCount}/2` },
+                { kw: 'PROVINSER', hint: `🗺️ ${ps.connectedProvinces}/4 • 🔥${ps.activeRevolts}` }
+            ];
+            milestoneLabels.forEach((ml, idx) => {
+                const ok = doneKws.includes(ml.kw);
+                const ry = 171 + idx * 22;
+                ctx.fillStyle = ok ? 'rgba(21, 128, 61, 0.36)' : 'rgba(30, 41, 59, 0.72)';
+                ctx.strokeStyle = ok ? '#4ade80' : 'rgba(148, 163, 184, 0.24)'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.roundRect(16, ry, 226, 19, 5); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = ok ? '#dcfce7' : '#94a3b8'; ctx.font = 'bold 7.1px Inter, sans-serif'; ctx.textAlign = 'left';
+                ctx.fillText(ok ? `✅ ${ml.kw}` : `🔒 ${ml.kw}`, 22, ry + 12);
+                ctx.fillStyle = ok ? '#86efac' : '#fde68a'; ctx.font = '600 6.8px Inter, sans-serif'; ctx.textAlign = 'right';
+                ctx.fillText(ml.hint, 236, ry + 12);
+            });
+
+            // SimCity 2000 Rådgivare / Krönika längst ner i vänsterpanelen
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.roundRect(16, 283, 226, 51, 6); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 6.8px Inter, sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText('📜 RIKSRÅDGIVARE (SC2K-KRÖNIKA)', 23, 294);
+            const advLines = wrapFilmLines(ctx, ps.advisorMsg, 212, 3);
+            ctx.fillStyle = '#e2e8f0'; ctx.font = '600 7.1px Inter, sans-serif';
+            advLines.forEach((ln, li) => ctx.fillText(ln, 23, 306 + li * 10.5));
+
+            // =========================================================
+            // HÖGER ISOMETRISK SIMCITY 2000-VÄRLD (256..890, 38..340)
+            // =========================================================
+            ctx.save();
+            ctx.beginPath(); ctx.roundRect(256, 38, 634, 302, 9); ctx.clip();
+
+            const skyG = ctx.createLinearGradient(256, 38, 890, 340);
+            skyG.addColorStop(0, ps.waterOverlay ? '#061529' : '#1b1410');
+            skyG.addColorStop(0.55, ps.waterOverlay ? '#0c2744' : '#2b2016');
+            skyG.addColorStop(1, ps.waterOverlay ? '#071422' : '#17110d');
+            ctx.fillStyle = skyG;
+            ctx.fillRect(256, 38, 634, 302);
+
+            // Hörnkompass & Väderstrecksetiketter för Perserrikets geografi
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.45)'; ctx.font = 'bold 7.4px Inter, sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText('⬅️ VÄST: Mindre Asien & Egypten', 268, 53);
+            ctx.textAlign = 'right';
+            ctx.fillText('ÖST: Centralasien & Indus ➡️', 878, 53);
+
+            const inB = (c, r) => c >= 0 && c < PERSEPOLIS_COLS && r >= 0 && r < PERSEPOLIS_ROWS;
+            const g = ps.grid;
+            const activeTile = ps.hover || ps.cursor;
+            const selTool = PERSEPOLIS_TOOLS[ps.selectedTool] || PERSEPOLIS_TOOLS[0];
+
+            // Painter's algorithm: rita från bakre spetsen (c+r=0) till främre (c+r=15)
+            for (let s = 0; s <= PERSEPOLIS_COLS + PERSEPOLIS_ROWS - 2; s++) {
+                for (let c = 0; c < PERSEPOLIS_COLS; c++) {
+                    const r = s - c;
+                    if (r < 0 || r >= PERSEPOLIS_ROWS) continue;
+                    const tile = g[r][c];
+                    const { x, y } = persepolisIsoToScreen(c, r);
+
+                    // 1) Ruta-basfärg (Öken, Bevattnad oasgrönska, Flod, Upprorsbrand)
+                    let topCol = tile.watered ? '#3f6212' : '#785733';
+                    let sideL = tile.watered ? '#29400c' : '#573c20';
+                    let sideR = tile.watered ? '#1f3309' : '#452e17';
+                    let strokeCol = tile.watered ? 'rgba(132, 204, 22, 0.42)' : 'rgba(217, 169, 108, 0.25)';
+
+                    if (tile.type === 'river') {
+                        topCol = '#0284c7'; sideL = '#0369a1'; sideR = '#075985';
+                        strokeCol = '#7dd3fc';
+                    } else if (tile.revolt) {
+                        topCol = '#7f1d1d'; sideL = '#5c1414'; sideR = '#450a0a';
+                        strokeCol = '#f87171';
+                    } else if (ps.waterOverlay) {
+                        topCol = tile.watered ? '#0c4a6e' : '#1e293b';
+                        sideL = '#0f172a'; sideR = '#090d16';
+                        strokeCol = tile.watered ? '#38bdf8' : 'rgba(100, 116, 139, 0.35)';
+                    } else if (tile.type === 'palace') {
+                        topCol = '#a16207'; sideL = '#78350f'; sideR = '#451a03';
+                        strokeCol = '#fde047';
+                    } else if (tile.type === 'province') {
+                        topCol = tile.connectedRoad ? '#365314' : '#57442d';
+                        strokeCol = tile.connectedRoad ? '#4ade80' : '#fbbf24';
+                    }
+
+                    const edgeDepth = (c === PERSEPOLIS_COLS - 1 || r === PERSEPOLIS_ROWS - 1) ? 8 : 3;
+                    drawPersepolisIsoDiamond(ctx, x, y, PERSEPOLIS_TW, PERSEPOLIS_TH, topCol, sideL, sideR, strokeCol, edgeDepth);
+
+                    // Subtil Satrap / Tolerans 3x3-förhandsgranskning runt hovrad ruta
+                    if (activeTile && (selTool.id === 'satrap' || selTool.id === 'temple')) {
+                        if (Math.max(Math.abs(c - activeTile.c), Math.abs(r - activeTile.r)) <= 1) {
+                            ctx.fillStyle = selTool.id === 'satrap' ? 'rgba(56, 189, 248, 0.22)' : 'rgba(74, 222, 128, 0.22)';
+                            ctx.beginPath();
+                            ctx.moveTo(x, y - 14); ctx.lineTo(x + 28, y); ctx.lineTo(x, y + 14); ctx.lineTo(x - 28, y);
+                            ctx.closePath(); ctx.fill();
+                        }
+                    }
+
+                    // Vattenlager-glöd (SimCity 2000 Underground Water view!)
+                    if (ps.waterOverlay && (tile.type === 'river' || tile.type === 'qanat')) {
+                        const links = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+                        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4;
+                        links.forEach(([dc, dr]) => {
+                            if (inB(c + dc, r + dr) && (g[r + dr][c + dc].type === 'qanat' || g[r + dr][c + dc].type === 'river')) {
+                                const np = persepolisIsoToScreen(c + dc, r + dr);
+                                ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo((x + np.x) * 0.5, (y + np.y) * 0.5); ctx.stroke();
+                            }
+                        });
+                        ctx.fillStyle = '#bae6fd';
+                        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+                    }
+
+                    // 2) Rita väglänkar om road/courier/palace/province
+                    const isRoadLike = (t2) => t2.type === 'road' || t2.type === 'courier' || t2.type === 'palace' || t2.type === 'province';
+                    if (isRoadLike(tile) && !ps.waterOverlay) {
+                        const roadCol = tile.connectedRoad ? '#d97706' : '#78716c';
+                        const trimCol = tile.connectedRoad ? '#fde047' : '#a8a29e';
+                        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dc, dr]) => {
+                            if (inB(c + dc, r + dr) && isRoadLike(g[r + dr][c + dc])) {
+                                const np = persepolisIsoToScreen(c + dc, r + dr);
+                                ctx.strokeStyle = roadCol; ctx.lineWidth = 6.5;
+                                ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo((x + np.x) * 0.5, (y + np.y) * 0.5); ctx.stroke();
+                                ctx.strokeStyle = trimCol; ctx.lineWidth = 1.4;
+                                ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo((x + np.x) * 0.5, (y + np.y) * 0.5); ctx.stroke();
+                            }
+                        });
+                        if (tile.type === 'road') {
+                            ctx.fillStyle = tile.connectedRoad ? '#f59e0b' : '#78716c';
+                            ctx.beginPath(); ctx.ellipse(x, y, 5, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+                        }
+                    }
+
+                    // 3) 3D Isometriska byggnader & landmärken
+                    if (!ps.waterOverlay) {
+                        if (tile.type === 'river') {
+                            ctx.strokeStyle = 'rgba(224, 242, 254, 0.72)'; ctx.lineWidth = 1.2;
+                            const shift = Math.sin(t * 3 + c + r) * 3;
+                            ctx.beginPath(); ctx.moveTo(x - 8 + shift, y - 1); ctx.lineTo(x + 4 + shift, y + 3); ctx.stroke();
+                        } else if (tile.type === 'rock') {
+                            drawPersepolisIsoBox(ctx, x - 3, y + 2, 16, 10, 9, '#78716c', '#57534e', '#44403c', '#a8a29e');
+                            drawPersepolisIsoBox(ctx, x + 5, y - 2, 11, 7, 13, '#a8a29e', '#78716c', '#57534e', '#d6d3d1');
+                        } else if (tile.type === 'qanat') {
+                            // Qanat-vattenkanal & brunn med gnistrande blå ström
+                            [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dc, dr]) => {
+                                if (inB(c + dc, r + dr) && (g[r + dr][c + dc].type === 'qanat' || g[r + dr][c + dc].type === 'river')) {
+                                    const np = persepolisIsoToScreen(c + dc, r + dr);
+                                    ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 4;
+                                    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo((x + np.x) * 0.5, (y + np.y) * 0.5); ctx.stroke();
+                                }
+                            });
+                            drawPersepolisIsoBox(ctx, x, y + 2, 14, 8, 5, '#e7e5e4', '#a8a29e', '#78716c', '#38bdf8');
+                            ctx.fillStyle = '#38bdf8';
+                            ctx.beginPath(); ctx.ellipse(x, y - 4, 4, 2, 0, 0, Math.PI * 2); ctx.fill();
+                        } else if (tile.type === 'palace') {
+                            // APADANA-PALATSET I PERSEPOLIS (Kyros & Dareios huvudstad!)
+                            drawPersepolisIsoBox(ctx, x, y + 3, 38, 20, 7, '#d6d3d1', '#78716c', '#a8a29e', '#fde68a');
+                            drawPersepolisIsoBox(ctx, x, y - 4, 26, 14, 15, '#991b1b', '#7f1d1d', '#b91c1c', '#fbbf24');
+                            // 4 vita kolonner
+                            [[-9, -2], [9, -2], [-4, 2], [4, 2]].forEach(([ox, oy]) => {
+                                ctx.fillStyle = '#f5f5f4'; ctx.fillRect(x + ox - 1.5, y - 19 + oy, 3, 14);
+                                ctx.fillStyle = '#fbbf24'; ctx.fillRect(x + ox - 2.5, y - 21 + oy, 5, 2.5);
+                            });
+                            ctx.fillStyle = '#fbbf24';
+                            ctx.beginPath(); ctx.arc(x, y - 26, 4.5, 0, Math.PI * 2); ctx.fill();
+                            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                            ctx.beginPath(); ctx.roundRect(x - 31, y - 41, 62, 11.5, 4); ctx.fill();
+                            ctx.fillStyle = '#fde047'; ctx.font = 'bold 6.8px Inter, sans-serif'; ctx.textAlign = 'center';
+                            ctx.fillText('👑 PERSEPOLIS', x, y - 33);
+                        } else if (tile.type === 'province') {
+                            // 4 Yttre Riksprovinser
+                            const colMain = tile.ruinedTemple ? '#78716c' : (tile.connectedRoad ? '#0284c7' : '#b45309');
+                            drawPersepolisIsoBox(ctx, x, y + 2, 24, 13, 14, '#fef3c7', '#92400e', colMain, tile.connectedRoad ? '#4ade80' : '#fbbf24');
+                            ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+                            ctx.fillText(tile.ruinedTemple ? '🧱' : tile.provIcon, x, y - 16);
+                            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                            ctx.strokeStyle = tile.connectedRoad ? '#4ade80' : '#f59e0b'; ctx.lineWidth = 1;
+                            ctx.beginPath(); ctx.roundRect(x - 28, y + 10, 56, 11, 3.5); ctx.fill(); ctx.stroke();
+                            ctx.fillStyle = tile.connectedRoad ? '#bbf7d0' : '#fde68a'; ctx.font = 'bold 6.3px Inter, sans-serif';
+                            ctx.fillText(`${tile.connectedRoad ? '✅' : '⏳'} ${tile.provName}`, x, y + 17.5);
+                        } else if (tile.type === 'house') {
+                            if (tile.lvl === 1) {
+                                drawPersepolisIsoBox(ctx, x - 5, y + 2, 14, 8, 8, '#fcd34d', '#b45309', '#d97706', '#fef3c7');
+                                drawPersepolisIsoBox(ctx, x + 7, y + 1, 10, 6, 6, '#fde68a', '#92400e', '#b45309', null);
+                            } else if (tile.lvl === 2) {
+                                drawPersepolisIsoBox(ctx, x - 4, y + 2, 18, 10, 14, '#fef08a', '#b45309', '#d97706', '#fde68a');
+                                drawPersepolisIsoBox(ctx, x + 7, y - 1, 11, 7, 10, '#bbf7d0', '#166534', '#22c55e', null);
+                            } else {
+                                // Lv.3 Metropol med gårdshus, torn & palmer!
+                                drawPersepolisIsoBox(ctx, x, y + 3, 28, 15, 16, '#fef3c7', '#92400e', '#d97706', '#fde047');
+                                drawPersepolisIsoBox(ctx, x - 4, y - 2, 14, 8, 22, '#fde047', '#b45309', '#f59e0b', '#fef9c3');
+                                ctx.font = '9px sans-serif'; ctx.textAlign = 'center';
+                                ctx.fillText('🌴', x + 9, y - 6);
+                            }
+                        } else if (tile.type === 'bazaar') {
+                            drawPersepolisIsoBox(ctx, x, y + 2, 24, 13, 10, '#ef4444', '#7f1d1d', '#b91c1c', '#fde047');
+                            drawPersepolisIsoBox(ctx, x - 4, y - 1, 10, 6, 13, '#fef08a', '#b45309', '#d97706', null);
+                            ctx.font = '9px sans-serif'; ctx.textAlign = 'center';
+                            ctx.fillText('🏺', x + 4, y - 12);
+                        } else if (tile.type === 'satrap') {
+                            drawPersepolisIsoBox(ctx, x, y + 3, 28, 15, 14, '#e0f2fe', '#0369a1', '#0284c7', '#fde047');
+                            // Kupol + gyllene spira för Satrap-palats
+                            ctx.fillStyle = '#fbbf24';
+                            ctx.beginPath(); ctx.arc(x, y - 14, 7.5, Math.PI, 0); ctx.fill();
+                            ctx.fillStyle = '#0f172a'; ctx.fillRect(x - 1, y - 24, 2, 5);
+                            ctx.font = '8.5px sans-serif'; ctx.textAlign = 'center';
+                            ctx.fillText('🏛️', x, y - 25);
+                        } else if (tile.type === 'temple') {
+                            drawPersepolisIsoBox(ctx, x, y + 2, 24, 13, 12, '#a7f3d0', '#065f46', '#10b981', '#6ee7b7');
+                            ctx.fillStyle = 'rgba(110, 231, 183, 0.35)';
+                            ctx.beginPath(); ctx.arc(x, y - 13, 10 + Math.sin(t * 4) * 1.8, 0, Math.PI * 2); ctx.fill();
+                            ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+                            ctx.fillText('🕊️', x, y - 14);
+                        } else if (tile.type === 'courier') {
+                            drawPersepolisIsoBox(ctx, x, y + 2, 20, 11, 10, '#fde68a', '#78350f', '#b45309', '#fbbf24');
+                            ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+                            ctx.fillText('🐎', x, y - 12);
+                        }
+                    }
+
+                    // Aktiv upprorsbrand på rutan
+                    if (tile.revolt) {
+                        ctx.font = `${12 + Math.sin(t * 12 + c) * 1.5}px sans-serif`;
+                        ctx.textAlign = 'center';
+                        ctx.fillText('🔥', x, y - 15 + Math.sin(t * 9) * 2);
+                    }
+                }
+            }
+
+            // Rita ridande kurirer längs Kungsvägen!
+            for (const cr of ps.couriers) {
+                const aP = cr.path[cr.seg];
+                const bP = cr.path[Math.min(cr.path.length - 1, cr.seg + 1)];
+                if (!aP || !bP) continue;
+                const scA = persepolisIsoToScreen(aP.c, aP.r);
+                const scB = persepolisIsoToScreen(bP.c, bP.r);
+                const rx = scA.x + (scB.x - scA.x) * cr.t;
+                const ry = scA.y + (scB.y - scA.y) * cr.t;
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.42)';
+                ctx.beginPath(); ctx.ellipse(rx, ry + 2, 7, 3, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('🐎', rx, ry - 2 + Math.abs(Math.sin(t * 18)) * -2);
+            }
+
+            // Hovrad / aktiv byggmarkör på kartan
+            if (activeTile) {
+                const { x, y } = persepolisIsoToScreen(activeTile.c, activeTile.r);
+                ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(x, y - 14); ctx.lineTo(x + 28, y); ctx.lineTo(x, y + 14); ctx.lineTo(x - 28, y);
+                ctx.closePath(); ctx.stroke();
+
+                // SC2K Tile Inspector längst ner till höger i kartfönstret
+                const ht = g[activeTile.r][activeTile.c];
+                const typeNames = {
+                    empty: ht.watered ? 'Bevattnad slätt' : 'Ökenmark',
+                    river: 'Flod / Oas (Vattenkälla)',
+                    rock: 'Klippblock (Röj med [8])',
+                    palace: 'Persepolis Apadana-palats',
+                    province: `${ht.provName} (${ht.provSub})`,
+                    road: 'Kungsvägen',
+                    qanat: 'Qanat-vattenkanal',
+                    house: `Kvarter Lv.${ht.lvl} (${ht.lvl === 3 ? 'Metropol' : ht.lvl === 2 ? 'Stad' : 'By'})`,
+                    bazaar: 'Bazar & Myntverk',
+                    satrap: 'Satrap-residens (3×3)',
+                    temple: 'Toleranstempel (3×3)',
+                    courier: 'Kurirstation (Post)'
+                };
+                const tInfo = typeNames[ht.type] || ht.type;
+                const flags = `${ht.watered ? '💧Vatten' : '🏜️Torr'} • ${ht.connectedRoad || ht.nearRoad ? '🛣️Väg' : 'Ingen väg'}${ht.satrapCov ? ' • 🏛️Satrap' : ''}${ht.templeCov ? ' • 🕊️Tolerans' : ''}${ht.revolt ? ' • 🔥UPPROR!' : ''}`;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.1;
+                ctx.beginPath(); ctx.roundRect(640, 299, 242, 35, 6); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fde047'; ctx.font = 'bold 7.4px Inter, sans-serif'; ctx.textAlign = 'left';
+                ctx.fillText(`📍 (${activeTile.c},${activeTile.r}) ${tInfo}`, 648, 312);
+                ctx.fillStyle = '#cbd5e1'; ctx.font = '600 6.6px Inter, sans-serif';
+                ctx.fillText(flags, 648, 326);
+            }
+
+            // SC2K-verktygsvisare uppe till vänster i kartan
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.roundRect(264, 299, 210, 35, 6); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 7.6px Inter, sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText(`🔨 Vald: [${selTool.key}] ${selTool.icon} ${selTool.name} (${selTool.cost}🪙)`, 272, 312);
+            ctx.fillStyle = '#e2e8f0'; ctx.font = '600 6.8px Inter, sans-serif';
+            ctx.fillText(selTool.desc, 272, 326);
+
+            ctx.restore();
+            ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.7;
+            ctx.beginPath(); ctx.roundRect(256, 38, 634, 302, 9); ctx.stroke();
+
+            drawRevArcadeHud(ctx, W, `👑 SimCity 2000: Persepolis • [Klick/Space] Bygg [1–8] Verktyg [T] Skatt [P] Edikt [V] Vatten`, ps);
+            drawRevPopups(ctx, ps);
+            if (ps.gameOver && !isVictory) drawRevGameOverOverlay(ctx, W, H, '💥 PERSERRIKET FÖLL I UPPROR!', ps);
+        }
+
         function startRevGameLoop() {
             stopRevGameTimer();
             revGameState.lastTime = performance.now();
@@ -62549,6 +65060,10 @@
                 initKristendomRound(true);
             } else if (cfg.mode === 'nicaea_thief_stealth') {
                 initNicaeaRound(true);
+            } else if (cfg.mode === 'vastrom_kingshot_defense') {
+                initVastromRound(true);
+            } else if (cfg.mode === 'persepolis_simcity') {
+                initPersepolisRound(true);
             } else {
                 initArcadeForCity(revGameState.cityId, true);
             }
@@ -63218,6 +65733,40 @@
                         <button type="button" class="rev-btn ${ni.gameOver ? 'primary' : 'gold'}" id="nicaea-instant-restart">⚡ ${ni.gameOver ? 'Kör igen direkt! [R]' : 'Starta om'}</button>
                     </div>
                 `;
+            } else if (cfg.mode === 'vastrom_kingshot_defense') {
+                const va = revGameState.vastrom || createFreshVastromState();
+                promptHtml = cfg.prompt;
+                controlsHtml = `
+                    <div class="rev-controls-row" style="gap:5px;flex-wrap:wrap;">
+                        <button type="button" class="rev-btn" data-vastrom-hold="left">⬅️</button>
+                        <button type="button" class="rev-btn" data-vastrom-hold="up">⬆️</button>
+                        <button type="button" class="rev-btn" data-vastrom-hold="down">⬇️</button>
+                        <button type="button" class="rev-btn" data-vastrom-hold="right">➡️</button>
+                        ${VASTROM_SLOTS.map((sl, i) => {
+                            const lv = (va.slots[i] && va.slots[i].lvl) || 0;
+                            return `<button type="button" class="rev-btn gold" data-vastrom-slot="${i}">[${sl.key}] ${sl.icon} ${sl.name} (Lv.${lv})</button>`;
+                        }).join('')}
+                        <button type="button" class="rev-btn primary" id="vastrom-volley-btn">🔥 Pilregn [Space]</button>
+                        <button type="button" class="rev-btn ${va.gameOver ? 'primary' : 'gold'}" id="vastrom-instant-restart">⚡ ${va.gameOver ? 'Kör igen direkt! [R]' : 'Starta om'}</button>
+                    </div>
+                `;
+            } else if (cfg.mode === 'persepolis_simcity') {
+                const ps = revGameState.persepolis || createFreshPersepolisState();
+                promptHtml = cfg.prompt;
+                controlsHtml = `
+                    <div class="rev-controls-row" style="gap:4px;margin-bottom:4px;flex-wrap:wrap;">
+                        ${PERSEPOLIS_TOOLS.map((tl, idx) => `
+                            <button type="button" class="rev-btn ${ps.selectedTool === idx ? 'primary' : ''}" data-persepolis-tool="${idx}" title="${tl.desc}">[${tl.key}] ${tl.icon} ${tl.name} (${tl.cost}🪙)</button>
+                        `).join('')}
+                    </div>
+                    <div class="rev-controls-row" style="gap:5px;flex-wrap:wrap;">
+                        <button type="button" class="rev-btn gold" id="persepolis-tax-btn">[T] 💰 Skatt: ${ps.taxRate}%</button>
+                        <button type="button" class="rev-btn ${ps.policy === 'tolerance' ? 'primary' : 'gold'}" id="persepolis-policy-btn">[P] ${ps.policy === 'tolerance' ? '🕊️ Tolerans-edikt' : '🔥 Tvångsskatt'}</button>
+                        <button type="button" class="rev-btn ${ps.waterOverlay ? 'primary' : ''}" id="persepolis-water-btn">[V] 💧 Vattenlager: ${ps.waterOverlay ? 'PÅ' : 'AV'}</button>
+                        <button type="button" class="rev-btn" id="persepolis-speed-btn">[F] ${ps.simSpeed === 0 ? '⏸️ Paus' : (ps.simSpeed === 2 ? '⏩ 2x' : '▶️ 1x')}</button>
+                        <button type="button" class="rev-btn ${ps.gameOver ? 'primary' : 'gold'}" id="persepolis-instant-restart">⚡ ${ps.gameOver ? 'Kör igen direkt! [R]' : 'Starta om'}</button>
+                    </div>
+                `;
             } else if (cfg.mode === 'sparta_warcraft_battle' || cfg.mode === 'marathon_warcraft_battle' || cfg.mode === 'salamis_naval_battle' || cfg.mode === 'actium_naval_battle') {
                 const gameType = cfg.mode === 'actium_naval_battle' ? 'actium' : (cfg.mode === 'salamis_naval_battle' ? 'salamis' : (cfg.mode === 'marathon_warcraft_battle' ? 'marathon' : 'sparta'));
                 const isMar = gameType === 'marathon';
@@ -63416,7 +65965,7 @@
                 ${compareHtml}
                 <div class="g27-instruction">${promptHtml}</div>
                 <div class="rev-canvas-wrap">
-                    <canvas id="rev-canvas" class="${(cfg.mode === 'pella_alexander_battle' || cfg.mode === 'rubicon_caesar_battle') ? 'pella-wide' : ''}" width="${(cfg.mode === 'pella_alexander_battle' || cfg.mode === 'rubicon_caesar_battle') ? 900 : 600}" height="${(cfg.mode === 'pella_alexander_battle' || cfg.mode === 'rubicon_caesar_battle') ? 350 : 220}"></canvas>
+                    <canvas id="rev-canvas" class="${(cfg.mode === 'pella_alexander_battle' || cfg.mode === 'rubicon_caesar_battle' || cfg.mode === 'persepolis_simcity') ? 'pella-wide' : ''}" width="${(cfg.mode === 'pella_alexander_battle' || cfg.mode === 'rubicon_caesar_battle' || cfg.mode === 'persepolis_simcity') ? 900 : 600}" height="${(cfg.mode === 'pella_alexander_battle' || cfg.mode === 'rubicon_caesar_battle' || cfg.mode === 'persepolis_simcity') ? 350 : 220}"></canvas>
                 </div>
                 ${controlsHtml}
                 <div class="g27-feedback ${fbClass}" id="rev-feedback-box" style="margin-top:8px;">${fbText}</div>
@@ -64265,6 +66814,68 @@
                         if (nearTorch) triggerNicaeaWaterArrow(nearTorch);
                         else if (x >= 188 && x <= 586 && y >= 42 && y <= 204) { ni.player.tx = x; ni.player.ty = y; }
                     });
+                } else if (cfg.mode === 'vastrom_kingshot_defense') {
+                    const steerVastrom = (e) => {
+                        const va = revGameState.vastrom;
+                        if (!va || revGameState.completed || va.gameOver) return;
+                        const rect = canvas.getBoundingClientRect();
+                        if (!rect.width || !rect.height) return;
+                        const x = ((e.clientX - rect.left) / rect.width) * 600;
+                        const y = ((e.clientY - rect.top) / rect.height) * 220;
+                        if (x >= 254 && x <= 586 && y >= 42 && y <= 204) {
+                            va.hero.tx = Math.max(264, Math.min(576, x));
+                            va.hero.ty = Math.max(52, Math.min(196, y));
+                        }
+                    };
+                    canvas.addEventListener('pointerdown', (e) => {
+                        const va = revGameState.vastrom;
+                        if (!va || revGameState.completed) return;
+                        if (va.gameOver) { initVastromRound(true); renderRevGame(); startRevGameLoop(); return; }
+                        const rect = canvas.getBoundingClientRect();
+                        if (!rect.width || !rect.height) return;
+                        const x = ((e.clientX - rect.left) / rect.width) * 600;
+                        const y = ((e.clientY - rect.top) / rect.height) * 220;
+                        for (let i = 0; i < VASTROM_SLOTS.length; i++) {
+                            const sl = VASTROM_SLOTS[i];
+                            if (Math.hypot(x - sl.x, y - sl.y) <= 18) { upgradeVastromSlot(i); return; }
+                        }
+                        steerVastrom(e);
+                    });
+                    canvas.addEventListener('pointermove', (e) => {
+                        if (e.buttons > 0) steerVastrom(e);
+                    });
+                } else if (cfg.mode === 'persepolis_simcity') {
+                    const toIsoTile = (e) => {
+                        const rect = canvas.getBoundingClientRect();
+                        if (!rect.width || !rect.height) return null;
+                        const mx = ((e.clientX - rect.left) / rect.width) * 900;
+                        const my = ((e.clientY - rect.top) / rect.height) * 350;
+                        return persepolisScreenToIso(mx, my);
+                    };
+                    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+                    canvas.addEventListener('pointermove', (e) => {
+                        const ps = revGameState.persepolis;
+                        if (!ps) return;
+                        const cell = toIsoTile(e);
+                        ps.hover = cell;
+                        if (cell) ps.cursor = { c: cell.c, r: cell.r };
+                        if (!revGameState.completed && !ps.gameOver && cell && (e.buttons & 1)) {
+                            const tId = (PERSEPOLIS_TOOLS[ps.selectedTool] || {}).id;
+                            if (tId === 'road' || tId === 'qanat' || tId === 'bulldoze') {
+                                applyPersepolisToolAt(cell.c, cell.r, false);
+                            }
+                        }
+                    });
+                    canvas.addEventListener('pointerdown', (e) => {
+                        const ps = revGameState.persepolis;
+                        if (!ps || revGameState.completed) return;
+                        if (ps.gameOver) { initPersepolisRound(true); renderRevGame(); startRevGameLoop(); return; }
+                        const cell = toIsoTile(e);
+                        if (!cell) return;
+                        ps.hover = cell;
+                        ps.cursor = { c: cell.c, r: cell.r };
+                        applyPersepolisToolAt(cell.c, cell.r, e.button === 2);
+                    });
                 } else if (cfg.mode === 'sparta_warcraft_battle' || cfg.mode === 'marathon_warcraft_battle' || cfg.mode === 'salamis_naval_battle' || cfg.mode === 'actium_naval_battle') {
                     const isMarMode = cfg.mode === 'marathon_warcraft_battle';
                     const isActMode = cfg.mode === 'actium_naval_battle';
@@ -65002,6 +67613,38 @@
                 if (nw) nw.addEventListener('click', () => triggerNicaeaWaterArrow(null));
                 const niRst = document.getElementById('nicaea-instant-restart');
                 if (niRst) niRst.addEventListener('click', () => { initNicaeaRound(true); renderRevGame(); startRevGameLoop(); });
+            } else if (cfg.mode === 'vastrom_kingshot_defense') {
+                container.querySelectorAll('[data-vastrom-hold]').forEach(btn => {
+                    const k = btn.getAttribute('data-vastrom-hold');
+                    btn.addEventListener('pointerdown', () => { if (revGameState.vastrom) revGameState.vastrom.keys[k] = true; });
+                    const off = () => { if (revGameState.vastrom) revGameState.vastrom.keys[k] = false; };
+                    btn.addEventListener('pointerup', off); btn.addEventListener('pointerleave', off); btn.addEventListener('pointercancel', off);
+                });
+                container.querySelectorAll('[data-vastrom-slot]').forEach(btn => {
+                    btn.addEventListener('click', () => upgradeVastromSlot(Number(btn.getAttribute('data-vastrom-slot'))));
+                });
+                const vv = document.getElementById('vastrom-volley-btn');
+                if (vv) vv.addEventListener('click', triggerVastromVolley);
+                const vaRst = document.getElementById('vastrom-instant-restart');
+                if (vaRst) vaRst.addEventListener('click', () => { initVastromRound(true); renderRevGame(); startRevGameLoop(); });
+            } else if (cfg.mode === 'persepolis_simcity') {
+                container.querySelectorAll('[data-persepolis-tool]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        if (!revGameState.persepolis) return;
+                        revGameState.persepolis.selectedTool = Number(btn.getAttribute('data-persepolis-tool'));
+                        renderRevGame();
+                    });
+                });
+                const ptax = document.getElementById('persepolis-tax-btn');
+                if (ptax) ptax.addEventListener('click', cyclePersepolisTax);
+                const ppol = document.getElementById('persepolis-policy-btn');
+                if (ppol) ppol.addEventListener('click', togglePersepolisPolicy);
+                const pwat = document.getElementById('persepolis-water-btn');
+                if (pwat) pwat.addEventListener('click', togglePersepolisWaterOverlay);
+                const pspd = document.getElementById('persepolis-speed-btn');
+                if (pspd) pspd.addEventListener('click', togglePersepolisSpeed);
+                const pRst = document.getElementById('persepolis-instant-restart');
+                if (pRst) pRst.addEventListener('click', () => { initPersepolisRound(true); renderRevGame(); startRevGameLoop(); });
             } else if (cfg.mode === 'sparta_warcraft_battle' || cfg.mode === 'marathon_warcraft_battle' || cfg.mode === 'salamis_naval_battle' || cfg.mode === 'actium_naval_battle') {
                 const isMarMode = cfg.mode === 'marathon_warcraft_battle';
                 const isActMode = cfg.mode === 'actium_naval_battle';
@@ -65720,6 +68363,41 @@
                     return;
                 }
 
+                if (revGameState.cityId === 55) {
+                    const va = revGameState.vastrom;
+                    if (!va || revGameState.completed) return;
+                    if (va.gameOver && (key === 'r' || key === ' ')) { e.preventDefault(); initVastromRound(true); renderRevGame(); startRevGameLoop(); return; }
+                    if (va.gameOver) return;
+                    if (key === 'arrowleft' || key === 'a') { e.preventDefault(); va.keys.left = true; }
+                    else if (key === 'arrowright' || key === 'd') { e.preventDefault(); va.keys.right = true; }
+                    else if (key === 'arrowup' || key === 'w') { e.preventDefault(); va.keys.up = true; }
+                    else if (key === 'arrowdown' || key === 's') { e.preventDefault(); va.keys.down = true; }
+                    else if (['1', '2', '3', '4', '5'].includes(key)) { e.preventDefault(); upgradeVastromSlot(Number(key) - 1); }
+                    else if (key === ' ') { e.preventDefault(); triggerVastromVolley(); }
+                    return;
+                }
+
+                if (revGameState.cityId === 56) {
+                    const ps = revGameState.persepolis;
+                    if (!ps || revGameState.completed) return;
+                    if (ps.gameOver && (key === 'r' || key === ' ')) { e.preventDefault(); initPersepolisRound(true); renderRevGame(); startRevGameLoop(); return; }
+                    if (ps.gameOver) return;
+                    if (['1', '2', '3', '4', '5', '6', '7', '8'].includes(key)) {
+                        e.preventDefault();
+                        ps.selectedTool = Number(key) - 1;
+                        renderRevGame();
+                    } else if (key === 't') { e.preventDefault(); cyclePersepolisTax(); }
+                    else if (key === 'p') { e.preventDefault(); togglePersepolisPolicy(); }
+                    else if (key === 'v') { e.preventDefault(); togglePersepolisWaterOverlay(); }
+                    else if (key === 'f') { e.preventDefault(); togglePersepolisSpeed(); }
+                    else if (key === 'arrowleft' || key === 'a') { e.preventDefault(); ps.cursor.c = Math.max(0, ps.cursor.c - 1); ps.hover = { c: ps.cursor.c, r: ps.cursor.r }; }
+                    else if (key === 'arrowright' || key === 'd') { e.preventDefault(); ps.cursor.c = Math.min(PERSEPOLIS_COLS - 1, ps.cursor.c + 1); ps.hover = { c: ps.cursor.c, r: ps.cursor.r }; }
+                    else if (key === 'arrowup' || key === 'w') { e.preventDefault(); ps.cursor.r = Math.max(0, ps.cursor.r - 1); ps.hover = { c: ps.cursor.c, r: ps.cursor.r }; }
+                    else if (key === 'arrowdown' || key === 's') { e.preventDefault(); ps.cursor.r = Math.min(PERSEPOLIS_ROWS - 1, ps.cursor.r + 1); ps.hover = { c: ps.cursor.c, r: ps.cursor.r }; }
+                    else if (key === ' ' || key === 'enter') { e.preventDefault(); applyPersepolisToolAt(ps.cursor.c, ps.cursor.r, false); }
+                    return;
+                }
+
                 if (revGameState.cityId === 37 || revGameState.cityId === 38 || revGameState.cityId === 39 || revGameState.cityId === 48) {
                     const isPvp = revGameState.cityId !== 48 && spartaPvp.active;
                     const sp = getActiveRtsState();
@@ -65842,6 +68520,9 @@
                 if (revGameState.nicaea && revGameState.nicaea.keys) {
                     if (dir) revGameState.nicaea.keys[dir] = false;
                     if (e.key === 'Shift' || e.key.toLowerCase() === 'c') revGameState.nicaea.keys.crouch = false;
+                }
+                if (revGameState.vastrom && revGameState.vastrom.keys) {
+                    if (dir) revGameState.vastrom.keys[dir] = false;
                 }
             });
         }
