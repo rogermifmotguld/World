@@ -167,7 +167,7 @@ function sanitizeSessionPayload(body) {
   const stableStartedAt = existing ? existing.startedAt : startedAt;
   const stableExpiresAt = existing ? existing.expiresAt : stableStartedAt + SESSION_DURATION_MS;
 
-  const rawEntries = Array.isArray(body.entries) ? body.entries.slice(0, 325) : [];
+  const rawEntries = Array.isArray(body.entries) ? body.entries.slice(0, 326) : [];
   const entries = rawEntries
     .filter(item => item && typeof item === 'object')
     .map(item => ({
@@ -399,7 +399,10 @@ function getKeywordVisualMetaServer(kw, factText = '', era = '', title = '', use
     { keys: ['peru', 'caral', 'inka'], icons: ['🇵🇪', '🦙'] },
     { keys: ['ghana'], icons: ['🇬🇭', '🌍'] },
     { keys: ['europa', 'eu'], icons: ['🇪🇺', '🗺️'] },
-    { keys: ['kommunism', 'socialism'], icons: ['🚩', '⚒️'] }
+    { keys: ['kommunism', 'socialism'], icons: ['🚩', '⚒️'] },
+    { keys: ['bortbyting', 'trollunge', 'troll'], icons: ['🧌', '🌲'] },
+    { keys: ['barmhartighet', 'osjalvisk karlek', 'karlek'], icons: ['💖', '🕯️'] },
+    { keys: ['sagodrag', 'trestegsprincip', 'in medias res', 'novell'], icons: ['📖', '✨'] }
   ];
 
   const candidates = [

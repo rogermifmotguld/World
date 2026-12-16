@@ -3838,7 +3838,7 @@
             </div>
             <div class="stats-group">
                 <button type="button" class="hud-btn" id="user-email-pill" title="Klicka för att välja eller byta anonym elevkod (t.ex. 8A-14)">🏷️ Elevkod: <strong id="user-email-text">Elev</strong></button>
-                <div class="stat-pill">🏛️ Klarade: <strong id="solved-count">0</strong> / 325</div>
+                <div class="stat-pill">🏛️ Klarade: <strong id="solved-count">0</strong> / 326</div>
                 <div class="stat-pill">🪙 Mynt: <strong id="coin-count">100</strong></div>
                 <div class="stat-pill" id="transport-pill">🚶 Till fots</div>
                 <button class="hud-btn" id="open-teacher-btn" style="display:inline-flex;background:linear-gradient(135deg,#0284c7,#2563eb);border-color:rgba(125,211,252,0.55);color:#ffffff;" title="Öppna lärarvy för alla elevers svar och studietips">👩‍🏫 Lärarvy</button>
@@ -3856,7 +3856,7 @@
         <div class="left-stack">
             <div class="search-row">
                 <select id="city-select" aria-label="Hoppa till stad">
-                    <option value="">🔍 Hoppa direkt till stad (1–325)...</option>
+                    <option value="">🔍 Hoppa direkt till stad (1–326)...</option>
                 </select>
             </div>
         </div>
@@ -4021,7 +4021,7 @@
         <div class="modal-box">
             <div class="modal-header">
                 <div>
-                    <div class="nearby-meta">SAMLAD HISTORIA • 325 PLATSER</div>
+                    <div class="nearby-meta">SAMLAD HISTORIA • 326 PLATSER</div>
                     <h2 class="nearby-title" style="text-align:left;">📚 Historieboken – Bakgrund & Fakta</h2>
                 </div>
                 <button class="close-modal" id="close-codex-modal">✕</button>
@@ -4381,11 +4381,11 @@
         }
 
         // =========================================================================
-        // 2. EPOKER, EPOKÖVERSIKTER & ALLA 325 HISTORISKA STÄDER MED BAKGRUND
+        // 2. EPOKER, EPOKÖVERSIKTER & ALLA 326 PLATSER MED BAKGRUND
         // =========================================================================
         const ERAS = [
             {
-                id: 'all', label: 'Alla (325)', min: 1, max: 325, color: '#f59e0b',
+                id: 'all', label: 'Alla (326)', min: 1, max: 326, color: '#f59e0b',
                 span: 'Ca 3500 f.Kr. – 1994 e.Kr.',
                 summary: 'En samlad resa genom mänsklighetens historia: från de första flodkulturerna i Mesopotamien och Egypten, via antiken, medeltiden, renässansen, upplysningen och de stora revolutionerna till industrialiseringen, världskrigen och kalla kriget.',
                 concepts: 'Flodkulturer • Demokrati & Republik • Feodalism & Medeltid • Renässans & Upplysning • Revolution & Industrialisering • Imperialism • Världskrigen & Kalla kriget'
@@ -4455,6 +4455,12 @@
                 span: '1945 – 1994',
                 summary: 'Efter 1945 delades världen mellan två kärnvapenbeväpnade supermakter: det demokratiska, kapitalistiska USA och det kommunistiska Sovjetunionen. Samtidigt befriade sig kolonierna i Asien och Afrika och medborgarrättsrörelsen bekämpade rasförtryck.',
                 concepts: 'Järnridån • Nato & Warszawapakten • Berlinmuren • Kubakrisen • Vietnamkriget • Avkolonisering • Apartheid • Glasnost & Perestrojka'
+            },
+            {
+                id: 'extra', label: '326 Extrauppgift – Bortbytingen', min: 326, max: 326, color: '#a855f7',
+                span: 'Selma Lagerlöf • Novellanalys',
+                summary: 'Extrauppgift i svensk litteraturanalys: Selma Lagerlöfs novell Bortbytingen (1915) om barnbytet i skogen, moderns barmhärtighet, trestegsprincipens prövningar, kontraster, sagodrag och budskapet att osjälvisk kärlek övervinner ondska och rädsla.',
+                concepts: 'Bortbyting • Barmhärtighet • Sagodrag • Trestegsprincipen • In medias res • Magiskt samband • Osjälvisk kärlek'
             }
         ];
 
@@ -6419,7 +6425,14 @@
              "Under kalla kriget förde Sverige en alliansfri politik i fred syftande till neutralitet i krig, med ett starkt totalförsvar och hemligt samarbete med väst. Statsminister Olof Palme profilerade Sverige starkt i världen genom skarp kritik mot både USA:s krigföring i Vietnam och Sovjets invasion av Tjeckoslovakien, samt genom stöd till befrielserörelser och kampen mot apartheid.",
              "Hur agerade Sverige och statsminister Olof Palme internationellt under kalla kriget?",
              ["alliansfrihet","olof palme","vietnam","apartheid","neutralitet"],
-             "Sverige höll fast vid alliansfrihet och neutralitet, medan Olof Palme kritiserade både USA:s Vietnamkrig och Sovjets övergrepp samt stödde kampen mot apartheid."]
+             "Sverige höll fast vid alliansfrihet och neutralitet, medan Olof Palme kritiserade både USA:s Vietnamkrig och Sovjets övergrepp samt stödde kampen mot apartheid."],
+
+            // 326: Extrauppgift – Bortbytingen (novellanalys)
+            [326,"Mårbacka / Värmland (Bortbytingen)","Sverige",59.7803,13.2319,"Extrauppgift – Novellanalys","Selma Lagerlöf (1915)","Extrauppgift – Bortbytingen (novellanalys)",
+             "I Selma Lagerlöfs novell Bortbytingen blir ett föräldrapar skrämda av trollen på en skogsväg och tappar sitt barn i flykten, varpå en trollkvinna byter ut människobarnet mot sin egen trollunge. När fadern inser att barnet är en bortbyting vill han slänga ut trollungen i skogen för att tvinga trollen att lämna tillbaka deras eget barn. Modern vägrar dock behandla trollungen illa eftersom hon tänker att trollen kommer att behandla hennes eget barn på samma sätt som hon behandlar deras. Under uppväxten på gården är bortbytingen ful, elak, stum och vägrar äta vanlig människomat. Till slut tröttnar mannen på trollungen och lämnar gården och sin hustru. När det börjar brinna i bondgården springer modern in i det brinnande huset för att rädda bortbytingen – och strax därefter kommer hennes egen son gående ur skogen medan trollungen försvinner. Sonen berättar att han blivit väl behandlad hos trollen och fått äta och dricka i överflöd, och i slutet återvänder fadern till gården och möter både sin hustru och sin riktige son. Novellens mest centrala budskap är att osjälvisk kärlek och barmhärtighet till slut övervinner ondska och rädsla. För högre betyg: Berättelsen har tydliga sagodrag som övernaturliga väsen (troll och bortbytingar), trestegsprincipen med tre prövningar (skydda barnet från skada, ensamheten när mannen ger sig av och branden), ett magiskt samband mellan hur barnen behandlas i de två världarna samt en stark moralisk lära. Den inleds in medias res rakt in i skogsflykten och barnbytet. Mannen och hustrun skiljer sig åt: han är arg och vill kasta ut trollungen innan han slutligen ger sig av och i slutet erkänner att hustrun varit mycket bättre än han själv och räddat deras son, medan hon drivs av modersinstinkt, barmhärtighet och etiskt mod. Kontrasten förstärks av laddade ord där trollungen kallas ful, misskapad, stum, vild och elak medan människobarnet beskrivs som vacker, mild, god och ståtlig. Trollen som skrämmande \"de andra\" speglar också mänsklig rädsla och fördomar mot det främmande, och slutet är lyckligt genom familjens återförening men bär samtidigt ett stråk av tragik kring den nedbrunna gården och trollungen som försvinner tillbaka i vildmarken.",
+             "Vad handlar Selma Lagerlöfs novell Bortbytingen om, vilka sagodrag och kontraster finns i berättelsen, och vilket är det centrala budskapet?",
+             ["bortbyting","barmhärtighet","sagodrag","trestegsprincipen","osjälvisk kärlek"],
+             "När föräldrarna tappar sitt barn i flykt undan trollen byts det ut mot en ful, stum och elak bortbyting. Fadern vill slänga ut trollungen och lämnar till slut gården, men modern skyddar honom av barmhärtighet eftersom hon tror att trollen då behandlar hennes egen son väl. Efter tre prövningar (trestegsprincipen), där den sista är att hon räddar bortbytingen ur en brand, återvänder hennes välbehandlade son och fadern kommer tillbaka. Novellen inleds in medias res och har tydliga sagodrag och skarpa kontraster med budskapet att osjälvisk kärlek och barmhärtighet övervinner ondska, rädsla och fördomar."]
         ];
 
         const CITIES = RAW_CITIES.map(r => ({
@@ -6559,14 +6572,14 @@
                         const savedVer = Number(saved.idOrderVersion) || 1;
                         const needsMigration = savedVer < 3;
                         const mapIdList = (arr) => Array.isArray(arr)
-                            ? [...new Set(arr.map(id => needsMigration ? mapLegacyQuestionId(id, savedVer) : Number(id)).filter(n => Number.isInteger(n) && n >= 1 && n <= 325))]
+                            ? [...new Set(arr.map(id => needsMigration ? mapLegacyQuestionId(id, savedVer) : Number(id)).filter(n => Number.isInteger(n) && n >= 1 && n <= 326))]
                             : [];
                         const mapIdObj = (obj) => {
                             if (!obj || typeof obj !== 'object') return {};
                             const out = {};
                             for (const [k, v] of Object.entries(obj)) {
                                 const newKey = needsMigration ? mapLegacyQuestionId(k, savedVer) : Number(k);
-                                if (Number.isInteger(newKey) && newKey >= 1 && newKey <= 325) {
+                                if (Number.isInteger(newKey) && newKey >= 1 && newKey <= 326) {
                                     out[newKey] = v;
                                 }
                             }
@@ -7630,6 +7643,7 @@
             if (city.id === 307 || /berlinmuren/.test(txt)) return ['🧱', '🚧', '🔨', '🤝'];
             if (city.id === 310 || /kubakrisen/.test(txt)) return ['🚀', '☢️', '🚢', '🕊️'];
             if (city.id === 315 || /sputnik|månland/.test(txt)) return ['🛰️', '🚀', '👨‍🚀', '🌕'];
+            if (city.id === 326) return ['🌲', '🕯️', '🔥', '💖'];
             const map = {
                 voyage: ['🗺️', '⛵', '🧭', '🌍'],
                 conflict: ['🏰', '⚔️', '💥', '🚩'],
@@ -8148,9 +8162,9 @@
                 act2Facts: srcNew.slice(0, 3),
                 spec47,
                 acts: [
-                    { label: spec47 ? spec47.l1 : (city.id === 2 ? 'Akt 1/3 • Före revolutionen' : city.id === 3 ? 'Akt 1/3 • Tvåflodslandet' : city.id === 4 ? 'Akt 1/3 • Stadsstaten Ur' : city.id === 5 ? 'Akt 1/3 • Riket & stenpelaren' : city.id === 6 ? 'Akt 1/3 • Ishtarporten' : city.id === 7 ? 'Akt 1/3 • Fruktat krigarimperium' : city.id === 8 ? 'Akt 1/3 • Nilens sommarflod' : city.id === 9 ? 'Akt 1/3 • Grav & solguden Ra' : city.id === 10 ? 'Akt 1/3 • Mumifiering & dödsriket' : city.id === 11 ? 'Akt 1/3 • Amon-Ra, Osiris & farao' : city.id === 12 ? 'Akt 1/3 • Ramses II & Abu Simbel' : city.id === 13 ? 'Akt 1/3 • Solskivan Aton' : city.id === 14 ? 'Akt 1/3 • Hieroglyfer & papyrus' : city.id === 15 ? 'Akt 1/3 • Rutnät & tegel vid Indus' : city.id === 16 ? 'Akt 1/3 • Gula floden & brons' : city.id === 18 ? 'Akt 1/3 • Kreta vs Mykene' : city.id === 19 ? 'Akt 1/3 • Iliaden & 10 års belägring' : city.id === 20 ? 'Akt 1/3 • Purpurhandel till havs' : city.id === 28 ? 'Akt 1/3 • Peru ca 3000 f.Kr.' : city.id === 30 ? 'Akt 1/3 • Bronsålder ca 1800 f.Kr.' : city.id === 31 ? 'Akt 1/3 • Folkvandringstiden' : city.id === 32 ? 'Akt 1/3 • Elam & Perserriket' : city.id === 33 ? 'Akt 1/3 • Babylon 539 f.Kr.' : city.id === 34 ? 'Akt 1/3 • Före mynten (ca 600 f.Kr.)' : city.id === 35 ? 'Akt 1/3 • Flodkulturerna 3500 f.Kr.' : city.id === 36 ? 'Akt 1/3 • Folkförsamlingen på Pnyx' : city.id === 37 ? 'Akt 1/3 • Aten vs Sparta' : city.id === 38 ? 'Akt 1/3 • Perserriket landstiger' : city.id === 39 ? 'Akt 1/3 • Thermopyle & 300 spartaner' : city.id === 40 ? 'Akt 1/3 • Sokrates undervisar' : city.id === 41 ? 'Akt 1/3 • Helig vapenvila' : city.id === 42 ? 'Akt 1/3 • Gudarna på Olympen' : city.id === 43 ? 'Akt 1/3 • Pella & Aristoteles' : city.id === 44 ? 'Akt 1/3 • Faros & hamnen' : city.id === 45 ? 'Akt 1/3 • Kungen störtas 509 f.Kr.' : city.id === 46 ? 'Akt 1/3 • Rom vs Karthago' : 'Akt 1/3 • Bakgrunden'), heading: act1Heading, caption: act1Cap },
-                    { label: spec47 ? spec47.l2 : (city.id === 1 ? 'Akt 2/3 • Händelsen' : city.id === 2 ? 'Akt 2/3 • Neolitiska revolutionen' : city.id === 3 ? 'Akt 2/3 • Storstaden Uruk' : city.id === 4 ? 'Akt 2/3 • Kungagravar & klasser' : city.id === 5 ? 'Akt 2/3 • Öga för öga & klasser' : city.id === 6 ? 'Akt 2/3 • Underverk & fångenskap' : city.id === 7 ? 'Akt 2/3 • Erövring & Ashurbanipal' : city.id === 8 ? 'Akt 2/3 • Narmer & Sakkara' : city.id === 9 ? 'Akt 2/3 • 2 miljoner block' : city.id === 10 ? 'Akt 2/3 • Klippgrav & Carter 1922' : city.id === 11 ? 'Akt 2/3 • Karnak & prästernas makt' : city.id === 12 ? 'Akt 2/3 • Kadesh & fredsfördraget' : city.id === 13 ? 'Akt 2/3 • Amarna & monoteism' : city.id === 14 ? 'Akt 2/3 • Rosettastenen & Champollion' : city.id === 15 ? 'Akt 2/3 • Avlopp & Stora badet' : city.id === 16 ? 'Akt 2/3 • Orakelbenen & skrivtecken' : city.id === 18 ? 'Akt 2/3 • Borgar, Linear B & Troja' : city.id === 19 ? 'Akt 2/3 • Trojanska hästen & 1870' : city.id === 20 ? 'Akt 2/3 • 22 bokstäver → Grekerna' : city.id === 28 ? 'Akt 2/3 • Fredlig byteshandel' : city.id === 30 ? 'Akt 2/3 • Hällristningar i Bohuslän' : city.id === 31 ? 'Akt 2/3 • Ringborg & befäst by' : city.id === 32 ? 'Akt 2/3 • Krigsbyte & fynd 1901' : city.id === 33 ? 'Akt 2/3 • Tolerans & hemvändande' : city.id === 34 ? 'Akt 2/3 • Kroisos myntverk i Sardes' : city.id === 35 ? 'Akt 2/3 • 5 000 års idéhistoria' : city.id === 36 ? 'Akt 2/3 • Vilka fick rösta?' : city.id === 37 ? 'Akt 2/3 • Agoge & heloterna' : city.id === 38 ? 'Akt 2/3 • Hopliternas anfall & maratonloppet' : city.id === 39 ? 'Akt 2/3 • Sjöslaget vid Salamis' : city.id === 40 ? 'Akt 2/3 • Giftbägaren & Akademin' : city.id === 41 ? 'Akt 2/3 • Spelen i Olympia' : city.id === 42 ? 'Akt 2/3 • Vallfärd till Delfi' : city.id === 43 ? 'Akt 2/3 • De episka slagen' : city.id === 44 ? 'Akt 2/3 • Bibliotek & vetenskap' : city.id === 45 ? 'Akt 2/3 • Senaten vs Plebejerna' : city.id === 46 ? 'Akt 2/3 • Elefanter över Alperna' : 'Akt 2/3 • Orsak & vändpunkt'), heading: (spec47 && spec47.h2) || act2Heading, caption: act2Cap },
-                    { label: spec47 ? spec47.l3 : (city.id === 1 ? 'Akt 3/3 • Sista meningen' : city.id === 2 ? 'Akt 3/3 • Oasen Jeriko' : city.id === 3 ? 'Akt 3/3 • Kilskrift på lertavlor' : city.id === 4 ? 'Akt 3/3 • Svarar på frågan' : city.id === 5 ? 'Akt 3/3 • Svarar på frågan' : city.id === 6 ? 'Akt 3/3 • Svarar på frågan' : city.id === 7 ? 'Akt 3/3 • Svarar på frågan' : city.id === 8 ? 'Akt 3/3 • Svarar på frågan' : city.id === 9 ? 'Akt 3/3 • Svarar på frågan' : city.id === 10 ? 'Akt 3/3 • Svarar på frågan' : city.id === 11 ? 'Akt 3/3 • Svarar på frågan' : city.id === 12 ? 'Akt 3/3 • Svarar på frågan' : city.id === 13 ? 'Akt 3/3 • Svarar på frågan' : city.id === 14 ? 'Akt 3/3 • Svarar på frågan' : city.id === 15 ? 'Akt 3/3 • Svarar på frågan' : city.id === 16 ? 'Akt 3/3 • Svarar på frågan' : city.id === 18 ? 'Akt 3/3 • Svarar på frågan' : city.id === 19 ? 'Akt 3/3 • Svarar på frågan' : city.id === 20 ? 'Akt 3/3 • Svarar på frågan' : city.id === 28 ? 'Akt 3/3 • Svarar på frågan' : city.id === 30 ? 'Akt 3/3 • Svarar på frågan' : city.id === 31 ? 'Akt 3/3 • Svarar på frågan' : city.id === 32 ? 'Akt 3/3 • Svarar på frågan' : city.id === 33 ? 'Akt 3/3 • Svarar på frågan' : city.id === 34 ? 'Akt 3/3 • Svarar på frågan' : city.id === 35 ? 'Akt 3/3 • Svarar på frågan' : city.id === 36 ? 'Akt 3/3 • Svarar på frågan' : city.id === 37 ? 'Akt 3/3 • Svarar på frågan' : city.id === 38 ? 'Akt 3/3 • Svarar på frågan' : city.id === 39 ? 'Akt 3/3 • Svarar på frågan' : city.id === 40 ? 'Akt 3/3 • Svarar på frågan' : city.id === 41 ? 'Akt 3/3 • Svarar på frågan' : city.id === 42 ? 'Akt 3/3 • Svarar på frågan' : city.id === 43 ? 'Akt 3/3 • Hellenismen till Indus' : city.id === 44 ? 'Akt 3/3 • Alexandria – ljus & lärdom' : city.id === 45 ? 'Akt 3/3 • SPQR – delad makt' : city.id === 46 ? 'Akt 3/3 • Karthago 146 f.Kr. & Medelhavet' : 'Akt 3/3 • Svarar på frågan'), heading: (spec47 && spec47.h3) || act3Heading, caption: act3Cap }
+                    { label: spec47 ? spec47.l1 : (city.id === 2 ? 'Akt 1/3 • Före revolutionen' : city.id === 3 ? 'Akt 1/3 • Tvåflodslandet' : city.id === 4 ? 'Akt 1/3 • Stadsstaten Ur' : city.id === 5 ? 'Akt 1/3 • Riket & stenpelaren' : city.id === 6 ? 'Akt 1/3 • Ishtarporten' : city.id === 7 ? 'Akt 1/3 • Fruktat krigarimperium' : city.id === 8 ? 'Akt 1/3 • Nilens sommarflod' : city.id === 9 ? 'Akt 1/3 • Grav & solguden Ra' : city.id === 10 ? 'Akt 1/3 • Mumifiering & dödsriket' : city.id === 11 ? 'Akt 1/3 • Amon-Ra, Osiris & farao' : city.id === 12 ? 'Akt 1/3 • Ramses II & Abu Simbel' : city.id === 13 ? 'Akt 1/3 • Solskivan Aton' : city.id === 14 ? 'Akt 1/3 • Hieroglyfer & papyrus' : city.id === 15 ? 'Akt 1/3 • Rutnät & tegel vid Indus' : city.id === 16 ? 'Akt 1/3 • Gula floden & brons' : city.id === 18 ? 'Akt 1/3 • Kreta vs Mykene' : city.id === 19 ? 'Akt 1/3 • Iliaden & 10 års belägring' : city.id === 20 ? 'Akt 1/3 • Purpurhandel till havs' : city.id === 28 ? 'Akt 1/3 • Peru ca 3000 f.Kr.' : city.id === 30 ? 'Akt 1/3 • Bronsålder ca 1800 f.Kr.' : city.id === 31 ? 'Akt 1/3 • Folkvandringstiden' : city.id === 32 ? 'Akt 1/3 • Elam & Perserriket' : city.id === 33 ? 'Akt 1/3 • Babylon 539 f.Kr.' : city.id === 34 ? 'Akt 1/3 • Före mynten (ca 600 f.Kr.)' : city.id === 35 ? 'Akt 1/3 • Flodkulturerna 3500 f.Kr.' : city.id === 36 ? 'Akt 1/3 • Folkförsamlingen på Pnyx' : city.id === 37 ? 'Akt 1/3 • Aten vs Sparta' : city.id === 38 ? 'Akt 1/3 • Perserriket landstiger' : city.id === 39 ? 'Akt 1/3 • Thermopyle & 300 spartaner' : city.id === 40 ? 'Akt 1/3 • Sokrates undervisar' : city.id === 41 ? 'Akt 1/3 • Helig vapenvila' : city.id === 42 ? 'Akt 1/3 • Gudarna på Olympen' : city.id === 43 ? 'Akt 1/3 • Pella & Aristoteles' : city.id === 44 ? 'Akt 1/3 • Faros & hamnen' : city.id === 45 ? 'Akt 1/3 • Kungen störtas 509 f.Kr.' : city.id === 46 ? 'Akt 1/3 • Rom vs Karthago' : city.id === 326 ? 'Akt 1/3 • Barnbytet i skogen' : 'Akt 1/3 • Bakgrunden'), heading: act1Heading, caption: act1Cap },
+                    { label: spec47 ? spec47.l2 : (city.id === 1 ? 'Akt 2/3 • Händelsen' : city.id === 2 ? 'Akt 2/3 • Neolitiska revolutionen' : city.id === 3 ? 'Akt 2/3 • Storstaden Uruk' : city.id === 4 ? 'Akt 2/3 • Kungagravar & klasser' : city.id === 5 ? 'Akt 2/3 • Öga för öga & klasser' : city.id === 6 ? 'Akt 2/3 • Underverk & fångenskap' : city.id === 7 ? 'Akt 2/3 • Erövring & Ashurbanipal' : city.id === 8 ? 'Akt 2/3 • Narmer & Sakkara' : city.id === 9 ? 'Akt 2/3 • 2 miljoner block' : city.id === 10 ? 'Akt 2/3 • Klippgrav & Carter 1922' : city.id === 11 ? 'Akt 2/3 • Karnak & prästernas makt' : city.id === 12 ? 'Akt 2/3 • Kadesh & fredsfördraget' : city.id === 13 ? 'Akt 2/3 • Amarna & monoteism' : city.id === 14 ? 'Akt 2/3 • Rosettastenen & Champollion' : city.id === 15 ? 'Akt 2/3 • Avlopp & Stora badet' : city.id === 16 ? 'Akt 2/3 • Orakelbenen & skrivtecken' : city.id === 18 ? 'Akt 2/3 • Borgar, Linear B & Troja' : city.id === 19 ? 'Akt 2/3 • Trojanska hästen & 1870' : city.id === 20 ? 'Akt 2/3 • 22 bokstäver → Grekerna' : city.id === 28 ? 'Akt 2/3 • Fredlig byteshandel' : city.id === 30 ? 'Akt 2/3 • Hällristningar i Bohuslän' : city.id === 31 ? 'Akt 2/3 • Ringborg & befäst by' : city.id === 32 ? 'Akt 2/3 • Krigsbyte & fynd 1901' : city.id === 33 ? 'Akt 2/3 • Tolerans & hemvändande' : city.id === 34 ? 'Akt 2/3 • Kroisos myntverk i Sardes' : city.id === 35 ? 'Akt 2/3 • 5 000 års idéhistoria' : city.id === 36 ? 'Akt 2/3 • Vilka fick rösta?' : city.id === 37 ? 'Akt 2/3 • Agoge & heloterna' : city.id === 38 ? 'Akt 2/3 • Hopliternas anfall & maratonloppet' : city.id === 39 ? 'Akt 2/3 • Sjöslaget vid Salamis' : city.id === 40 ? 'Akt 2/3 • Giftbägaren & Akademin' : city.id === 41 ? 'Akt 2/3 • Spelen i Olympia' : city.id === 42 ? 'Akt 2/3 • Vallfärd till Delfi' : city.id === 43 ? 'Akt 2/3 • De episka slagen' : city.id === 44 ? 'Akt 2/3 • Bibliotek & vetenskap' : city.id === 45 ? 'Akt 2/3 • Senaten vs Plebejerna' : city.id === 46 ? 'Akt 2/3 • Elefanter över Alperna' : city.id === 326 ? 'Akt 2/3 • Tre prövningar & branden' : 'Akt 2/3 • Orsak & vändpunkt'), heading: (spec47 && spec47.h2) || act2Heading, caption: act2Cap },
+                    { label: spec47 ? spec47.l3 : (city.id === 1 ? 'Akt 3/3 • Sista meningen' : city.id === 2 ? 'Akt 3/3 • Oasen Jeriko' : city.id === 3 ? 'Akt 3/3 • Kilskrift på lertavlor' : city.id === 4 ? 'Akt 3/3 • Svarar på frågan' : city.id === 5 ? 'Akt 3/3 • Svarar på frågan' : city.id === 6 ? 'Akt 3/3 • Svarar på frågan' : city.id === 7 ? 'Akt 3/3 • Svarar på frågan' : city.id === 8 ? 'Akt 3/3 • Svarar på frågan' : city.id === 9 ? 'Akt 3/3 • Svarar på frågan' : city.id === 10 ? 'Akt 3/3 • Svarar på frågan' : city.id === 11 ? 'Akt 3/3 • Svarar på frågan' : city.id === 12 ? 'Akt 3/3 • Svarar på frågan' : city.id === 13 ? 'Akt 3/3 • Svarar på frågan' : city.id === 14 ? 'Akt 3/3 • Svarar på frågan' : city.id === 15 ? 'Akt 3/3 • Svarar på frågan' : city.id === 16 ? 'Akt 3/3 • Svarar på frågan' : city.id === 18 ? 'Akt 3/3 • Svarar på frågan' : city.id === 19 ? 'Akt 3/3 • Svarar på frågan' : city.id === 20 ? 'Akt 3/3 • Svarar på frågan' : city.id === 28 ? 'Akt 3/3 • Svarar på frågan' : city.id === 30 ? 'Akt 3/3 • Svarar på frågan' : city.id === 31 ? 'Akt 3/3 • Svarar på frågan' : city.id === 32 ? 'Akt 3/3 • Svarar på frågan' : city.id === 33 ? 'Akt 3/3 • Svarar på frågan' : city.id === 34 ? 'Akt 3/3 • Svarar på frågan' : city.id === 35 ? 'Akt 3/3 • Svarar på frågan' : city.id === 36 ? 'Akt 3/3 • Svarar på frågan' : city.id === 37 ? 'Akt 3/3 • Svarar på frågan' : city.id === 38 ? 'Akt 3/3 • Svarar på frågan' : city.id === 39 ? 'Akt 3/3 • Svarar på frågan' : city.id === 40 ? 'Akt 3/3 • Svarar på frågan' : city.id === 41 ? 'Akt 3/3 • Svarar på frågan' : city.id === 42 ? 'Akt 3/3 • Svarar på frågan' : city.id === 43 ? 'Akt 3/3 • Hellenismen till Indus' : city.id === 44 ? 'Akt 3/3 • Alexandria – ljus & lärdom' : city.id === 45 ? 'Akt 3/3 • SPQR – delad makt' : city.id === 46 ? 'Akt 3/3 • Karthago 146 f.Kr. & Medelhavet' : city.id === 326 ? 'Akt 3/3 • Sagodrag & budskap' : 'Akt 3/3 • Svarar på frågan'), heading: (spec47 && spec47.h3) || act3Heading, caption: act3Cap }
                 ]
             };
         }
@@ -38315,6 +38329,21 @@
                 keywordsHint: 'alliansfrihet, olof palme, vietnam, apartheid, neutralitet'
             },
 
+            // EXTRAUPPGIFT (326) – EXAKT SAMMA SPELTYP SOM FRÅGA 43
+            326: {
+                mode: 'pella_alexander_battle',
+                accent: '#a855f7',
+                badge: '📖 MÅRBACKA / VÄRMLAND • BORTBYTINGEN (NOVELLANALYS)',
+                scene: 'pella_alexander',
+                compareOldTitle: '🌲 Skogsvägen, trollberget & tre prövningar',
+                compareOld: ['Barnbytet på flykten & bortbytingen på bondgården', 'Faderns vrede vs moderns barmhärtighet & magiska samband', 'Trestegsprincipen: våldshot, ensamhet & gårdens brand'],
+                compareNewTitle: '✨ Sagodrag, kontraster & centralt budskap',
+                compareNew: ['In medias res, laddade ord & trollen som "de andra"', 'Räddningen ur elden återför den välbehandlade sonen', 'Osjälvisk kärlek & barmhärtighet övervinner ondska & rädsla'],
+                prompt: '<strong>Försvara bondgården &amp; besegra trollen i skogen (Stort slagfält!):</strong><br>Välj grupp med <strong>[Q] Sköldvakt</strong>, <strong>[W] Ryttare &amp; Bondhustrun</strong>, <strong>[E] Stenslungare</strong>, <strong>[R] Skogsskyttar</strong> eller <strong>[A] Alla</strong> (eller dra ruta) och styr gruppen med <strong>piltangenterna [←↑↓→]</strong> eller klick på kartan! Byt ställning med <strong>[Z] Linje / [X] Kil / [C] Spridd</strong> och marschera över bäcken ända till <strong>Trollbergets fäste</strong>!',
+                doneSummary: 'I Selma Lagerlöfs novell <strong>Bortbytingen</strong> skyddar modern trollungen med <strong>barmhärtighet</strong> och <strong>osjälvisk kärlek</strong> genom tre prövningar (<strong>trestegsprincipen</strong>) – full av <strong>sagodrag</strong> där godhet besegrar ondska och rädsla.',
+                keywordsHint: 'bortbyting, barmhärtighet, sagodrag, trestegsprincipen, osjälvisk kärlek'
+            },
+
             // FLODKULTURER OCH FORNTIDEN (1–35)
             1: {
                 mode: 'parliament_vote',
@@ -41246,7 +41275,7 @@
             else if (cityId === 40) { clearAllExcept('akademin'); initAkademinRound(true); }
             else if (cityId === 41) { clearAllExcept('olympia'); initOlympiaRound(true); }
             else if (cityId === 42) { clearAllExcept('delfi'); initDelfiRound(true); }
-            else if (cityId === 43) { clearAllExcept('pella'); initPellaRound(true); }
+            else if (cityId === 43 || cityId === 326) { clearAllExcept('pella'); initPellaRound(true); }
             else if (cityId === 46) { clearAllExcept('karthago'); initKarthagoRound(true); }
             else if (cityId === 47) { clearAllExcept('rubicon'); initRubiconRound(true); }
             else if (cityId === 48) { clearAllExcept('actium'); initActiumRound(true); }
@@ -57668,6 +57697,99 @@
         const PELLA_H = 350;
         const PELLA_FIELD = { x0: 176, y0: 38, x1: 890, y1: 340 };
         const PELLA_KWS = ['ALEXANDER DEN STORE', 'PERSERRIKET', 'GREKISK KULTUR', 'INDUS', 'HELLENISMEN'];
+        const BORTBYTINGEN_KWS = ['BORTBYTING', 'BARMHÄRTIGHET', 'SAGODRAG', 'TRESTEGSPRINCIPEN', 'OSJÄLVISK KÄRLEK'];
+        function getPellaTheme(cityId = revGameState.cityId) {
+            if (cityId === 326) {
+                return {
+                    isBort: true,
+                    kws: BORTBYTINGEN_KWS,
+                    heroName: 'Bondhustrun',
+                    heroIcon: '🕯️',
+                    unitNames: { worker: 'Dräng / Piga', infantry: 'Sköldvakt', slinger: 'Stenslungare', archer: 'Skogsskyttar', cavalry: 'Bygdens Ryttare' },
+                    unitBtns: { worker: 'Dräng', infantry: 'Sköldvakt', slinger: 'Slungor', archer: 'Skyttar', cavalry: 'Ryttare' },
+                    bldgNames: { farm: 'Fäbod / Tross', smithy: 'Byasmedja', tower: 'Vårdkase-torn', townhall: 'Bondgården', barracks: 'Gårdsläger', startFarm: 'Lada & Förråd' },
+                    bldgBtns: { farm: 'Fäbod', smithy: 'Smedja', tower: 'Vårdkase' },
+                    mines: ['Gårdskassa', 'Skogsskatt', 'Bergsguld'],
+                    enemyBldgs: ['Trollvakt Nord', 'Trollvakt Syd', 'Trollens Skogsläger', 'Bergets Port Nord', 'Bergets Port Syd', 'Trollbergets Fäste (Trollmor)'],
+                    enemies: {
+                        infantry: { name: 'Skogstroll', icon: '🧌' },
+                        immortal: { name: 'Bergatroll', icon: '🪨' },
+                        slinger: { name: 'Kasttroll', icon: '🪨' },
+                        archer: { name: 'Dunkelskytt', icon: '🏹' },
+                        cavalry: { name: 'Vargryttare', icon: '🐺' },
+                        chariot: { name: 'Eldvagn', icon: '🔥' },
+                        elephant: { name: 'Urbergstroll', icon: '👹' }
+                    },
+                    riverLabel: '🌊 SKOGSBÄCKEN',
+                    consoleTitle: '🕯️ GÅRDENS FÖRSVAR',
+                    grpLabels: { infantry: '🛡️ Sköldvakt', cavalry: '🐎 Ryttare & Bondhustrun', slinger: '🪨 Stenslungare', archer: '🏹 Skogsskyttar', all: '⚔️ Hela gården', custom: '🖱️ Egen markering' },
+                    grpChipLabels: { infantry: '🛡️ Sköldvakt', cavalry: '🐎 Ryttare', slinger: '🪨 Slungor', archer: '🏹 Skyttar', all: '⚔️ Alla', custom: '🖱️ Egen markering' },
+                    startFeedback: '🕯️ <strong>Bondgårdens försvar står redo!</strong> Välj en formation (dra ruta eller tryck <strong>[Q/W/E/R/A]</strong>), välj ställning (<strong>Linje/Kil/Spridd</strong>) och klicka på slagfältet för att driva bort trollen över <strong>Skogsbäcken mot Trollberget</strong>!',
+                    unlockSuffix: 'Kämpa vidare ända till Trollbergets fäste!',
+                    heroRespawn: '🕯️ Bondhustrun återvänder!',
+                    keepCounterAlert: '📯 TROLLMOR: BERGETS VÄKTARE ANFALLER!',
+                    waveAlert: '⚠️ Trollanfallsvåg',
+                    raxCounterAlert: '⚔️ Trollens flank-motattack!',
+                    smithyPopup: '⚒️ Gårdssmide',
+                    specialBtn: '[F] 🕯️ Moderskraft!',
+                    specialActive: '🕯️ Moderskraft',
+                    specialPopup: '🕯️ BARMHÄRTIGHET & MODERSKRAFT! (+32% Fart & +25% Skada)',
+                    victoryFeedback: '🏆 <strong>BARMHÄRTIGHETEN SEGRADE!</strong> Bondhustrun skyddade de sina genom prövningarna och hennes riktige son återvände ur skogen! (+20 🪙)',
+                    victoryTitle: '🏆 BARMHÄRTIGHETEN SEGRADE VID TROLLBERGET!',
+                    victorySub: '✅ Den riktige sonen återvände välbehållen ur skogen!',
+                    victoryHud: '🕯️ Bortbytingen • Osjälvisk kärlek & barmhärtighet segrade!',
+                    hudLabel: '🕯️ Bortbytingen • [Q/W/E/R/A] Välj grupp • [←↑↓→] Flytta grupp • [Z/X/C] Formation • Klick/Högerklick',
+                    gameOverMsg: 'Bondgården föll under trollens anfall!',
+                    gameOverFeedback: '💥 <strong>Bondgården föll!</strong> Tryck <strong>⚡ Kör igen direkt! [R]</strong> för ny strid!',
+                    gameOverOverlay: '💥 BONDGÅRDEN FÖLL!',
+                    accent: '#a855f7'
+                };
+            }
+            return {
+                isBort: false,
+                kws: PELLA_KWS,
+                heroName: 'Alexander den store',
+                heroIcon: '👑',
+                unitNames: { worker: 'Arbetare', infantry: 'Sarissa-falang', slinger: 'Slungor', archer: 'Bågskyttar', cavalry: 'Hetairoi Kavalleri' },
+                unitBtns: { worker: 'Arbetare', infantry: 'Falang', slinger: 'Slungor', archer: 'Skyttar', cavalry: 'Kavalleri' },
+                bldgNames: { farm: 'Fälttross', smithy: 'Vapensmedja', tower: 'Katapulttorn', townhall: 'Pellas Högkvarter', barracks: 'Fältherre-kasern', startFarm: 'Makedonsk Tross' },
+                bldgBtns: { farm: 'Tross', smithy: 'Smedja', tower: 'Torn' },
+                mines: ['Krigskassa', 'Persiskt Guld', 'Indus-skatt'],
+                enemyBldgs: ['Persiskt Torn Nord', 'Persiskt Torn Syd', 'Persiskt Fältläger', 'Indus Brofäste Nord', 'Indus Brofäste Syd', 'Perserrikets Fäste (Dareios III)'],
+                enemies: {
+                    infantry: { name: 'Persisk krigare', icon: '⚔️' },
+                    immortal: { name: 'Persisk odödlig', icon: '🛡️' },
+                    slinger: { name: 'Persisk slungare', icon: '🪨' },
+                    archer: { name: 'Persisk bågskytt', icon: '🏹' },
+                    cavalry: { name: 'Persiskt rytteri', icon: '🐎' },
+                    chariot: { name: 'Liemans-stridsvagn', icon: '🛞' },
+                    elephant: { name: 'Indus krigselefant', icon: '🐘' }
+                },
+                riverLabel: '🌊 FLODEN INDUS',
+                consoleTitle: '👑 MAKEDONIENS HÄR',
+                grpLabels: { infantry: '🛡️ Infanteri (Sarissa-falang)', cavalry: '🐎 Kavalleri & Alexander', slinger: '🪨 Slungor', archer: '🏹 Bågskyttar', all: '⚔️ Hela armén', custom: '🖱️ Egen markering' },
+                grpChipLabels: { infantry: '🛡️ Falang', cavalry: '🐎 Kavalleri', slinger: '🪨 Slungor', archer: '🏹 Skyttar', all: '⚔️ Hela armén', custom: '🖱️ Egen markering' },
+                startFeedback: '⚔️ <strong>Alexanders här står redo!</strong> Välj en formation (dra ruta eller tryck <strong>[Q/W/E/R/A]</strong>), välj ställning (<strong>Linje/Kil/Spridd</strong>) och klicka på slagfältet för att <strong>flytta hela formationer</strong> mot Perserriket &amp; floden Indus!',
+                unlockSuffix: 'Marschera ända till Perserrikets fäste bortom floden Indus!',
+                heroRespawn: '👑 Alexander återvänder!',
+                keepCounterAlert: '📯 DAREIOS III: KUNGAGARDET ANFALLER!',
+                waveAlert: '⚠️ Persisk anfallsvåg',
+                raxCounterAlert: '⚔️ Persisk flank-motattack!',
+                smithyPopup: '⚒️ Grekiskt Smide',
+                specialBtn: '[F] 👑 Stormanfall!',
+                specialActive: '👑 Stormanfall',
+                specialPopup: '👑 ALEXANDERS STORMANFALL! (+32% Fart & +25% Skada)',
+                victoryFeedback: '🏆 <strong>SEGER ÖVER PERSERRIKET!</strong> Alexander den stores falang, slungare, bågskyttar och kavalleri krossade kung Dareios ända vid floden Indus! (+20 🪙)',
+                victoryTitle: '🏆 ALEXANDER DEN STORE BESEGRADE PERSERRIKET!',
+                victorySub: '✅ Från Grekland & Egypten ända till floden Indus!',
+                victoryHud: '⚔️ Alexander den stores världsrike • Seger vid Indus!',
+                hudLabel: '⚔️ Alexander • [Q/W/E/R/A] Välj grupp • [←↑↓→] Flytta grupp • [Z/X/C] Formation • Klick/Högerklick',
+                gameOverMsg: 'Pellas Högkvarter föll under persiskt anfall!',
+                gameOverFeedback: '💥 <strong>Pellas Högkvarter föll!</strong> Tryck <strong>⚡ Kör igen direkt! [R]</strong> för ny batalj!',
+                gameOverOverlay: '💥 PELLAS HÖGKVARTER FÖLL!',
+                accent: '#f59e0b'
+            };
+        }
         const PELLA_STANCES = {
             line: { id: 'line', label: 'Linje', icon: '🛡️', desc: '+3 Rustning & pikmur mot vagnar' },
             wedge: { id: 'wedge', label: 'Kil', icon: '🔺', desc: '+32% Fart & kavalleri-genombrott' },
@@ -57687,13 +57809,14 @@
         };
 
         function spawnPellaUnit(pe, kind, x, y, extra = {}) {
+            const theme = getPellaTheme(pe.cityId);
             const def = PELLA_UNIT_DEFS[kind] || PELLA_UNIT_DEFS.infantry;
             const bonusDmg = kind === 'worker' ? 0 : (pe.weaponLv || 0) * 3;
             const bonusArm = kind === 'worker' ? 0 : (pe.armorLv || 0) * 2;
             const u = {
                 id: pe.nextId++,
                 kind,
-                name: extra.name || def.name,
+                name: extra.name || (theme.unitNames && theme.unitNames[kind]) || def.name,
                 icon: extra.icon || def.icon,
                 x, y,
                 hp: extra.hp || def.hp,
@@ -57721,6 +57844,7 @@
         }
 
         function spawnPellaEnemy(pe, kind, x, y, extra = {}) {
+            const theme = getPellaTheme(pe.cityId);
             const templates = {
                 infantry: { name: 'Persisk krigare', icon: '⚔️', hp: 108, dmg: 15, armor: 2, range: 22, speed: 51, aggro: 160 },
                 immortal: { name: 'Persisk odödlig', icon: '🛡️', hp: 175, dmg: 20, armor: 5, range: 24, speed: 49, aggro: 168 },
@@ -57731,11 +57855,12 @@
                 elephant: { name: 'Indus krigselefant', icon: '🐘', hp: 490, dmg: 38, armor: 6, range: 34, speed: 38, aggro: 172 }
             };
             const tp = templates[kind] || templates.infantry;
+            const thEn = theme.enemies && theme.enemies[kind];
             const en = {
                 id: pe.nextId++,
                 kind,
-                name: tp.name,
-                icon: tp.icon,
+                name: (thEn && thEn.name) || tp.name,
+                icon: (thEn && thEn.icon) || tp.icon,
                 x, y,
                 hp: extra.hp || tp.hp,
                 maxHp: extra.hp || tp.hp,
@@ -57757,8 +57882,10 @@
             return en;
         }
 
-        function createFreshPellaState(prevBest = 0) {
+        function createFreshPellaState(prevBest = 0, cityId = revGameState.cityId) {
+            const theme = getPellaTheme(cityId);
             const pe = {
+                cityId: cityId || 43,
                 gold: 110,
                 wood: 55,
                 weaponLv: 0,
@@ -57782,14 +57909,14 @@
                 hoverY: 185,
                 orderPulse: null,
                 buildings: [
-                    { id: 1, kind: 'townhall', name: 'Pellas Högkvarter', icon: '🏛️', x: 214, y: 185, hp: 400, maxHp: 400, built: 100, supply: 12, queue: [], rallyX: 300, rallyY: 185 },
-                    { id: 2, kind: 'barracks', name: 'Fältherre-kasern', icon: '⛺', x: 248, y: 120, hp: 250, maxHp: 250, built: 100, supply: 0, queue: [], rallyX: 325, rallyY: 145 },
-                    { id: 3, kind: 'farm', name: 'Makedonsk Tross', icon: '🏕️', x: 214, y: 266, hp: 145, maxHp: 145, built: 100, supply: 14, queue: [] }
+                    { id: 1, kind: 'townhall', name: theme.bldgNames.townhall, icon: '🏛️', x: 214, y: 185, hp: 400, maxHp: 400, built: 100, supply: 12, queue: [], rallyX: 300, rallyY: 185 },
+                    { id: 2, kind: 'barracks', name: theme.bldgNames.barracks, icon: '⛺', x: 248, y: 120, hp: 250, maxHp: 250, built: 100, supply: 0, queue: [], rallyX: 325, rallyY: 145 },
+                    { id: 3, kind: 'farm', name: theme.bldgNames.startFarm, icon: '🏕️', x: 214, y: 266, hp: 145, maxHp: 145, built: 100, supply: 14, queue: [] }
                 ],
                 mines: [
-                    { id: 'pm_west', x: 204, y: 68, gold: 1300, maxGold: 1300, label: 'Krigskassa' },
-                    { id: 'pm_mid', x: 465, y: 66, gold: 1500, maxGold: 1500, label: 'Persiskt Guld' },
-                    { id: 'pm_indus', x: 702, y: 312, gold: 1600, maxGold: 1600, label: 'Indus-skatt' }
+                    { id: 'pm_west', x: 204, y: 68, gold: 1300, maxGold: 1300, label: theme.mines[0] },
+                    { id: 'pm_mid', x: 465, y: 66, gold: 1500, maxGold: 1500, label: theme.mines[1] },
+                    { id: 'pm_indus', x: 702, y: 312, gold: 1600, maxGold: 1600, label: theme.mines[2] }
                 ],
                 trees: [
                     { id: 'pt1', x: 254, y: 62, wood: 65, maxWood: 65 },
@@ -57802,12 +57929,12 @@
                     { id: 'pt8', x: 664, y: 64, wood: 65, maxWood: 65 }
                 ],
                 enemyBuildings: [
-                    { id: 'peb_t1', kind: 'tower', name: 'Persiskt Torn Nord', icon: '🗼', x: 590, y: 92, hp: 360, maxHp: 360, cd: 0 },
-                    { id: 'peb_t2', kind: 'tower', name: 'Persiskt Torn Syd', icon: '🗼', x: 590, y: 280, hp: 360, maxHp: 360, cd: 0 },
-                    { id: 'peb_rax', kind: 'barracks', name: 'Persiskt Fältläger', icon: '⛺', x: 670, y: 185, hp: 480, maxHp: 480, cd: 0 },
-                    { id: 'peb_ind1', kind: 'tower', name: 'Indus Brofäste Nord', icon: '🗼', x: 766, y: 106, hp: 420, maxHp: 420, cd: 0 },
-                    { id: 'peb_ind2', kind: 'tower', name: 'Indus Brofäste Syd', icon: '🗼', x: 766, y: 266, hp: 420, maxHp: 420, cd: 0 },
-                    { id: 'peb_keep', kind: 'fortress', name: 'Perserrikets Fäste (Dareios III)', icon: '🏯', x: 846, y: 188, hp: 1450, maxHp: 1450, cd: 0 }
+                    { id: 'peb_t1', kind: 'tower', name: theme.enemyBldgs[0], icon: '🗼', x: 590, y: 92, hp: 360, maxHp: 360, cd: 0 },
+                    { id: 'peb_t2', kind: 'tower', name: theme.enemyBldgs[1], icon: '🗼', x: 590, y: 280, hp: 360, maxHp: 360, cd: 0 },
+                    { id: 'peb_rax', kind: 'barracks', name: theme.enemyBldgs[2], icon: '⛺', x: 670, y: 185, hp: 480, maxHp: 480, cd: 0 },
+                    { id: 'peb_ind1', kind: 'tower', name: theme.enemyBldgs[3], icon: '🗼', x: 766, y: 106, hp: 420, maxHp: 420, cd: 0 },
+                    { id: 'peb_ind2', kind: 'tower', name: theme.enemyBldgs[4], icon: '🗼', x: 766, y: 266, hp: 420, maxHp: 420, cd: 0 },
+                    { id: 'peb_keep', kind: 'fortress', name: theme.enemyBldgs[5], icon: '🏯', x: 846, y: 188, hp: 1450, maxHp: 1450, cd: 0 }
                 ],
                 allies: [],
                 enemies: [],
@@ -57844,8 +57971,8 @@
                 spawnPellaUnit(pe, 'cavalry', 316, 76 + i * 24, { supply: i === 0 ? 2 : 0 });
             }
             spawnPellaUnit(pe, 'hero', 346, 85, {
-                name: 'Alexander den store',
-                icon: '👑',
+                name: theme.heroName,
+                icon: theme.heroIcon,
                 hp: 210,
                 dmg: 22,
                 armor: 3,
@@ -57897,13 +58024,16 @@
 
         function initPellaRound(keepBest = true) {
             const prev = revGameState.pella;
-            revGameState.pella = createFreshPellaState(keepBest && prev ? prev.bestStreak : 0);
+            const cid = revGameState.cityId || 43;
+            const theme = getPellaTheme(cid);
+            revGameState.pella = createFreshPellaState(keepBest && prev ? prev.bestStreak : 0, cid);
             revGameState.feedbackType = 'info';
-            revGameState.feedbackMsg = '⚔️ <strong>Alexanders här står redo!</strong> Välj en formation (dra ruta eller tryck <strong>[Q/W/E/R/A]</strong>), välj ställning (<strong>Linje/Kil/Spridd</strong>) och klicka på slagfältet för att <strong>flytta hela formationer</strong> mot Perserriket &amp; floden Indus!';
+            revGameState.feedbackMsg = theme.startFeedback;
         }
 
         function unlockPellaKeyword(pe, kw, x, y) {
             if (!pe || !kw || pe.unlockedKws.includes(kw)) return;
+            const theme = getPellaTheme(pe.cityId);
             pe.unlockedKws.push(kw);
             pe.streak = (pe.streak || 0) + 1;
             if (pe.streak > (pe.bestStreak || 0)) pe.bestStreak = pe.streak;
@@ -57915,7 +58045,7 @@
                 life: 1.8
             });
             revGameState.feedbackType = 'ok';
-            revGameState.feedbackMsg = `🔑 Nyckelord upplåst: <strong>${kw}</strong> (${pe.unlockedKws.length}/5) — Marschera ända till Perserrikets fäste bortom floden Indus!`;
+            revGameState.feedbackMsg = `🔑 Nyckelord upplåst: <strong>${kw}</strong> (${pe.unlockedKws.length}/5) — ${theme.unlockSuffix}`;
             updateRevFeedbackDom('ok', revGameState.feedbackMsg);
         }
 
@@ -58129,13 +58259,8 @@
             const cy = chosen.reduce((s, u) => s + u.y, 0) / chosen.length;
             pe.hoverX = cx;
             pe.hoverY = cy;
-            const labels = {
-                infantry: '🛡️ Infanteri (Sarissa-falang)',
-                cavalry: '🐎 Kavalleri & Alexander',
-                slinger: '🪨 Slungor',
-                archer: '🏹 Bågskyttar',
-                all: '⚔️ Hela armén'
-            };
+            const theme = getPellaTheme(pe.cityId);
+            const labels = theme.grpLabels;
             pe.popups.push({
                 x: cx,
                 y: Math.max(60, cy - 18),
@@ -58255,10 +58380,12 @@
             }
             pe.gold -= def.gold;
             pe.wood -= def.wood;
+            const theme = getPellaTheme(pe.cityId);
+            const bName = (theme.bldgNames && theme.bldgNames[kind]) || def.name;
             const nb = {
                 id: pe.nextId++,
                 kind: def.kind,
-                name: def.name,
+                name: bName,
                 icon: def.icon,
                 x: bx, y: by,
                 hp: Math.round(def.hp * 0.4),
@@ -58277,7 +58404,7 @@
                 const w = workers[0];
                 w.task = 'build'; w.buildId = nb.id; w.taskState = 'toBuild';
             }
-            pe.popups.push({ x: bx, y: by - 14, text: `🔨 Bygger ${def.name}`, color: '#fde68a', life: 1.0 });
+            pe.popups.push({ x: bx, y: by - 14, text: `🔨 Bygger ${bName}`, color: '#fde68a', life: 1.0 });
             syncPellaDomControls(pe);
             return true;
         }
@@ -58339,17 +58466,19 @@
         function triggerPellaAction(action) {
             const pe = revGameState.pella;
             if (!pe || pe.gameOver || revGameState.completed) return;
+            const theme = getPellaTheme(pe.cityId);
 
             if (PELLA_UNIT_DEFS[action]) {
                 const def = PELLA_UNIT_DEFS[action];
+                const uName = (theme.unitNames && theme.unitNames[action]) || def.name;
                 const prod = pe.buildings.find(b => b.kind === def.building && b.built >= 100 && (!b.queue || b.queue.length < 4));
                 if (!prod) {
-                    pe.popups.push({ x: 300, y: 120, text: def.building === 'townhall' ? '🏛️ Högkvarter fullt!' : '⛺ Kasern saknas/full!', color: '#fca5a5', life: 0.9 });
+                    pe.popups.push({ x: 300, y: 120, text: def.building === 'townhall' ? `🏛️ ${theme.bldgNames.townhall} fullt!` : `⛺ ${theme.bldgNames.barracks} saknas/full!`, color: '#fca5a5', life: 0.9 });
                     return;
                 }
                 const sup = getPellaSupply(pe);
                 if (sup.used + def.supply > sup.max) {
-                    pe.popups.push({ x: 300, y: 120, text: `🏕️ Fullt (${sup.used}/${sup.max})! Bygg Fälttross [B]!`, color: '#fca5a5', life: 1.05 });
+                    pe.popups.push({ x: 300, y: 120, text: `🏕️ Fullt (${sup.used}/${sup.max})! Bygg ${theme.bldgNames.farm} [B]!`, color: '#fca5a5', life: 1.05 });
                     return;
                 }
                 if (pe.gold < def.gold || pe.wood < def.wood) {
@@ -58358,7 +58487,7 @@
                 }
                 pe.gold -= def.gold;
                 pe.wood -= def.wood;
-                prod.queue.push({ ...def, elapsed: 0 });
+                prod.queue.push({ ...def, name: uName, elapsed: 0 });
                 spawnRevParticles(prod.x, prod.y, '#fbbf24', 7);
                 syncPellaDomControls(pe);
                 return;
@@ -58367,8 +58496,9 @@
             if (action === 'build_farm' || action === 'build_smithy' || action === 'build_tower') {
                 const kind = action.replace('build_', '');
                 const def = PELLA_BLDG_DEFS[kind];
+                const bName = (theme.bldgNames && theme.bldgNames[kind]) || def.name;
                 if (pe.gold < def.gold || pe.wood < def.wood) {
-                    pe.popups.push({ x: 300, y: 120, text: `${def.name}: ${def.gold}🪙 ${def.wood}🪵!`, color: '#fca5a5', life: 0.9 });
+                    pe.popups.push({ x: 300, y: 120, text: `${bName}: ${def.gold}🪙 ${def.wood}🪵!`, color: '#fca5a5', life: 0.9 });
                     return;
                 }
                 if (pe.buildMode === kind) {
@@ -58376,7 +58506,7 @@
                     placePellaBuilding(spot.x, spot.y, kind);
                 } else {
                     pe.buildMode = kind;
-                    pe.popups.push({ x: 360, y: 110, text: `Klicka slagfältet för ${def.icon} ${def.name} (eller klicka igen)`, color: '#bae6fd', life: 1.25 });
+                    pe.popups.push({ x: 360, y: 110, text: `Klicka slagfältet för ${def.icon} ${bName} (eller klicka igen)`, color: '#bae6fd', life: 1.25 });
                 }
                 syncPellaDomControls(pe);
                 return;
@@ -58384,7 +58514,7 @@
 
             if (action === 'upgrade_arms') {
                 if (!hasPellaBuilding(pe, 'smithy', true)) {
-                    pe.popups.push({ x: 300, y: 120, text: 'Bygg ⚒️ Vapensmedja [S] först!', color: '#fca5a5', life: 1.0 });
+                    pe.popups.push({ x: 300, y: 120, text: `Bygg ⚒️ ${theme.bldgNames.smithy} [S] först!`, color: '#fca5a5', life: 1.0 });
                     return;
                 }
                 if (pe.weaponLv >= 2 && pe.armorLv >= 2) {
@@ -58405,8 +58535,8 @@
                 pe.allies.forEach(u => {
                     if (u.kind !== 'worker') { u.dmg += 3; u.armor += 2; }
                 });
-                unlockPellaKeyword(pe, 'GREKISK KULTUR', 330, 140);
-                pe.popups.push({ x: 330, y: 110, text: `⚒️ Grekiskt Smide Lv${pe.weaponLv}! (+3 ⚔️ +2 🛡️)`, color: '#fef08a', life: 1.25 });
+                unlockPellaKeyword(pe, theme.kws[2], 330, 140);
+                pe.popups.push({ x: 330, y: 110, text: `${theme.smithyPopup} Lv${pe.weaponLv}! (+3 ⚔️ +2 🛡️)`, color: '#fef08a', life: 1.25 });
                 syncPellaDomControls(pe);
                 return;
             }
@@ -58419,9 +58549,9 @@
                 }
                 pe.gold -= 55;
                 pe.bloodlust = 7.5;
-                unlockPellaKeyword(pe, 'ALEXANDER DEN STORE', 360, 110);
+                unlockPellaKeyword(pe, theme.kws[0], 360, 110);
                 pe.allies.forEach(u => { if (u.kind !== 'worker') spawnRevParticles(u.x, u.y, '#fbbf24', 5); });
-                pe.popups.push({ x: 460, y: 100, text: '👑 ALEXANDERS STORMANFALL! (+32% Fart & +25% Skada)', color: '#fef08a', life: 1.3 });
+                pe.popups.push({ x: 460, y: 100, text: theme.specialPopup, color: '#fef08a', life: 1.3 });
                 syncPellaDomControls(pe);
                 return;
             }
@@ -58440,14 +58570,15 @@
         function syncPellaDomControls(pe) {
             const box = document.getElementById('rev-game-container');
             if (!box || !pe) return;
+            const theme = getPellaTheme(pe.cityId);
             const sup = getPellaSupply(pe);
             const hasSmithy = hasPellaBuilding(pe, 'smithy', true);
             const chip = document.getElementById('pella-supply-chip');
-            const grpLabels = { infantry: '🛡️ Falang', cavalry: '🐎 Kavalleri', slinger: '🪨 Slungor', archer: '🏹 Skyttar', all: '⚔️ Hela armén', custom: '🖱️ Egen markering' };
+            const grpLabels = theme.grpChipLabels;
             const selCombatCount = pe.allies.filter(u => pe.selectedUnitIds.includes(u.id) && u.kind !== 'worker').length;
             if (chip) {
                 const st = PELLA_STANCES[pe.stance] || PELLA_STANCES.line;
-                chip.textContent = `🪙 ${Math.floor(pe.gold)} · 🪵 ${Math.floor(pe.wood)} · 🏕️ ${sup.used}/${sup.max} · Aktiv grupp: ${grpLabels[pe.activeGroup] || '⚔️ Hela armén'} (${selCombatCount} man) · ${st.icon} ${st.label} · ⚒️ Lv${pe.weaponLv}`;
+                chip.textContent = `🪙 ${Math.floor(pe.gold)} · 🪵 ${Math.floor(pe.wood)} · 🏕️ ${sup.used}/${sup.max} · Aktiv grupp: ${grpLabels[pe.activeGroup] || grpLabels.all} (${selCombatCount} man) · ${st.icon} ${st.label} · ⚒️ Lv${pe.weaponLv}`;
             }
             const upgBtn = box.querySelector('[data-pella-act="upgrade_arms"]');
             if (upgBtn) {
@@ -58460,8 +58591,8 @@
             if (blBtn) {
                 blBtn.disabled = pe.bloodlust > 0;
                 blBtn.textContent = pe.bloodlust > 0
-                    ? `👑 Stormanfall (${Math.ceil(pe.bloodlust)}s)`
-                    : '[F] 👑 Stormanfall! (55🪙)';
+                    ? `${theme.specialActive} (${Math.ceil(pe.bloodlust)}s)`
+                    : `${theme.specialBtn} (55🪙)`;
             }
             ['infantry', 'cavalry', 'slinger', 'archer', 'all'].forEach(gId => {
                 const btn = box.querySelector(`[data-pella-grp="${gId}"]`);
@@ -58480,6 +58611,7 @@
         function updatePellaMiniGame(dt) {
             const pe = revGameState.pella;
             if (!pe || pe.gameOver || revGameState.completed) return;
+            const theme = getPellaTheme(pe.cityId);
             pe.elapsedRun += dt;
             if (pe.shake > 0) pe.shake = Math.max(0, pe.shake - dt);
             if (pe.bloodlust > 0) pe.bloodlust = Math.max(0, pe.bloodlust - dt);
@@ -58494,7 +58626,7 @@
             // Passiv krigskatte-inkomst (kräver arbetare & gruvor)
             pe.gold = Math.min(999, pe.gold + 0.55 * dt);
 
-            // Återhämta Alexander vid högkvarteret om han stupat i fronten (längre väntetid)
+            // Återhämta hjälten vid högkvarteret om stupad i fronten
             if (!pe.allies.some(u => u.kind === 'hero')) {
                 pe.alexRespawnCd += dt;
                 if (pe.alexRespawnCd >= 26) {
@@ -58502,10 +58634,10 @@
                     const th = pe.buildings.find(b => b.kind === 'townhall');
                     if (th) {
                         const alex = spawnPellaUnit(pe, 'hero', th.x + 28, th.y, {
-                            name: 'Alexander den store', icon: '👑', hp: 210, dmg: 22, armor: 3, range: 26, speed: 96, supply: 0
+                            name: theme.heroName, icon: theme.heroIcon, hp: 210, dmg: 22, armor: 3, range: 26, speed: 96, supply: 0
                         });
                         pe.selectedUnitIds.push(alex.id);
-                        pe.popups.push({ x: alex.x, y: alex.y - 16, text: '👑 Alexander återvänder!', color: '#fde047', life: 1.3 });
+                        pe.popups.push({ x: alex.x, y: alex.y - 16, text: theme.heroRespawn, color: '#fde047', life: 1.3 });
                     }
                 }
             }
@@ -58589,10 +58721,10 @@
                 spawnPellaEnemy(pe, 'archer', 834, 146, { homeX: 775, homeY: 146, aggro: 215 });
                 spawnPellaEnemy(pe, 'archer', 834, 228, { homeX: 775, homeY: 228, aggro: 215 });
                 pe.shake = 0.25;
-                pe.popups.push({ x: 750, y: 74, text: '📯 DAREIOS III: KUNGAGARDET ANFALLER!', color: '#fca5a5', life: 1.6 });
+                pe.popups.push({ x: 750, y: 74, text: theme.keepCounterAlert, color: '#fca5a5', life: 1.6 });
             }
 
-            // Periodiska & eskalerande persiska motanfall mot din bas & armé!
+            // Periodiska & eskalerande motanfall mot din bas & armé!
             const raxAlive = pe.enemyBuildings.some(eb => eb.id === 'peb_rax' && eb.hp > 0);
             const keepAlive = Boolean(keepObj);
             if ((raxAlive || keepAlive) && pe.enemies.length < 64) {
@@ -58613,7 +58745,7 @@
                     if (pe.waveCount >= 4) {
                         spawnPellaEnemy(pe, 'cavalry', sx - 10, sy + 72, { homeX: 240, homeY: 245, aggro: 255, dmg: 21 + waveDmgBonus });
                     }
-                    pe.popups.push({ x: sx - 20, y: 58, text: `⚠️ Persisk anfallsvåg ${pe.waveCount}!`, color: '#fca5a5', life: 1.25 });
+                    pe.popups.push({ x: sx - 20, y: 58, text: `${theme.waveAlert} ${pe.waveCount}!`, color: '#fca5a5', life: 1.25 });
                 }
             }
 
@@ -58772,9 +58904,9 @@
                     }
                 }
 
-                // Milstolpe vid Floden Indus (x >= 680)
-                if (u.x >= 680 && !pe.unlockedKws.includes('INDUS')) {
-                    unlockPellaKeyword(pe, 'INDUS', u.x, u.y - 16);
+                // Milstolpe vid floden / bäcken (x >= 680)
+                if (u.x >= 680 && !pe.unlockedKws.includes(theme.kws[3])) {
+                    unlockPellaKeyword(pe, theme.kws[3], u.x, u.y - 16);
                 }
             }
 
@@ -58929,10 +59061,10 @@
                 pe.kills += 1;
                 pe.gold = Math.min(999, pe.gold + (en.kind === 'elephant' ? 12 : 4));
                 pe.corpses.push({ x: en.x, y: en.y, wasEnemy: true, life: 2.2 });
-                if (pe.kills >= 4) unlockPellaKeyword(pe, 'ALEXANDER DEN STORE', en.x, en.y);
-                if (pe.kills >= 12) unlockPellaKeyword(pe, 'PERSERRIKET', en.x, en.y);
-                if (pe.kills >= 20) unlockPellaKeyword(pe, 'GREKISK KULTUR', en.x, en.y);
-                if (en.kind === 'elephant') unlockPellaKeyword(pe, 'INDUS', en.x, en.y);
+                if (pe.kills >= 4) unlockPellaKeyword(pe, theme.kws[0], en.x, en.y);
+                if (pe.kills >= 12) unlockPellaKeyword(pe, theme.kws[1], en.x, en.y);
+                if (pe.kills >= 20) unlockPellaKeyword(pe, theme.kws[2], en.x, en.y);
+                if (en.kind === 'elephant') unlockPellaKeyword(pe, theme.kws[3], en.x, en.y);
                 return false;
             });
 
@@ -58948,31 +59080,31 @@
                     spawnPellaEnemy(pe, 'cavalry', 705, 305, { homeX: 255, homeY: 255, aggro: 255 });
                     spawnPellaEnemy(pe, 'archer', 716, 150, { homeX: 330, homeY: 165, aggro: 245 });
                     spawnPellaEnemy(pe, 'archer', 716, 220, { homeX: 330, homeY: 205, aggro: 245 });
-                    pe.popups.push({ x: eb.x, y: eb.y - 22, text: '⚔️ Persisk flank-motattack!', color: '#fca5a5', life: 1.4 });
+                    pe.popups.push({ x: eb.x, y: eb.y - 22, text: theme.raxCounterAlert, color: '#fca5a5', life: 1.4 });
                 }
                 if (eb.id === 'peb_t1' || eb.id === 'peb_t2' || eb.id === 'peb_rax') {
-                    unlockPellaKeyword(pe, 'PERSERRIKET', eb.x, eb.y);
+                    unlockPellaKeyword(pe, theme.kws[1], eb.x, eb.y);
                 }
                 if (eb.id === 'peb_ind1' || eb.id === 'peb_ind2') {
-                    unlockPellaKeyword(pe, 'INDUS', eb.x, eb.y);
+                    unlockPellaKeyword(pe, theme.kws[3], eb.x, eb.y);
                 }
                 if (eb.id === 'peb_keep') {
-                    PELLA_KWS.forEach((kw, ki) => unlockPellaKeyword(pe, kw, eb.x - 40 + ki * 15, eb.y - 16));
+                    theme.kws.forEach((kw, ki) => unlockPellaKeyword(pe, kw, eb.x - 40 + ki * 15, eb.y - 16));
                     revGameState.feedbackType = 'ok';
-                    revGameState.feedbackMsg = `🏆 <strong>SEGER ÖVER PERSERRIKET!</strong> Alexander den stores falang, slungare, bågskyttar och kavalleri krossade kung Dareios ända vid floden Indus! (+20 🪙)`;
+                    revGameState.feedbackMsg = theme.victoryFeedback;
                     completeRevGame();
                 }
                 return false;
             });
 
-            // Förlust om Pellas Högkvarter faller
+            // Förlust om Högkvarteret faller
             const mainHq = pe.buildings.find(b => b.kind === 'townhall');
             if (!mainHq) {
                 pe.hearts = 0;
                 pe.gameOver = true;
-                pe.gameOverMsg = 'Pellas Högkvarter föll under persiskt anfall!';
+                pe.gameOverMsg = theme.gameOverMsg;
                 revGameState.feedbackType = 'info';
-                revGameState.feedbackMsg = '💥 <strong>Pellas Högkvarter föll!</strong> Tryck <strong>⚡ Kör igen direkt! [R]</strong> för ny batalj!';
+                revGameState.feedbackMsg = theme.gameOverFeedback;
                 updateRevFeedbackDom('info', revGameState.feedbackMsg);
                 renderRevGame();
                 return;
@@ -59110,27 +59242,28 @@
         }
 
         function drawPellaMiniGameCanvas(ctx, W, H, t, isVictory) {
-            const pe = revGameState.pella || createFreshPellaState();
+            const pe = revGameState.pella || createFreshPellaState(0, revGameState.cityId);
+            const theme = getPellaTheme(pe.cityId);
             const showVictory = isVictory;
 
             // Bakgrund
             const bg = ctx.createLinearGradient(0, 0, W, H);
             bg.addColorStop(0, '#0f172a');
             bg.addColorStop(0.5, '#1e293b');
-            bg.addColorStop(1, '#291709');
+            bg.addColorStop(1, theme.isBort ? '#1f1633' : '#291709');
             ctx.fillStyle = bg;
             ctx.fillRect(0, 0, W, H);
 
             // Vänster Kommandokonsol (x: 10..170, y: 38..340)
             ctx.fillStyle = '#1c1917';
-            ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.8;
+            ctx.strokeStyle = theme.accent; ctx.lineWidth = 1.8;
             ctx.beginPath(); ctx.roundRect(10, 38, 160, 302, 8); ctx.fill(); ctx.stroke();
 
             // Minimap (148x72)
-            ctx.fillStyle = '#2b2416';
-            ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.2;
+            ctx.fillStyle = theme.isBort ? '#14261a' : '#2b2416';
+            ctx.strokeStyle = theme.isBort ? '#a855f7' : '#d97706'; ctx.lineWidth = 1.2;
             ctx.beginPath(); ctx.roundRect(16, 46, 148, 72, 4); ctx.fill(); ctx.stroke();
-            // Floden Indus på minimapen
+            // Floden / Skogsbäcken på minimapen
             ctx.fillStyle = '#0284c7';
             const indusMiniX = 16 + ((732 - PELLA_FIELD.x0) / (PELLA_FIELD.x1 - PELLA_FIELD.x0)) * 148;
             ctx.fillRect(indusMiniX, 47, 5, 70);
@@ -59167,12 +59300,12 @@
             const stance = PELLA_STANCES[pe.stance] || PELLA_STANCES.line;
             const selCombat = pe.allies.filter(u => pe.selectedUnitIds.includes(u.id) && u.kind !== 'worker');
             ctx.fillStyle = '#292524';
-            ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)'; ctx.lineWidth = 1;
+            ctx.strokeStyle = theme.isBort ? 'rgba(168, 85, 247, 0.5)' : 'rgba(245, 158, 11, 0.5)'; ctx.lineWidth = 1;
             ctx.beginPath(); ctx.roundRect(16, 126, 148, 86, 5); ctx.fill(); ctx.stroke();
 
             ctx.textAlign = 'left';
             ctx.fillStyle = '#fde68a'; ctx.font = 'bold 8.5px Cinzel, serif';
-            ctx.fillText(`👑 MAKEDONIENS HÄR`, 22, 141);
+            ctx.fillText(theme.consoleTitle, 22, 141);
             ctx.fillStyle = '#e2e8f0'; ctx.font = '600 7.6px Inter, sans-serif';
             ctx.fillText(`🪙 ${Math.floor(pe.gold)} Guld   🪵 ${Math.floor(pe.wood)} Trä`, 22, 156);
             ctx.fillText(`🏕️ Trupp: ${sup.used}/${sup.max}   ⚔️ ${pe.allies.filter(u => u.kind !== 'worker').length} man`, 22, 170);
@@ -59182,18 +59315,18 @@
             ctx.fillText(trimCanvasText(ctx, stance.desc, 136), 22, 200);
 
             // 5 Nyckelordstavlor i konsolen (y: 220..334)
-            const unlocked = showVictory ? PELLA_KWS : pe.unlockedKws;
+            const unlocked = showVictory ? theme.kws : pe.unlockedKws;
             ctx.textAlign = 'center';
             ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 7.5px Inter, sans-serif';
             ctx.fillText(`Nyckelord (${unlocked.length}/5):`, 90, 224);
-            PELLA_KWS.forEach((kw, idx) => {
+            theme.kws.forEach((kw, idx) => {
                 const ok = unlocked.includes(kw);
                 const by = 230 + idx * 21;
                 ctx.fillStyle = ok ? 'rgba(22, 163, 74, 0.36)' : 'rgba(30, 41, 59, 0.78)';
                 ctx.strokeStyle = ok ? '#4ade80' : 'rgba(148, 163, 184, 0.24)'; ctx.lineWidth = 1;
                 ctx.beginPath(); ctx.roundRect(16, by, 148, 17, 4); ctx.fill(); ctx.stroke();
                 ctx.fillStyle = ok ? '#fef08a' : '#64748b'; ctx.font = 'bold 7.1px Inter, sans-serif';
-                ctx.fillText(ok ? `✅ ${kw}` : '🔒 ???', 90, by + 11.5);
+                ctx.fillText(trimCanvasText(ctx, ok ? `✅ ${kw}` : '🔒 ???', 138), 90, by + 11.5);
             });
 
             const fx = PELLA_FIELD.x0, fy = PELLA_FIELD.y0;
@@ -59202,39 +59335,46 @@
 
             if (showVictory) {
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-                ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+                ctx.strokeStyle = theme.accent; ctx.lineWidth = 2;
                 ctx.beginPath(); ctx.roundRect(fx, fy, fw, fh, 10); ctx.fill(); ctx.stroke();
                 const cxR = fx + fw / 2;
                 ctx.textAlign = 'center';
                 ctx.fillStyle = '#fde047'; ctx.font = 'bold 18px Cinzel, serif';
-                ctx.fillText('🏆 ALEXANDER DEN STORE BESEGRADE PERSERRIKET!', cxR, fy + 76);
+                ctx.fillText(theme.victoryTitle, cxR, fy + 76);
                 ctx.fillStyle = '#4ade80'; ctx.font = 'bold 12px Inter, sans-serif';
-                ctx.fillText(`✅ Från Grekland & Egypten ända till floden Indus! (${pe.kills} besegrade fiender • +20 🪙)`, cxR, fy + 108);
-                PELLA_KWS.slice(0, 3).forEach((k, i) => drawFilmPillChip(ctx, cxR - 180 + i * 180, fy + 166 + Math.sin(t * 2.5 + i) * 2.5, k, '#f59e0b', '#fef3c7', 160));
-                PELLA_KWS.slice(3).forEach((k, i) => drawFilmPillChip(ctx, cxR - 105 + i * 210, fy + 206 + Math.sin(t * 2.5 + i + 3) * 2.5, k, '#f59e0b', '#fef3c7', 180));
-                drawRevArcadeHud(ctx, W, `⚔️ Alexander den stores världsrike • Seger vid Indus!`, pe);
+                ctx.fillText(`${theme.victorySub} (${pe.kills} besegrade fiender • +20 🪙)`, cxR, fy + 108);
+                theme.kws.slice(0, 3).forEach((k, i) => drawFilmPillChip(ctx, cxR - 180 + i * 180, fy + 166 + Math.sin(t * 2.5 + i) * 2.5, k, theme.accent, '#fef3c7', 165));
+                theme.kws.slice(3).forEach((k, i) => drawFilmPillChip(ctx, cxR - 105 + i * 210, fy + 206 + Math.sin(t * 2.5 + i + 3) * 2.5, k, theme.accent, '#fef3c7', 190));
+                drawRevArcadeHud(ctx, W, theme.victoryHud, pe);
                 return;
             }
 
-            // DET STORA SLAGFÄLTET (714 × 302 — Pella -> Gaugamela -> Floden Indus!)
+            // DET STORA SLAGFÄLTET (714 × 302)
             ctx.save();
             ctx.beginPath(); ctx.roundRect(fx, fy, fw, fh, 8); ctx.clip();
 
             const fieldGrad = ctx.createLinearGradient(fx, fy, PELLA_FIELD.x1, fy);
-            fieldGrad.addColorStop(0, '#2a4a24');
-            fieldGrad.addColorStop(0.35, '#5b4b28');
-            fieldGrad.addColorStop(0.76, '#7c5329');
-            fieldGrad.addColorStop(1, '#4b3b24');
+            if (theme.isBort) {
+                fieldGrad.addColorStop(0, '#274c24');
+                fieldGrad.addColorStop(0.35, '#254229');
+                fieldGrad.addColorStop(0.76, '#1f362d');
+                fieldGrad.addColorStop(1, '#2d2438');
+            } else {
+                fieldGrad.addColorStop(0, '#2a4a24');
+                fieldGrad.addColorStop(0.35, '#5b4b28');
+                fieldGrad.addColorStop(0.76, '#7c5329');
+                fieldGrad.addColorStop(1, '#4b3b24');
+            }
             ctx.fillStyle = fieldGrad;
             ctx.fillRect(fx, fy, fw, fh);
 
-            // Terrängkonturer & höglandsås vid Gaugamela
-            ctx.fillStyle = 'rgba(120, 80, 40, 0.25)';
+            // Terrängkonturer & höglandsås
+            ctx.fillStyle = theme.isBort ? 'rgba(34, 84, 50, 0.30)' : 'rgba(120, 80, 40, 0.25)';
             ctx.beginPath(); ctx.ellipse(495, 188, 125, 96, -0.1, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = 'rgba(217, 179, 108, 0.14)';
+            ctx.fillStyle = theme.isBort ? 'rgba(161, 130, 88, 0.16)' : 'rgba(217, 179, 108, 0.14)';
             ctx.fillRect(210, 172, 630, 26);
 
-            // Floden INDUS (x ~ 734) + 2 vadställen / träbroar
+            // Floden / Skogsbäcken (x ~ 734) + 2 vadställen / träbroar
             const riverX = 732;
             ctx.fillStyle = '#0369a1';
             ctx.beginPath();
@@ -59248,13 +59388,13 @@
             for (let wy = fy + 16; wy < PELLA_FIELD.y1 - 12; wy += 32) {
                 ctx.beginPath(); ctx.moveTo(riverX + 2 + Math.sin(t * 2 + wy) * 3, wy); ctx.lineTo(riverX + 6 + Math.sin(t * 2 + wy) * 3, wy + 11); ctx.stroke();
             }
-            // Två broar över Indus
+            // Två broar
             [115, 248].forEach(by => {
                 ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.2;
                 ctx.fillRect(riverX - 14, by - 16, 36, 32); ctx.strokeRect(riverX - 14, by - 16, 36, 32);
             });
             ctx.fillStyle = 'rgba(186, 230, 253, 0.85)'; ctx.font = 'bold 8px Cinzel, serif'; ctx.textAlign = 'center';
-            ctx.fillText('🌊 FLODEN INDUS', riverX + 4, fy + 15);
+            ctx.fillText(theme.riverLabel, riverX + 4, fy + 15);
 
             // Guldgruvor & Träd
             pe.mines.forEach(m => drawSpartaGoldMine(ctx, m, t, false));
@@ -59356,17 +59496,17 @@
             }
 
             ctx.restore();
-            ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.7;
+            ctx.strokeStyle = theme.accent; ctx.lineWidth = 1.7;
             ctx.beginPath(); ctx.roundRect(fx, fy, fw, fh, 8); ctx.stroke();
 
             drawRevArcadeHud(
                 ctx, W,
-                `⚔️ Alexander • [Q/W/E/R/A] Välj grupp • [←↑↓→] Flytta grupp • [Z/X/C] Formation • Klick/Högerklick (${pe.kills} besegrade)`,
+                `${theme.hudLabel} (${pe.kills} besegrade)`,
                 pe
             );
             drawRevPopups(ctx, pe);
             if (pe.gameOver && !showVictory) {
-                drawRevGameOverOverlay(ctx, W, H, '💥 PELLAS HÖGKVARTER FÖLL!', pe);
+                drawRevGameOverOverlay(ctx, W, H, theme.gameOverOverlay, pe);
             }
         }
 
@@ -65571,19 +65711,20 @@
                     </div>
                 `;
             } else if (cfg.mode === 'pella_alexander_battle') {
-                const pe = revGameState.pella || createFreshPellaState();
+                const pe = revGameState.pella || createFreshPellaState(0, revGameState.cityId);
+                const theme = getPellaTheme(pe.cityId);
                 const sup = getPellaSupply(pe);
                 const hasSmithy = hasPellaBuilding(pe, 'smithy', true);
                 const st = PELLA_STANCES[pe.stance] || PELLA_STANCES.line;
-                const grpLabels = { infantry: '🛡️ Falang', cavalry: '🐎 Kavalleri', slinger: '🪨 Slungor', archer: '🏹 Skyttar', all: '⚔️ Hela armén', custom: '🖱️ Egen markering' };
+                const grpLabels = theme.grpChipLabels;
                 const selCount = pe.allies.filter(u => pe.selectedUnitIds.includes(u.id) && u.kind !== 'worker').length;
-                promptHtml = `${cfg.prompt} <div id="pella-supply-chip" style="margin-top:3px;font-size:0.74rem;font-weight:700;color:#fde68a;">🪙 ${Math.floor(pe.gold)} · 🪵 ${Math.floor(pe.wood)} · 🏕️ ${sup.used}/${sup.max} · Aktiv grupp: ${grpLabels[pe.activeGroup] || '⚔️ Hela armén'} (${selCount} man) · ${st.icon} ${st.label} · ⚒️ Lv${pe.weaponLv}</div>`;
+                promptHtml = `${cfg.prompt} <div id="pella-supply-chip" style="margin-top:3px;font-size:0.74rem;font-weight:700;color:#fde68a;">🪙 ${Math.floor(pe.gold)} · 🪵 ${Math.floor(pe.wood)} · 🏕️ ${sup.used}/${sup.max} · Aktiv grupp: ${grpLabels[pe.activeGroup] || grpLabels.all} (${selCount} man) · ${st.icon} ${st.label} · ⚒️ Lv${pe.weaponLv}</div>`;
                 controlsHtml = `
                     <div class="rev-controls-row" style="gap:4px;margin-bottom:4px;flex-wrap:wrap;">
-                        <button type="button" class="rev-btn ${pe.activeGroup === 'infantry' ? 'primary' : ''}" data-pella-grp="infantry">[Q] 🛡️ Falang</button>
-                        <button type="button" class="rev-btn ${pe.activeGroup === 'cavalry' ? 'primary' : ''}" data-pella-grp="cavalry">[W] 🐎 Kavalleri</button>
-                        <button type="button" class="rev-btn ${pe.activeGroup === 'slinger' ? 'primary' : ''}" data-pella-grp="slinger">[E] 🪨 Slungor</button>
-                        <button type="button" class="rev-btn ${pe.activeGroup === 'archer' ? 'primary' : ''}" data-pella-grp="archer">[R] 🏹 Skyttar</button>
+                        <button type="button" class="rev-btn ${pe.activeGroup === 'infantry' ? 'primary' : ''}" data-pella-grp="infantry">[Q] 🛡️ ${theme.unitBtns.infantry}</button>
+                        <button type="button" class="rev-btn ${pe.activeGroup === 'cavalry' ? 'primary' : ''}" data-pella-grp="cavalry">[W] 🐎 ${theme.unitBtns.cavalry}</button>
+                        <button type="button" class="rev-btn ${pe.activeGroup === 'slinger' ? 'primary' : ''}" data-pella-grp="slinger">[E] 🪨 ${theme.unitBtns.slinger}</button>
+                        <button type="button" class="rev-btn ${pe.activeGroup === 'archer' ? 'primary' : ''}" data-pella-grp="archer">[R] 🏹 ${theme.unitBtns.archer}</button>
                         <button type="button" class="rev-btn ${pe.activeGroup === 'all' ? 'primary' : ''}" data-pella-grp="all">[A] ⚔️ Alla</button>
                         <button type="button" class="rev-btn" data-pella-nudge="left" title="Flytta vald grupp vänster (←)">⬅️</button>
                         <button type="button" class="rev-btn" data-pella-nudge="up" title="Flytta vald grupp upp (↑)">⬆️</button>
@@ -65595,16 +65736,16 @@
                         <button type="button" class="rev-btn primary" data-pella-act="attack_move">[Space] ⚔️ Storma!</button>
                     </div>
                     <div class="rev-controls-row" style="gap:4px;flex-wrap:wrap;">
-                        <button type="button" class="rev-btn" data-pella-act="worker">[1] 🧑‍🌾 Arbetare (25🪙)</button>
-                        <button type="button" class="rev-btn primary" data-pella-act="infantry">[2] 🛡️ Falang x6 (45🪙 15🪵)</button>
-                        <button type="button" class="rev-btn primary" data-pella-act="slinger">[3] 🪨 Slungor x5 (40🪙 10🪵)</button>
-                        <button type="button" class="rev-btn primary" data-pella-act="archer">[4] 🏹 Skyttar x5 (45🪙 20🪵)</button>
-                        <button type="button" class="rev-btn primary" data-pella-act="cavalry">[5] 🐎 Kavalleri x4 (65🪙 20🪵)</button>
-                        <button type="button" class="rev-btn" data-pella-act="build_farm">[B] 🏕️ Tross (40🪙 20🪵)</button>
-                        <button type="button" class="rev-btn" data-pella-act="build_smithy">[S] ⚒️ Smedja (65🪙 35🪵)</button>
-                        <button type="button" class="rev-btn" data-pella-act="build_tower">[T] 🗼 Torn (55🪙 35🪵)</button>
+                        <button type="button" class="rev-btn" data-pella-act="worker">[1] 🧑‍🌾 ${theme.unitBtns.worker} (25🪙)</button>
+                        <button type="button" class="rev-btn primary" data-pella-act="infantry">[2] 🛡️ ${theme.unitBtns.infantry} x6 (45🪙 15🪵)</button>
+                        <button type="button" class="rev-btn primary" data-pella-act="slinger">[3] 🪨 ${theme.unitBtns.slinger} x5 (40🪙 10🪵)</button>
+                        <button type="button" class="rev-btn primary" data-pella-act="archer">[4] 🏹 ${theme.unitBtns.archer} x5 (45🪙 20🪵)</button>
+                        <button type="button" class="rev-btn primary" data-pella-act="cavalry">[5] 🐎 ${theme.unitBtns.cavalry} x4 (65🪙 20🪵)</button>
+                        <button type="button" class="rev-btn" data-pella-act="build_farm">[B] 🏕️ ${theme.bldgBtns.farm} (40🪙 20🪵)</button>
+                        <button type="button" class="rev-btn" data-pella-act="build_smithy">[S] ⚒️ ${theme.bldgBtns.smithy} (65🪙 35🪵)</button>
+                        <button type="button" class="rev-btn" data-pella-act="build_tower">[T] 🗼 ${theme.bldgBtns.tower} (55🪙 35🪵)</button>
                         <button type="button" class="rev-btn gold" data-pella-act="upgrade_arms" ${hasSmithy ? '' : 'disabled'}>[U] ⚒️ Smide Lv${pe.weaponLv + 1}</button>
-                        <button type="button" class="rev-btn gold" data-pella-act="bloodlust">[F] 👑 Stormanfall! (55🪙)</button>
+                        <button type="button" class="rev-btn gold" data-pella-act="bloodlust">${theme.specialBtn} (55🪙)</button>
                         <button type="button" class="rev-btn ${pe.gameOver ? 'primary' : 'gold'}" id="pella-instant-restart">⚡ ${pe.gameOver ? 'Kör igen direkt!' : 'Starta om'}</button>
                     </div>
                 `;
@@ -68187,7 +68328,7 @@
                     return;
                 }
 
-                if (revGameState.cityId === 43) {
+                if (revGameState.cityId === 43 || revGameState.cityId === 326) {
                     const pe = revGameState.pella;
                     if (!pe || revGameState.completed) return;
                     if (pe.gameOver && (key === 'r' || key === ' ')) {
@@ -69517,7 +69658,10 @@
                 { keys: ['peru', 'caral', 'inka'], icons: ['🇵🇪', '🦙'], theme: 'peru' },
                 { keys: ['ghana'], icons: ['🇬🇭', '🌍'], theme: 'ghana' },
                 { keys: ['europa', 'eu'], icons: ['🇪🇺', '🗺️'], theme: 'europe' },
-                { keys: ['kommunism', 'socialism'], icons: ['🚩', '⚒️'], theme: 'communism' }
+                { keys: ['kommunism', 'socialism'], icons: ['🚩', '⚒️'], theme: 'communism' },
+                { keys: ['bortbyting', 'trollunge', 'troll'], icons: ['🧌', '🌲'], theme: 'folklore' },
+                { keys: ['barmhärtighet', 'barmhartighet', 'osjälvisk kärlek', 'osjalvisk karlek', 'kärlek'], icons: ['💖', '🕯️'], theme: 'mercy' },
+                { keys: ['sagodrag', 'trestegsprincipen', 'trestegsprincip', 'in medias res', 'novell'], icons: ['📖', '✨'], theme: 'literature' }
             ];
 
             const candidates = [
@@ -72710,8 +72854,8 @@ ${safeEmbedded}
                     name: boundStr(payload.name || u.displayName || '', 120),
                     usedMin: boundStr(payload.usedMin || '00:00', 20) || '00:00',
                     expired: Boolean(isExpiredNow),
-                    answeredCount: Math.min(325, Math.max(0, entries.length)),
-                    solvedCount: Math.min(325, Math.max(0, Number(payload.solvedCount) || 0)),
+                    answeredCount: Math.min(326, Math.max(0, entries.length)),
+                    solvedCount: Math.min(326, Math.max(0, Number(payload.solvedCount) || 0)),
                     overallSummary: boundStr(tips.overallSummary || '', 1500),
                     checklistConcepts: (Array.isArray(tips.checklistConcepts) ? tips.checklistConcepts : [])
                         .slice(0, 20)
@@ -72767,7 +72911,7 @@ ${safeEmbedded}
                     for (const entry of entries) {
                         if (!idSet.has(Number(entry.id))) continue;
                         const cityId = Number(entry.id);
-                        if (cityId < 1 || cityId > 325) continue;
+                        if (cityId < 1 || cityId > 326) continue;
                         const userAnsStr = boundStr(entry.userAnswer || '', 4000);
                         if (!userAnsStr) continue;
 
@@ -72832,7 +72976,7 @@ ${safeEmbedded}
                 if (!db || !auth || !auth.currentUser || !sessionId) return [];
                 const path = `sessions/${sessionId}/answers`;
                 try {
-                    const q = query(collection(db, 'sessions', sessionId, 'answers'), limit(325));
+                    const q = query(collection(db, 'sessions', sessionId, 'answers'), limit(326));
                     const snap = await getDocs(q);
                     return snap.docs.map(d => ({ id: d.id, ...d.data() }));
                 } catch (error) {
@@ -72843,7 +72987,7 @@ ${safeEmbedded}
                 if (!db || !auth || !auth.currentUser || !sessionId) return;
                 const path = `sessions/${sessionId}`;
                 try {
-                    const ansSnap = await getDocs(query(collection(db, 'sessions', sessionId, 'answers'), limit(325)));
+                    const ansSnap = await getDocs(query(collection(db, 'sessions', sessionId, 'answers'), limit(326)));
                     for (const d of ansSnap.docs) {
                         await deleteDoc(d.ref);
                     }
